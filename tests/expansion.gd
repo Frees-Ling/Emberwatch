@@ -1,0 +1,304 @@
+extends SceneTree
+var game
+var checks := 0
+var failures := 0
+func _initialize() -> void:
+	call_deferred("run")
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + message)
+func run() -> void:
+	game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.set_physics_process(false)
+	game.archive.persist = false
+	game.simulate(2)
+	check(game.state == "menu" and game.elapsed == 0, "home simulation frozen")
+	game.select_character(1)
+	game.launch_run()
+	check(game.state == "story" and "yin:intro" in game.archive.memories, "character prologue automatically follows launch")
+	game.resume()
+	check(game.state == "playing", "story continues to combat")
+	for index in range(3):
+		game.selected_character = index
+		game.start_run()
+		check(game.player.character_id == game.data.characters[index].id and game.player.hp == game.data.characters[index].hp, "character stats")
+	game.selected_character = 1
+	game.start_run()
+	game.resume()
+	game.use_skill()
+	check(game.combat.projectiles.size() == 7 and game.combat.projectiles.all(func(b): return b.remaining == 5), "Yin piercing active volley")
+	check(game.player.pierce == 1 and game.player.crit_chance == 0.15, "marksman signature")
+	game.selected_character = 2
+	game.start_run()
+	game.resume()
+	game.use_skill()
+	check(game.player.shield_charges == 1, "Suo active protective wave")
+	game.selected_character = 0
+	game.start_run()
+	game.resume()
+	check(game.player.dash_burst, "Lan dash fire")
+	# 穿透的排序、总命中数量与跨帧去重。
+	game.clear_combat()
+	var far = game.spawn_enemy("crawler", false, Vector2(650, 400))
+	var mid = game.spawn_enemy("crawler", false, Vector2(550, 400))
+	var near = game.spawn_enemy("crawler", false, Vector2(450, 400))
+	game.grid.rebuild(game.enemies)
+	game.combat.add_projectile(Vector2(380, 400), Vector2(10000, 0), 11, true, 1, true)
+	game.combat.tick(0.03, game)
+	check(near.hp == near.max_hp - 11 and mid.hp == mid.max_hp - 11 and far.hp == far.max_hp, "piercing first two ordered hits")
+	check(near.slow_time > 0 and mid.slow_time > 0, "frost on hit")
+	game.combat.add_projectile(near.position, Vector2(2, 0), 1, true, 3)
+	game.combat.tick(0.01, game)
+	var after: float = near.hp
+	game.combat.tick(0.01, game)
+	check(near.hp == after, "no duplicate hit while overlapping")
+	var start: Vector2 = mid.position
+	mid.move_to(start + Vector2(100, 0), 60, 1)
+	check(is_equal_approx(mid.position.x - start.x, 30), "slow halves movement")
+	game.clear_combat()
+	game.player.invulnerable = 0
+	game.player.armor = 8
+	var hp: float = game.player.hp
+	game.combat.hurt_player(game, 2)
+	check(game.player.hp == hp - 1, "armor damage floor")
+	game.player.invulnerable = 0
+	game.inventory.acquire("aegis", game.player)
+	hp = game.player.hp
+	game.combat.hurt_player(game, 50)
+	check(game.player.hp == hp and game.player.shield_charges == 0, "shield absorbs one hit")
+	game.inventory.tick(12.1, game)
+	check(game.player.shield_charges == 1, "aegis recharges")
+	game.player.hp = game.player.max_hp
+	check(not game.inventory.use_supply("heal", game) and game.inventory.supplies.heal == 1, "full HP does not waste potion")
+	game.player.hp -= 50
+	check(game.inventory.use_supply("heal", game) and game.inventory.supplies.heal == 0, "potion used once")
+	check(not game.inventory.use_supply("heal", game), "empty supply blocked")
+	game.combat.add_projectile(Vector2(600, 400), Vector2.ZERO, 3, false)
+	game.combat.add_projectile(Vector2(600, 400), Vector2.ZERO, 3, true)
+	check(game.inventory.use_supply("bomb", game) and game.combat.projectiles.size() == 1 and game.combat.projectiles[0].friendly, "bomb clears only enemy shots")
+	game.state = "paused"
+	check(not game.inventory.use_supply("barrier", game), "supplies frozen in pause")
+	game.resume()
+	game.inventory.acquire("prism", game.player)
+	var damage: float = game.player.damage
+	check(not game.inventory.acquire("prism", game.player) and game.player.damage == damage, "relic no double apply")
+	game.player.pierce = 4
+	game.player.dash_interval = 1
+	var eligible: Array = game.inventory.roll(game.data.relics, game.rng, game.player)
+	check(not eligible.any(func(item): return item.id in ["prism", "dashfire"]), "capped relic effects filtered")
+	var offers: Array = game.inventory.roll(game.data.relics, game.rng)
+	check(offers.size() == 3 and not offers.any(func(item): return item.id in game.inventory.relics), "relic offers exclude owned")
+	game.show_relics()
+	var before: float = game.elapsed
+	game.simulate(5)
+	check(game.elapsed == before and game.state == "relic", "relic screen freezes simulation")
+	var count: int = game.inventory.relics.size()
+	game.choose_relic("not-an-offer")
+	check(game.inventory.relics.size() == count, "invalid relic choice rejected")
+	game.choose_relic(game.inventory.offers[0].id)
+	check(game.state == "playing" and game.inventory.relics.size() == count + 1, "relic selection resumes")
+	game.inventory.gold = 40
+	game.show_shop()
+	game.buy_supply("heal")
+	check(game.inventory.gold == 28 and game.inventory.supplies.heal == 1, "shop cost and item")
+	game.buy_supply("heal")
+	check(game.inventory.gold == 28, "per-act purchase cap")
+	game.resume()
+	# 4种新增敌人完整蓄力→结算，不只检查类型常量。
+	game.clear_combat()
+	var archer = game.spawn_enemy("archer", false, game.player.position + Vector2(230, 0))
+	archer.attack_timer = 0
+	archer.tick(0.01, game)
+	check(archer.warning_line and game.combat.projectiles.is_empty(), "fan telegraph")
+	archer.tick(0.81, game)
+	check(game.combat.projectiles.size() == 5, "fan releases 5 shots")
+	game.clear_combat()
+	var summoner = game.spawn_enemy("summoner", false, Vector2(900, 600))
+	summoner.attack_timer = 0
+	summoner.tick(0.01, game)
+	check(summoner.phase == "windup" and game.enemies.size() == 1, "summon telegraph")
+	summoner.tick(1.31, game)
+	check(game.enemies.size() == 4, "summons 3 minions")
+	check(game.enemies.filter(func(e): return e.kind == "crawler").all(func(e): return e.position.distance_to(game.player.position) >= 230), "summons use safe edges")
+	game.clear_combat()
+	var bomber = game.spawn_enemy("bomber", false, game.player.position + Vector2(70, 0))
+	bomber.tick(0.01, game)
+	var locked: Vector2 = bomber.warning_position
+	game.player.position += Vector2(230, 0)
+	bomber.tick(0.5, game)
+	check(bomber.warning_position == locked and bomber.position == locked, "bomb locks center")
+	bomber.tick(0.61, game)
+	check(bomber.dead, "bomber self-destructs")
+	game.clear_combat()
+	game.player.position = Vector2(700, 400)
+	game.player.invulnerable = 0
+	game.player.shield_charges = 0
+	var sentinel = game.spawn_enemy("sentinel", false, Vector2(400, 400))
+	sentinel.attack_timer = 0
+	sentinel.tick(0.01, game)
+	hp = game.player.hp
+	sentinel.tick(0.5, game)
+	check(game.player.hp == hp, "beam cannot hurt before windup")
+	sentinel.tick(0.76, game)
+	check(game.player.hp < hp and sentinel.beam_flash > 0, "beam resolves once")
+	game.clear_combat()
+	game.director.difficulty = "nightmare"
+	game.encounters.timer = 0
+	game.player.position = Vector2(640, 400)
+	game.encounters.tick(0.01, game)
+	var hazard_p: Vector2 = game.encounters.hazards[0].p
+	game.player.position += Vector2(200, 0)
+	hp = game.player.hp
+	game.player.invulnerable = 0
+	game.encounters.tick(1.41, game)
+	check(game.encounters.hazards.is_empty() and game.player.hp == hp and hazard_p != game.player.position, "nightmare hazard locks and is dodgeable")
+	game.selected_mode = 1
+	game.start_run()
+	check(game.director.current().duration == 30 and game.director.current().kills == 12, "hunt objectives")
+	game.selected_mode = 2
+	game.start_run()
+	game.begin_stage(2)
+	game.resume()
+	game.stage_cleared()
+	check(game.director.cycle == 1 and game.director.index == 0 and game.state == "story", "endless loops third act")
+	# 最后一幕Boss被弹丸/范围技能击败时，会清空弹丸与敌人数组，必须立即停止结算。
+	game.begin_stage(2)
+	game.resume()
+	game.clear_combat()
+	var loop_boss = game.spawn_enemy("boss", false, Vector2(700, 400))
+	game.grid.rebuild(game.enemies)
+	game.combat.add_projectile(Vector2(600, 400), Vector2(10000, 0), 99999, true, 2)
+	game.combat.tick(0.02, game)
+	check(game.director.cycle == 2 and game.state == "story" and game.combat.projectiles.is_empty(), "endless boss projectile transition safe")
+	game.begin_stage(2)
+	game.resume()
+	game.spawn_enemy("boss", false, game.player.position + Vector2(10, 0))
+	game.spawn_enemy("crawler", false, game.player.position + Vector2(15, 0))
+	game.combat.explode(game, game.player.position, 200, 99999, true)
+	check(game.director.cycle == 3 and game.director.kills == 0, "AoE stops after stage transition")
+	check(game.director.hp_scale() > game.director.MODES[game.director.difficulty].hp and game.director.damage_scale() > game.director.MODES[game.director.difficulty].damage, "endless scales next cycle")
+	game.selected_mode = 0
+	game.start_run()
+	check(game.director.cycle == 0 and game.inventory.relics.is_empty() and game.inventory.gold == 0, "restart resets run-only state")
+	# 制导与弹型分别验证，使用注入鼠标坐标，不依赖桌面位置。
+	game.resume()
+	game.clear_combat()
+	game.aim_override = Vector2(640, 650)
+	game.director.difficulty = "normal"
+	game.combat.add_projectile(Vector2(640, 400), Vector2(560, 0), 1, true, 0, false, {"guidance":"mouse"})
+	game.combat.tick(0.1, game)
+	var guided: Dictionary = game.combat.projectiles[0]
+	check(guided.v.y > 0 and is_equal_approx(guided.v.length(), 560), "mouse guidance turns and preserves speed")
+	game.aim_override = Vector2(640, 200)
+	var prior_angle: float = guided.v.angle()
+	game.combat.tick(0.1, game)
+	check(guided.v.angle() < prior_angle, "in-flight missile follows moved mouse")
+	game.combat.projectiles.clear()
+	game.director.difficulty = "story"
+	var seek_target = game.spawn_enemy("crawler", false, Vector2(700, 600))
+	game.combat.add_projectile(Vector2(640, 400), Vector2(560, 0), 1, true, 0, false, {"guidance":"enemy"})
+	game.combat.tick(0.1, game)
+	check(game.combat.projectiles[0].target_id == seek_target.get_instance_id() and game.combat.projectiles[0].v.y > 0, "simple acquires enemy")
+	game.combat.projectiles.clear()
+	game.combat.add_projectile(Vector2(640, 400), Vector2(200, 0), 1, true, 0, false, {"pattern":"wave"})
+	game.combat.tick(0.1, game)
+	check(not is_equal_approx(game.combat.projectiles[0].p.y, 400), "wave displacement")
+	game.combat.projectiles.clear()
+	game.player.position = Vector2(400, 400)
+	game.combat.add_projectile(Vector2(800, 400), Vector2(300, 0), 1, true, 0, false, {"pattern":"return"})
+	game.combat.tick(0.7, game)
+	check(game.combat.projectiles[0].v.x < 0, "boomerang returns toward player after delay")
+	game.combat.projectiles.clear()
+	game.combat.add_projectile(Vector2(1225, 400), Vector2(300, 0), 1, true, 0, false, {"bounces":1})
+	game.combat.tick(0.1, game)
+	check(game.combat.projectiles[0].v.x < 0 and game.combat.projectiles[0].bounces == 0, "bounded wall reflection")
+	game.player.apply_upgrade("wave")
+	game.player.apply_upgrade("return")
+	game.upgrades.roll(game.data.upgrades, game.player, game.rng)
+	check(not game.upgrades.offers.any(func(item): return item.id in ["wave", "return"]), "unlocked trajectory upgrades filtered")
+	var banks: Array = []
+	for difficulty in ["story", "normal", "nightmare"]:
+		game.audio.set_difficulty(difficulty)
+		var paths: Array = game.audio.sounds.values().map(func(stream): return stream.resource_path)
+		check(paths.size() == 16 and game.audio.sounds.values().all(func(stream): return stream.get_length() > 0), "difficulty audio bank playable")
+		banks.append(paths)
+	check(not banks[0].any(func(path): return path in banks[1] or path in banks[2]) and not banks[1].any(func(path): return path in banks[2]), "three nonoverlapping sound libraries")
+	game.director.difficulty = "nightmare"
+	game.state = "playing"
+	game.vision.refresh(game)
+	check(game.vision.visible and game.vision.layer < game.ui.layer and game.vision.radius == 240, "inferno limited vision leaves HUD above mask")
+	game.director.difficulty = "story"
+	game.vision.refresh(game)
+	check(not game.vision.visible, "simple has full vision")
+	# 保存只写专用测试路径，不污染玩家故事记录。
+	var Archive = load("res://scripts/systems/story_archive.gd")
+	var test_path := "user://story-expansion-test.cfg"
+	DirAccess.remove_absolute(test_path)
+	var archive = Archive.new(test_path)
+	archive.remember("lan:gate")
+	archive.remember("lan:gate")
+	archive.record(true, 3)
+	var restored = Archive.new(test_path)
+	check(restored.memories.size() == 1 and restored.victories == 1 and restored.best_cycle == 3, "story persistence roundtrip and deduplication")
+	DirAccess.remove_absolute(test_path)
+	# 全模式组合压力检查，自动处理宝箱与升级，覆盖新内容生命周期。
+	for mode in range(3):
+		game.selected_mode = mode
+		game.selected_character = mode
+		game.start_run("nightmare")
+		game.resume()
+		game.rng.seed = 567 + mode
+		for i in range(6000):
+			if game.state == "relic": game.decline_relic()
+			if game.state == "upgrade": game.choose_upgrade(0)
+			if game.state == "intermission": game.choose_story("seek")
+			if game.state == "story": game.resume()
+			if game.state in ["won", "lost"]: break
+			game.player.invulnerable = 100
+			game.simulate(1.0 / 30)
+		check(game.enemies.size() <= 64 and game.inventory.pickups.size() <= 24 and game.combat.projectiles.size() <= 240, "expanded mode bounded simulation")
+	print(("PASS" if failures == 0 else "FAIL") + ": %d expansion checks" % checks)
+	if failures == 0 and "--capture" in OS.get_cmdline_user_args(): await capture()
+	game.queue_free()
+	await process_frame
+	await create_timer(0.3).timeout
+	quit(0 if failures == 0 else 1)
+
+func snapshot(path: String) -> void:
+	game.ui.refresh()
+	game.vision.refresh(game)
+	game.view.queue_redraw()
+	await process_frame
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(path)
+
+func capture() -> void:
+	game.show_menu()
+	await snapshot("res://docs/home-v0.2.png")
+	game.launch_run()
+	await snapshot("res://docs/dialogue-v0.2.png")
+	game.selected_mode = 0
+	game.start_run("nightmare")
+	game.resume()
+	game.player.invulnerable = 100
+	var archer = game.spawn_enemy("archer", false, Vector2(340, 360))
+	archer.attack_timer = 0
+	archer.tick(0.01, game)
+	var sentinel = game.spawn_enemy("sentinel", false, Vector2(950, 350))
+	sentinel.attack_timer = 0
+	sentinel.tick(0.01, game)
+	var bomber = game.spawn_enemy("bomber", false, Vector2(700, 440))
+	bomber.tick(0.01, game)
+	game.spawn_enemy("summoner", false, Vector2(960, 600))
+	game.inventory.acquire("orbit", game.player)
+	game.inventory.pickups.append({"kind":"chest", "p":Vector2(430, 560)})
+	game.encounters.timer = 0
+	game.encounters.tick(0.01, game)
+	await snapshot("res://docs/combat-v0.2.png")
+	game.show_relics()
+	await snapshot("res://docs/relics-v0.2.png")

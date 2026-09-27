@@ -2,7 +2,7 @@
 
 本 Demo 使用的音频均从明确标注 CC0 的作者/发行者页面下载，2026-09-28 核对；CC0允许复制、修改与商业分发，但不代表作者为本游戏背书。[CC0官方说明](https://creativecommons.org/publicdomain/zero/1.0/)
 
-- **Kenney**：[Interface Sounds](https://kenney.nl/assets/interface-sounds)、[RPG Audio](https://kenney.nl/assets/rpg-audio)、[Impact Sounds](https://kenney.nl/assets/impact-sounds)。选用16个短音效，原始许可文本在 `assets/licenses/`。
+- **Kenney**：[Interface Sounds](https://kenney.nl/assets/interface-sounds)、[RPG Audio](https://kenney.nl/assets/rpg-audio)、[Impact Sounds](https://kenney.nl/assets/impact-sounds)。选用48个短音效（简单/复杂/炼狱三套，各16个），原始许可文本在 `assets/licenses/`。
 - **SkyleTheFrench**：[Dark Place (loop)](https://opengameart.org/content/dark-place-loop)，CC0；菜单/剧情/幕间/结算氛围曲。
 - **Theodore Kerr (Wolfgang_)**：[8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop)，CC0；战役战斗循环。
 - **Godot Engine contributors**：引擎 [MIT与第三方许可证](https://godotengine.org/license/)，游戏内“设置 → 完整素材与引擎许可”可查当前运行引擎的完整许可证和依赖记录。

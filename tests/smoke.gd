@@ -14,6 +14,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	game.set_physics_process(false)
+	game.archive.persist = false
 	check(game.state == "menu", "title")
 	check(game.audio.sounds.size() == 16 and game.audio.tracks.size() == 2, "licensed audio assets loaded")
 	check(game.audio.voices.size() == 16 and game.audio.music.size() == 2, "bounded audio pools")
@@ -155,6 +156,7 @@ func run() -> void:
 	game.resume()
 	game.rng.seed = 42
 	for i in range(14400):
+		if game.state == "relic": game.decline_relic()
 		if game.state == "upgrade": game.choose_upgrade(0)
 		if game.state == "intermission": game.choose_story("seek")
 		if game.state == "story": game.resume()

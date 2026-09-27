@@ -8,18 +8,19 @@ func fire(world: Node) -> void:
 	for enemy in world.enemies:
 		if not enemy.dead and (target == null or world.player.position.distance_squared_to(enemy.position) < world.player.position.distance_squared_to(target.position)):
 			target = enemy
-	if target == null:
-		return
-	var direction: Vector2 = (target.position - world.player.position).normalized()
+	if target == null and world.director.difficulty == "story": return
+	var direction: Vector2 = (target.position - world.player.position).normalized() if target else world.player.facing
+	if world.director.difficulty != "story": direction = (world.aim_position() - world.player.position).normalized()
+	if direction == Vector2.ZERO: direction = world.player.facing
 	for i in range(world.player.shots):
-		add_projectile(world.player.position, direction.rotated((i - (world.player.shots - 1) / 2.0) * 0.14) * 560, world.player.damage, true)
+		add_projectile(world.player.position, direction.rotated((i - (world.player.shots - 1) / 2.0) * 0.14) * 560, world.player.damage * (1.75 if world.rng.randf() < world.player.crit_chance else 1.0), true, world.player.pierce, world.player.frost, shot_style(world, target))
 	world.audio.play_sfx("shot", -12, 0.08)
 	world.player.attack_pose = 0.12
 	world.effects.burst(world.player.position + direction * 18, Color("ffcf86"), 3)
 
-func add_projectile(p: Vector2, v: Vector2, damage: float, friendly: bool) -> void:
+func add_projectile(p: Vector2, v: Vector2, damage: float, friendly: bool, pierce: int = 0, frost: bool = false, style: Dictionary = {}) -> void:
 	if projectiles.size() < MAX_PROJECTILES:
-		projectiles.append({"p": p, "v": v, "damage": damage, "friendly": friendly, "life": 1.8 if friendly else 4.0, "radius": 4.0 if friendly else 7.0})
+		projectiles.append({"p": p, "v": v, "damage": damage, "friendly": friendly, "age":0.0, "guidance":style.get("guidance", "none"), "pattern":style.get("pattern", "straight"), "bounces":int(style.get("bounces", 0)), "target_id":int(style.get("target_id", 0)), "remaining":pierce + 1, "hit_ids":[], "frost":frost, "life": 1.8 if friendly else 4.0, "radius": 4.0 if friendly else 7.0})
 
 func enemy_shot(_world: Node, p: Vector2, direction: Vector2, speed: float, damage: float) -> void:
 	_world.audio.play_sfx("enemy_shot", -10, 0.1)
@@ -45,6 +46,7 @@ func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bo
 		for enemy in world.enemies.duplicate():
 			if not enemy.dead and enemy.position.distance_to(p) < radius + enemy.radius:
 				hurt_enemy(world, enemy, amount)
+				if world.state != "playing": return
 	else:
 		if world.player.position.distance_to(p) < radius + world.player.radius:
 			hurt_player(world, amount)
@@ -53,20 +55,41 @@ func tick(dt: float, world: Node) -> void:
 	for i in range(projectiles.size() - 1, -1, -1):
 		var bullet: Dictionary = projectiles[i]
 		var previous: Vector2 = bullet.p
+		bullet.age += dt
+		guide(bullet, dt, world)
 		bullet.p += bullet.v * dt
+		if bullet.pattern == "wave":
+			bullet.p += bullet.v.normalized().orthogonal() * cos(bullet.age * 10) * 240 * dt
+		if bullet.friendly and bullet.bounces > 0:
+			var bounds: Rect2 = world.ARENA.grow(-bullet.radius)
+			if not bounds.has_point(bullet.p):
+				# 每步只计一次反弹，角落可同时翻转两个分量。
+				if bullet.p.x < bounds.position.x or bullet.p.x > bounds.end.x: bullet.v.x = -bullet.v.x
+				if bullet.p.y < bounds.position.y or bullet.p.y > bounds.end.y: bullet.v.y = -bullet.v.y
+				bullet.p = bullet.p.clamp(bounds.position, bounds.end)
+				bullet.bounces -= 1
 		bullet.life -= dt
 		var hit := false
 		if bullet.friendly:
-			var first: Node2D = null
-			var first_t := INF
+			var contacts: Array[Dictionary] = []
 			for enemy in world.grid.query_rect(Rect2(previous, Vector2.ZERO).expand(bullet.p).grow(80)):
+				if enemy.dead or enemy.get_instance_id() in bullet.hit_ids: continue
 				var contact_t := swept_circle_time(previous, bullet.p, enemy.position, enemy.radius + bullet.radius)
-				if not enemy.dead and contact_t >= 0 and contact_t < first_t:
-					first = enemy
-					first_t = contact_t
-			if first:
-				hurt_enemy(world, first, bullet.damage)
-				hit = true
+				if contact_t >= 0: contacts.append({"enemy":enemy, "t":contact_t})
+			# 单步可穿透多个目标，按最早接触排序；实例ID防止下一帧重复命中。
+			contacts.sort_custom(func(a, b): return a.t < b.t)
+			for contact in contacts:
+				var enemy: Node2D = contact.enemy
+				if enemy.dead: continue
+				bullet.hit_ids.append(enemy.get_instance_id())
+				if bullet.frost: enemy.slow_time = maxf(enemy.slow_time, 1.5)
+				hurt_enemy(world, enemy, bullet.damage)
+				if world.state != "playing": return
+				bullet.remaining -= 1
+				if bullet.remaining <= 0:
+					hit = true
+					break
+				if world.state != "playing": break
 		else:
 			if swept_circle_time(previous, bullet.p, world.player.position, world.player.radius + bullet.radius) >= 0:
 				hurt_player(world, bullet.damage)
@@ -89,3 +112,54 @@ static func swept_circle_time(start: Vector2, end: Vector2, center: Vector2, rad
 	if discriminant < 0: return -1.0
 	var t := (-b - sqrt(discriminant)) / (2.0 * a)
 	return t if t >= 0 and t <= 1 else -1.0
+
+func enemy_beam(world: Node, start: Vector2, end: Vector2, radius: float, damage: float) -> void:
+	world.audio.play_sfx("enemy_shot", -6, 0.1)
+	if swept_circle_time(start, end, world.player.position, world.player.radius + radius) >= 0:
+		hurt_player(world, damage)
+
+func cast_skill(world: Node) -> void:
+	var p = world.player
+	match p.character_id:
+		"yin":
+			var direction: Vector2 = p.facing
+			var nearest: Node2D = null
+			for enemy in world.enemies:
+				if not enemy.dead and (nearest == null or p.position.distance_squared_to(enemy.position) < p.position.distance_squared_to(nearest.position)):
+					nearest = enemy
+			if nearest: direction = (nearest.position - p.position).normalized()
+			for i in range(7):
+				add_projectile(p.position, direction.rotated((i - 3) * 0.12) * 650, p.damage * 2.0 + 20, true, 4, p.frost, shot_style(world, nearest))
+			world.effects.ring(p.position, 55, Color("89cbed"))
+		"suo":
+			p.shield_charges = 1
+			for enemy in world.enemies:
+				if enemy.position.distance_to(p.position) < 190 + enemy.radius: enemy.slow_time = maxf(enemy.slow_time, 2.5)
+			explode(world, p.position, 190, p.damage * 2.0 + 20, true)
+		_: explode(world, p.position, 160, p.damage * 2.5 + 20, true)
+
+func shot_style(world: Node, target: Node2D = null) -> Dictionary:
+	return {"guidance":"enemy" if world.director.difficulty == "story" else "mouse", "target_id":target.get_instance_id() if target else 0, "pattern":world.player.shot_pattern, "bounces":world.player.bounces}
+
+func guide(bullet: Dictionary, dt: float, world: Node) -> void:
+	if not bullet.friendly: return
+	var target_position := Vector2.INF
+	var returning: bool = bullet.pattern == "return" and bullet.age >= 0.65
+	if returning:
+		target_position = world.player.position
+	elif bullet.guidance == "mouse":
+		target_position = world.aim_position()
+	elif bullet.guidance == "enemy":
+		var target: Node2D = instance_from_id(bullet.target_id) if bullet.target_id != 0 else null
+		if not is_instance_valid(target) or target.dead or bullet.target_id in bullet.hit_ids:
+			target = null
+			for enemy in world.enemies:
+				if enemy.dead or enemy.get_instance_id() in bullet.hit_ids: continue
+				if target == null or bullet.p.distance_squared_to(enemy.position) < bullet.p.distance_squared_to(target.position): target = enemy
+			bullet.target_id = target.get_instance_id() if target else 0
+		if target: target_position = target.position
+	if target_position == Vector2.INF or bullet.p.distance_squared_to(target_position) < 1: return
+	var desired: Vector2 = target_position - bullet.p
+	var angle := wrapf(desired.angle() - bullet.v.angle(), -PI, PI)
+	var limit: float = (7.0 if returning else 4.8) * dt
+	bullet.v = bullet.v.rotated(clampf(angle, -limit, limit))

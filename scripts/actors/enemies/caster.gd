@@ -7,7 +7,7 @@ func tick(dt: float, world: Node) -> void:
 		windup -= dt
 		attack_pose = 0.1
 		if windup <= 0:
-			world.combat.enemy_shot(world, position, aim, 210, contact_damage)
+			fire_volley(world)
 			phase = "approach"
 			warning_line = false
 			attack_timer = 2.7
@@ -27,3 +27,6 @@ func tick(dt: float, world: Node) -> void:
 	position = position.clamp(world.ARENA.position + Vector2.ONE * radius, world.ARENA.end - Vector2.ONE * radius)
 	contact(world)
 	animate_tick(dt)
+
+func fire_volley(world: Node) -> void:
+	world.combat.enemy_shot(world, position, aim, 210, contact_damage)

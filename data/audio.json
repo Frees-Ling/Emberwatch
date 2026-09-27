@@ -20,5 +20,61 @@
   "music": {
     "ambient": "res://assets/audio/music/dark.ogg",
     "battle": "res://assets/audio/music/battle.ogg"
+  },
+  "banks": {
+    "story": {
+      "click": "res://assets/audio/sfx/click.ogg",
+      "upgrade": "res://assets/audio/sfx/upgrade.ogg",
+      "pickup": "res://assets/audio/sfx/pickup.ogg",
+      "victory": "res://assets/audio/sfx/victory.ogg",
+      "defeat": "res://assets/audio/sfx/defeat.ogg",
+      "shot": "res://assets/audio/sfx/shot.ogg",
+      "dash": "res://assets/audio/sfx/dash.ogg",
+      "hurt": "res://assets/audio/sfx/hurt.ogg",
+      "hit": "res://assets/audio/sfx/hit.ogg",
+      "kill": "res://assets/audio/sfx/kill.ogg",
+      "skill": "res://assets/audio/sfx/skill.ogg",
+      "boss": "res://assets/audio/sfx/boss.ogg",
+      "step1": "res://assets/audio/sfx/step1.ogg",
+      "step2": "res://assets/audio/sfx/step2.ogg",
+      "warning": "res://assets/audio/sfx/warning.ogg",
+      "enemy_shot": "res://assets/audio/sfx/enemy_shot.ogg"
+    },
+    "normal": {
+      "click": "res://assets/audio/sfx/normal/click.ogg",
+      "upgrade": "res://assets/audio/sfx/normal/upgrade.ogg",
+      "pickup": "res://assets/audio/sfx/normal/pickup.ogg",
+      "victory": "res://assets/audio/sfx/normal/victory.ogg",
+      "defeat": "res://assets/audio/sfx/normal/defeat.ogg",
+      "shot": "res://assets/audio/sfx/normal/shot.ogg",
+      "dash": "res://assets/audio/sfx/normal/dash.ogg",
+      "hurt": "res://assets/audio/sfx/normal/hurt.ogg",
+      "hit": "res://assets/audio/sfx/normal/hit.ogg",
+      "kill": "res://assets/audio/sfx/normal/kill.ogg",
+      "skill": "res://assets/audio/sfx/normal/skill.ogg",
+      "boss": "res://assets/audio/sfx/normal/boss.ogg",
+      "step1": "res://assets/audio/sfx/normal/step1.ogg",
+      "step2": "res://assets/audio/sfx/normal/step2.ogg",
+      "warning": "res://assets/audio/sfx/normal/warning.ogg",
+      "enemy_shot": "res://assets/audio/sfx/normal/enemy_shot.ogg"
+    },
+    "nightmare": {
+      "click": "res://assets/audio/sfx/nightmare/click.ogg",
+      "upgrade": "res://assets/audio/sfx/nightmare/upgrade.ogg",
+      "pickup": "res://assets/audio/sfx/nightmare/pickup.ogg",
+      "victory": "res://assets/audio/sfx/nightmare/victory.ogg",
+      "defeat": "res://assets/audio/sfx/nightmare/defeat.ogg",
+      "shot": "res://assets/audio/sfx/nightmare/shot.ogg",
+      "dash": "res://assets/audio/sfx/nightmare/dash.ogg",
+      "hurt": "res://assets/audio/sfx/nightmare/hurt.ogg",
+      "hit": "res://assets/audio/sfx/nightmare/hit.ogg",
+      "kill": "res://assets/audio/sfx/nightmare/kill.ogg",
+      "skill": "res://assets/audio/sfx/nightmare/skill.ogg",
+      "boss": "res://assets/audio/sfx/nightmare/boss.ogg",
+      "step1": "res://assets/audio/sfx/nightmare/step1.ogg",
+      "step2": "res://assets/audio/sfx/nightmare/step2.ogg",
+      "warning": "res://assets/audio/sfx/nightmare/warning.ogg",
+      "enemy_shot": "res://assets/audio/sfx/nightmare/enemy_shot.ogg"
+    }
   }
 }

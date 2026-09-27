@@ -1,4 +1,18 @@
 extends "res://scripts/actors/actor_base.gd"
+var shot_pattern := "straight"
+var unlocked_patterns: Array[String] = ["straight"]
+var bounces := 0
+var character_id := "lan"
+var crit_chance := 0.0
+var pierce := 0
+var armor := 0.0
+var kill_heal := 0.0
+var frost := false
+var orbitals := 0
+var orbit_timer := 0.0
+var shield_charges := 0
+var dash_burst := false
+var dash_interval := 2.5
 var damage := 18.0
 var interval := 0.55
 var shots := 1
@@ -15,13 +29,14 @@ var facing := Vector2.RIGHT
 var shot_timer := 0.0
 var aura_timer := 0.0
 
-func setup(texture: Texture2D) -> void:
-	kind = "player"
+func setup(texture: Texture2D, profile: Dictionary = {}) -> void:
+	kind = "player" if profile.get("id", "lan") == "lan" else "player_" + str(profile.id)
 	configure({"hp": 110, "speed": 220, "radius": 17}, texture, Color("efcf92"))
 
 func tick(dt: float, arena: Rect2, direction: Vector2) -> void:
 	invulnerable = maxf(0, invulnerable - dt)
 	dash_cd = maxf(0, dash_cd - dt)
+	orbit_timer -= dt
 	skill_cd = maxf(0, skill_cd - dt)
 	dash_time = maxf(0, dash_time - dt)
 	shot_timer -= dt
@@ -38,14 +53,18 @@ func dash() -> bool:
 	if dead or dash_cd > 0:
 		return false
 	dash_time = 0.18
-	dash_cd = 2.5
+	dash_cd = dash_interval
 	invulnerable = maxf(invulnerable, 0.3)
 	return true
 
 func take_damage(amount: float) -> bool:
 	if invulnerable > 0:
 		return false
-	var accepted := super.take_damage(amount)
+	if shield_charges > 0:
+		shield_charges -= 1
+		invulnerable = 0.5
+		return false
+	var accepted := super.take_damage(maxf(1, amount - armor))
 	if accepted:
 		invulnerable = 0.8
 	return accepted
@@ -55,6 +74,14 @@ func xp_needed() -> int:
 
 func apply_upgrade(id: String) -> void:
 	match id:
+		"wave", "return":
+			if not id in unlocked_patterns: unlocked_patterns.append(id)
+			shot_pattern = id
+		"ricochet": bounces = mini(2, bounces + 1)
+		"crit": crit_chance = minf(0.6, crit_chance + 0.1)
+		"pierce": pierce = mini(4, pierce + 1)
+		"barrier": armor = minf(8, armor + 2)
+		"dash": dash_interval = maxf(1, dash_interval - 0.3)
 		"damage": damage += 6
 		"rate": interval = maxf(0.15, interval * 0.85)
 		"speed": speed = minf(340, speed + 20)
@@ -65,3 +92,21 @@ func apply_upgrade(id: String) -> void:
 			hp = minf(max_hp, hp + 35)
 		"aura": aura = mini(5, aura + 1)
 		"skill": skill_interval = maxf(4, skill_interval - 1)
+
+func apply_character(profile: Dictionary, texture: Texture2D = null) -> void:
+	character_id = profile.id
+	max_hp = float(profile.hp)
+	hp = max_hp
+	speed = float(profile.speed)
+	damage = float(profile.damage)
+	interval = float(profile.interval)
+	shots = int(profile.shots)
+	aura = int(profile.aura)
+	crit_chance = float(profile.crit)
+	pierce = int(profile.pierce)
+	dash_burst = bool(profile.dash_burst)
+	fallback_color = Color(profile.color)
+	if texture: sprite.texture = texture
+	sprite.modulate = fallback_color
+	if sprite.texture:
+		sprite.scale = Vector2.ONE * radius * 4.5 / maxf(sprite.texture.get_width(), sprite.texture.get_height())

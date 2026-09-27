@@ -8,16 +8,25 @@ var kills := 0
 var spawn_timer := 0.5
 var boss_active := false
 var elite_spawned := false
+var run_mode := "campaign"
+var cycle := 0
 var difficulty := "normal"
 const MODES := {
-	"story": {"name":"故事", "hp":0.8, "damage":0.65, "spawn":1.2},
-	"normal": {"name":"标准", "hp":1.0, "damage":1.0, "spawn":1.0},
-	"hard": {"name":"挑战", "hp":1.2, "damage":1.2, "spawn":0.85}
+	"story": {"name":"简单", "hp":0.8, "damage":0.65, "spawn":1.2},
+	"normal": {"name":"复杂", "hp":1.0, "damage":1.0, "spawn":1.0},
+	"nightmare": {"name":"炼狱", "hp":1.5, "damage":1.35, "spawn":0.75}
 }
 func setup(stage_data: Array) -> void:
 	stages = stage_data
 func current() -> Dictionary:
-	return stages[index]
+	var result: Dictionary = stages[index].duplicate(true)
+	if run_mode == "hunt":
+		result.duration = 30
+		result.kills = 12
+		result.elite_at = 15
+		result.goal = "坚持30秒并击败12只敌人，挑战本幕守卫。"
+	if cycle > 0: result.name += " · 第%d轮" % (cycle + 1)
+	return result
 func reset_stage(next_index: int) -> void:
 	index = next_index
 	elapsed = 0
@@ -41,3 +50,9 @@ func tick(dt: float) -> bool:
 		spawn_timer = float(current().spawn_interval) * float(MODES[difficulty].spawn) * maxf(0.65, 1.0 - elapsed * 0.004)
 		return true
 	return false
+
+func hp_scale() -> float:
+	return float(MODES[difficulty].hp) * (1.0 + cycle * 0.28)
+
+func damage_scale() -> float:
+	return float(MODES[difficulty].damage) * (1.0 + cycle * 0.12)

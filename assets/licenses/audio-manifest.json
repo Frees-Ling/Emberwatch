@@ -142,6 +142,294 @@
       "source": "https://opengameart.org/content/8-bit-battle-loop",
       "license": "CC0-1.0",
       "sha256": "3ffedb0875b311605321ce00def96d8416c4668e9331ea4ee4abb6430d74ab8b"
+    },
+    {
+      "file": "assets/audio/sfx/normal/click.ogg",
+      "original": "click_002.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c"
+    },
+    {
+      "file": "assets/audio/sfx/normal/upgrade.ogg",
+      "original": "confirmation_001.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a"
+    },
+    {
+      "file": "assets/audio/sfx/normal/pickup.ogg",
+      "original": "glass_002.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "08e972c73e53c91d6d310e107e80db60edce78ae47225889a028e628a6f3da49"
+    },
+    {
+      "file": "assets/audio/sfx/normal/victory.ogg",
+      "original": "select_001.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a"
+    },
+    {
+      "file": "assets/audio/sfx/normal/defeat.ogg",
+      "original": "error_001.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433"
+    },
+    {
+      "file": "assets/audio/sfx/normal/shot.ogg",
+      "original": "impactMetal_light_000.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "33b5e6e37c6e9d54e07bf5a89b12c76e879f40c1ea83cdd82714df1d6f9fec6d"
+    },
+    {
+      "file": "assets/audio/sfx/normal/dash.ogg",
+      "original": "knifeSlice2.ogg",
+      "pack": "rpg",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def"
+    },
+    {
+      "file": "assets/audio/sfx/normal/hurt.ogg",
+      "original": "impactPunch_heavy_001.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9"
+    },
+    {
+      "file": "assets/audio/sfx/normal/hit.ogg",
+      "original": "impactSoft_medium_001.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    {
+      "file": "assets/audio/sfx/normal/kill.ogg",
+      "original": "impactGeneric_light_001.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "c3cd1c073d186ae8fa35788ba94de581f1826e7427a7bb26490b2695fac18efa"
+    },
+    {
+      "file": "assets/audio/sfx/normal/skill.ogg",
+      "original": "impactBell_heavy_002.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "a4171ed1a4a17fb858a38de1c59b5b42e50d8f046c525706c0e3ac8671f189f5"
+    },
+    {
+      "file": "assets/audio/sfx/normal/boss.ogg",
+      "original": "impactMetal_heavy_001.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "83554049f81f4db9209379e103c30bfa63f65c42189a03f300b045c2c82e23ae"
+    },
+    {
+      "file": "assets/audio/sfx/normal/step1.ogg",
+      "original": "footstep_wood_000.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "5f1c252942a220d658121bd9417448cd19649ded9fff2ff15f6e50899373ce8e"
+    },
+    {
+      "file": "assets/audio/sfx/normal/step2.ogg",
+      "original": "footstep_wood_001.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "e4f68e1c9fd55b4dc8ca89ed2bbab6f200171bc54bdc18aa96b80d8e7336f462"
+    },
+    {
+      "file": "assets/audio/sfx/normal/warning.ogg",
+      "original": "impactMetal_medium_003.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "2a185e2e57211d02c1bdd33b872d6b6a2fe83e6c14f4e56f426a95e717acf08e"
+    },
+    {
+      "file": "assets/audio/sfx/normal/enemy_shot.ogg",
+      "original": "impactMetal_light_001.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "normal",
+      "sha256": "fba69c467ddd85da7b1d82e259f936b876d9ba6a3d6f1b24bdd10468e46bfe08"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/click.ogg",
+      "original": "click_003.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/upgrade.ogg",
+      "original": "confirmation_003.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "3091bf0be0497f825769ee0733ca7bdc3bcd59bd6c6e8f2ba8f93d580ff38022"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/pickup.ogg",
+      "original": "glass_003.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "9a6f16e3c2eff6fe5d017a4755a28306b14555728831cd00d70308e8f9689566"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/victory.ogg",
+      "original": "select_002.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "4cc6ac5341b9b2c86fef80c347de028e9ab9f2e037586ac7d9fa59a403a1c012"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/defeat.ogg",
+      "original": "error_002.ogg",
+      "pack": "interface",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "76810ec365f41078fd0507101da5bb7b8730fe011dde43908329fdabd8575e79"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/shot.ogg",
+      "original": "impactMetal_medium_000.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "a96f879fec0864a8938e0c745b6996a6c5679c16a234ce31a01cc995e8401003"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/dash.ogg",
+      "original": "impactMetal_medium_004.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "03e10f800199c7166208e41c11cf4acfac6cc265467f02357da71972bc967295"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/hurt.ogg",
+      "original": "impactPunch_heavy_002.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "7993dd4c156b9979ad69f17be5ebe31850b16039a3857f8477141be54dfee1b3"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/hit.ogg",
+      "original": "impactSoft_medium_002.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/kill.ogg",
+      "original": "impactGeneric_light_002.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "d0bf60905b59ff630ffe01eb0edeeacd2504eaa8fb6523aeef7d2458b78264d3"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/skill.ogg",
+      "original": "impactBell_heavy_003.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "5572ccdeb3b62373b86fa955355b3a222c36e815f0636ba16165189a21cf2514"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/boss.ogg",
+      "original": "impactBell_heavy_004.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "49fe4fafa2001bd0d312976796824571ca8429851f285997e1327d17bb34fd00"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/step1.ogg",
+      "original": "footstep_grass_000.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "9d49497777405d78d7cf7f2888e28277f3a23192300cfd1d79d54876b20f479f"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/step2.ogg",
+      "original": "footstep_grass_001.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "fb28781bd22b2eefdc14077f1adf5c94d7fe9c3a130194633b55f3e0d39d9f04"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/warning.ogg",
+      "original": "impactMetal_heavy_002.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "b914c8f1eb7c0f34bb165d7c77f4be0351f6be0660c13c53e65424e262e2c093"
+    },
+    {
+      "file": "assets/audio/sfx/nightmare/enemy_shot.ogg",
+      "original": "impactMetal_medium_001.ogg",
+      "pack": "impact",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "difficulty": "nightmare",
+      "sha256": "e8a9eaba7c4d27422e4eeb3e6c7100d5d7dc0f83e005efc98c960adcc5265337"
     }
   ]
 }

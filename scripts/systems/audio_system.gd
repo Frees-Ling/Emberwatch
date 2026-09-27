@@ -1,5 +1,7 @@
 extends Node
 ## 有限音效池、重复限流、独立总线、双轨淡入淡出与本地设置。
+var banks: Dictionary = {}
+var current_bank := "story"
 var sounds: Dictionary = {}
 var tracks: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
@@ -20,8 +22,8 @@ func setup() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	var config = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio.json"))
-	for key in config.sfx:
-		sounds[key] = load(config.sfx[key])
+	banks = config.banks
+	set_difficulty("story")
 	for key in config.music:
 		var stream: AudioStreamOggVorbis = load(config.music[key])
 		stream.loop = true
@@ -119,3 +121,12 @@ func shutdown() -> void:
 
 func _exit_tree() -> void:
 	shutdown()
+
+func set_difficulty(difficulty: String) -> void:
+	current_bank = difficulty if banks.has(difficulty) else "story"
+	for voice in voices:
+		voice.stop()
+		voice.stream = null
+	sounds.clear()
+	last_played.clear()
+	for key in banks[current_bank]: sounds[key] = load(banks[current_bank][key])

@@ -1,7 +1,92 @@
 {
- "crawler":{"name":"灰烬爬行者","hp":30,"speed":62,"radius":14,"damage":9,"xp":1,"asset":"crawler"},
- "runner":{"name":"裂隙疾行兽","hp":26,"speed":90,"radius":13,"damage":14,"xp":2,"asset":"runner"},
- "brute":{"name":"暮岩重卫","hp":100,"speed":38,"radius":24,"damage":22,"xp":3,"asset":"brute"},
- "caster":{"name":"噬火咒师","hp":48,"speed":48,"radius":16,"damage":12,"xp":2,"asset":"caster","fallback":"runner"},
- "boss":{"name":"终焉守卫","hp":800,"speed":37,"radius":43,"damage":24,"xp":12,"asset":"boss"}
+  "crawler": {
+    "name": "灰烬爬行者",
+    "hp": 30,
+    "speed": 62,
+    "radius": 14,
+    "damage": 9,
+    "xp": 1,
+    "asset": "crawler"
+  },
+  "runner": {
+    "name": "裂隙疾行兽",
+    "hp": 26,
+    "speed": 90,
+    "radius": 13,
+    "damage": 14,
+    "xp": 2,
+    "asset": "runner"
+  },
+  "brute": {
+    "name": "暮岩重卫",
+    "hp": 100,
+    "speed": 38,
+    "radius": 24,
+    "damage": 22,
+    "xp": 3,
+    "asset": "brute"
+  },
+  "caster": {
+    "name": "噬火咒师",
+    "hp": 48,
+    "speed": 48,
+    "radius": 16,
+    "damage": 12,
+    "xp": 2,
+    "asset": "caster",
+    "fallback": "runner"
+  },
+  "boss": {
+    "name": "终焉守卫",
+    "hp": 800,
+    "speed": 37,
+    "radius": 43,
+    "damage": 24,
+    "xp": 12,
+    "asset": "boss"
+  },
+  "archer": {
+    "name": "裂羽散射手",
+    "hp": 42,
+    "speed": 55,
+    "radius": 15,
+    "damage": 11,
+    "xp": 2,
+    "asset": "archer",
+    "fallback": "runner",
+    "color": "8cb9ed"
+  },
+  "bomber": {
+    "name": "赤核爆燃兽",
+    "hp": 38,
+    "speed": 105,
+    "radius": 14,
+    "damage": 25,
+    "xp": 3,
+    "asset": "bomber",
+    "fallback": "crawler",
+    "color": "ff885c"
+  },
+  "summoner": {
+    "name": "唤灰祭司",
+    "hp": 90,
+    "speed": 35,
+    "radius": 20,
+    "damage": 10,
+    "xp": 4,
+    "asset": "summoner",
+    "fallback": "brute",
+    "color": "73d4af"
+  },
+  "sentinel": {
+    "name": "断光哨戒",
+    "hp": 75,
+    "speed": 24,
+    "radius": 19,
+    "damage": 20,
+    "xp": 4,
+    "asset": "sentinel",
+    "fallback": "brute",
+    "color": "e5bc64"
+  }
 }

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 四张水平帧图生成 SpriteFrames；先在 Godot 中导入 PNG。
 func _initialize() -> void:
-	for kind in ["player", "crawler", "runner", "brute", "caster", "boss"]:
+	for kind in ["player", "crawler", "runner", "brute", "caster", "boss", "player_yin", "player_suo", "archer", "bomber", "summoner", "sentinel"]:
 		var frames := SpriteFrames.new()
 		frames.remove_animation("default")
 		for animation in {"idle":4, "walk":6, "attack":4, "hurt":2}:

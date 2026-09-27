@@ -1,0 +1,32 @@
+[
+  {
+    "id": "prism",
+    "name": "折光棱镜",
+    "description": "弹丸额外穿透2个目标；弹丸伤害降低10%。"
+  },
+  {
+    "id": "fang",
+    "name": "归魂牙",
+    "description": "击败敌人回复2生命；生命上限降低10。"
+  },
+  {
+    "id": "frost",
+    "name": "寒灰沙漏",
+    "description": "弹丸命中使敌人移速减半1.5秒（不缩短攻击）。"
+  },
+  {
+    "id": "orbit",
+    "name": "伴星灯芯",
+    "description": "两枚环绕灯芯每0.6秒灼烧接触敌人。"
+  },
+  {
+    "id": "aegis",
+    "name": "守誓徽章",
+    "description": "每12秒获得一次抵挡伤害的护盾。"
+  },
+  {
+    "id": "dashfire",
+    "name": "焰行靴",
+    "description": "冲刺时引发小火环；冲刺冷却减少0.5秒。"
+  }
+]

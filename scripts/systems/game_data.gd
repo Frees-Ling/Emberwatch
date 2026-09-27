@@ -1,9 +1,15 @@
 extends RefCounted
 ## 数据集中加载；导出时 data/*.json 必须包含在包内。
+var characters: Array
+var relics: Array
+var modes: Array
 var enemies: Dictionary
 var stages: Array
 var upgrades: Array
 func _init() -> void:
+	characters = read_json("res://data/characters.json")
+	relics = read_json("res://data/relics.json")
+	modes = read_json("res://data/modes.json")
 	enemies = read_json("res://data/enemies.json")
 	stages = read_json("res://data/stages.json")
 	upgrades = read_json("res://data/upgrades.json")

@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.1.0'
+VERSION = '0.2.0'
 parser = argparse.ArgumentParser()
 parser.add_argument('--platform', choices=['all','macos','windows'], default='all')
 args = parser.parse_args()
@@ -36,6 +36,8 @@ run('tests',[godot,'--headless','--path',str(ROOT),'--script','tests/smoke.gd'])
 if 'PASS:' not in (out/'tests.log').read_text(): sys.exit('测试没有返回 PASS')
 run('quit-tests',[godot,'--headless','--path',str(ROOT),'--script','tests/quit_smoke.gd'])
 if 'PASS:' not in (out/'quit-tests.log').read_text(): sys.exit('退出检查没有返回 PASS')
+run('expansion-tests',[godot,'--headless','--path',str(ROOT),'--script','tests/expansion.gd'])
+if 'PASS:' not in (out/'expansion-tests.log').read_text(): sys.exit('扩展检查没有返回 PASS')
 files=[]
 for platform,preset,suffix in [('macos','macOS','dmg'),('windows','Windows Desktop','exe')]:
  if args.platform not in ['all',platform]: continue

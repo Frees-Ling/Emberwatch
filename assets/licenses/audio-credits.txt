@@ -20,3 +20,5 @@ License: CC0 1.0. Used as campaign battle music.
 
 No endorsement by these creators is implied. Audio files are unchanged; gain/pitch/loop processing occurs during playback.
 Godot license: https://godotengine.org/license/
+
+2026-09-28 v0.2: 48 Kenney CC0 SFX, three distinct 16-event banks (simple / complex / inferno). Two CC0 music loops remain shared. Individual paths, original filenames and hashes: audio-manifest.json.

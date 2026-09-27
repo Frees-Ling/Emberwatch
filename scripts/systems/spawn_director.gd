@@ -1,17 +1,13 @@
 extends RefCounted
 ## 受威胁预算、数量和安全距离共同约束的随机刷新。
-const COSTS := {"crawler":1.0, "runner":1.7, "brute":3.0, "caster":2.5, "boss":8.0}
+const COSTS := {"crawler":1.0, "runner":1.7, "brute":3.0, "caster":2.5, "boss":8.0, "archer":2.5, "bomber":2.0, "summoner":4.0, "sentinel":3.5}
 func choose_kind(world: Node) -> String:
 	var stage: Dictionary = world.director.current()
-	var spent := 0.0
-	for enemy in world.enemies:
-		spent += float(COSTS[enemy.kind]) * (1.5 if enemy.elite else 1.0)
-	var budget: float = 12.0 + world.director.index * 7.0 + minf(world.director.elapsed * 0.18, 16)
 	var pool: Array = stage.pool.duplicate()
 	# 每幕前 10 秒先让玩家认识基础敌人，再混合高级行为。
 	if world.director.elapsed < 10:
 		pool = ["crawler", "crawler", "runner"]
-	pool = pool.filter(func(kind): return spent + float(COSTS[kind]) <= budget)
+	pool = pool.filter(func(kind): return can_afford(world, str(kind)))
 	if pool.is_empty(): return ""
 	return str(pool[world.rng.randi_range(0, pool.size() - 1)])
 func position_for(world: Node, radius: float) -> Vector2:
@@ -30,3 +26,10 @@ func position_for(world: Node, radius: float) -> Vector2:
 			best_distance = distance
 		if distance >= 230: return candidate
 	return best
+
+func can_afford(world: Node, kind: String) -> bool:
+	var spent := 0.0
+	for enemy in world.enemies:
+		if not enemy.dead: spent += float(COSTS[enemy.kind]) * (1.5 if enemy.elite else 1.0)
+	var budget: float = 12.0 + world.director.index * 7.0 + minf(world.director.elapsed * 0.18, 16) + minf(world.director.cycle * 3, 12)
+	return spent + float(COSTS[kind]) <= budget
