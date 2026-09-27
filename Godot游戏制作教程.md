@@ -1,0 +1,146 @@
+# Godot 从零制作到导出：余烬守夜人
+
+对应v0.1.0首个桌面Demo。原单脚本已迁移为模块化结构，当前API以本教程为准。研究专题见[文档入口](docs/README.md)。
+
+## 1. 运行项目
+
+1. 打开Godot 4.7.2普通版，项目管理器点“导入”，选择本目录project.godot。
+2. 文件系统双击scenes/main.tscn，点击顶部“2D”看静态预览。
+3. 右上角▶或F5运行；Mac可能需Fn+F5。F6仅运行当前场景，F8停止。
+4. 标题选故事/标准/挑战，读剧情后点击“举灯前行”。
+5. WASD/方向键移动、自动攻击、空格冲刺、E焚潮、Esc暂停。升级按1/2/3或鼠标选。
+6. 每幕满足时间与击杀目标才出现守卫，击败后选幕间奖励。第三幕胜利，死亡重开。
+
+模板只用于打包，编辑器运行不用先装模板。顶部“游戏”标签未启动时空白，不代表2D场景缺失。
+
+## 2. 节点、场景、脚本、资源
+
+节点是功能单元：Node2D管位置、Sprite2D管图片、Button管点击、AudioStreamPlayer管声音。场景是保存的一组节点，能够重复实例化。脚本定义行为，资源保存图片/音频/动画等可复用内容。
+
+主场景挂main.gd；运行时创建ArenaView（地板/预警）、Actors（按y排序的实体）、Effects（短效反馈）、GameUI（CanvasLayer界面）、Audio（声音）。角色具有各自脚本，不再由一个main.gd包揽全部逻辑。
+
+res://表示项目根目录；user://表示用户可写目录，音量保存在后者的audio.cfg。Godot生成.godot缓存不要手动编辑；.import与.gd.uid保持进源码。builds是构建输出，不进Git源码历史。
+
+## 3. 最小GDScript知识
+
+~~~gdscript
+extends Node2D
+var hp: float = 100.0
+const SPEED: float = 220.0
+func take_damage(amount: float) -> void:
+	hp = maxf(0, hp - amount)
+	if hp <= 0:
+		print("角色死亡")
+~~~
+
+这是独立语法示例，不要复制到已定义同名变量/函数的脚本。extends继承功能，var会变化，const固定，func定义函数，缩进表示属于哪个条件。int是整数、float小数、String文本、bool真假。Vector2存二维位置/方向，x向右增加、y向下增加。Dictionary按名称取数据，Array装一组对象。
+
+:=推导类型；从字典读值有时不能推导，应明确写var position: Vector2。GDScript像Python但不是Python，不直接运行Python库。
+
+## 4. 每一帧做什么
+
+_ready进入场景初始化一次。_physics_process固定物理步长调用。_draw负责展示。main仅在playing运行simulate：输入→移动→导演/刷怪→敌人状态机→碰撞/伤害→经验→特效→升级。
+
+位置更新为position += velocity * dt。dt为秒，不乘dt会让不同帧率速度不同。Input.get_vector保证斜走归一。菜单/剧情/升级/暂停/结算冻结模拟，按钮仍能响应；AnimatedSprite2D额外设置speed_scale=0，防止自动帧动画在暂停时推进。
+
+如果新建CharacterBody2D，其移动写法不同：
+
+~~~gdscript
+extends CharacterBody2D
+@export var move_speed: float = 220.0
+func _physics_process(_delta: float) -> void:
+	velocity = Input.get_vector("move_left", "move_right", "move_up", "move_down") * move_speed
+	move_and_slide()
+~~~
+
+先在Input Map添加动作、给角色加CollisionShape2D。move_and_slide内部处理时间，不再次乘delta。本Demo手动圆形碰撞，没有墙或导航寻路。
+
+## 5. 继承与系统组合
+
+ActorBase管理生命、死亡一次、半径与视觉。Player继承后增加移动/冲刺/成长；EnemyBase继承后由Chaser、Charger、Brute、Caster、Boss分别实现行为tick。
+
+Combat、StageDirector、SpawnDirector、Grid、UpgradeSystem、Audio互相组合，不建立复杂继承链。死亡died信号通知主控制器掉经验、增击杀、发反馈；按钮pressed信号调用绑定函数。这比每个系统独立扫描“有没有对象死”更清楚。
+
+详细职责/算法/限制见[架构与算法](docs/engineering/架构与算法.md)。
+
+## 6. 从改数值到添加机制
+
+data/enemies.json管HP/移速/伤害/半径/XP；stages.json管时间/击杀/敌人池/倍率/剧情；upgrades.json管升级名称与说明，真实效果仍在Player.apply_upgrade。只改说明不会改变机制。
+
+练习一：爬行者HP30改36再改37，观察18伤害的命中数阈值。练习二：改变第一幕击杀目标但不改时间，确认Boss仍需双条件。练习三：加治疗祝福，定义id、实现效果、加入自动检查，再补专题文档。
+
+python3 tools/balance_report.py更新DPS/TTK/经验表。理想命中和无敌模拟不能证明平衡，仍需真人记录Boss耗时与失败原因。
+
+## 7. 图片、动作、特效
+
+基础图片放assets/generated，按[提示词清单](图片素材提示词.md)命名。等编辑器导入后重启；图片尺寸不自动改变碰撞，透明边距会影响可见主体。缺图有回退，咒师缺图时用青色疾行兽。
+
+程序动作已有呼吸/步行/蓄力/闪白；逐帧动作需SpriteFrames。可选水平帧图放assets/generated/animations/角色/状态.png，idle4、walk6、attack4、hurt2帧，运行tools/build_animations.gd生成assets/animations/角色.tres。需统一尺寸、中心和脚底，助手只切片，不能修正模型生成的角色漂移。
+
+EffectsSystem管理粒子/圆环/飘字，Shader管理闪白。预警先画再结算伤害，不能让无关发光遮住危险。系统均有对象上限，新增内容也要有清理路径。
+
+## 8. 声音与许可
+
+data/audio.json映射事件。AudioSystem拥有16音效播放器、2音乐播放器、重复限流、交叉淡化、Master/Music/SFX总线与本地音量。按钮、射击、受伤、拾取、升级、脚步、技能、预警、Boss和胜负已接入。
+
+替换音乐不只改文件名，还要确认许可、记录作者/来源，更新THIRD_PARTY_NOTICES.md与素材manifest。CC0音频不代表用户生成图片或整个项目都是CC0。设置页可调音量、静音，并查看完整引擎/素材许可。
+
+## 9. 检查与排错
+
+看底部“输出”和“调试器”，按行定位。解析错误可能令整份脚本失效；运行错误可能只在特定条件发生。
+
+| 症状 | 先检查 |
+| --- | --- |
+| 2D空白 | 是否打开main.tscn、顶部2D、解析错误 |
+| F5无反应 | ▶、Fn+F5、主场景设置 |
+| 无法移动 | 是否playing，剧情/升级尚未关闭，窗口焦点 |
+| 素材不替换 | 路径/真实格式/导入/重启 |
+| Boss不出 | 时间和击杀是否同时达标 |
+| 没声音 | 系统设备、总音量、Music/SFX、静音 |
+| 导出后JSON缺失 | include_filter是否包含data/*.json |
+
+~~~sh
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/smoke.gd
+~~~
+
+当前171项检查，240秒连续模拟。模拟给玩家无敌，只验证机制和生命周期；改画面需要看渲染，改声音需要听感评价，Windows包需要Windows实测。Godot有些解析失败仍返回0，所以构建脚本同时检查错误文本。
+
+## 10. 导出macOS的DMG
+
+1. 编辑器→管理导出模板，安装与Godot完全一致的4.7.2。本机已安装官方macOS/Windows模板及中文ICU数据；新电脑需重装。
+2. 项目→导出，选macOS。已配置bundle ID与版本、Universal 2和ARM64所需纹理选项。
+3. 点“导出项目”，保存builds/macos/Emberwatch-v0.1.0-macos.dmg，取消带调试导出。
+4. 打开DMG，将.app复制到Applications。启动确认中文、声音、输入和流程。
+5. 当前ad-hoc签名，未做Apple Developer ID签名或公证。公开下载可能被Gatekeeper拦截；正式分发需补证书、公证与staple，不把导出成功当成已公证。
+
+DMG是包含.app的磁盘镜像，需macOS宿主生成。Universal 2包含Intel与Apple Silicon，本机只验证Apple Silicon。
+
+## 11. 导出Windows的EXE
+
+1. 项目→导出，选Windows Desktop。
+2. 架构x86_64，Embed PCK已开启。
+3. 点“导出项目”，保存builds/windows/Emberwatch-v0.1.0-windows-x64.exe，取消调试导出。
+4. 资源嵌在.exe，无需另配.pck。若关闭Embed PCK，应两文件一起分发。
+5. 在Windows电脑双击检查中文/音效/输入/三幕/退出。当前Mac只验证生成，不证明Windows运行。该包没有商业代码签名。
+
+不要选择“导出PCK/ZIP”替代独立程序；它只导出项目数据，没有运行引擎。
+
+## 12. 一键构建和GitHub发布
+
+~~~sh
+python3 tools/build.py
+python3 tools/build.py --platform macos
+python3 tools/build.py --platform windows
+~~~
+
+先导入与检查，再导出；日志、manifest.json、SHA256SUMS.txt在builds。自定义Godot路径用环境变量EMBERWATCH_GODOT。
+
+发布顺序：提交推送源码→从干净提交构建→核对manifest.commit→创建版本标签→创建Release→上传.dmg/.exe/校验/鸣谢→读取Release确认附件。修复用新标签，不悄悄移动旧标签。[详细导出流程](docs/engineering/导出与分发.md)
+
+官方：[导出项目](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html)、[macOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)、[Windows](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html)。
+
+## 13. 下一步怎么学、怎么开发
+
+先读专题，每次只改一个机制，记录目标→实现→检查→试玩→提交。优先完整咒师与帧动画，再做一幕地图机制和三种构筑，再做声音风格、存档与目标平台验证。不要同时加入地图、武器、永久成长而无法定位失衡。
+
+第一天跑通并改数值，第二天增加一项实际生效的祝福，第三天试切动画，第四天阅读敌人状态机并加一种可反制攻击，第五天导出给朋友测试。已有完整循环不等于成品；研究假设与未完成项都在[项目文档](docs/README.md)中保留。

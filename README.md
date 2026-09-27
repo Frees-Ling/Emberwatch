@@ -28,4 +28,16 @@ WASD/方向键移动，自动朝最近敌人攻击；空格冲刺、E焚潮范�
 
 玩法结构参考 [Vampire Survivors](https://store.steampowered.com/app/1794680/Vampire_Survivors/) 与 [Brotato](https://store.steampowered.com/app/1942280/Brotato/)，角色、剧情和数值为本项目原创，不使用它们的素材。
 
-开发与发布：[GitHub 仓库](https://github.com/Frees-Ling/Emberwatch)、[Releases](https://github.com/Frees-Ling/Emberwatch/releases)。构建与研究文档随后续提交完善。
+开发与发布：[GitHub 仓库](https://github.com/Frees-Ling/Emberwatch)、[Releases](https://github.com/Frees-Ling/Emberwatch/releases)。首个桌面Demo提供macOS DMG和Windows EXE；Windows运行待目标设备测试，macOS未Apple公证。
+
+
+## 文档与导出
+
+- [完整开发文档](docs/README.md)：关卡、伤害等级、难度、怪物、动画、音频、剧情与算法。
+- [Godot制作与导出教程](Godot游戏制作教程.md)：编辑器到DMG/EXE和GitHub。
+- [全部素材提示词与路径](图片素材提示词.md)：基础8张及后续动画需求。
+- [素材许可](THIRD_PARTY_NOTICES.md)、[版本记录](CHANGELOG.md)。
+
+一键构建：python3 tools/build.py。产物、日志和校验在builds，不进源码历史。
+
+![战役预览](docs/campaign-preview.png)
