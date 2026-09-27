@@ -1,0 +1,15 @@
+extends RefCounted
+## 数据集中加载；导出时 data/*.json 必须包含在包内。
+var enemies: Dictionary
+var stages: Array
+var upgrades: Array
+func _init() -> void:
+	enemies = read_json("res://data/enemies.json")
+	stages = read_json("res://data/stages.json")
+	upgrades = read_json("res://data/upgrades.json")
+func read_json(path: String) -> Variant:
+	var file := FileAccess.open(path, FileAccess.READ)
+	assert(file != null, "无法读取数据：" + path)
+	var value = JSON.parse_string(file.get_as_text())
+	assert(value != null, "JSON 格式错误：" + path)
+	return value

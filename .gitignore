@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+.archive/
+builds/
+*.log
+.DS_Store
+__pycache__/
+*.pyc

@@ -1,0 +1,31 @@
+# 余烬守夜人 · Emberwatch
+
+原创 Godot 4.7.2 二维俯视角肉鸽。**v0.1.0 首个桌面 Demo**，正式开发中的战役纵向切片。
+
+## 运行
+
+用 Godot 导入 `project.godot`，双击 `scenes/main.tscn`。点击顶部“2D”查看静态素材预览；点击右上角 ▶ 或 F5 运行。macOS 键盘可能需要 Fn+F5。生成素材已接入，无插件依赖。
+
+WASD/方向键移动，自动朝最近敌人攻击；空格冲刺、E焚潮范围技能、Esc暂停；升级点击选项或按1/2/3。
+
+## 玩法
+
+三幕：断灯城门、失声钟楼、余烬炉心。每幕完成生存时间和击杀目标后出现守卫，击败后选择回复或伤害奖励，带着构筑进入下一幕。第三幕守卫死亡即获胜。普通追踪、锁线冲锋、范围重击、远程弹和低血狂暴Boss形成不同挑战。标题可选故事/标准/挑战。
+
+已实现程序动作、受击闪白、死亡爆散、预警、技能圆环、飘字和粒子。尚无逐帧美术动画、音效/配乐、存档、局外成长、手柄和独立三幕地图。
+
+## 代码与检查
+
+`actors` 通过 ActorBase/EnemyBase继承复用；关卡、刷怪、战斗、空间索引、升级、特效和UI分模块；数值在 `data/*.json`。开发规则见 [AGENTS.md](AGENTS.md)。
+
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/smoke.gd
+```
+
+148项机制检查，含空间查询对照、首个扫掠命中、攻击状态机、成长、三幕推进与240秒连续模拟。无敌模拟不代表真实难度平衡。
+
+## 参考
+
+玩法结构参考 [Vampire Survivors](https://store.steampowered.com/app/1794680/Vampire_Survivors/) 与 [Brotato](https://store.steampowered.com/app/1942280/Brotato/)，角色、剧情和数值为本项目原创，不使用它们的素材。
+
+开发与发布：[GitHub 仓库](https://github.com/Frees-Ling/Emberwatch)、[Releases](https://github.com/Frees-Ling/Emberwatch/releases)。构建与研究文档随后续提交完善。

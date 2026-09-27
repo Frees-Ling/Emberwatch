@@ -1,0 +1,5 @@
+[
+ {"id":"gate","name":"第一幕 · 断灯城门","duration":55,"kills":24,"spawn_interval":1.0,"cap":32,"scale":1.0,"pool":["crawler","crawler","runner"],"elite_at":28,"tint":"ffffff","intro":"城门的灯在昨夜全部熄灭。守夜人岚带着最后一枚火种返回故城。\n\n耳畔传来旧同伴的声音：‘先驱散城门的灰影。我在钟楼等你。’","goal":"坚持 55 秒并击败 24 只敌人，然后击败守门者。","outro":"守门者倒下，盔甲里却是失踪巡灯队的徽记。\n岚：‘这些怪物……曾经也是守夜人？’"},
+ {"id":"tower","name":"第二幕 · 失声钟楼","duration":65,"kills":32,"spawn_interval":0.85,"cap":40,"scale":1.35,"pool":["crawler","runner","caster","brute"],"elite_at":32,"tint":"b9cee8","intro":"钟楼不再报时，远处的咒师仍在抽取火种。\n\n同伴的声音越来越近：‘不要相信钟声。它记得每一个牺牲者。’","goal":"坚持 65 秒并击败 32 只敌人，然后击败钟楼看守。","outro":"钟芯的余烬显出一段旧影：封城之夜，巡灯队主动成为了结界。\n岚：‘我带回的火种，不该只为自己燃烧。’"},
+ {"id":"heart","name":"第三幕 · 余烬炉心","duration":75,"kills":40,"spawn_interval":0.72,"cap":48,"scale":1.7,"pool":["runner","brute","caster","crawler"],"elite_at":38,"tint":"ebc4ae","intro":"最后的守卫站在炉心前，胸前燃着同伴的灯。\n\n岚：‘我来接你们回家。’\n守卫：‘那就证明，你能承受火种。’","goal":"坚持 75 秒并击败 40 只敌人，击败狂暴终焉守卫。","outro":"封印崩解，三座灯塔再次亮起。长夜尚未结束，但故城终于有了归途。"}
+]

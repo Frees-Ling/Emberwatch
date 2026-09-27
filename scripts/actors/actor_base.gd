@@ -1,0 +1,94 @@
+extends Node2D
+## 公共实体：生命、死亡信号、碰撞半径与静态图动作表现。
+signal died(actor: Node2D)
+var hp := 100.0
+var max_hp := 100.0
+var radius := 16.0
+var dead := false
+var speed := 60.0
+var velocity := Vector2.ZERO
+var hit_flash := 0.0
+var anim_time := 0.0
+var attack_pose := 0.0
+var sprite: Sprite2D
+var visual: Node2D
+var fallback_color := Color("efcf92")
+var kind := "actor"
+var animation: AnimatedSprite2D
+var hit_material: ShaderMaterial
+
+func configure(stats: Dictionary, texture: Texture2D, color: Color) -> void:
+	max_hp = float(stats.get("hp", 100))
+	hp = max_hp
+	radius = float(stats.get("radius", 16))
+	speed = float(stats.get("speed", 60))
+	fallback_color = color
+	visual = Node2D.new()
+	add_child(visual)
+	sprite = Sprite2D.new()
+	sprite.texture = texture
+	if texture:
+		sprite.scale = Vector2.ONE * radius * 3.4 / maxf(texture.get_width(), texture.get_height())
+	hit_material = ShaderMaterial.new()
+	hit_material.shader = preload("res://shaders/hit_flash.gdshader")
+	sprite.material = hit_material
+	visual.add_child(sprite)
+	# 可选 SpriteFrames 资源：idle/walk/attack/hurt 四个动画，缺失时使用程序动画。
+	var path := "res://assets/animations/%s.tres" % kind
+	if ResourceLoader.exists(path):
+		animation = AnimatedSprite2D.new()
+		animation.sprite_frames = load(path)
+		animation.material = hit_material
+		animation.speed_scale = 0
+		visual.add_child(animation)
+		sprite.hide()
+		if animation.sprite_frames.has_animation("idle"):
+			animation.play("idle")
+		var frames := animation.sprite_frames
+		if frames.has_animation("idle") and frames.get_frame_count("idle") > 0:
+			var first := frames.get_frame_texture("idle", 0)
+			animation.scale = Vector2.ONE * radius * 3.4 / maxf(first.get_width(), first.get_height())
+	queue_redraw()
+
+func take_damage(amount: float) -> bool:
+	if dead or amount <= 0:
+		return false
+	hp = maxf(0, hp - amount)
+	hit_flash = 0.15
+	if hp <= 0:
+		dead = true
+		died.emit(self)
+	return true
+
+func animate_tick(dt: float) -> void:
+	anim_time += dt
+	hit_flash = maxf(0, hit_flash - dt)
+	attack_pose = maxf(0, attack_pose - dt)
+	var moving := velocity.length() > 5
+	visual.position.y = sin(anim_time * (12 if moving else 3)) * (2.2 if moving else 0.8)
+	visual.rotation = sin(anim_time * 12) * 0.045 if moving else 0.0
+	visual.scale = Vector2(1.0 + sin(anim_time * 3) * 0.025, 1.0 - sin(anim_time * 3) * 0.025)
+	if attack_pose > 0:
+		visual.scale = Vector2(1.12, 0.88)
+	hit_material.set_shader_parameter("flash", hit_flash / 0.15)
+	if velocity.x != 0:
+		sprite.flip_h = velocity.x < 0
+	if animation:
+		animation.speed_scale = 1
+		animation.flip_h = sprite.flip_h
+		var name := "hurt" if hit_flash > 0 else ("attack" if attack_pose > 0 else ("walk" if moving else "idle"))
+		if animation.sprite_frames.has_animation(name) and animation.animation != name:
+			animation.play(name)
+	queue_redraw()
+
+func _draw() -> void:
+	draw_set_transform(Vector2(0, 7), 0, Vector2(1, 0.35))
+	draw_circle(Vector2.ZERO, radius * 0.85, Color(0, 0, 0, 0.35))
+	draw_set_transform(Vector2.ZERO)
+	if sprite and not sprite.texture and not animation:
+		draw_circle(Vector2.ZERO, radius, fallback_color)
+		draw_circle(Vector2(-4, -3), 2, Color("ffe9b6"))
+		draw_circle(Vector2(4, -3), 2, Color("ffe9b6"))
+	if hp < max_hp and not dead:
+		draw_rect(Rect2(-radius, -radius - 14, radius * 2, 4), Color("412c39"))
+		draw_rect(Rect2(-radius, -radius - 14, radius * 2 * hp / max_hp, 4), fallback_color)
