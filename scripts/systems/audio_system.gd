@@ -104,7 +104,7 @@ func footsteps(dt: float, moving: bool, dashing: bool) -> void:
 		step_index = 1 - step_index
 		play_sfx("step%d" % (step_index + 1), -15, 0.1)
 
-func _exit_tree() -> void:
+func shutdown() -> void:
 	if fade:
 		fade.kill()
 		fade = null
@@ -116,3 +116,6 @@ func _exit_tree() -> void:
 		player.stream = null
 	sounds.clear()
 	tracks.clear()
+
+func _exit_tree() -> void:
+	shutdown()

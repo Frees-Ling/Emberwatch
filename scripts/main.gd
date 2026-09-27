@@ -48,6 +48,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		queue_redraw()
 		return
+	get_tree().auto_accept_quit = false
 	rng.randomize()
 	data = Data.new()
 	combat = Combat.new()
@@ -116,7 +117,7 @@ func show_menu() -> void:
 	for mode in ["story", "normal", "hard"]:
 		ui.button("%s难度 · 开始守夜" % director.MODES[mode].name, start_run.bind(mode))
 	ui.button("声音 / 视觉设置与鸣谢", show_settings)
-	ui.button("退出游戏", get_tree().quit)
+	ui.button("退出游戏", request_quit)
 
 func show_settings() -> void:
 	state = "settings"
@@ -362,3 +363,18 @@ func _draw() -> void:
 			draw_texture_rect(load(path), Rect2(point.x - point.z / 2, point.y - point.z / 2, point.z, point.z), false)
 	draw_rect(ARENA, Color("5b797c"), false, 2)
 	draw_string(ThemeDB.fallback_font, Vector2(48, 82), "EMBERWATCH / CAMPAIGN PREVIEW / F5 TO PLAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffcf86"))
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not Engine.is_editor_hint():
+		request_quit()
+
+func request_quit() -> void:
+	if state == "quitting": return
+	state = "quitting"
+	if is_instance_valid(audio):
+		audio.shutdown()
+		audio.queue_free()
+		audio = null
+	# 音频混音线程释放播放资源后再退出，避免同步退出残留资源。
+	await get_tree().create_timer(0.3).timeout
+	get_tree().quit()
