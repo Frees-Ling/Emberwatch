@@ -13,6 +13,7 @@ func fire(world: Node) -> void:
 	var direction: Vector2 = (target.position - world.player.position).normalized()
 	for i in range(world.player.shots):
 		add_projectile(world.player.position, direction.rotated((i - (world.player.shots - 1) / 2.0) * 0.14) * 560, world.player.damage, true)
+	world.audio.play_sfx("shot", -12, 0.08)
 	world.player.attack_pose = 0.12
 	world.effects.burst(world.player.position + direction * 18, Color("ffcf86"), 3)
 
@@ -21,19 +22,23 @@ func add_projectile(p: Vector2, v: Vector2, damage: float, friendly: bool) -> vo
 		projectiles.append({"p": p, "v": v, "damage": damage, "friendly": friendly, "life": 1.8 if friendly else 4.0, "radius": 4.0 if friendly else 7.0})
 
 func enemy_shot(_world: Node, p: Vector2, direction: Vector2, speed: float, damage: float) -> void:
+	_world.audio.play_sfx("enemy_shot", -10, 0.1)
 	add_projectile(p, direction * speed, damage, false)
 
 func hurt_enemy(world: Node, enemy: Node2D, amount: float) -> void:
 	if enemy.take_damage(amount):
+		world.audio.play_sfx("hit", -12, 0.08)
 		world.effects.text(enemy.position - Vector2(0, enemy.radius), str(int(amount)), Color("ffdf9f"))
 		world.effects.burst(enemy.position, Color("efcf92"), 5)
 
 func hurt_player(world: Node, amount: float) -> void:
 	if world.player.take_damage(amount):
+		world.audio.play_sfx("hurt", -4, 0.12)
 		world.effects.text(world.player.position, "-%d" % amount, Color("ff8b89"))
 		world.effects.burst(world.player.position, Color("ff8b89"), 10)
 
 func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bool) -> void:
+	if not friendly: world.audio.play_sfx("skill", -9, 0.2, 0.65)
 	world.effects.ring(p, radius, Color("ffcf86") if friendly else Color("ef6b77"))
 	world.effects.burst(p, Color("ffcf86") if friendly else Color("ef6b77"), 16)
 	if friendly:

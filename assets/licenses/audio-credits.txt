@@ -1,0 +1,22 @@
+Emberwatch Demo — Audio Credits
+Retrieved 2026-09-28. All bundled audio assets are marked CC0 1.0 by their source pages.
+CC0 terms: https://creativecommons.org/publicdomain/zero/1.0/
+
+Kenney — Interface Sounds (1.0)
+https://kenney.nl/assets/interface-sounds
+Kenney — RPG Audio
+https://kenney.nl/assets/rpg-audio
+Kenney — Impact Sounds (1.0)
+https://kenney.nl/assets/impact-sounds
+Original license texts are included alongside this file.
+
+Dark Place (loop) — SkyleTheFrench
+https://opengameart.org/content/dark-place-loop
+License: CC0 1.0. Used as ambient/menu/intermission music.
+
+8-Bit Battle Loop — Theodore Kerr (Wolfgang_)
+https://opengameart.org/content/8-bit-battle-loop
+License: CC0 1.0. Used as campaign battle music.
+
+No endorsement by these creators is implied. Audio files are unchanged; gain/pitch/loop processing occurs during playback.
+Godot license: https://godotengine.org/license/

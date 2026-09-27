@@ -15,6 +15,19 @@ func run() -> void:
 	await process_frame
 	game.set_physics_process(false)
 	check(game.state == "menu", "title")
+	check(game.audio.sounds.size() == 16 and game.audio.tracks.size() == 2, "licensed audio assets loaded")
+	check(game.audio.voices.size() == 16 and game.audio.music.size() == 2, "bounded audio pools")
+	game.audio.play_sfx("click", -10, 10)
+	var click_count: int = game.audio.played_events.get("click", 0)
+	game.audio.play_sfx("click", -10, 10)
+	check(game.audio.played_events.get("click", 0) == click_count, "audio event rate limiter")
+	var old_volume: float = game.audio.volume.Music
+	game.audio.set_volume(0, "Music", false)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")), "zero volume mutes bus")
+	game.audio.set_volume(old_volume, "Music", false)
+	check(game.audio.current_track == "ambient", "menu music")
+	for stream in game.audio.sounds.values(): check(stream.get_length() > 0, "SFX duration")
+	for stream in game.audio.tracks.values(): check(stream.loop and stream.get_length() > 1, "music looping/duration")
 	game.start_run()
 	check(game.state == "story", "intro freezes combat")
 	game.simulate(1.0)
@@ -155,6 +168,9 @@ func run() -> void:
 	print(("PASS" if failures == 0 else "FAIL") + ": %d checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak" % checks)
 	if failures == 0 and "--capture" in OS.get_cmdline_user_args():
 		await capture()
+	game.queue_free()
+	await process_frame
+	await create_timer(0.3).timeout
 	quit(0 if failures == 0 else 1)
 
 func capture() -> void:

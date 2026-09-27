@@ -9,6 +9,7 @@ const Director = preload("res://scripts/systems/stage_director.gd")
 const Upgrades = preload("res://scripts/systems/upgrade_system.gd")
 const Effects = preload("res://scripts/systems/effects_system.gd")
 const View = preload("res://scripts/systems/arena_view.gd")
+const Audio = preload("res://scripts/systems/audio_system.gd")
 const UI = preload("res://scripts/ui/game_ui.gd")
 const Grid = preload("res://scripts/systems/spatial_grid.gd")
 const Spawner = preload("res://scripts/systems/spawn_director.gd")
@@ -35,6 +36,7 @@ var effects: Node2D
 var view: Node2D
 var actors: Node2D
 var ui: CanvasLayer
+var audio: Node
 var state := "menu"
 var kills := 0
 var elapsed := 0.0
@@ -68,6 +70,9 @@ func _ready() -> void:
 	add_child(actors)
 	effects = Effects.new()
 	add_child(effects)
+	audio = Audio.new()
+	add_child(audio)
+	audio.setup()
 	ui = UI.new()
 	ui.setup(self)
 	add_child(ui)
@@ -105,16 +110,41 @@ func clear_combat() -> void:
 
 func show_menu() -> void:
 	state = "menu"
+	audio.play_music("ambient")
 	clear_combat()
 	ui.display("余烬守夜人", "三幕灯塔 · 战役开发版\n自动瞄准 / 空格冲刺 / E 焚潮 / Esc 暂停\n选择难度后开始，新一局重置所有本局成长。")
 	for mode in ["story", "normal", "hard"]:
 		ui.button("%s难度 · 开始守夜" % director.MODES[mode].name, start_run.bind(mode))
-	ui.button("减少粒子：%s" % ("开" if effects.reduced_motion else "关"), toggle_effects)
+	ui.button("声音 / 视觉设置与鸣谢", show_settings)
 	ui.button("退出游戏", get_tree().quit)
+
+func show_settings() -> void:
+	state = "settings"
+	ui.display("声音与视觉", "音效 Kenney · 音乐 SkyleTheFrench / Theodore Kerr
+全部音频 CC0；完整来源与许可见项目素材清单。")
+	for bus in ["Master", "Music", "SFX"]:
+		ui.slider({"Master":"总音量", "Music":"音乐", "SFX":"音效"}[bus], audio.volume[bus], audio.set_volume.bind(bus))
+	ui.button("静音：%s" % ("开" if audio.muted else "关"), toggle_mute)
+	ui.button("减少粒子：%s" % ("开" if effects.reduced_motion else "关"), toggle_effects)
+	ui.button("完整素材与引擎许可", show_credits)
+	ui.button("返回标题", show_menu)
+
+func show_credits() -> void:
+	ui.display("素材与引擎许可", "音频来源与许可、当前Godot引擎及依赖许可。")
+	var text := FileAccess.get_file_as_string("res://assets/licenses/audio-credits.txt")
+	text += "\n\nGodot Engine\n" + Engine.get_license_text()
+	text += "\n\nDependencies\n" + JSON.stringify(Engine.get_copyright_info(), "\t")
+	text += "\n\nDependency licenses\n" + JSON.stringify(Engine.get_license_info(), "\t")
+	ui.document(text)
+	ui.button("返回设置", show_settings)
+
+func toggle_mute() -> void:
+	audio.set_muted(not audio.muted)
+	show_settings()
 
 func toggle_effects() -> void:
 	effects.reduced_motion = not effects.reduced_motion
-	show_menu()
+	show_settings()
 
 func start_run(mode: String = "normal") -> void:
 	clear_combat()
@@ -137,11 +167,13 @@ func begin_stage(index: int) -> void:
 	player.dash_cd = 0
 	player.skill_cd = 0
 	state = "story"
+	audio.play_music("ambient")
 	ui.display(director.current().name, director.current().intro + "\n\n目标：" + director.current().goal)
 	ui.button("举灯前行", resume)
 
 func resume() -> void:
 	state = "playing"
+	audio.play_music("battle")
 	ui.panel.hide()
 	if player.xp >= player.xp_needed(): level_up()
 
@@ -159,10 +191,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if state == "playing":
 		if event.is_action_pressed("dash") and player.dash():
 			effects.burst(player.position, Color("ffcf86"), 10)
+			audio.play_sfx("dash", -5)
 		if event.is_action_pressed("skill"): use_skill()
 
 func use_skill() -> bool:
 	if state != "playing" or player.skill_cd > 0 or player.dead: return false
+	audio.play_sfx("skill", -5, 0.3, 0.8)
 	player.skill_cd = player.skill_interval
 	player.attack_pose = 0.3
 	combat.explode(self, player.position, 160, player.damage * 2.5 + 20, true)
@@ -181,6 +215,7 @@ func simulate(dt: float) -> void:
 	if state != "playing": return
 	elapsed += dt
 	player.tick(dt, ARENA, Input.get_vector("move_left", "move_right", "move_up", "move_down"))
+	audio.footsteps(dt, player.velocity.length() > 5, player.dash_time > 0)
 	if director.tick(dt) and enemies.size() < int(director.current().cap):
 		var kind: String = spawner.choose_kind(self)
 		if kind != "": spawn_enemy(kind)
@@ -210,6 +245,7 @@ func simulate(dt: float) -> void:
 			player.xp += int(gem.value)
 			gems.remove_at(i)
 			effects.burst(player.position, Color("64dfce"), 2)
+			audio.play_sfx("pickup", -10, 0.08)
 	effects.tick(dt)
 	if player.xp >= player.xp_needed(): level_up()
 
@@ -239,12 +275,14 @@ func spawn_elite() -> void:
 func spawn_boss() -> void:
 	var boss := spawn_enemy("boss")
 	if boss:
+		audio.play_sfx("boss", -3, 0.3, 0.65)
 		boss.max_hp *= 0.75 if director.index == 0 else (1.0 if director.index == 1 else 1.25)
 		boss.hp = boss.max_hp
 		effects.ring(boss.position, 100, Color("d04f63"))
 		effects.text(Vector2(510, 170), "守卫降临 · 清除全部威胁", Color("ff9b8d"))
 
 func on_enemy_died(enemy: Node2D) -> void:
+	audio.play_sfx("kill", -9, 0.08)
 	kills += 1
 	director.kills += 1
 	effects.burst(enemy.position, enemy.fallback_color, 18 if enemy.elite or enemy.kind == "boss" else 8)
@@ -265,6 +303,8 @@ func stage_cleared() -> void:
 		finish(true)
 		return
 	state = "intermission"
+	audio.play_music("ambient")
+	audio.play_sfx("victory", -5, 0.3)
 	# 幕间自动结算散落经验，避免选择剧情时丢失成长收益。
 	for gem in gems: player.xp += int(gem.value)
 	gems.clear()
@@ -283,6 +323,7 @@ func level_up() -> void:
 	player.xp -= player.xp_needed()
 	player.level += 1
 	state = "upgrade"
+	audio.play_sfx("upgrade", -5, 0.3)
 	var offers: Array = upgrades.roll(data.upgrades, player, rng)
 	ui.display("余烬觉醒 · Lv.%d" % player.level, "选择本局祝福。按 1 / 2 / 3 或点击按钮。")
 	for i in range(offers.size()):
@@ -295,6 +336,8 @@ func choose_upgrade(index: int) -> void:
 
 func finish(won: bool) -> void:
 	state = "won" if won else "lost"
+	audio.play_music("ambient")
+	audio.play_sfx("victory" if won else "defeat", -3, 0.2)
 	var ending: String = director.current().outro if won else "灯火暂熄。记住敌人的预警，重新组合祝福再试一次。"
 	if won:
 		ending += "\n\n" + ("岚把余烬留给归来的巡灯队。" if choices.count("protect") >= 1 else "岚带着封城的真相，走向下一座灯塔。")

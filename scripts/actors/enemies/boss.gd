@@ -23,6 +23,7 @@ func tick(dt: float, world: Node) -> void:
 	else:
 		move_to(world.player.position, speed * (1.35 if enraged else 1), dt)
 		if attack_timer <= 0 and world.can_begin_attack(self):
+			world.audio.play_sfx("warning", -10, 0.25, 0.85)
 			phase = "windup"
 			windup = 0.85 if enraged else 1.15
 			warning_position = world.player.position if pattern % 2 == 0 else position

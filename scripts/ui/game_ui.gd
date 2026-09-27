@@ -60,7 +60,10 @@ func button(value: String, callback: Callable) -> void:
 	control.text = value
 	control.custom_minimum_size.y = 48
 	control.add_theme_font_size_override("font_size", 18)
-	control.pressed.connect(callback)
+	control.pressed.connect(func():
+		world.audio.play_sfx("click", -8)
+		callback.call()
+	)
 	box.add_child(control)
 
 func refresh() -> void:
@@ -70,3 +73,27 @@ func refresh() -> void:
 	var objective := "击败本幕守卫" if world.director.boss_active else "时间 %d/%d 秒 · 击败 %d/%d" % [world.director.elapsed, stage.duration, world.director.kills, stage.kills]
 	hud.text = "%s  /  %s  /  %s\n生命 %d/%d   Lv.%d · %d/%d XP   击败 %d   冲刺 %s   E 焚潮 %s\n%s" % [stage.name, world.director.MODES[world.director.difficulty].name, world.version, p.hp, p.max_hp, p.level, p.xp, p.xp_needed(), world.kills, "就绪" if p.dash_cd <= 0 else "%.1fs" % p.dash_cd, "就绪" if p.skill_cd <= 0 else "%.1fs" % p.skill_cd, objective]
 	xp_bar.value = float(p.xp) / p.xp_needed() * 100
+
+func slider(title: String, value: float, callback: Callable) -> void:
+	var row := HBoxContainer.new()
+	var caption := Label.new()
+	caption.text = title
+	caption.custom_minimum_size.x = 90
+	row.add_child(caption)
+	var control := HSlider.new()
+	control.min_value = 0
+	control.max_value = 1
+	control.step = 0.01
+	control.value = value
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	control.value_changed.connect(callback)
+	row.add_child(control)
+	box.add_child(row)
+
+func document(value: String) -> void:
+	var text := TextEdit.new()
+	text.text = value
+	text.editable = false
+	text.custom_minimum_size = Vector2(560, 260)
+	text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	box.add_child(text)

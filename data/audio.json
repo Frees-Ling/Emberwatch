@@ -1,0 +1,24 @@
+{
+  "sfx": {
+    "click": "res://assets/audio/sfx/click.ogg",
+    "upgrade": "res://assets/audio/sfx/upgrade.ogg",
+    "pickup": "res://assets/audio/sfx/pickup.ogg",
+    "victory": "res://assets/audio/sfx/victory.ogg",
+    "defeat": "res://assets/audio/sfx/defeat.ogg",
+    "shot": "res://assets/audio/sfx/shot.ogg",
+    "dash": "res://assets/audio/sfx/dash.ogg",
+    "hurt": "res://assets/audio/sfx/hurt.ogg",
+    "hit": "res://assets/audio/sfx/hit.ogg",
+    "kill": "res://assets/audio/sfx/kill.ogg",
+    "skill": "res://assets/audio/sfx/skill.ogg",
+    "boss": "res://assets/audio/sfx/boss.ogg",
+    "step1": "res://assets/audio/sfx/step1.ogg",
+    "step2": "res://assets/audio/sfx/step2.ogg",
+    "warning": "res://assets/audio/sfx/warning.ogg",
+    "enemy_shot": "res://assets/audio/sfx/enemy_shot.ogg"
+  },
+  "music": {
+    "ambient": "res://assets/audio/music/dark.ogg",
+    "battle": "res://assets/audio/music/battle.ogg"
+  }
+}
