@@ -55,6 +55,13 @@
 **DoD**：`RunMetrics` 落地并可 snapshot；报告能输出 `EnemyCount/SoftCap`、
 `ThreatCost/ThreatBudget`、以及每次出怪 attempt 的 primary failure reason。
 
+**进度（C5，`2983195`）**：**一半完成**。
+`RunMetrics` 已落地（`scripts/systems/run_metrics.gd`，34 checks 覆盖互斥口径、
+软/硬上限分离、攻击计数不污染出怪计数、debug 排除、重燃语义、采样有界、默认不落盘），
+每次出怪 attempt 现在都有唯一的 primary failure reason。
+**但报告工具尚未接上**——`tools/difficulty_report.py` 仍是纯解析式复算（`ANALYTICAL`），
+不读 `snapshot()`。因此 §58 仍判 `UNKNOWN`，**仍然不得据此调整 `budget` 或 `cap`**。
+
 ### GAP-4 `OPEN` 测试隔离可伪造（§56/§33）
 
 **证据**：**SEC-001** —— `tests/isolate_guard.gd:11` 的环境变量分支。

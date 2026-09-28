@@ -12,11 +12,11 @@
 | 项 | 值 |
 |---|---|
 | 分支 | `feature/v0.6.0-difficulty-depth`（已推送，与远端同步） |
-| 最新提交 | `69d8254` fix(readability): 精英环与光环环按形状与色相双重区分 |
+| 最新提交 | `2983195` feat(metrics): RunMetrics 与三闸门计数 |
 | 工作区 | porcelain = 0 |
 | 公开基线 | v0.5.0 |
 | 开发中版本 | v0.6.0（**未发布**） |
-| 测试 | 19 套件全绿，零 SCRIPT ERROR，真实 `user://` 未被触碰 |
+| 测试 | **20 套件**全绿，零 SCRIPT ERROR，真实 `user://` 未被触碰 |
 
 ## 循环日志
 
@@ -25,14 +25,17 @@
 | 1 | 接管工作树；86 项 dirty state 形成 checkpoint 并推送 | `5a9948f` `2f842d9` `3a9e773` |
 | 2 | **GAP-4** 隔离护栏：删除可伪造的沙盒自证口子 + 15 条断言守卫 | `07cf87d` |
 | 3 | 建立 `docs/art/ART_BACKLOG.md`；修正六处规范错误；**UI-03** 精英环/光环环区分 | `01c4f9d` `69d8254` |
-| 4 | **VF-04** Telegraph 词汇：召唤/环射不再伪装成落点圈；Boss 预警与结算共用判据 | 本轮 |
+| 4 | **VF-04** Telegraph 词汇：召唤/环射不再伪装成落点圈；Boss 预警与结算共用判据 | `56d828b` `0bef046` |
+| 5 | **GAP-3** `RunMetrics` 与三闸门计数；`tests/metrics.gd` 34 checks | `2983195` |
 
 ## 下一步
 
-1. **GAP-3 `RunMetrics` + 三闸门计数** —— §17「参数改动必须有 Before/After」的前置条件；
-   当前 `RELEASE_GATE_GAPS.md` 的 §58 Balance 判为 UNKNOWN 就是因为它
-2. **VF-01** 动态受光层（Floor 是纯装饰，灯/爆炸不留痕）
-3. **BAL-013** 旧模式并发蓄力上限由 2/3/4 静默降为恒定 2 —— 需确认是否有意
+1. **接上 `tools/difficulty_report.py`**：RunMetrics 已能出数，但报告工具目前仍是
+   纯解析式复算（`ANALYTICAL`）。需要让它读 `snapshot()`，输出**观测值**——
+   首次真正能回答「后期到底是 budget 还是 cap 在约束」
+2. **BAL-013** 旧模式并发蓄力上限由 2/3/4 静默降为恒定 2 —— 需确认是否有意
+3. **VF-01** 动态受光层（Floor 是纯装饰，灯/爆炸不留痕）
+4. **BAL-007/016** 三个套件的固定种子被 `start_run()` 的 `randomize()` 冲掉
 
 ## Release Gate 现状
 

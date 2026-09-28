@@ -152,6 +152,30 @@ v0.6.0 的实现批次已全部提交并推送（`5a9948f` `2f842d9` `3a9e773`�
 > 经判断属**实现错、测试探针选错语义**（该召唤只生成小怪并播视觉环，圈内无结算），
 > 故修正探针并补更强断言，而非改测试迎合实现。
 
+#### C5 · `2983195` RunMetrics：让「被谁挡住」可回答
+
+出怪路径上有三个独立闸门，此前**全部静默**：软上限（`main.gd` 的
+`enemies.size() < director.current().cap`）、威胁预算（`spawn_director` 的
+`pool.filter(can_afford)` 后池子空掉返回 `""`）、硬上限（`spawn_enemy` 的
+`enemies.size() >= 64`）。于是「本次出怪被哪一步挡住」代码答不出来，
+而「所有参数修改必须有 Before/After/Evidence」因此无法满足。
+
+- 新增 `scripts/systems/run_metrics.gd`：默认**只在内存**累加，不写 `user://`；
+  `EMBERWATCH_METRICS=1` 只开启高粒度时间序列（1024 上限的环形缓冲）
+- 出怪口径**互斥**：一次机会恰好一条终止记录，终止记录之和恒等于尝试数
+- **软上限与硬上限分开记**：前者是设计参数（每幕 26~42），后者是性能护栏（64）；
+  频繁撞硬上限是严重信号，不该被当成难度曲线的一部分
+- 出怪来源分别记（director / summoner / boss / altar / bell / debug），
+  **debug 不计入平衡统计**
+- **同时蓄力上限归入攻击调度，不是出怪约束**：单独记
+  `attack_attempts/started/blocked_concurrency/blocked_other`。
+  两者回答不同问题——「为什么场上的怪没继续增加」vs「为什么怪很多但攻击压力没上来」
+- 分段 run / chapter / act / attempt_index；**重燃本章不重置 run 级累计**
+- 新增 `tests/metrics.gd`（34 checks），含一条真实运行 20 秒的集成断言
+
+> 尚未接上报告工具：`tools/difficulty_report.py` 目前仍是纯解析式复算（`ANALYTICAL`），
+> 还不能读 `snapshot()`。在它接上之前，**仍不能据此调整 `budget` 或 `cap`**。
+
 ## v0.5.0 · 长夜分段（未发布）
 
 版本号由验收端拍板为 **v0.5.0**（21 章 × 6 幕属结构性更新）。
