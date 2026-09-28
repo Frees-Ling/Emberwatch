@@ -9,8 +9,9 @@ extends SceneTree
 ##      真正需要的数据。
 ##
 ## 口径说明（写进报告，不要静默）
-##   · 固定种子在 `start_run()` **之后**设置。`start_run()` 内会调 `rng.randomize()`，
-##     在其之前播种会被冲掉——BAL-016 记的就是这个坑，本探针不重蹈。
+##   · 固定种子走 `start_run(mode, seed)` 的**参数**。`start_run()` 内会调
+##     `rng.randomize()`：在它之前播种会被冲掉（BAL-016 就是这个坑），
+##     在它之后播种则覆盖不到 rng 的首次消耗、且与 `metrics.seed_value` 对不上。
 ##   · 幕扫描用 `director._enter_act(n)` **直接跳幕**，并复现 `on_act_started` 的装配
 ##     （`apply_act_environment()`）。这是**测试专用**手段：跳过前面的幕即可在
 ##     有界成本下横向比较，但因此**拿不到"自然推进"带来的状态差异**（如累积的
@@ -144,9 +145,7 @@ func run() -> void:
 			for character in range(3):
 				game.selected_mode = game.data.mode_index("chronicle")
 				game.selected_character = character
-				game.start_run(difficulty)
-				game.rng.seed = SEED          # 必须在 start_run 之后
-				game.metrics.seed_value = SEED
+				game.start_run(difficulty, SEED)
 				game.begin_chapter(str(stage["id"]))
 				fast_forward()
 				if game.state != "playing":
@@ -164,9 +163,7 @@ func run() -> void:
 			# ---------------- B 段：逐幕扫描（角色固定为岚）----------------
 			game.selected_mode = game.data.mode_index("chronicle")
 			game.selected_character = 0
-			game.start_run(difficulty)
-			game.rng.seed = SEED
-			game.metrics.seed_value = SEED
+			game.start_run(difficulty, SEED)
 			game.begin_chapter(str(stage["id"]))
 			fast_forward()
 			if game.state != "playing":

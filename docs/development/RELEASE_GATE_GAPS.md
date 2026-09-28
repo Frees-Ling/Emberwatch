@@ -160,7 +160,7 @@ C9 登记的「三主题未验收」盲区**已关闭**。
 | GAP-8 | 新增 4 系统 3 处接线悬空（`altar.facts()` 未并入等） | BAL-020 | §56 |
 | GAP-9 | 4 个幽灵 state 值；判据散落 6 文件无共享常量 | BAL-017 | §56 |
 | GAP-10 | 死字段：`final_boss`/`boss_hp_scale`/`patience`/`slot_keys` | BAL-018 | §41 |
-| GAP-11 | 3 套件固定种子为空操作 | BAL-016 | §57 |
+| ~~GAP-11~~ | ~~3 套件固定种子为空操作~~ | C13 修复（BAL-016）：种子改为 `start_run(mode, seed)` 参数；确定性断言（同种子两遍敌人分布逐字相同）+ 反证 | §57 |
 | GAP-12 | 文档称旗标 71，实际 77 | BAL-019 | §41 |
 | GAP-13 | `archer` 亮度全 roster 最低，实拍近乎黑剪影 | 美术审计 | §52 |
 | GAP-14 | `bomber` 无 pre-explosion state（仅靠地面红圈） | 美术审计 | §52 |

@@ -613,7 +613,18 @@ func toggle_effects() -> void:
 func launch_run() -> void:
 	start_run(selected_difficulty)
 
-func start_run(mode: String = "story") -> void:
+## `seed_override` 非 0 时用它固定本局的随机源。
+##
+## **为什么种子要做成参数，而不是让调用方在 `start_run()` 之后自己设**：
+## `rng.randomize()` 在本函数**内部**，而且紧接着下一段就执行
+## `metrics.seed_value = int(rng.seed)`——从外面设，只会覆盖它之后的部分，
+## 让"记录下来的种子"和"这一局真正用的种子"对不上，复盘时照着 seed_value
+## 重跑也复现不了。
+##
+## 事故 **BAL-016**：三个套件把 `game.rng.seed = X` 写在 `start_run()` **之前**，
+## 被这里的 `randomize()` 冲掉——固定种子成了空操作，而且**看不出来**：
+## 套件照样通过，只是不再可复现。`tests/difficulty.gd` 的确定性小节是它的回归。
+func start_run(mode: String = "story", seed_override: int = 0) -> void:
 	clear_combat()
 	create_player()
 	inventory = Inventory.new()
@@ -623,6 +634,9 @@ func start_run(mode: String = "story") -> void:
 	items.clear()
 	map_theme.setup({})
 	rng.randomize()
+	# 意图固定时立刻覆盖，让下面记录的 seed_value 与实际使用的一致。
+	if seed_override != 0:
+		rng.seed = seed_override
 	director.cycle = 0
 	director.run_mode = mode_id()
 	director.difficulty = mode if director.MODES.has(mode) else "story"

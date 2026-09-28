@@ -10,6 +10,9 @@ extends SceneTree
 var game
 
 const Isolate = preload("res://tests/isolate_guard.gd")
+## 本套件的固定种子，走 `start_run(mode, seed)` 传入——写在 start_run 前后都不对，
+## 理由见 scripts/main.gd 里 start_run 的注释（事故 BAL-016）。
+const FIXED_SEED := 20261006
 func _initialize() -> void:
 	if not Isolate.require_sandbox("v060_shots"):
 		return
@@ -45,10 +48,10 @@ func run() -> void:
 	game.achievements.persist = false
 	game.tutorial.persist = false
 	game.tutorial.forget_all()
-	game.rng.seed = 20261006
 	game.selected_mode = game.data.mode_index("chronicle")
 	game.selected_character = 0
-	game.start_run("normal")
+	# 种子走 start_run 的参数：写在它之前会被内部 randomize() 冲掉（BAL-016）。
+	game.start_run("normal", FIXED_SEED)
 
 	# ---------------------------------------------------------- 1 教程页（1280×800）
 	game.show_menu()

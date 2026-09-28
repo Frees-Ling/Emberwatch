@@ -17,6 +17,9 @@ var pacing: Dictionary
 var enemies: Dictionary
 
 const Isolate = preload("res://tests/isolate_guard.gd")
+## 本套件的固定种子，走 `start_run(mode, seed)` 传入——写在 start_run 前后都不对，
+## 理由见 scripts/main.gd 里 start_run 的注释（事故 BAL-016）。
+const FIXED_SEED := 20260928
 func _initialize() -> void:
 	if not Isolate.require_sandbox("pacing"):
 		return
@@ -220,10 +223,10 @@ func run() -> void:
 	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
 	game.mark_briefings_seen()
 	game.achievements.persist = false
-	game.rng.seed = 20260928
 	game.selected_mode = game.data.mode_index("chronicle")
 	game.selected_character = 0
-	game.start_run("normal")
+	# 种子走 start_run 的参数：写在它之前会被内部 randomize() 冲掉（BAL-016）。
+	game.start_run("normal", FIXED_SEED)
 	fast_forward()
 	game.begin_chapter("lan_1_gate")
 	fast_forward()

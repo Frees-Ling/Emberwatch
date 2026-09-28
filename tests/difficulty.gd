@@ -19,6 +19,9 @@ var curve_data: Dictionary
 const Isolate = preload("res://tests/isolate_guard.gd")
 const CurveData = preload("res://scripts/systems/difficulty_curve.gd")
 const DIFFICULTIES := ["story", "normal", "nightmare"]
+## 本套件的固定种子。走 `start_run(mode, seed)` 传入——写在 start_run 前后都不对，
+## 理由见 scripts/main.gd 里 start_run 的注释（事故 BAL-016）。
+const FIXED_SEED := 20261006
 ## 每个敌人的"基础预警秒数"必须与 scripts/actors/enemies/*.gd 里的字面量一致。
 ## 这里刻意抄一份：抄写本身就是一条断言——有人把敌人预警改短时，
 ## 必须同时改这里，否则这个套件会失败并强制他重新确认公平性。
@@ -194,10 +197,11 @@ func run() -> void:
 	game.achievements.persist = false
 	game.tutorial.persist = false
 	game.mark_briefings_seen()
-	game.rng.seed = 20261006
 	game.selected_mode = game.data.mode_index("chronicle")
 	game.selected_character = 0
-	game.start_run("normal")
+	# 种子走 start_run 的参数：写在它**之前**会被内部的 rng.randomize() 冲掉
+	# （BAL-016），写在它**之后**则覆盖不到 rng 的首次消耗、且与 seed_value 对不上。
+	game.start_run("normal", FIXED_SEED)
 	fast_forward()
 	game.begin_chapter("lan_1_gate")
 	fast_forward()
@@ -503,7 +507,26 @@ func run() -> void:
 		"收尾幕每秒受伤不低于开场幕（%.2f vs %.2f）" % [act_stats[act_stats.size() - 1].damage_per_second, act_stats[0].damage_per_second])
 	check(act_stats.size() == 6, "多幕统计覆盖 6 幕（实际 %d）" % act_stats.size())
 
-	# ---------------------------------------------------------- 12 崩溃与清理
+	# ---------------------------------------------------------- 12 确定性（BAL-016）
+	# 事故：三个套件把 `game.rng.seed = X` 写在 `start_run()` **之前**，
+	# 被 `start_run()` 内部的 `rng.randomize()` 冲掉——固定种子是空操作。
+	# 危险的地方在于**它看不出来**：套件照样通过，只是不再可复现，
+	# 于是"这个套件上次也是这么过的"就不再是证据。
+	#
+	# 判据：同一颗种子跑两遍，结果必须逐字相同。
+	# 注意「不同种子得到不同分布」这一条**单独不足以**证明种子接上了——
+	# randomize() 之下两遍本来就不同，那一句会假过。
+	# 真正能抓住空操作的只有「同种子两遍必须相同」。
+	print("[difficulty] 12 确定性（固定种子真的生效吗）")
+	var sig_a: String = seed_signature(FIXED_SEED)
+	var sig_b: String = seed_signature(FIXED_SEED)
+	check(sig_a == sig_b, "同一固定种子两次开局必须得到完全相同的敌人分布")
+	# 防空转：若一幕下来一个敌人都没有，两条签名都是空串，上面那句就成了废话。
+	check(sig_a != "", "确定性签名非空（否则这条断言等于没测）")
+	var sig_c: String = seed_signature(FIXED_SEED + 1)
+	check(sig_c != sig_a, "换一颗种子应得到不同分布——否则种子根本没接上")
+
+	# ---------------------------------------------------------- 13 崩溃与清理
 	print("[difficulty] 12 清理与冻结")
 	game.begin_chapter("lan_4_alone")
 	fast_forward()
@@ -675,3 +698,30 @@ func fast_forward() -> void:
 			break
 		game.ui.skip_intro()
 	game.resume()
+
+
+## 用指定种子开一局、推进固定步数，返回**敌人分布签名**。
+##
+## 为什么用敌人位置当签名：出怪位置直接由 `rng` 决定，是随机源最直接的产物。
+## 若换成计数类（击杀数、出怪次数），短窗口下常常两次都一样，
+## 「同种子两遍相同」就会因为**结果本来就不敏感**而假过。
+func seed_signature(seed_value: int) -> String:
+	game.selected_mode = game.data.mode_index("chronicle")
+	game.selected_character = 0
+	game.start_run("normal", seed_value)
+	game.begin_chapter("lan_1_gate")
+	fast_forward()
+	for i in range(300):      # 30fps 下 10 秒
+		if game.state == "upgrade": game.choose_upgrade(0)
+		elif game.state == "relic": game.decline_relic()
+		elif game.state == "rest": game.choose_rest(-1)
+		elif game.state not in ["playing", "lost", "won", "ending", "menu"]:
+			game.resume()
+		if is_instance_valid(game.player):
+			game.player.invulnerable = 999.0
+		game.simulate(1.0 / 30.0)
+	var parts: Array[String] = []
+	for enemy in game.enemies:
+		parts.append("%d,%d" % [roundi(enemy.position.x), roundi(enemy.position.y)])
+	parts.sort()
+	return "|".join(parts)
