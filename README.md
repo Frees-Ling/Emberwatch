@@ -3,7 +3,7 @@
 原创 Godot 4.7.2 二维俯视角肉鸽。**v0.5.0 长夜分段**在长夜纪事（岚/砚/朔三条人物长线、21 个章节、九种结局）之上，
 补上三位主角各自的资源循环、主动道具池、三张可读地图主题、三阶段守卫与更凶的后期压力。
 
-版本页：[v0.5.0 · 长夜分段](docs/releases/v0.5.0.md)（未发布；上一版：[v0.4.0](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.4.0)） ｜
+版本页：[v0.5.0 · 长夜分段](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.5.0)（[发布说明](docs/releases/v0.5.0.md)；上一版：[v0.4.0](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.4.0)） ｜
 [本地验收记录](docs/release-v0.5.0.md) ｜ [完整版本记录](CHANGELOG.md)。
 已知边界：Windows 实机、macOS 公证与真人平衡试玩仍待验证（见文末）。
 
