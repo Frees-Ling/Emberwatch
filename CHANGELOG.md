@@ -38,9 +38,13 @@
   测试全程不写真实 `story.cfg` / `achievements.cfg` / `audio.cfg` / `updates.cfg`（前后 SHA-256 一致），并修掉 smoke 曾推进真实成就档的测试污染。见 `docs/qa/测试与试玩.md`。
 - `tools/build.py` 构建记录修正：git 元数据读取失败（例如 /usr/bin/git 因未接受 Xcode 许可返回非零）时明确停止，
   不再写 `commit="uncommitted"`；`dirty` 只在 `git status` 成功后判定。
-- 验证限制：本热修的 macOS DMG 与 Windows EXE 只完成到导出，未做 Windows 实机启动/音频/中文验证，macOS 仍为 ad-hoc 签名、未公证；
-  重新导出前需先让 git 可用（本机 /usr/bin/git 未接受 Xcode 许可会返回非零，修复后的 build.py 会据此停止）。
-  旧 v0.3.0 GitHub 草稿与本热修产物均**未公开**，版本号 v0.3.0 与旧标签均未改动。
+- 验收重导出（commit `6b1d595cc1c528eb5ddebb3815ebd6290f7edddc`，`PATH=/opt/homebrew/bin:$PATH python3 tools/build.py`）：
+  import、六套测试与 DMG/EXE 导出全部成功，`manifest.commit` 与该 SHA 一致、`dirty=false`，构建来源首次可信。
+  桌面副本：`余烬守夜人-v0.3.0-修复版-macOS.dmg`（101,044,550 B，SHA-256 `85cbd0a0…d97a8fa`）与
+  `余烬守夜人-v0.3.0-修复版-Windows-x64.exe`（142,713,256 B，SHA-256 `44a5a7fa…8d8374b`）。
+- 包验证与限制：`hdiutil verify` 通过；DMG 挂载后包内 macOS 可执行文件启动 exit 0、无 SCRIPT ERROR；EXE 确认为 PE32+ x86-64 GUI。
+  `--quit-after` 强制退出的 4 ObjectDB leaked WARNING / 2 resources still in use ERROR 在旧包上同样复现，属强制退出清理诊断（正常退出 quit_smoke 为 0 ERROR）。
+  未做 Windows 实机运行与完整交互试玩，macOS 未公证，旧 v0.3.0 GitHub 草稿与本热修产物均**未公开**，也未创建新版本或标签。
 
 ## v0.2.1 · 余光
 
