@@ -25,8 +25,15 @@ import tempfile
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DEFAULT_SUITES = ["smoke", "expansion", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040", "quit_smoke"]
+DEFAULT_SUITES = ["smoke", "expansion", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040",
+                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "quit_smoke"]
 CAPTURE_SUITES = ["capture", "shots"]
+# 需要真实渲染的套件：--headless 的 dummy 渲染器不会发出 frame_post_draw，
+# 截图脚本会永久等待。自动检查类套件仍然走 headless（更快、更接近 CI）。
+RENDER_SUITES = ["repro", "v041_shots"]
+# 诊断脚本：记录几何与截图，自己声明"不代表修复结论"，因此不产出 PASS 行。
+# 它们不参与 PASS 判定，但仍然**按错误判定**——崩溃或 ERROR 一样算失败。
+DIAGNOSTIC_SUITES = ["repro"]
 COPY_DIRS = ["scripts", "scenes", "data", "shaders", "assets", "tests"]
 COPY_FILES = ["project.godot", "icon.svg", "icon.svg.import", "export_presets.cfg"]
 REAL_USER_DIR = pathlib.Path.home() / "Library/Application Support/Godot/app_userdata/余烬守夜人 · Emberwatch"
@@ -83,7 +90,7 @@ def run_suite(godot: str, project: pathlib.Path, suite: str) -> dict:
     started = time.time()
     # 截图需要真实渲染：--headless 的 dummy 渲染器不会发出 frame_post_draw，会让 snapshot() 永久等待。
     command = [godot, "--path", str(project), "--script", script]
-    if suite not in ("capture",):
+    if suite not in RENDER_SUITES and suite != "capture":
         command.insert(1, "--headless")
     result = subprocess.run(command,
                             cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
@@ -135,20 +142,37 @@ def main() -> int:
             if report.get("skipped"):
                 print(f"[{suite}] 跳过（副本里没有这个脚本）")
                 continue
-            ok = (report["exit"] == 0 and report["script_errors"] == 0 and report["errors"] == 0 and report["pass_line"])
+            clean = report["exit"] == 0 and report["script_errors"] == 0 and report["errors"] == 0
+            if suite in DIAGNOSTIC_SUITES:
+                print(f"[{suite}] {'记录完成' if clean else 'FAIL'} exit={report['exit']} "
+                      f"script_errors={report['script_errors']} errors={report['errors']} {report['seconds']}s "
+                      f"（诊断脚本，不做 PASS 判定）")
+                if not clean:
+                    failures.append(suite)
+                continue
+            ok = clean and report["pass_line"]
             print(f"[{suite}] {'OK ' if ok else 'FAIL'} exit={report['exit']} script_errors={report['script_errors']} "
                   f"errors={report['errors']} {report['seconds']}s | {report['pass_line']}")
             if not ok:
                 failures.append(suite)
-                tail = "\n".join(report["output"].splitlines()[-25:])
+                # 排错时用 EMBERWATCH_TAIL=400 放大回显行数；默认 25 行够定位失败点。
+                tail = "\n".join(report["output"].splitlines()[-int(os.environ.get("EMBERWATCH_TAIL", "25")):])
                 print(f"---- {suite} 输出尾部 ----\n{tail}\n-------------------------")
+            # 渲染类套件（截图）产出的 PNG 直接回写仓库：截图是交付物，不该留在临时目录里。
+            if suite in RENDER_SUITES:
+                for produced in sorted((project / "docs").glob("*.png")):
+                    shutil.copy2(produced, ROOT / "docs" / produced.name)
+                    print(f"[capture] 回写 docs/{produced.name}")
         if args.capture and not failures:
             for name in ["lamp-chain-v0.3.1.png", "oath-bell-v0.3.1.png", "ally-guard-v0.3.1.png",
                          "debug-sidebar-v0.3.1.png", "debug-reset-v0.3.1.png",
                          "home-v0.3.png", "dialogue-v0.3.png", "battle-hud-v0.3.png", "defend-v0.3.png",
                          "choice-v0.3.png", "chapter-map-v0.3.png", "ending-v0.3.png",
                          "achievements-v0.3.png", "achievements-ending-v0.3.png", "achievements-spoiler-v0.3.png",
-                         "chapter-card-v0.3.png"]:
+                         "chapter-card-v0.3.png",
+                         "dialogue-portrait-v0.4.1.png", "dialogue-narration-v0.4.1.png",
+                         "briefing-defend-v0.4.1.png", "act-hud-v0.4.1.png", "rest-panel-v0.4.1.png",
+                         "ending-chapter-map-v0.4.1.png", "ending-returned-v0.4.1.png"]:
                 produced = project / "docs" / name
                 if produced.exists():
                     shutil.copy2(produced, ROOT / "docs" / name)

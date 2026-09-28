@@ -1,10 +1,10 @@
 # 余烬守夜人 · Emberwatch
 
-原创 Godot 4.7.2 二维俯视角肉鸽。**v0.4.0 灯下同行**在长夜纪事（岚/砚/朔三条人物长线、21 个章节、九种结局）之上，
+原创 Godot 4.7.2 二维俯视角肉鸽。**v0.5.0 长夜分段**在长夜纪事（岚/砚/朔三条人物长线、21 个章节、九种结局）之上，
 补上三位主角各自的资源循环、主动道具池、三张可读地图主题、三阶段守卫与更凶的后期压力。
 
-版本页：[v0.4.0 · 灯下同行](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.4.0) ｜
-[本地验收记录](docs/release-v0.4.0.md) ｜ [完整版本记录](CHANGELOG.md)。
+版本页：[v0.5.0 · 长夜分段](docs/releases/v0.5.0.md)（未发布；上一版：[v0.4.0](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.4.0)） ｜
+[本地验收记录](docs/release-v0.5.0.md) ｜ [完整版本记录](CHANGELOG.md)。
 已知边界：Windows 实机、macOS 公证与真人平衡试玩仍待验证（见文末）。
 
 ## 运行
@@ -59,7 +59,8 @@ WASD/方向键移动，空格冲刺，E角色技能；**Z/X 主动道具**、Q�
 **测试必须在隔离环境运行**（临时项目副本 + 独立 `user://`，绝不触碰真实存档）：
 
 ```sh
-python3 tools/test_isolated.py                     # 10 套件：smoke/expansion/story/achievements/runtime/debug/field/warnings/v040/quit_smoke
+python3 tools/test_isolated.py                     # 默认 16 套件（smoke/expansion/story/achievements/runtime/runtime_freeze/debug/field/warnings/v040/pacing/acts/dialogue_ui/overlay/tutorial/quit_smoke），合计 5354 项断言
+python3 tools/test_isolated.py --suites v041_shots  # 渲染截图套件（真实渲染，产出 docs/*.png）
 python3 tools/test_isolated.py --suites v040,field # 只跑指定套件
 python3 tools/test_isolated.py --capture           # 额外渲染截图并回写 docs/*.png（需要显示器）
 ```

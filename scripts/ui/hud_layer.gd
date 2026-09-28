@@ -22,6 +22,7 @@ var hint_label: Label
 var field_label: Label
 var kit_label: Label
 var item_label: Label
+var mechanic_label: Label
 var visible_chapter := ""
 
 func setup(controller: Node) -> void:
@@ -48,8 +49,14 @@ func setup(controller: Node) -> void:
 	cooldown_label = make_label(Vector2(760, 742), 16, Color("ffd79a"), HORIZONTAL_ALIGNMENT_RIGHT, 472)
 	field_label = make_label(Vector2(360, 86), 14, Color("ffdf9f"), HORIZONTAL_ALIGNMENT_CENTER, 560)
 	kit_label = make_label(Vector2(900, 64), 15, Color("ffd79a"))
-	item_label = make_label(Vector2(48, 718), 15, Color("cfe6ff"))
-	hint_label = make_label(Vector2(48, 768), 15, Color("8fa9ad"))
+	item_label = make_label(Vector2(48, 712), 15, Color("cfe6ff"))
+	# 本章机制摘要：常驻一行，放在道具行（718）之上，不遮挡任何既有信息。
+	# 底部四行（机制 / 道具 / 补给 / 按键提示）之间的间距必须大于字号本身，
+	# 否则 1280×800 下会挤成一片。tests/dialogue_ui.gd 有相邻行的几何断言。
+	mechanic_label = make_label(Vector2(48, 686), 15, Color("ffcf96"))
+	mechanic_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	mechanic_label.size.x = 1184
+	hint_label = make_label(Vector2(48, 772), 15, Color("8fa9ad"))
 
 func make_label(at: Vector2, size: int, color: Color, align: int = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0) -> Label:
 	var control := Label.new()
@@ -101,9 +108,17 @@ func refresh() -> void:
 		var tween := create_tween()
 		tween.tween_property(title_label, "modulate", Color.WHITE, 0.35 if not world.effects.reduced_motion else 0.01)
 	objective_label.text = world.objective_line()
+	# 第三行：当前幕（一章内的第几段）+ 本幕说明 + 本章因抉择产生的变化。
+	var act_line: String = world.director.act_text()
+	var brief: String = world.director.act_brief_text()
+	if brief != "":
+		act_line = (act_line + "　" if act_line != "" else "") + brief
 	var note: String = world.objective_note()
-	changes_label.text = note
-	changes_label.visible = note != ""
+	var combined := act_line
+	if note != "":
+		combined = (combined + "　·　" if combined != "" else "") + note
+	changes_label.text = combined
+	changes_label.visible = combined != ""
 	# 场地机制与同伴指令：一行里同时给出灯链/誓言钟状态和同伴当前在做什么。
 	var field: String = world.field_status_text()
 	var order_text: String = world.ally_order_text()
@@ -123,4 +138,7 @@ func refresh() -> void:
 	var skill_name: String = {"lan": "焚潮", "yin": "流星弩雨", "suo": "守誓震波"}.get(player.character_id, "技能")
 	var pattern: String = {"straight": "直线", "wave": "波形", "return": "回旋", "split": "裂变"}.get(player.shot_pattern, player.shot_pattern)
 	cooldown_label.text = "冲刺 %s   ·   E %s %s   ·   C %s" % ["就绪" if player.dash_cd <= 0 else "%.1fs" % player.dash_cd, skill_name, "就绪" if player.skill_cd <= 0 else "%.1fs" % player.skill_cd, pattern]
-	hint_label.text = "WASD 移动  空格 冲刺  E 技能  Z/X 道具  Q/R/F 补给  C 弹型  G 同伴指令  Tab 角色状态  M 章节图  Esc 暂停  F12 调试"
+	var mechanic: String = world.mechanic_line()
+	mechanic_label.text = mechanic
+	mechanic_label.visible = mechanic != ""
+	hint_label.text = "WASD 移动  空格 冲刺  E 技能  Z/X 道具  Q/R/F 补给  C 弹型  G 同伴指令  H 本章说明  Tab 角色状态  M 章节图  Esc 暂停  F12 调试"

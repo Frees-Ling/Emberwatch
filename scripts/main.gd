@@ -39,11 +39,14 @@ const CharacterKit = preload("res://scripts/systems/character_kit.gd")
 const ItemSystem = preload("res://scripts/systems/item_system.gd")
 const MapTheme = preload("res://scripts/systems/map_theme.gd")
 const Sheet = preload("res://scripts/ui/character_sheet.gd")
+const Tutorial = preload("res://scripts/systems/tutorial_state.gd")
+const Rests = preload("res://scripts/systems/rest_system.gd")
 const LampChain = preload("res://scripts/systems/lamp_chain.gd")
 const OathBell = preload("res://scripts/systems/oath_bell.gd")
 const MELEE_KINDS := ["crawler", "runner", "brute", "bomber", "boss"]
 const ALLY_HP := {"story": 84.0, "normal": 104.0, "nightmare": 140.0}
-var version := "v0.4.0 · 灯下同行"
+# 版本号：用户已拍板 v0.5.0（21 章 × 6 幕为结构性更新）。
+var version := "v0.5.0 · 长夜分段"
 var inventory: Inventory
 var archive: Archive
 var achievements: Achievements
@@ -99,9 +102,30 @@ var ally_guard_used := false
 var blackout := 0.0
 var blackout_used := false
 var beacon_damaged := false
-var state_before_overlay := "menu"
+## 章节场地落焰的倒计时（hazard=ashfall 才有意义）。
+var hazard_timer := 0.0
+const HAZARD_INTERVAL := 8.0
+const HAZARD_FIRST := 12.0
+## 遮罩层（章节图 / 成就页）返回时的恢复点。
+##
+## 真实阻断事故（v0.4.1 验收）：在最终结算页点"查看章节图 · 因果账本"，
+## 返回时 close_map() 只处理了 menu 与 paused 两种 state，ending 没有恢复路径：
+## 章节图关掉了、结局面板也没回来，页面停在空白，结局按钮全部失效，玩家只能强退。
+## 现在返回统一走 restore_overlay()，每个可打开遮罩的 state 都有明确的重建路径，
+## 并且重建**只画界面、不重新结算**（不写存档、不重复发成就）。
+var overlay_return := "menu"
+## 结局页与结算页的重画数据：重画时直接复用，绝不再走一次结算逻辑。
+var last_ending: Dictionary = {}
+var last_result := ""
+var last_result_title := ""
+var last_result_text := ""
 var debug: DebugDirector
 var debug_overlay := false
+## 新手说明的"看过就不再自动弹"状态（独立存档，见 tutorial_state.gd）。
+var tutorial: Tutorial
+## 幕间休整（一章之内每完成一幕给一次三选一）。
+var rests: Rests
+var rest_offers: Array = []
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -114,6 +138,8 @@ func _ready() -> void:
 	archive = Archive.new()
 	achievements = Achievements.new(data.achievements)
 	achievements.unlocked.connect(on_achievement_unlocked)
+	tutorial = Tutorial.new()
+	rests = Rests.new()
 	encounters = Encounters.new()
 	combat = Combat.new()
 	director = Director.new()
@@ -122,6 +148,8 @@ func _ready() -> void:
 	director.elite_requested.connect(spawn_elite)
 	director.wave_requested.connect(spawn_wave)
 	director.event_requested.connect(handle_event)
+	director.act_started.connect(on_act_started)
+	director.act_finished.connect(on_act_finished)
 	director.mission_finished.connect(chapter_cleared)
 	director.mission_failed.connect(on_mission_failed)
 	upgrades = Upgrades.new()
@@ -150,6 +178,7 @@ func _ready() -> void:
 	for key in ["player", "crawler", "runner", "brute", "caster", "boss", "gem", "bullet", "floor", "player_yin", "player_suo", "archer", "bomber", "summoner", "sentinel", "home", "chest", "item_heal", "item_barrier", "item_bomb"]:
 		var path := "res://assets/generated/%s.png" % key
 		if ResourceLoader.exists(path): textures[key] = load(path)
+	load_portraits()
 	setup_inputs()
 	view = View.new()
 	view.world = self
@@ -174,9 +203,34 @@ func _ready() -> void:
 	show_menu()
 	show_update_notice()
 
+## 立绘载入（v0.4.1）：优先 assets/generated/portraits/<key>.png，其次沿用旧的 player_<key>.png，
+## 再退到主角默认图与程序剪影。**缺图必须能跑**，所以这里只做存在性判断，不写死任何素材。
+## 旧 PNG 一律不改名、不覆盖：portraits/ 是新目录，用户把新图放进去即可生效。
+const PORTRAIT_KEYS := ["lan", "yin", "suo", "mi"]
+
+func load_portraits() -> void:
+	for key in PORTRAIT_KEYS:
+		var dedicated := "res://assets/generated/portraits/%s.png" % key
+		if ResourceLoader.exists(dedicated):
+			textures["portrait_" + key] = load(dedicated)
+			continue
+		var inherited := "res://assets/generated/player_%s.png" % key
+		if ResourceLoader.exists(inherited):
+			textures["portrait_" + key] = load(inherited)
+			continue
+		# 岚没有 player_lan.png，历史上一直复用 player.png；只在存在时才借用。
+		if key == "lan" and ResourceLoader.exists("res://assets/generated/player.png"):
+			textures["portrait_lan"] = load("res://assets/generated/player.png")
+
+## 说话人信息层的查询入口：数据在 story.json 的 speakers 表里，界面层不写死角色表。
+func speaker_info(name: String) -> Dictionary:
+	if is_instance_valid(story):
+		return story.speaker_info(name)
+	return {}
+
 func setup_inputs() -> void:
 	# F12 是调试侧边栏的主键；部分 Mac 键盘需要 Fn+F12，因此同时映射 F10 作为后备。
-	var mapping := {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M], "ally_order":[KEY_G], "item_1":[KEY_Z], "item_2":[KEY_X], "debug_menu":[KEY_F12, KEY_F10]}
+	var mapping := {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M], "ally_order":[KEY_G], "item_1":[KEY_Z], "item_2":[KEY_X], "briefing":[KEY_H], "debug_menu":[KEY_F12, KEY_F10]}
 	for action in mapping:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 		for code in mapping[action]:
@@ -231,6 +285,7 @@ func clear_combat() -> void:
 	blackout = 0.0
 	blackout_used = false
 	beacon_damaged = false
+	hazard_timer = HAZARD_FIRST
 	if inventory: inventory.reset_stage()
 	if encounters: encounters.reset()
 	grid.rebuild(enemies)
@@ -323,21 +378,42 @@ func select_difficulty(index: int) -> void:
 	selected_difficulty = ["story", "normal", "nightmare"][clampi(index, 0, 2)]
 	show_menu()
 
+## 打开遮罩前记下"回来时要重建哪个界面"。遮罩自身互相跳转时不覆盖恢复点。
+func remember_overlay() -> void:
+	if state not in ["map", "achievements"]:
+		overlay_return = state
+
 ## 章节图需要本局状态；从菜单打开时先建立一张只读的临时图，不改变本局进度。
 func show_map() -> void:
-	if state == "quitting": return
-	state_before_overlay = state
+	if state in ["quitting", "map"]: return
+	remember_overlay()
 	state = "map"
 	ui.show_map(story, archive, character_id(), close_map)
 	ui.panel.hide()
 
 func close_map() -> void:
 	ui.hide_map()
-	state = state_before_overlay if state_before_overlay != "map" else "menu"
-	if state == "menu":
-		show_menu()
-	elif state == "paused":
-		open_pause_menu()
+	restore_overlay()
+
+## 遮罩关闭后的统一恢复：每个 state 都必须有明确的重建路径，
+## 不允许出现"章节图关了、原界面也没回来"的空白页（用户报告的卡死）。
+func restore_overlay() -> void:
+	var target := overlay_return
+	overlay_return = ""
+	match target:
+		"paused": open_pause_menu()
+		"build": show_build()
+		"shop": show_shop()
+		"upgrade": reopen_upgrade()
+		"choice": reopen_choice()
+		"lost", "won": render_result()
+		"ending": render_ending()
+		"settings", "codex", "credits": show_settings()
+		"playing", "story", "intermission", "relic":
+			# 没有面板的战斗/过场状态：回到原状态即可继续，面板保持隐藏。
+			state = target
+			ui.panel.hide()
+		_: show_menu()
 
 ## 独立成就页面：分类筛选、滚动、键鼠操作、返回；打开期间战斗冻结（simulate 只在 playing 执行）。
 ## 暂停菜单：战斗冻结（simulate 只在 playing 执行），面板由这里统一构建。
@@ -345,24 +421,21 @@ func open_pause_menu() -> void:
 	state = "paused"
 	ui.display("长夜暂歇", "战斗、预警和冷却均已暂停。")
 	ui.button("继续", resume)
+	# 机制说明随时可回看：这是"看不懂守灯"的直接补救入口，不依赖第一次的自动弹出。
+	if not briefing_texts().is_empty():
+		ui.button("本章机制说明 · 图文（H）", func(): show_chapter_briefing())
 	ui.button("章节图 · 因果账本", show_map)
 	ui.button("成就 · 分类与总进度", show_achievements)
 	ui.button("本局构筑", show_build)
 	ui.button("返回标题", show_menu)
 
 func show_achievements() -> void:
-	if state == "quitting": return
-	state_before_overlay = state
+	if state in ["quitting", "achievements"]: return
+	remember_overlay()
 	state = "achievements"
 	ui.show_achievements(achievements, func():
-		state = state_before_overlay if state_before_overlay != "achievements" else "menu"
-		if state == "menu":
-			show_menu()
-		elif state == "paused":
-			# 从暂停进成就页再返回时，把暂停面板放回来。
-			open_pause_menu()
-		else:
-			ui.panel.hide())
+		ui.hide_achievements()
+		restore_overlay())
 
 func close_achievements() -> void:
 	ui.hide_achievements()
@@ -395,6 +468,20 @@ func show_codex() -> void:
 	var counters := {"crawler":"维持距离", "runner":"锁线后横向闪避", "brute":"离开蓄力红圈", "caster":"躲开锁定弹道", "archer":"从扇形间隙离开", "bomber":"提前击杀或远离自爆圈", "summoner":"优先击杀，阻止新敌人", "sentinel":"不要沿着长预警线跑", "boss":"观察圈与环射交替"}
 	for kind in data.enemies:
 		lines += "%s：%s\n" % [data.enemies[kind].name, counters[kind]]
+	lines += "\n关卡机制（随时可查 · 文中数值取自本章数据）\n"
+	for kind in ["defend", "duel", "survive", "purge"]:
+		# 手记没有"当前章节"，用 briefing_texts 的缺省值替换占位符，
+		# 免得把 {lamp_radius} 这样的记号直接印给玩家。
+		var texts := briefing_texts({}, kind)
+		if texts.is_empty():
+			continue
+		lines += "【%s】%s\n" % [str(texts.get("title", kind)), str(texts.get("subtitle", ""))]
+		for section in texts.get("sections", []):
+			lines += "  · %s：%s\n" % [str(section.get("heading", "")), str(section.get("body", ""))]
+	var key_lines: Array[String] = []
+	for entry in data.briefings.get("keys", []):
+		key_lines.append("%s = %s" % [str(entry.get("keys", "")), str(entry.get("action", ""))])
+	lines += "按键：" + "；".join(key_lines) + "\n"
 	lines += "\n成就 · 本机永久记录，不提供数值强化\n"
 	var totals: Dictionary = achievements.totals()
 	lines += "总进度 %d / %d（%d%%）；分类与筛选见主菜单“成就”。\n" % [totals.unlocked, totals.total, roundi(float(totals.ratio) * 100)]
@@ -493,8 +580,9 @@ func begin_chapter(chapter_id: String) -> void:
 	else:
 		chapter_mission = story.mission_for(chapter_id)
 		chapter_missions[chapter_id] = chapter_mission.duplicate(true)
+	# set_mission 会进入第一幕并发出 act_started，场地主题与角色增益在那里装配。
+	# 这里不再重复 setup_map_theme：chapter_mission["map"] 是章节图上的节点坐标，不是主题 id。
 	director.set_mission(chapter_mission)
-	setup_map_theme(chapter_mission)
 	player.position = ARENA.get_center()
 	player.invulnerable = 1.0
 	player.dash_time = 0
@@ -512,8 +600,122 @@ func begin_chapter(chapter_id: String) -> void:
 	var brief := director.objective_text()
 	if str(chapter_mission.get("objective_note", "")) != "":
 		brief += "\n本章变化：" + str(chapter_mission.objective_note)
+	# 每一章进场前都给一行机制摘要（H 可看完整图文说明）。
+	var hint := briefing_card_hint()
+	if hint != "":
+		brief += "\n" + hint
+	# 开场序列固定为：章节卡 → 剧情对话 →（首次）机制图文说明 → 战斗。
+	# 说明放在剧情之后，玩家先知道"为什么打"，再知道"怎么打"。
 	ui.card(title, brief, func():
-		ui.dialogue(title, story.intro_lines(chapter_id), resume))
+		ui.dialogue(title, story.intro_lines(chapter_id), func():
+			open_chapter_briefing(resume)))
+
+# ---------------------------------------------------------------- 章节机制说明
+
+## 机制说明按"目标类型"取：守灯 / 决斗 / 推进 / 肃清各一份，
+## 每章的具体数值（灯芯生命、时长、目标名）在运行时替换进去。
+func briefing_data(source: Dictionary = {}) -> Dictionary:
+	var mission := source if not source.is_empty() else chapter_mission
+	var kind := str(mission.get("kind", ""))
+	if kind == "":
+		return {}
+	return (data.briefings.get("briefings", {}) as Dictionary).get(kind, {})
+
+func briefing_key(source: Dictionary = {}) -> String:
+	var mission := source if not source.is_empty() else chapter_mission
+	return "briefing:" + str(mission.get("kind", ""))
+
+## 把 {beacon_name} / {beacon_hp} / {duration} / {target} 换成该章节的真实数值。
+## 说明里的规则必须与代码一致，所以数值不能写死在文案里。
+## kind_override：人物手记之类的"没有当前章节"的场景用它指定要展示哪一类说明，
+## 数值走缺省（灯链参数仍取自代码常量与 data 缺省值，不会印出占位符）。
+func briefing_texts(source: Dictionary = {}, kind_override: String = "") -> Dictionary:
+	var mission := source if not source.is_empty() else chapter_mission
+	if kind_override != "":
+		mission = {"kind": kind_override}
+	var entry := briefing_data(mission)
+	if entry.is_empty():
+		return {}
+	# 灯链的参数来自本章数据与代码常量，不写死在文案里：
+	# 数据改了说明跟着变，常量改了也不会留下过期的数字。
+	var lamps: Array = mission.get("lamps", [])
+	var lamp_radius := 96.0
+	var lamp_halo := 150.0
+	if not lamps.is_empty():
+		lamp_radius = float((lamps[0] as Dictionary).get("radius", lamp_radius))
+		lamp_halo = float((lamps[0] as Dictionary).get("halo", lamp_halo))
+	var values := {
+		"{beacon_name}": str(mission.get("beacon_name", "灯芯")),
+		"{beacon_hp}": str(roundi(float(mission.get("beacon_hp", 120.0)))),
+		"{duration}": str(roundi(float(mission.get("duration", 0.0)))),
+		"{target}": str((mission.get("target", {}) as Dictionary).get("name", "对手")),
+		"{lamp_radius}": str(roundi(lamp_radius)),
+		"{lamp_halo}": str(roundi(lamp_halo)),
+		"{lamp_repair}": str(LampChain.REPAIR_PER_LAMP),
+	}
+	var sections: Array = []
+	for section in entry.get("sections", []):
+		var text := str(section.get("body", ""))
+		for token in values:
+			text = text.replace(token, str(values[token]))
+		sections.append({"icon": str(section.get("icon", "goal")), "heading": str(section.get("heading", "")), "body": text})
+	return {"title": str(entry.get("title", "")), "subtitle": str(entry.get("subtitle", "")), "sections": sections}
+
+## 章节卡上的一行机制摘要：每一章进场前都能看到，不依赖"第一次自動弹过"。
+func briefing_card_hint(source: Dictionary = {}) -> String:
+	return str(briefing_data(source).get("card_hint", ""))
+
+## 进场前的图文说明：只在第一次遇到该类章节时自动弹出，之后用 H 键或暂停菜单重看。
+func open_chapter_briefing(then: Callable) -> void:
+	var key := briefing_key()
+	var texts := briefing_texts()
+	if texts.is_empty() or tutorial.has_seen(key):
+		then.call()
+		return
+	state = "briefing"
+	ui.briefing(texts, data.briefings.get("keys", []), func(skip_future: bool):
+		if skip_future:
+			tutorial.mark_seen(key)
+		state = "story"
+		then.call())
+
+## 测试与调试用：把机制说明标记为"已看过"，让开场序列回到"章节卡 → 对话 → 战斗"。
+##
+## 正式流程里只有玩家在说明页点掉"以后不再自动显示"才会写这些键；这里不是给玩家的开关。
+## 存在的理由：说明是**首次运行专属**的遮罩，而每个隔离测试沙盒的 user:// 都是全新的，
+## 于是所有测试都会被当成首次运行。不针对新手教程的测试用这个方法跳过它，
+## 新手说明自身的行为由 tests/tutorial.gd 覆盖（它不调用这个方法）。
+func mark_briefings_seen() -> void:
+	for kind in data.briefings.get("briefings", {}):
+		tutorial.mark_seen("briefing:" + str(kind))
+
+## H 键 / 暂停菜单：随时重看本章说明。没有说明数据的章节是空操作。
+func show_chapter_briefing(forced: bool = true) -> bool:
+	if state == "quitting" or ui.briefing_open():
+		return false
+	var texts := briefing_texts()
+	if texts.is_empty():
+		ui.toast("本章没有额外的机制说明：目标见 HUD 顶部")
+		return false
+	var key := briefing_key()
+	if not forced and tutorial.has_seen(key):
+		return false
+	remember_overlay()
+	state = "briefing"
+	ui.briefing(texts, data.briefings.get("keys", []), func(skip_future: bool):
+		if skip_future:
+			tutorial.mark_seen(key)
+		restore_overlay())
+	return true
+
+## 战斗中的语境提示：同一句只提示一次，避免反复刷屏。
+func tutorial_hint(key: String, text: String) -> void:
+	var mission_hints: Dictionary = briefing_data().get("hints", {})
+	var line := str(mission_hints.get(key, text))
+	if line == "" or not tutorial.first_time("hint:" + key):
+		return
+	ui.toast(line)
+	effects.text(player.position - Vector2(0, 46), line, Color("ffdf9f"), 16)
 
 ## 布置灯芯、同行者与决斗目标；这些对象只在战斗允许时 tick。
 func setup_mission_actors() -> void:
@@ -540,14 +742,7 @@ func setup_mission_actors() -> void:
 			oath_bell = OathBell.new()
 			oath_bell.setup(bell_data)
 			actors.add_child(oath_bell)
-		var target: Dictionary = chapter_mission.get("target", {})
-		if not target.is_empty():
-			duel_target = spawn_enemy(str(target.get("kind", "brute")), true, Vector2.INF, float(target.get("hp_scale", 2.0)))
-			if duel_target:
-				if is_instance_valid(oath_bell):
-					oath_bell.bind_target(duel_target)
-				duel_target.contact_damage *= 1.1
-				effects.text(duel_target.position - Vector2(0, 80), str(target.get("name", "目标")), Color("ff9b8d"))
+		spawn_duel_target()
 
 ## 地图主题：章节/幕数据里写 `map`（id），这里只做查表与装配，机制在 MapTheme 里。
 func setup_map_theme(source: Dictionary) -> void:
@@ -610,15 +805,13 @@ func on_mission_failed(reason: String) -> void:
 ## 剧情战斗失败：保留旗标与构筑，可以只重燃本章。
 func chronicle_failed(title: String, detail: String) -> void:
 	if state in ["lost", "lost_choice", "won", "ending"]: return
-	state = "lost"
 	archive.record(false, 0)
 	audio.play_music("ambient")
 	audio.play_sfx("defeat", -3, 0.2)
-	ui.display(title, detail + "\n\n本局旗标与关系保留；重燃本章不会重复触发已完成的抉择。")
-	ui.label("战斗 %d 秒 · 等级 %d · 击败 %d" % [elapsed, player.level, kills])
-	ui.button("重燃本章 · 保留旗标与构筑", restart_chapter)
-	ui.button("查看章节图 · 因果账本", show_map)
-	ui.button("返回标题", show_menu)
+	last_result = "chronicle_lost"
+	last_result_title = title
+	last_result_text = detail + "\n\n本局旗标与关系保留；重燃本章不会重复触发已完成的抉择。"
+	render_result()
 
 func restart_chapter() -> void:
 	if state == "quitting": return
@@ -658,6 +851,9 @@ func chapter_cleared() -> void:
 	var lines: Array = []
 	lines.append(str(story.chapter(story.current).get("outcome", "")))
 	lines.append_array(story.chapter(story.current).get("outcome_lines", []))
+	# 收尾幕的节拍接在章节结尾：这一幕（守卫战）改变了什么，在这里收束。
+	lines.append_array(act_after_lines(director.act_index))
+	lines.append_array(act_after_variants(director.act_index))
 	if not outcome.messages.is_empty():
 		lines.append("本章写入：" + "、".join(outcome.messages))
 	ui.card("章节完成", director.objective_text(), func():
@@ -666,11 +862,15 @@ func chapter_cleared() -> void:
 func after_chapter_outcome() -> void:
 	if state == "quitting": return
 	if story.has_choice(story.current):
-		state = "choice"
-		var choice_data: Dictionary = story.chapter(story.current).get("choice", {})
-		ui.choice(str(choice_data.get("prompt", "选择")), story.options_for(story.current), choose_story_option)
+		reopen_choice()
 		return
 	advance_story()
+
+## 抉择面板重画：选项由旗标条件实时过滤，重画不会重复应用效果。
+func reopen_choice() -> void:
+	state = "choice"
+	var choice_data: Dictionary = story.chapter(story.current).get("choice", {})
+	ui.choice(str(choice_data.get("prompt", "选择")), story.options_for(story.current), choose_story_option)
 
 func choose_story_option(option_id: String) -> void:
 	if state != "choice": return
@@ -709,13 +909,21 @@ func show_ending(ending_data: Dictionary) -> void:
 	audio.play_music("ambient")
 	var tragic := str(ending_data.get("kind", "")) == "tragedy"
 	audio.play_sfx("defeat" if tragic else "victory", -3, 0.2)
+	last_ending = ending_data
+	render_ending()
+
+## 结局页重画：只画界面，不做任何结算。
+## 从结局页开章节图再返回时走这里，因此不会重复写结局、回响或成就。
+func render_ending() -> void:
+	state = "ending"
+	var ending_data := last_ending
+	if ending_data.is_empty():
+		ending_data = {"title": "长夜未尽", "subtitle": "停顿", "text": "这一局的路径没有收束成结局，故事停在这里。", "coda": "可以换一组抉择再走一次。"}
 	var buttons: Array = [
 		{"label": "重走这条线 · 换一组抉择", "callback": restart_chronicle},
 		{"label": "切换角色 · 看另一条线", "callback": show_menu},
 		{"label": "查看章节图 · 因果账本", "callback": show_map}
 	]
-	if ending_data.is_empty():
-		ending_data = {"title": "长夜未尽", "subtitle": "停顿", "text": "这一局的路径没有收束成结局，故事停在这里。", "coda": "可以换一组抉择再走一次。"}
 	ui.ending(ending_data, story.ledger(), story.relation_snapshot(), buttons)
 
 ## 测试与调试用：把当前章节流程干净结束（不写旗标），回到可继续的状态。
@@ -783,6 +991,12 @@ func field_status_text() -> String:
 ## HUD 用：角色资源（余温/弩势/灯愿）。
 func kit_text() -> String:
 	return kit.text()
+
+## HUD 用：本章机制摘要（常驻一行，不依赖"第一次自動弹过"）。
+func mechanic_line() -> String:
+	if state in ["menu", "settings", "codex", "credits"]:
+		return ""
+	return briefing_card_hint()
 
 ## 章节结束时的事实快照，供成就条件判定（同一局内不重复结算）。
 func chapter_facts() -> Dictionary:
@@ -871,8 +1085,27 @@ func begin_stage(index: int) -> void:
 	var profile: Dictionary = data.characters[selected_character]
 	archive.remember(str(profile.id) + ":intro")
 	var personal: String = (profile.intro + "\n\n" + profile.dialogue[0]) if index == 0 else (profile.dialogue[1] if index == 1 else "织灯人弥：这一次，带着你自己的答案走进炉心。")
-	var lines: Array = [{"who": "", "text": personal}, {"who": "", "text": director.current().intro.replace("岚", str(profile.name).split(" · ")[0])}, {"who": "", "text": "目标：" + director.current().goal}]
+	# 角色档案里的"谁：台词"整段拆成结构化行：有说话人的行进信息层，其余才是旁白。
+	var lines: Array = speaker_lines(personal)
+	lines.append({"who": "", "text": director.current().intro.replace("岚", str(profile.name).split(" · ")[0])})
+	lines.append({"who": "", "text": "目标：" + director.current().goal})
 	ui.dialogue(director.current().name, lines, resume)
+
+## 把"谁：台词"格式的多行文本拆成 {who, text}；拆不出来的整行按旁白处理。
+## 只识别行首 1~6 个字且不含中文标点的前缀，避免把"今晚只能选一个："这类句子误判成说话人。
+func speaker_lines(block: String) -> Array:
+	var result: Array = []
+	for raw in block.split("\n", false):
+		var line := str(raw).strip_edges()
+		if line == "":
+			continue
+		var cut := line.find("：")
+		var head := line.substr(0, cut) if cut > 0 else ""
+		if cut > 0 and cut <= 6 and not head.contains("，") and not head.contains("。") and not head.contains("！"):
+			result.append({"who": head, "text": line.substr(cut + 1)})
+		else:
+			result.append({"who": "", "text": line})
+	return result
 
 func resume() -> void:
 	# 只允许从“等待玩家确认”的状态回到战斗，避免过场/结算被误跳过。
@@ -880,6 +1113,11 @@ func resume() -> void:
 	if ui.map_open(): return
 	if ui.playing_dialogue():
 		ui.skip_dialogue()
+		return
+	# 机制说明还开着时 resume 只负责关掉它：说明关闭后的回调会再走一次 resume，
+	# 这样"说明还没读完就按继续"不会跳过战斗准备。
+	if ui.briefing_open():
+		ui.skip_briefing()
 		return
 	state = "playing"
 	audio.play_music("battle")
@@ -926,14 +1164,23 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_menu"):
 		open_debug_overlay()
 		return
-	if ui.map_open() or ui.achievements_open(): return
+	if ui.map_open() or ui.achievements_open() or ui.briefing_open(): return
 	if ui.playing_dialogue(): return
+	# H：随时重看本章机制说明（战斗中打开会冻结模拟，关掉后原样继续）。
+	if event.is_action_pressed("briefing") and state in ["playing", "paused", "intermission"]:
+		show_chapter_briefing()
+		return
 	if event.is_action_pressed("pause"):
 		if state == "playing":
 			open_pause_menu()
 		elif state == "paused": resume()
 	if state == "upgrade" and event.keycode in [KEY_1, KEY_2, KEY_3]:
 		choose_upgrade(int(event.keycode - KEY_1))
+	# 休整面板与升级面板一样支持数字键，长章节里可以一路 1/2/3 选下去。
+	if state == "rest" and event.keycode in [KEY_1, KEY_2, KEY_3]:
+		var pick := int(event.keycode - KEY_1)
+		if pick < rest_offers.size():
+			choose_rest(pick)
 	if state == "choice" and event.keycode in [KEY_1, KEY_2, KEY_3]:
 		var options: Array = story.options_for(story.current)
 		var picked := int(event.keycode - KEY_1)
@@ -1046,6 +1293,7 @@ func simulate(dt: float) -> void:
 			audio.play_sfx("pickup", -10, 0.08)
 	inventory.tick(dt, self)
 	if state != "playing": return
+	tick_mission_hazard(dt)
 	encounters.tick(dt, self)
 	if state != "playing": return
 	effects.tick(dt)
@@ -1058,6 +1306,8 @@ func damage_beacon(dt: float) -> void:
 		if enemy.dead or not str(enemy.kind) in MELEE_KINDS: continue
 		if enemy.position.distance_to(beacon.position) < beacon.radius + enemy.radius:
 			beacon.take_damage(enemy.contact_damage * dt * 0.55)
+			if not beacon_damaged:
+				tutorial_hint("beacon_hurt", "灯芯正在被啃：把贴灯的近战引开或杀掉")
 			beacon_damaged = true
 			if beacon.hp <= 0: return
 
@@ -1107,6 +1357,164 @@ func spawn_wave(pool: Array, count: int, text: String) -> void:
 	ui.toast(text)
 	effects.text(Vector2(540, 176), text, Color("ff9b8d"))
 
+## 幕开始：换场地机关、更新提示。第一幕由章节卡与机制说明交代，不再叠提示。
+func on_act_started(index: int, name: String, brief: String) -> void:
+	apply_act_environment()
+	if state != "playing" or index == 0:
+		return
+	var line := "第 %d 幕 · %s" % [index + 1, name]
+	if brief != "":
+		line += " —— " + brief
+	ui.toast(line)
+	effects.text(Vector2(520, 176), line, Color("ffcf96"), 18)
+	audio.play_sfx("warning", -11, 0.25)
+
+## 幕的场地机关切换：地图主题、周期落焰、角色资源增益每幕都可以不同。
+## 灯芯与次灯是章节级的场上对象，不在幕间重建 —— 中途换对象正是 AGENTS.md 里
+## 反复出问题的那类清理路径，收益也小于风险。
+func apply_act_environment() -> void:
+	var act: Dictionary = director.current_act()
+	setup_map_theme({"map": str(act.get("map", chapter_mission.get("map", "")))})
+	hazard_timer = HAZARD_FIRST
+	kit.set_act_modifier(act.get("kit", {}))
+	reset_act_field(act)
+
+## 幕切换时的现场复位。三件事必须做，否则后面几幕会卡住或变成"已经赢过一遍"：
+##  1 守卫：上一幕的守卫引用要清空，避免被当成"本幕守卫已经倒下"；
+##  2 决斗目标：目标可能在前面几幕就被打死了，决斗幕必须重新立一个，
+##    否则 objective_met() 永远等不到 target_down，章节会卡在 act_clear 之前的死状态；
+##  3 灯芯：幕间是休整时间，灯芯修回满血——否则六幕下来它必碎，守灯幕变成必败。
+func reset_act_field(act: Dictionary) -> void:
+	warden = null
+	if str(act.get("kind", "")) == "duel" and not (is_instance_valid(duel_target) and not duel_target.dead):
+		spawn_duel_target()
+	if is_instance_valid(beacon):
+		beacon.hp = beacon.max_hp
+
+## 重新立一个决斗目标（章节里声明了 target 才有意义）。
+func spawn_duel_target() -> void:
+	var target: Dictionary = chapter_mission.get("target", {})
+	if target.is_empty():
+		return
+	duel_target = spawn_enemy(str(target.get("kind", "brute")), true, Vector2.INF, float(target.get("hp_scale", 2.0)))
+	if duel_target == null:
+		return
+	if is_instance_valid(oath_bell):
+		oath_bell.bind_target(duel_target)
+	duel_target.contact_damage *= 1.1
+	effects.text(duel_target.position - Vector2(0, 80), str(target.get("name", "目标")), Color("ff9b8d"))
+
+## 一幕达成：插入休整三选一，玩家选完再进下一幕。
+func on_act_finished(index: int, name: String) -> void:
+	if state != "playing":
+		return
+	state = "rest"
+	audio.play_music("ambient")
+	audio.play_sfx("victory", -8, 0.25)
+	rest_offers = rests.roll(data.rests, rng, int(data.rests.get("offers", 3)))
+	ui.display("幕间休整 · 第 %d/%d 幕完成" % [index + 1, director.act_count()],
+		"刚打完：%s\n这一章还有 %d 幕，后面会更重。" % [name, director.act_count() - index - 1])
+	# 这一幕改变了什么：数据里的 act.after / act.after_if。只读，不写旗标。
+	var beats := act_after_lines(index)
+	beats.append_array(act_after_variants(index))
+	if not beats.is_empty():
+		ui.section("这一幕改变了什么（可直接跳过）")
+		for line in beats:
+			ui.speaker_line(str(line.get("who", "")), str(line.get("text", "")))
+	ui.section("选一项带进下一幕")
+	for i in range(rest_offers.size()):
+		var offer: Dictionary = rest_offers[i]
+		var preview := rest_preview(offer)
+		ui.button("%d  %s\n%s\n%s" % [i + 1, str(offer.get("name", "")), str(offer.get("detail", "")), preview], choose_rest.bind(i))
+	ui.button("什么都不要 · 直接继续", choose_rest.bind(-1))
+
+## 取某一幕"打完之后"的剧情节拍。只读数据，不写旗标、不改关系，
+## 因此不可能影响九种结局的可达性（tests/acts.gd 会断言这一点）。
+func act_after_lines(index: int) -> Array:
+	var acts: Array = director.acts()
+	if index < 0 or index >= acts.size():
+		return []
+	var result: Array = []
+	for line in (acts[index] as Dictionary).get("after", []):
+		if line is Dictionary:
+			result.append(line)
+	return result
+
+## 条件变体：只有做过对应抉择的玩家才会读到（条件语法与章节图一致）。
+func act_after_variants(index: int) -> Array:
+	var acts: Array = director.acts()
+	if index < 0 or index >= acts.size():
+		return []
+	var result: Array = []
+	for variant in (acts[index] as Dictionary).get("after_if", []):
+		if variant is Dictionary and story.test(variant.get("if", {})):
+			for line in variant.get("lines_add", []):
+				if line is Dictionary:
+					result.append(line)
+	return result
+
+## 休整选项的"当前 → 之后"预览：与升级面板一样，选择前先看到数值变化。
+func rest_preview(offer: Dictionary) -> String:
+	var effects: Dictionary = offer.get("effects", {})
+	var parts: Array[String] = []
+	for key in effects:
+		var value := float(effects[key])
+		match str(key):
+			"heal_fraction":
+				parts.append("生命 %d → %d" % [ceili(player.hp), ceili(minf(player.max_hp, player.hp + player.max_hp * value))])
+			"max_hp":
+				parts.append("生命上限 %d → %d" % [roundi(player.max_hp), roundi(player.max_hp + value)])
+			"damage":
+				parts.append("伤害 %d → %d" % [roundi(player.damage), roundi(player.damage + value)])
+			"speed":
+				parts.append("移速 %d → %d" % [roundi(player.speed), roundi(minf(340.0, player.speed + value))])
+			"armor":
+				parts.append("护甲 %d → %d" % [roundi(player.armor), roundi(minf(8.0, player.armor + value))])
+			"gold":
+				parts.append("灰币 %d → %d" % [inventory.gold, inventory.gold + int(value)])
+			"resource_max":
+				parts.append("%s上限 %d → %d" % [kit.resource_name, roundi(kit.resource_max), roundi(kit.resource_max * (1.0 + value / 100.0))])
+			"supply":
+				parts.append("补给 %d/%d/%d → 各 +%d（上限 3）" % [inventory.supplies.heal, inventory.supplies.barrier, inventory.supplies.bomb, int(value)])
+			"ally_heal_fraction":
+				parts.append("同伴生命 %d → %d" % [ceili(ally.hp) if has_ally() else 0, ceili(minf(ally.max_hp, ally.hp + ally.max_hp * value)) if has_ally() else 0])
+	return "　".join(parts)
+
+## 选择休整（index < 0 表示放弃），然后进入下一幕或结算本章。
+func choose_rest(index: int) -> void:
+	if state != "rest":
+		return
+	var note := "放弃休整"
+	if index >= 0 and index < rest_offers.size():
+		note = rests.apply(self, rest_offers[index], data.rests)
+	rest_offers.clear()
+	audio.play_sfx("upgrade", -6, 0.2)
+	ui.toast("休整：" + note)
+	state = "playing"
+	# next_act() 会发 act_started → on_act_started 里已经装配过场地，
+	# 这里不再重复调用，避免同一幕装配两次。
+	if not director.next_act():
+		# 没有下一幕：导演自己会 finish_mission，这里只保证状态不悬空。
+		if director.phase == "done":
+			return
+		chronicle_failed("章节异常", "幕推进失败：没有下一幕但章节没有结算。")
+
+## 章节场地事件（hazard=ashfall）：周期性落焰，先预警后结算。
+## 这是 v0.4.0 就写进章节数据、但一直没有任何系统读取的字段；v0.4.1 才真正接上。
+func tick_mission_hazard(dt: float) -> void:
+	if str(chapter_mission.get("hazard", "none")) != "ashfall":
+		return
+	hazard_timer -= dt
+	if hazard_timer > 0.0 or encounters.hazards.size() >= 6:
+		return
+	hazard_timer = HAZARD_INTERVAL
+	encounters.hazards.append({
+		"p": player.position + Vector2(rng.randf_range(-150, 150), rng.randf_range(-120, 120)),
+		"radius": 72.0,
+		"delay": 1.5
+	})
+	audio.play_sfx("warning", -12, 0.2)
+
 ## 章节事件总入口：wave / blackout / hazard / ember / shout。
 func handle_event(event: Dictionary) -> void:
 	if state != "playing": return
@@ -1138,12 +1546,15 @@ func spawn_boss() -> void:
 	var label := "守卫降临 · 清除全部威胁"
 	var hp_scale := 0.75 if director.index == 0 else (1.0 if director.index == 1 else 1.25)
 	if director.is_chronicle():
-		kind = str(chapter_mission.get("warden_kind", "boss"))
+		kind = str(director.current_act().get("warden_kind", chapter_mission.get("warden_kind", "boss")))
 		label = "%s 出现" % str(chapter_mission.get("warden_name", "守卫"))
-		hp_scale = 1.0
+		# 章节数据可以给守卫单独加耐久：v0.4.0 固定 1.0，守卫常常四秒就倒，收尾没有分量。
+		hp_scale = float(director.act_value("warden_hp", chapter_mission.get("warden_hp", 1.0)))
 	warden = spawn_enemy(kind, false, Vector2.INF, hp_scale)
 	if warden:
-		if kind == "boss":
+		# 旧三幕按幕序号给 boss 加减耐久；长夜纪事的 index 恒为 0，
+		# 若沿用这条分支，终章守卫会被静默削弱 25%。只在旧三幕生效。
+		if kind == "boss" and not director.is_chronicle():
 			warden.max_hp *= 0.75 if director.index == 0 else (1.0 if director.index == 1 else 1.25)
 			warden.hp = warden.max_hp
 		audio.play_sfx("boss", -3, 0.3, 0.65)
@@ -1247,13 +1658,19 @@ func choose_story(choice: String) -> void:
 func level_up() -> void:
 	player.xp -= player.xp_needed()
 	player.level += 1
-	state = "upgrade"
 	audio.play_sfx("upgrade", -5, 0.3)
-	var offers: Array = upgrades.roll(data.upgrades, player, rng, character_id())
+	upgrades.roll(data.upgrades, player, rng, character_id())
+	reopen_upgrade()
+
+## 升级面板重画：候选已经由 upgrades.roll 抽好并存在 upgrades.offers 里，
+## 重画不会重新抽卡，也不会改变玩家看到的三选一。
+func reopen_upgrade() -> void:
+	state = "upgrade"
 	ui.display("余烬觉醒 · Lv.%d" % player.level, "每项都写明当前值与选择后的数值。按 1 / 2 / 3 或点击按钮。")
-	for i in range(offers.size()):
-		var preview: String = Sheet.upgrade_preview(self, offers[i])
-		ui.button("%d  %s\n%s\n%s" % [i + 1, offers[i].name, offers[i].description, preview], choose_upgrade.bind(i))
+	for i in range(upgrades.offers.size()):
+		var offer: Dictionary = upgrades.offers[i]
+		var preview: String = Sheet.upgrade_preview(self, offer)
+		ui.button("%d  %s\n%s\n%s" % [i + 1, offer.name, offer.description, preview], choose_upgrade.bind(i))
 
 func choose_upgrade(index: int) -> void:
 	if state != "upgrade" or index < 0 or index >= upgrades.offers.size(): return
@@ -1265,7 +1682,6 @@ func choose_upgrade(index: int) -> void:
 
 func finish(won: bool) -> void:
 	if state in ["won", "lost", "ending"]: return
-	state = "won" if won else "lost"
 	if won: achieve("run_won")
 	archive.record(won, director.cycle + 1 if director.run_mode == "endless" else 0)
 	audio.play_music("ambient")
@@ -1273,10 +1689,30 @@ func finish(won: bool) -> void:
 	var ending: String = director.current().outro.replace("岚", str(data.characters[selected_character].name).split(" · ")[0]) if won else "灯火暂熄。记住敌人的预警，重新组合祝福再试一次。"
 	if won:
 		ending += "\n\n" + data.characters[selected_character].ending
-	ui.display("长夜破晓" if won else "火种暂熄", ending)
+	last_result = "won" if won else "lost"
+	last_result_title = "长夜破晓" if won else "火种暂熄"
+	last_result_text = ending
+	render_result()
+
+## 结算/失败页重画：只画界面，不再结算（不重复写档案、不重复发成就）。
+func render_result() -> void:
+	state = "won" if last_result == "won" else "lost"
+	ui.display(last_result_title, last_result_text)
 	ui.label("战斗 %d 秒 · 等级 %d · 击败 %d" % [elapsed, player.level, kills])
-	ui.button("重新守夜", start_run.bind(director.difficulty))
-	ui.button("返回标题", show_menu)
+	# 行动按钮固定在页脚，与结局页一致：正文长度不该决定按钮在不在第一屏。
+	var actions: Array = []
+	if last_result == "chronicle_lost":
+		actions = [
+			{"label": "重燃本章 · 保留旗标与构筑", "callback": restart_chapter},
+			{"label": "查看章节图 · 因果账本", "callback": show_map},
+			{"label": "返回标题", "callback": show_menu},
+		]
+	else:
+		actions = [
+			{"label": "重新守夜", "callback": start_run.bind(director.difficulty)},
+			{"label": "返回标题", "callback": show_menu},
+		]
+	ui.action_row(actions, actions.size())
 
 func request_quit() -> void:
 	if state == "quitting": return

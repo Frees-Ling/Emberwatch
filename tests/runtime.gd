@@ -35,6 +35,40 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error("FAIL: " + message)
 
+## v0.5：一章有 6 幕，只推一次 elapsed/kills 只会完成第一幕。
+## 这里逐幕推进（含休整、升级与守卫），直到章节真正结算。
+func clear_chapter_now() -> void:
+	for i in range(32):
+		if game.state in ["intermission", "lost", "won", "ending", "menu"]:
+			return
+		if game.state == "rest":
+			game.choose_rest(-1)
+			continue
+		if game.state == "upgrade":
+			game.choose_upgrade(0)
+			continue
+		if game.state != "playing":
+			return
+		if game.director.act_kind() == "duel":
+			game.director.mark_target_down()
+		else:
+			game.director.act_elapsed = 99999.0
+			game.director.kills = 999
+			game.director.spawn_timer = 99.0
+			game.director.chronicle_tick()
+		# 守卫幕：守卫没倒下章节不会结算。
+		for j in range(6):
+			if game.state != "playing" or not is_instance_valid(game.warden):
+				break
+			game.on_enemy_died(game.warden)
+			game.director.chronicle_tick()
+	for i in range(6):
+		if game.state != "playing" or not is_instance_valid(game.warden):
+			break
+		game.on_enemy_died(game.warden)
+		game.director.tick(0.01)
+
+
 ## 冻结循环哨兵：toast_tick 位于 ui.refresh() 靠前位置，_physics_process 若中途报错就不会执行到这里。
 func probe(label: String, expected_state: String) -> void:
 	probes += 1
@@ -54,6 +88,8 @@ func run() -> void:
 	await process_frame
 	game.set_physics_process(false)
 	game.archive.persist = false
+	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
+	game.mark_briefings_seen()
 	game.achievements.persist = false
 	var frozen_elapsed: float
 
@@ -102,9 +138,7 @@ func run() -> void:
 	game.choose_upgrade(0)
 	check(game.state == "playing", "选择祝福后恢复战斗")
 	# 章节结算（换场转场）状态
-	game.director.elapsed = 999
-	game.director.kills = 999
-	game.director.tick(0.01)
+	clear_chapter_now()
 	check(game.state == "intermission", "守灯目标到时间后进入章节过场")
 	probe("守灯章节 · 章节过场（灯芯仍在场）", "intermission")
 	# 死亡重开：灯芯被摧毁 → 失败面板 → 重燃本章
@@ -221,11 +255,9 @@ func count_beacons() -> int:
 
 ## 跳过章节卡与对话，直达战斗/抉择状态（与玩家按 Esc 跳过是同一路径）。
 func fast_forward() -> void:
-	for i in range(5):
-		if game.ui.transition_pending():
-			game.ui.skip_transition()
-		elif game.ui.playing_dialogue():
-			game.ui.skip_dialogue()
-		else:
+	# 开场序列：章节卡 → 对话 →（首次）机制说明，一次推到底。
+	for i in range(8):
+		if not game.ui.intro_pending():
 			break
+		game.ui.skip_intro()
 	game.resume()

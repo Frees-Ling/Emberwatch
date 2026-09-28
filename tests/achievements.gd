@@ -179,6 +179,8 @@ func run() -> void:
 	await process_frame
 	game.set_physics_process(false)
 	game.archive.persist = false
+	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
+	game.mark_briefings_seen()
 	game.achievements = System.new(catalog, "user://test-achievements-not-written.cfg")
 	game.achievements.persist = false
 	game.story = Graph.new(story_source, game.archive)
@@ -413,22 +415,35 @@ func drain_choices() -> void:
 func fast_forward() -> void:
 	settle()
 
-## 直接达成当前章节目标：时间与击杀拉满后 tick，守卫出现就击倒。
+## 直接达成当前章节目标。v0.5 起一章有 6 幕（含休整与守卫），必须逐幕推完。
 func finish_chapter() -> void:
 	# 先跳过章节卡与过场并进入 playing：chapter_cleared 只在真实战斗状态结算。
 	settle()
-	if game.state != "playing":
-		return
-	game.director.elapsed = 999
-	game.director.kills = 999
-	game.director.tick(0.01)
-	if is_instance_valid(game.warden):
-		game.warden.take_damage(999999)
-	if is_instance_valid(game.beacon) and str(game.chapter_mission.get("kind", "")) == "defend":
-		game.director.elapsed = 999
-		game.director.tick(0.01)
-	if is_instance_valid(game.duel_target):
-		game.duel_target.take_damage(999999)
+	for i in range(32):
+		if game.state in ["intermission", "lost", "won", "ending", "menu"]:
+			return
+		if game.state == "rest":
+			game.choose_rest(-1)
+			continue
+		if game.state == "upgrade":
+			game.choose_upgrade(0)
+			continue
+		if game.state != "playing":
+			settle()
+			if game.state != "playing":
+				return
+		if game.director.act_kind() == "duel":
+			game.director.mark_target_down()
+		else:
+			game.director.act_elapsed = 99999.0
+			game.director.kills = 999
+			game.director.spawn_timer = 99.0
+			game.director.chronicle_tick()
+		for j in range(6):
+			if game.state != "playing" or not is_instance_valid(game.warden):
+				break
+			game.on_enemy_died(game.warden)
+			game.director.chronicle_tick()
 
 ## 用剧情图走一条路径，并通过游戏事件结算每一章与最终结局。
 func walk_path_to_ending(route: String, option_path: Array, ending_id: String) -> void:

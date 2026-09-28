@@ -336,6 +336,22 @@
       "desc": "归城守夜人。她带回火种，也带回了封城之夜的记录。"
     }
   },
+  "speakers": {
+    "岚": {"key": "lan", "color": "efcf92", "role": "归城守夜人", "relation": "lan"},
+    "守夜人岚": {"key": "lan", "color": "efcf92", "role": "归城守夜人", "relation": "lan"},
+    "弥": {"key": "mi", "color": "f0d6a8", "role": "织灯人 · 灯芯的织线由她的记忆捻成", "relation": "mi"},
+    "织灯人弥": {"key": "mi", "color": "f0d6a8", "role": "织灯人 · 灯芯的织线由她的记忆捻成", "relation": "mi"},
+    "砚": {"key": "yin", "color": "89cbed", "role": "钟楼弩手 · 名单上折角的名字都是她送走的", "relation": "yin"},
+    "朔": {"key": "suo", "color": "cc9de5", "role": "炉心执灯者 · 记不清自己是谁", "relation": "suo"},
+    "闸影": {"color": "d8b48a", "role": "炉心闸门的旧影 · 由封城之夜的签署留下"},
+    "旧我": {"color": "b8b0d8", "role": "朔留在炉心的那一段记忆"},
+    "守卫": {"color": "ff9b8d", "role": "余烬炉心的守卫 · 胸前燃着别人的灯"},
+    "绳索守卫": {"color": "e8a07a", "role": "钟楼绳索的看守 · 两头都系着人"},
+    "工匠": {"color": "c8b089", "role": "外城的修灯工匠"},
+    "炉心": {"color": "ffcf86", "role": "炉心里的三十七个声音"},
+    "守夜人": {"color": "a9c4d2", "role": "守夜人 · 复数，不是某一个人"},
+    "钟楼的人": {"color": "a9c4d2", "role": "钟楼下聚集的外城人"}
+  },
   "routes": [
     {
       "id": "lan",

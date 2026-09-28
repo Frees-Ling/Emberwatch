@@ -18,6 +18,8 @@ func run() -> void:
 	await process_frame
 	game.set_physics_process(false)
 	game.archive.persist = false
+	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
+	game.mark_briefings_seen()
 	# 测试不得写真实成就档：此前 smoke 会推进本机 achievements.cfg（如精英击杀计数）。
 	game.achievements.persist = false
 	check(game.state == "menu", "title")

@@ -441,6 +441,31 @@ func _force_clear_chapter() -> void:
 			world.director.elapsed = float(mission.get("duration", 0.0))
 			world.director.kills = int(mission.get("kills", 0))
 	world.director.tick(0.01)
+	# v0.5 起一章有 6 幕：只看当前幕推一次会停在第一幕。
+	# 调试动作的目的是"一键看到结算"，所以这里逐幕推完（含休整、升级与守卫）。
+	for i in range(32):
+		if world.state in ["intermission", "lost", "won", "ending", "menu"]:
+			return
+		if world.state == "rest":
+			world.choose_rest(-1)
+			continue
+		if world.state == "upgrade":
+			world.choose_upgrade(0)
+			continue
+		if world.state != "playing":
+			return
+		if world.director.act_kind() == "duel":
+			world.director.mark_target_down()
+		else:
+			world.director.act_elapsed = 99999.0
+			world.director.kills = 999
+			world.director.spawn_timer = 99.0
+			world.director.chronicle_tick()
+		for j in range(6):
+			if world.state != "playing" or not is_instance_valid(world.warden):
+				break
+			world.on_enemy_died(world.warden)
+			world.director.chronicle_tick()
 
 func _force_fail_chapter() -> void:
 	if is_instance_valid(world.beacon) and world.beacon.hp > 0.0:

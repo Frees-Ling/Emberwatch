@@ -62,6 +62,8 @@ func run() -> void:
 	root.add_child(game)
 	# 先关持久化，再让任何流程运行：本测试只读真实档案，不写 story.cfg / achievements.cfg。
 	game.archive.persist = false
+	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
+	game.mark_briefings_seen()
 	game.achievements.persist = false
 	await process_frame
 	check(game.state == "menu", "开场处于标题")

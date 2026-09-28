@@ -17,6 +17,9 @@ var since_gain := 0.0
 var marks: Dictionary = {}          # 敌人 instance_id -> 剩余秒数（砚）
 var hits_since_mark := 0
 var last_event := ""
+## 幕级增益（数据驱动）：本幕资源积攒倍率与说明文字。切幕时由主控制器写入。
+var act_gain_multiplier := 1.0
+var act_note := ""
 
 func setup(profile: Dictionary) -> void:
 	params = profile.duplicate(true)
@@ -42,7 +45,10 @@ func ratio() -> float:
 func text() -> String:
 	if kit == "none":
 		return ""
-	return "%s %d/%d" % [resource_name, roundi(value), roundi(resource_max)]
+	var line := "%s %d/%d" % [resource_name, roundi(value), roundi(resource_max)]
+	if act_note != "":
+		line += "　·　" + act_note
+	return line
 
 ## 造成伤害时调用（由 CombatSystem 转发）。远/近距离判定用命中距离。
 func on_hit(world: Node, enemy: Node2D, distance: float) -> void:
@@ -64,8 +70,14 @@ func on_kill(world: Node) -> void:
 	elif kit == "vow":
 		_gain(float(params.get("gain_kill", 1.0)))
 
+## 幕的"角色能力协同"：某些幕专门让某个循环转得更快（例如余温积攒 +50%），
+## 让同一角色在不同幕里的打法循环不一样，而不是全程同一条曲线。
+func set_act_modifier(modifier: Dictionary) -> void:
+	act_gain_multiplier = maxf(0.2, float(modifier.get("gain", 1.0)))
+	act_note = str(modifier.get("note", ""))
+
 func _gain(amount: float) -> void:
-	value = minf(resource_max, value + amount)
+	value = minf(resource_max, value + amount * act_gain_multiplier)
 	since_gain = 0.0
 
 func tick(dt: float, world: Node) -> void:

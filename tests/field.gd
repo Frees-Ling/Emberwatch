@@ -41,6 +41,9 @@ func ensure_playing() -> void:
 		game.choose_upgrade(0)
 	if game.state == "relic":
 		game.decline_relic()
+	# v0.5：一幕达成会弹休整面板（state=rest），战斗模拟在 rest 下不推进。
+	if game.state == "rest":
+		game.choose_rest(-1)
 	if game.state in ["story", "intermission", "choice"]:
 		fast_forward()
 
@@ -50,12 +53,48 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error("FAIL: " + message)
 
+## v0.5：一章有 6 幕，只推一次 elapsed/kills 只会完成第一幕。
+## 这里逐幕推进（含休整、升级与守卫），直到章节真正结算。
+func clear_chapter_now() -> void:
+	for i in range(32):
+		if game.state in ["intermission", "lost", "won", "ending", "menu"]:
+			return
+		if game.state == "rest":
+			game.choose_rest(-1)
+			continue
+		if game.state == "upgrade":
+			game.choose_upgrade(0)
+			continue
+		if game.state != "playing":
+			return
+		if game.director.act_kind() == "duel":
+			game.director.mark_target_down()
+		else:
+			game.director.act_elapsed = 99999.0
+			game.director.kills = 999
+			game.director.spawn_timer = 99.0
+			game.director.chronicle_tick()
+		# 守卫幕：守卫没倒下章节不会结算。
+		for j in range(6):
+			if game.state != "playing" or not is_instance_valid(game.warden):
+				break
+			game.on_enemy_died(game.warden)
+			game.director.chronicle_tick()
+	for i in range(6):
+		if game.state != "playing" or not is_instance_valid(game.warden):
+			break
+		game.on_enemy_died(game.warden)
+		game.director.tick(0.01)
+
+
 func run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
 	game.set_physics_process(false)
 	game.archive.persist = false
+	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
+	game.mark_briefings_seen()
 	game.achievements.persist = false
 
 	# ---------------- 1. 契约与数据校验 ----------------
@@ -198,8 +237,7 @@ func run() -> void:
 	game.clear_combat_enemies()
 	var gold_before: int = game.inventory.gold
 	ensure_playing()
-	game.director.elapsed = 999
-	game.director.tick(0.01)
+	clear_chapter_now()
 	check(game.state == "intermission", "守灯目标到时间完成")
 	check(game.inventory.gold >= gold_before + 12, "全亮结算给出灯链奖励灰币")
 	var facts: Dictionary = game.chapter_facts()
@@ -231,7 +269,10 @@ func run() -> void:
 	game.begin_chapter("lan_3_yin")
 	fast_forward()
 	check(is_instance_valid(game.oath_bell), "决斗章节生成誓言钟")
-	check(game.oath_bell.active_oaths() == 3, "初始三层誓言")
+	# 誓言层数来自章节数据（不同章节不一样），断言"初始 == 数据里的 oaths"，不写死数字。
+	var declared_oaths: int = int((game.chapter_mission.get("bell", {}) as Dictionary).get("oaths", 0))
+	check(declared_oaths >= 3, "章节声明了至少三层誓言：" + str(declared_oaths))
+	check(game.oath_bell.active_oaths() == declared_oaths, "初始誓言层数与数据一致")
 	check(not is_instance_valid(game.lamp_chain), "决斗章节没有次灯")
 	check(game.field_status_text().contains("誓言"), "HUD 显示誓言与钟声倒计时：" + game.field_status_text())
 	var target = game.duel_target
@@ -247,7 +288,7 @@ func run() -> void:
 	game.simulate(0.02)
 	game.combat.hurt_enemy(game, target, needed * 0.6)
 	game.simulate(0.02)
-	check(game.oath_bell.oaths_broken == 1 and game.oath_bell.active_oaths() == 2, "窗口内打满伤害打断一层誓言")
+	check(game.oath_bell.oaths_broken == 1 and game.oath_bell.active_oaths() == declared_oaths - 1, "窗口内打满伤害打断一层誓言")
 	check(game.oath_bell.stagger > 0.0 and target.channel > 0.0, "打断后目标被震退（不能移动/攻击）")
 	var hp_before: float = target.hp
 	game.combat.hurt_enemy(game, target, 100.0)
@@ -283,6 +324,12 @@ func run() -> void:
 	game.simulate(1.0)
 	check(is_equal_approx(target.hp, no_regen_hp), "誓言破尽后不再回复")
 	game.oath_bell.oaths_broken = 0
+	ensure_playing()
+	# v0.5 起决斗目标只在决斗幕存在：前面若已被打倒，先重新立一个再验回复规则。
+	if not (is_instance_valid(target) and not target.dead):
+		game.spawn_duel_target()
+		target = game.duel_target
+		game.oath_bell.bind_target(target)
 	target.hp = target.max_hp * 0.4
 	game.simulate(1.0)
 	check(target.hp > target.max_hp * 0.4, "誓言未破时目标缓慢回复（不是伤害减免，硬拼仍可行）")
@@ -293,7 +340,9 @@ func run() -> void:
 	check(facts2.get("oaths_all_broken", false) == true, "章节事实记录誓言破尽")
 	ensure_playing()
 	game.duel_target.take_damage(999999)
-	check(game.state == "intermission", "击败目标完成决斗")
+	# v0.5 起一章有 6 幕：决斗目标在非决斗幕倒下不会让章节提前结算（决斗幕会重新立一个目标）。
+	check(game.state == "playing", "非决斗幕里打倒目标不会提前结算（实际 %s）" % game.state)
+	clear_chapter_now()
 	game.ui.skip_transition()
 	game.ui.skip_dialogue()
 	fast_forward()
@@ -432,7 +481,8 @@ func run() -> void:
 	check(game.ui.hud.field_label.text != "" or game.state != "playing", "缺图时 HUD 场地状态行仍然有文本")
 	game.begin_chapter("lan_3_yin")
 	fast_forward()
-	check(is_instance_valid(game.oath_bell) and game.oath_bell.active_oaths() == 3, "缺图时誓言钟仍然生成并工作")
+	var declared: int = int((game.chapter_mission.get("bell", {}) as Dictionary).get("oaths", 0))
+	check(is_instance_valid(game.oath_bell) and game.oath_bell.active_oaths() == declared, "缺图时誓言钟仍然生成并工作")
 	game.name = game.name
 
 	# ---------------- 13. 固定种子可重复 ----------------
@@ -455,6 +505,11 @@ func run() -> void:
 ## 固定种子的压力片段：同一条件下重复执行，比较灯链状态（可重复性）。
 func pressure_run(seed_value: int) -> Dictionary:
 	game.rng.seed = seed_value
+	# 两次跑测必须从同一状态开始：等级/经验会影响伤害与 rng 消耗（升级抽卡），
+	# 上一轮跑完留下的等级会让第二次消耗不同的随机数，结果自然对不上。
+	game.player.level = 1
+	game.player.xp = 0
+	game.inventory.reset_stage()
 	game.begin_chapter("lan_2_tower")
 	fast_forward()
 	game.player.invulnerable = 100
@@ -474,11 +529,9 @@ func pressure_run(seed_value: int) -> Dictionary:
 
 ## 跳过章节卡与对话，直达战斗/抉择状态（与玩家按 Esc 跳过是同一路径）。
 func fast_forward() -> void:
-	for i in range(6):
-		if game.ui.transition_pending():
-			game.ui.skip_transition()
-		elif game.ui.playing_dialogue():
-			game.ui.skip_dialogue()
-		else:
+	# 开场序列：章节卡 → 对话 →（首次）机制说明，一次推到底。
+	for i in range(8):
+		if not game.ui.intro_pending():
 			break
+		game.ui.skip_intro()
 	game.resume()

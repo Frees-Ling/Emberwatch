@@ -80,6 +80,9 @@ func tick(dt: float, world: Node) -> void:
 
 func _charge_lamp(lamp: Node2D, dt: float, world: Node) -> void:
 	var in_range: bool = is_instance_valid(world.player) and not world.player.dead and lamp.position.distance_to(world.player.position) <= lamp.radius
+	# 玩家第一次站进次灯圈时给一次语境提示：这是"守灯要怎么玩"最关键的一步。
+	if in_range and not lamp.is_lit():
+		world.tutorial_hint("lamp_enter", "站进次灯圈内不要离开：进度条走满就会点亮")
 	if lamp.charge_tick(dt, in_range):
 		relit_total += 1
 		last_event = "%s点亮" % lamp.title
@@ -107,6 +110,7 @@ func _snuff_lamp(lamp: Node2D, dt: float, world: Node) -> void:
 			world.audio.play_sfx("warning", -8, 0.25)
 	if lamp.snuff_tick(dt, pressure):
 		snuffed_total += 1
+		world.tutorial_hint("lamp_snuffed", "次灯被吹熄了：先杀掉灯下的近战，再重新点一次")
 		last_event = "%s被吹熄" % lamp.title
 		world.effects.burst(lamp.position, Color("8b7a6a"), 14)
 		world.audio.play_sfx("defeat", -10, 0.2)

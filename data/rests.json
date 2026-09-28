@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "summary": "幕间休整：每完成一幕给一次三选一，把资源节奏铺在一章之内（而不是只在章节之间）。全部是有限资源，不做无限回血。",
+  "offers": 3,
+  "max_supply": 3,
+  "entries": [
+    {"id": "patch", "name": "就地包扎", "detail": "回复 35% 生命。",
+     "effects": {"heal_fraction": 0.35}},
+    {"id": "supplies", "name": "清点补给", "detail": "回复药 / 护盾符 / 爆燃瓶 各 +1（携带上限 3）。",
+     "effects": {"supply": 1}},
+    {"id": "coin", "name": "搜刮灰币", "detail": "灰币 +18（行商只在本局有效）。",
+     "effects": {"gold": 18}},
+    {"id": "whetstone", "name": "磨一遍弹丸", "detail": "本局弹丸伤害 +5。",
+     "effects": {"damage": 5}},
+    {"id": "spring", "name": "换一副腿甲", "detail": "本局移动速度 +12（上限 340）。",
+     "effects": {"speed": 12}},
+    {"id": "plate", "name": "补一块护甲", "detail": "本局护甲 +1（上限 8）。",
+     "effects": {"armor": 1}},
+    {"id": "vial", "name": "余烬药剂", "detail": "生命上限 +12，并立刻回满这 12 点。",
+     "effects": {"max_hp": 12}},
+    {"id": "oil", "name": "给灯添油", "detail": "角色资源上限 +10%。",
+     "effects": {"resource_max": 10}},
+    {"id": "rations", "name": "分掉口粮", "detail": "回复 20% 生命，并给同伴补 25% 生命。",
+     "effects": {"heal_fraction": 0.2, "ally_heal_fraction": 0.25}}
+  ]
+}

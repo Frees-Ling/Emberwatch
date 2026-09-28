@@ -32,6 +32,8 @@ func run() -> void:
 	await process_frame
 	game.set_physics_process(false)
 	game.archive.persist = false
+	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
+	game.mark_briefings_seen()
 	game.achievements.persist = false
 	# 真实系统换到临时路径：clear_real_progress 这类危险动作只允许作用在临时文件上。
 	var backups_baseline: Array = game.debug.list_backups()
@@ -199,7 +201,10 @@ func run() -> void:
 	sidebar.run_action("kill_all")
 	check(game.enemies.is_empty() and is_instance_valid(game.beacon), "清空敌人但保留灯芯")
 	sidebar.run_action("boss")
-	check(game.enemies.any(func(enemy): return enemy.kind == "boss"), "召唤守卫/Boss 动作")
+	# v0.4.1 起守灯章节也声明了自己的守卫；这里断言"生成的是本章声明的那一个"，
+	# 而不是笼统地找一只 boss（那会漏掉 brutes/sentinel 类型的守卫）。
+	check(is_instance_valid(game.warden) and game.warden.kind == str(game.chapter_mission.get("warden_kind", "")),
+		"召唤守卫动作生成的是本章声明的守卫：" + str(game.chapter_mission.get("warden_name", "")))
 	sidebar.jump_chapter("lan_6_heart")
 	fast_forward()
 	sidebar.run_action("boss")
@@ -315,11 +320,9 @@ func snapshot_real() -> Dictionary:
 	}
 
 func fast_forward() -> void:
-	for i in range(6):
-		if game.ui.transition_pending():
-			game.ui.skip_transition()
-		elif game.ui.playing_dialogue():
-			game.ui.skip_dialogue()
-		else:
+	# 开场序列：章节卡 → 对话 →（首次）机制说明，一次推到底。
+	for i in range(8):
+		if not game.ui.intro_pending():
 			break
+		game.ui.skip_intro()
 	game.resume()

@@ -1,0 +1,358 @@
+extends SceneTree
+## 对话层专项检查（v0.5.0）：说话人信息层、旁白独立状态、控件不交叠、长文本可回看、缺图回退。
+##
+## 用户反馈的原问题是"立绘底部程序文字『旁白』与说话人/正文/其他 UI 重叠"。
+## 这份脚本按"先能复现、再能回归"的顺序组织：
+##   1 说话人信息层：谁在说话只出现一次，且来自数据；
+##   2 旁白：不显示任何角色头像，也不重复写"旁白"；
+##   3 有立绘的角色与缺图回退；
+##   4 布局几何：任意文本长度、1280×800 与更窄的逻辑分辨率下控件两两不相交且不越界；
+##   5 长文本：超出阅读区时必须可滚动，且滚动能把首行找回来；
+##   6 数据侧：说话人已登记、行长在预算内、每章不是靠大段旁白推进。
+##
+## 只驱动公开接口，不改数据文件。
+var game
+var checks := 0
+var failures := 0
+var layer
+
+const Isolate = preload("res://tests/isolate_guard.gd")
+func _initialize() -> void:
+	if not Isolate.require_sandbox("dialogue_ui"):
+		return
+	call_deferred("run")
+	# 看门狗：脚本错误会中断 run()，没有它测试进程会挂住。
+	var guard := create_timer(120.0)
+	guard.timeout.connect(func():
+		push_error("FAIL: dialogue_ui 测试超时")
+		print("FAIL: dialogue_ui 测试超时（脚本错误中断了 run()）")
+		quit(1))
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + message)
+
+## 控件在画布坐标系里的矩形：沿父链累加 position。
+## 不用 get_global_rect()：容器在隐藏状态下不排序子节点，会返回未布局的最小尺寸，
+## 那样"看起来没重叠"只是假象。
+func canvas_rect(control: Control) -> Rect2:
+	var origin := Vector2.ZERO
+	var node: Node = control
+	while node is Control:
+		origin += (node as Control).position
+		node = node.get_parent()
+	return Rect2(origin, control.size)
+
+## 播放一组对话并把打字机推到底——溢出与重叠都必须在这个最坏情况下测。
+## to_last 为真时一路推进到最后一行；否则停在第一行。
+## 不能无脑连按 advance：多按一次会翻到下一行、最后把整段结束掉。
+func play(title: String, lines: Array, to_last: bool = false) -> void:
+	game.state = "story"
+	game.ui.panel.hide()
+	layer.play(title, lines, func(): pass)
+	var guard := 0
+	while layer.playing and guard < 64:
+		guard += 1
+		if layer.shown < layer.full_text.length():
+			layer.advance()
+			continue
+		if to_last and layer.index < layer.lines.size() - 1:
+			layer.advance()
+			continue
+		break
+	await create_timer(0.3).timeout
+	# 打字机推到底之后排版还要两帧才稳定。
+	await process_frame
+	await process_frame
+
+func set_canvas(width: int, height: int) -> void:
+	root.content_scale_size = Vector2i(width, height)
+	DisplayServer.window_set_size(Vector2i(width, height))
+	await process_frame
+	await process_frame
+	await process_frame
+
+## 统计对话层里可见 Label 上出现目标字符串的次数：用来证明"旁白"只写了一次。
+func count_visible_text(needle: String) -> int:
+	var total := 0
+	var stack: Array = [layer]
+	while not stack.is_empty():
+		var node = stack.pop_back()
+		for child in node.get_children():
+			stack.append(child)
+			if child is Label and (child as Label).is_visible_in_tree():
+				total += (child as Label).text.count(needle)
+	return total
+
+## 对话层里可见控件的矩形，键名即控件角色，便于失败信息直接指出是谁。
+func widget_rects() -> Dictionary:
+	var result := {
+		"portrait": canvas_rect(layer.portrait),
+		"title": canvas_rect(layer.title_label),
+		"speaker_name": canvas_rect(layer.speaker_label),
+		"speaker_role": canvas_rect(layer.role_label),
+		# 正文被 ScrollContainer 裁切：滚动后 Label 的矩形会伸到阅读区之外，
+		# 玩家的可见区域是"Label 矩形 ∩ 滚动容器矩形"，重叠判定必须用后者。
+		"body": canvas_rect(layer.scroll).intersection(canvas_rect(layer.body)),
+		"progress": canvas_rect(layer.progress),
+		"hint": canvas_rect(layer.hint),
+		"skip": canvas_rect(layer.skip_button),
+	}
+	if not layer.portrait.visible:
+		result.erase("portrait")
+	return result
+
+func check_layout(label: String) -> void:
+	var canvas := Vector2(root.content_scale_size)
+	var rects := widget_rects()
+	var keys: Array = rects.keys()
+	for i in range(keys.size()):
+		for j in range(i + 1, keys.size()):
+			var a: Rect2 = rects[keys[i]]
+			var b: Rect2 = rects[keys[j]]
+			var inter := a.intersection(b)
+			check(inter.size.x <= 0.5 or inter.size.y <= 0.5,
+				"%s：%s 与 %s 不重叠（交叠 %.1f×%.1f）" % [label, keys[i], keys[j], inter.size.x, inter.size.y])
+	for key in keys:
+		var r: Rect2 = rects[key]
+		check(r.position.x >= -0.5 and r.end.x <= canvas.x + 0.5,
+			"%s：%s 横向在画布内（%.1f..%.1f / %.0f）" % [label, key, r.position.x, r.end.x, canvas.x])
+		check(r.position.y >= -0.5 and r.end.y <= canvas.y + 0.5,
+			"%s：%s 纵向在画布内（%.1f..%.1f / %.0f）" % [label, key, r.position.y, r.end.y, canvas.y])
+	check(rects["title"].end.y <= rects["speaker_name"].position.y + 0.5, label + "：标题条在说话人信息层之上")
+	check(rects["speaker_role"].end.y <= rects["body"].position.y + 0.5, label + "：说话人信息层在正文之上")
+	check(rects["body"].end.y <= rects["hint"].position.y + 0.5, label + "：正文在页脚之上")
+
+func run() -> void:
+	game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.archive.persist = false
+	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
+	game.mark_briefings_seen()
+	game.achievements.persist = false
+	layer = game.ui.dialogue_layer
+	await set_canvas(1280, 800)
+
+	# ---------------------------------------------------------- 1. 说话人信息层与旁白
+	print("[dialogue_ui] 1 说话人信息层与旁白状态")
+	await play("第一章 · 断灯城门", [
+		{"who": "", "text": "城门在夜里第二次熄灭。"},
+		{"who": "弥", "text": "断链还在你手上？"},
+		{"who": "砚", "text": "别动。你胸前那盏灯，是弥的织线。"},
+		{"who": "城门守骸", "text": "……"},
+	], true)
+	check(layer.speaker_value() == "城门守骸", "推进到最后一行：" + layer.speaker_value())
+	check(layer.speaker_label.text == "城门守骸", "姓名显示数据原文")
+	check(layer.role_label.text.begins_with("身份未记录"), "未登记说话人给出中性身份：" + layer.role_label.text)
+	check(layer.portrait.fallback_kind() == "fallback", "未登记说话人不借用任何角色立绘")
+	check(not layer.portrait.has_portrait_texture(), "未登记说话人没有贴图")
+	check(layer.speaker_label.get_theme_color("font_color") == Color("8fa9ad"), "未登记说话人使用中性色")
+	check(layer.progress.text == "4 / 4", "进度显示最后一行：" + layer.progress.text)
+
+	# 旁白：独立视觉状态
+	await play("第一章 · 断灯城门", [{"who": "", "text": "城门在夜里第二次熄灭。"}])
+	check(layer.speaker_value() == "", "旁白行的说话人为空串")
+	check(layer.is_narration(), "旁白判定为 narration")
+	check(layer.speaker_label.text == "旁白", "旁白在信息层里显示为『旁白』")
+	check(layer.role_label.text.contains("没有人在说"), "旁白给出明确的状态说明：" + layer.role_label.text)
+	check(layer.portrait.is_narration(), "旁白进入独立视觉状态")
+	check(layer.portrait.fallback_kind() == "narration", "旁白的立绘状态是 narration")
+	check(not layer.portrait.has_portrait_texture(), "旁白不显示任何角色头像")
+	check(count_visible_text("旁白") == 1, "整个对话层里『旁白』只出现一次（实际 %d）" % count_visible_text("旁白"))
+	check(not layer.speaker_label.text.contains("："), "姓名行不带冒号前缀")
+	# 旧实现把说话人名画在立绘底部：现在立绘区域内不允许有任何文字控件。
+	var portrait_rect: Rect2 = canvas_rect(layer.portrait)
+	var text_in_portrait := 0
+	var stack: Array = [layer]
+	while not stack.is_empty():
+		var node = stack.pop_back()
+		for child in node.get_children():
+			stack.append(child)
+			if child is Label and (child as Label).is_visible_in_tree():
+				var r: Rect2 = canvas_rect(child)
+				if portrait_rect.intersects(r) and portrait_rect.intersection(r).get_area() > 0.0:
+					text_in_portrait += 1
+	check(text_in_portrait == 0, "立绘区域内没有任何文字控件（旧版把说话人名画在立绘底部）")
+
+	# ---------------------------------------------------------- 2. 有立绘的角色与缺图回退
+	print("[dialogue_ui] 2 立绘载入与缺图回退")
+	check(game.textures.has("portrait_lan"), "主控制器已登记 portrait_lan")
+	check(game.textures.has("portrait_yin"), "主控制器已登记 portrait_yin")
+	check(game.textures.has("portrait_suo"), "主控制器已登记 portrait_suo")
+	check(game.textures.has("portrait_mi"), "主控制器已登记 portrait_mi")
+	var with_art := 0
+	for entry in [["岚", "归城守夜人"], ["弥", "织灯人"], ["砚", "钟楼弩手"], ["朔", "炉心执灯者"]]:
+		await play("说话人检查", [{"who": str(entry[0]), "text": "这一行用来检查说话人信息层。"}])
+		check(layer.speaker_label.text == str(entry[0]), "姓名正确：" + str(entry[0]))
+		check(layer.role_label.text.begins_with(str(entry[1])), "%s 的身份是 %s（实际 %s）" % [entry[0], entry[1], layer.role_label.text])
+		check(layer.portrait.fallback_kind() == "image", "%s 使用立绘图" % entry[0])
+		if layer.portrait.has_portrait_texture():
+			with_art += 1
+	check(with_art == 4, "四张立绘全部可用（实际 %d）" % with_art)
+	# 关系值进入身份行：这是"信息层"，不是装饰。
+	game.story.relations["mi"] = 2
+	await play("说话人检查", [{"who": "弥", "text": "关系行检查。"}])
+	check(layer.role_label.text.contains("关系 +2"), "身份行带出当前关系：" + layer.role_label.text)
+	game.story.relations["mi"] = 0
+	# 别名说话人（守夜人岚）与正名指向同一张立绘。
+	await play("说话人检查", [{"who": "守夜人岚", "text": "别名检查。"}])
+	check(layer.portrait.fallback_kind() == "image", "别名说话人也能拿到立绘")
+	check(layer.speaker_label.text == "守夜人岚", "别名原样显示，不擅自替换")
+	# 缺图回退：把贴图换成空值后仍要能跑，并退回程序剪影。
+	var stash: Dictionary = {}
+	for key in ["portrait_lan", "portrait_yin", "portrait_suo", "portrait_mi"]:
+		stash[key] = game.textures.get(key)
+		game.textures.erase(key)
+	await play("说话人检查", [{"who": "岚", "text": "缺图时也必须能运行。"}])
+	check(layer.portrait.fallback_kind() == "fallback", "缺图后回退到程序剪影")
+	check(not layer.portrait.has_portrait_texture(), "缺图后没有贴图引用")
+	check(layer.speaker_label.text == "岚", "缺图不影响说话人信息层")
+	check_layout("缺图回退")
+	for key in stash:
+		if stash[key] != null:
+			game.textures[key] = stash[key]
+	await play("说话人检查", [{"who": "岚", "text": "贴图恢复后回到 image 状态。"}])
+	check(layer.portrait.fallback_kind() == "image", "恢复贴图后回到 image 状态")
+
+	# ---------------------------------------------------------- 3. 布局几何
+	print("[dialogue_ui] 3 布局几何")
+	await set_canvas(1280, 800)
+	await play("短行", [{"who": "弥", "text": "短。"}])
+	check_layout("短文本 1280×800")
+	check(absf(canvas_rect(layer.panel).end.x - 1192.0) < 1.0, "1280 宽下用满设计面板宽度")
+	await play("这是一条刻意写得非常长的章节标题用来验证单行省略不会挤掉右边的进度指示", [{"who": "砚", "text": "标题很长。"}])
+	check_layout("长标题")
+	check(layer.progress.text == "1 / 1", "长标题下进度仍完整显示：" + layer.progress.text)
+	await play("多行混排", [
+		{"who": "", "text": "远处传来钟楼的方向，一声、两声，然后什么都没有了。"},
+		{"who": "朔", "text": "灯不熄，守卫不退。你们是来取灯的，还是来替我守的？"},
+		{"who": "闸影", "text": "持索者。你手上的断链，是这扇门的第二把锁。"},
+	], true)
+	check_layout("多行混排（末行）")
+
+	# ---------------------------------------------------------- 4. 长文本可回看
+	print("[dialogue_ui] 4 长文本与滚动")
+	# 样例必须**真的**超出阅读区：v0.5 把阅读区抬到 312 之后，9 段已经装得下，
+	# 于是"溢出"这条前提先失败、后面整串滚动断言跟着塌。数据侧的预算只有 150 字
+	# （story_graph.MAX_LINE_CHARS），这个样例刻意写到这里的三倍多，测的是异常数据的兜底。
+	var long_text := ""
+	for i in range(24):
+		long_text += "灰潮退下去又涌上来，灯芯在风里明灭；岚把最后一枚火种按进灯座，指节被烫得发白。"
+	await play("极端长文本", [{"who": "岚", "text": long_text}])
+	check(layer.body_overflowing(), "超长正文被判定为溢出")
+	check(layer.max_scroll() > 0, "溢出时确实有可滚动距离：%d" % layer.max_scroll())
+	check(layer.hint.text.contains("回看"), "溢出时页脚给出回看提示：" + layer.hint.text)
+	check(layer.scroll_body(-99999.0), "向上滚动被受理")
+	check(layer.scroll.scroll_vertical == 0, "向上滚动到头时停在 0")
+	check(not layer.has_hidden_above(), "回到顶部后不再提示上方还有内容")
+	check(layer.scroll_body(99999.0), "向下滚动被受理")
+	check(layer.scroll.scroll_vertical == layer.max_scroll(), "向下滚动到底时停在 max_scroll")
+	check(layer.has_hidden_above(), "滚到底时提示上方还有内容")
+	check(layer.at_scroll_bottom(), "at_scroll_bottom 在底部为真")
+	check(layer.hint.text.contains("上方还有内容"), "页脚提示随滚动状态变化")
+	check_layout("极端长文本")
+	# 短文本不该出现滚动条与滚动提示：避免"没内容也提示回看"。
+	await play("短文本", [{"who": "岚", "text": "短。"}])
+	check(not layer.body_overflowing(), "短正文不判定溢出")
+	check(layer.max_scroll() == 0, "短正文没有滚动距离")
+	check(not layer.hint.text.contains("回看"), "短正文不给回看提示：" + layer.hint.text)
+	check(not layer.scroll_body(64.0), "短正文时滚动是空操作")
+
+	# ---------------------------------------------------------- 5. 更窄的逻辑分辨率
+	print("[dialogue_ui] 5 窄画布")
+	for size in [Vector2i(1152, 720), Vector2i(1024, 640), Vector2i(960, 600)]:
+		await set_canvas(size.x, size.y)
+		await play("窄画布", [{"who": "弥", "text": "断链还在你手上？岚，那不是锁链，是钟楼的紧急索。"}])
+		check_layout("窄画布 %d×%d" % [size.x, size.y])
+		var r := canvas_rect(layer.panel)
+		check(r.position.x >= -0.5 and r.end.x <= float(size.x) + 0.5, "面板横向贴合 %d 宽画布（%.0f..%.0f）" % [size.x, r.position.x, r.end.x])
+		check(r.end.y <= float(size.y) + 0.5, "面板纵向贴合 %d 高画布（..%.0f）" % [size.y, r.end.y])
+	await set_canvas(1280, 800)
+	await play("恢复", [{"who": "弥", "text": "回到标准画布。"}])
+	check(absf(canvas_rect(layer.panel).end.x - 1192.0) < 1.0, "画布恢复后布局也恢复")
+
+	# ---------------------------------------------------------- 5b. 战斗 HUD 底部行
+	print("[dialogue_ui] 5b 战斗 HUD 底部行不互相覆盖")
+	game.state = "playing"
+	game.ui.hud.refresh()
+	await process_frame
+	var hud: Control = game.ui.hud
+	var rows: Array = [["mechanic", hud.mechanic_label], ["item", hud.item_label],
+		["supply", hud.supply_label], ["hint", hud.hint_label]]
+	var previous_end := 0.0
+	for row in rows:
+		var control := row[1] as Label
+		if not control.visible:
+			continue
+		var rect := canvas_rect(control)
+		check(rect.position.y >= previous_end - 0.5,
+			"HUD 底部行 %s 不与上一行重叠（%.0f >= %.0f）" % [row[0], rect.position.y, previous_end])
+		check(rect.end.y <= 800.0, "HUD 行 %s 在屏幕内（下沿 %.0f）" % [row[0], rect.end.y])
+		check(rect.size.y <= 24.0, "HUD 行 %s 是单行高度（%.0f）" % [row[0], rect.size.y])
+		previous_end = rect.end.y
+	check(previous_end > 0.0, "至少渲染了一行 HUD 底部信息")
+	game.state = "story"
+
+	# ---------------------------------------------------------- 6. 数据侧
+	print("[dialogue_ui] 6 对话数据校验")
+	var source = JSON.parse_string(FileAccess.get_file_as_string("res://data/story.json"))
+	var speakers: Dictionary = source.get("speakers", {})
+	check(speakers.size() >= 12, "speakers 表已登记（%d 条）" % speakers.size())
+	for wanted in ["lan", "yin", "suo", "mi"]:
+		var found := false
+		for name in speakers:
+			if str(speakers[name].get("key", "")) == wanted:
+				found = true
+				break
+		check(found, "speakers 表里有指向立绘 %s 的说话人" % wanted)
+	var graph = load("res://scripts/systems/story_graph.gd").new(source, null)
+	graph.load_routes()
+	var issues: Array = graph.validate()
+	check(issues.is_empty(), "章节图整体校验无问题：" + str(issues))
+	check(graph.order.size() == 21, "三条路线共 21 个章节节点")
+	var longest := 0
+	var longest_at := ""
+	var narration_only: Array = []
+	for id in graph.order:
+		var lines: Array = graph.chapter_lines(id)
+		var spoken := 0
+		for line in lines:
+			if str(line.get("who", "")) != "":
+				spoken += 1
+			if str(line.get("text", "")).length() > longest:
+				longest = str(line.text).length()
+				longest_at = id
+		if lines.size() > 0 and spoken < 2:
+			narration_only.append(id)
+	check(narration_only.is_empty(), "没有章节是纯旁白推进：" + str(narration_only))
+	check(longest <= 150, "最长单行 %d 字在预算内（%s）" % [longest, longest_at])
+	check(graph.declared_speakers().size() >= 8, "数据用到的说话人数量：%d" % graph.declared_speakers().size())
+	var unknown: Dictionary = graph.speaker_info("没有这个人")
+	check(not bool(unknown.get("known", true)), "未登记说话人 known=false")
+	check(str(unknown.get("key", "x")) == "", "未登记说话人没有立绘 key")
+	check(str(graph.speaker_info("弥").get("key", "")) == "mi", "已登记说话人带立绘 key")
+
+	# ---------------------------------------------------------- 7. 旧三幕的台词拆分
+	print("[dialogue_ui] 7 旧三幕台词拆分")
+	var split: Array = game.speaker_lines("弥：你还在看那份名单？\n砚：折角的人名，都是我亲手送走的。\n今晚只能选一个：先救人。")
+	check(split.size() == 3, "拆成三行（实际 %d）" % split.size())
+	check(str(split[0].who) == "弥" and str(split[0].text).begins_with("你还在看"), "第一行识别出说话人弥")
+	check(str(split[1].who) == "砚", "第二行识别出说话人砚")
+	check(str(split[2].who) == "", "以冒号结尾的长句不会被误判成说话人")
+	check(game.speaker_lines("").is_empty(), "空文本拆成空数组")
+
+	if failures == 0:
+		print("PASS: %d dialogue_ui checks" % checks)
+	else:
+		print("FAIL: %d checks, %d failures" % [checks, failures])
+	print("DIALOGUE-UI-CLEAN: checks=%d failures=%d" % [checks, failures])
+	# 收尾要等面板淡入的 Tween 走完再退出，否则 Godot 会在退出时报
+	# "N resources still in use at exit"，被验收脚本当成 ERROR。
+	game.ui.dialogue_layer.cancel()
+	game.queue_free()
+	await process_frame
+	await create_timer(0.5).timeout
+	quit(0 if failures == 0 else 1)

@@ -12,6 +12,8 @@ var story: Dictionary
 var items: Dictionary
 var maps: Dictionary
 var spawns: Dictionary
+var briefings: Dictionary
+var rests: Dictionary
 func _init() -> void:
 	characters = read_json("res://data/characters.json")
 	relics = read_json("res://data/relics.json")
@@ -25,6 +27,8 @@ func _init() -> void:
 	items = read_json("res://data/items.json")
 	maps = read_json("res://data/maps.json")
 	spawns = read_json("res://data/spawns.json")
+	briefings = read_json("res://data/briefings.json")
+	rests = read_json("res://data/rests.json")
 func read_json(path: String) -> Variant:
 	var file := FileAccess.open(path, FileAccess.READ)
 	assert(file != null, "无法读取数据：" + path)

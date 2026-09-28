@@ -13,6 +13,49 @@ var selected := 0
 var tabs: HBoxContainer
 var close_button: Button
 
+## 右栏排版常量。抽成常量 + 纯函数（right_column）不只是为了好看：
+## 真实截图抓到过"……共 N 条"那一行画完没有推进 y，下面「人物关系」的标题
+## 直接压在这一行的下半截上。位置能算出来，就能被断言，见 tests/overlay.gd。
+const LEDGER_TOP := 60.0
+const LEDGER_LINE_H := 22.0
+const LEDGER_CAPTION_H := 20.0
+## 账本最多画到这里：再往下就只画一行"……共 N 条"。留出的高度由右栏尾部反推，
+## 不是拍脑袋——尾部的三段（关系标题/关系行/结局）是固定高度的。
+const LEDGER_FADE_GAP := 290.0
+## 账本最后一行与「人物关系」标题之间的最小间距（省略号那行也算一行）。
+const LEDGER_SECTION_GAP := 34.0
+const LEDGER_BOTTOM_PAD := 16.0
+const RELATION_HEAD_H := 26.0
+const RELATION_LINE_H := 24.0
+const ENDING_HEAD_GAP := 10.0
+const ENDING_HEAD_H := 24.0
+
+## 右栏各段的基线（相对 LEDGER_RECT 顶边）。
+## truncated 为真表示账本放不下，最后画的是"……共 N 条"那一行——它也要占一行的高度，
+## 这正是上一版出重叠的地方。
+static func right_column(ledger_lines: int, relation_rows: int = 0, ending_rows: int = 0) -> Dictionary:
+	var tail := RELATION_HEAD_H + RELATION_LINE_H * float(relation_rows) + ENDING_HEAD_GAP \
+		+ ENDING_HEAD_H + LEDGER_LINE_H * float(ending_rows)
+	var y := LEDGER_TOP
+	var shown := 0
+	var truncated := false
+	for i in range(ledger_lines):
+		if y > LEDGER_RECT.size.y - LEDGER_FADE_GAP:
+			truncated = true
+			y += LEDGER_CAPTION_H
+			break
+		shown += 1
+		y += LEDGER_LINE_H
+	var relations := maxf(y + LEDGER_SECTION_GAP, LEDGER_RECT.size.y - LEDGER_BOTTOM_PAD - tail)
+	return {
+		"shown": shown,
+		"truncated": truncated,
+		"ledger_bottom": y,
+		"relations": relations,
+		"endings": relations + RELATION_HEAD_H + RELATION_LINE_H * float(relation_rows) + ENDING_HEAD_GAP,
+		"bottom": relations + tail,
+	}
+
 func setup(controller: Node) -> void:
 	world = controller
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -149,34 +192,38 @@ func _draw() -> void:
 	draw_rect(LEDGER_RECT, Color(0.04, 0.07, 0.10, 0.85))
 	draw_rect(LEDGER_RECT, Color("2c4149"), false, 1)
 	draw_string(FONT, LEDGER_RECT.position + Vector2(18, 32), "因果账本 · 已点亮的旗标", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("ffcf86"))
-	var y := LEDGER_RECT.position.y + 60
 	var ledger: Array = graph.ledger()
+	var relations: Array = graph.relation_snapshot()
+	var endings: Array = []
+	for ending in graph.meta.get("endings", []):
+		if str(ending.get("route", "")) == str(route_ids[selected]):
+			endings.append(ending)
+	# 位置全部来自 right_column()：纯函数算一遍，画的时候直接用，测试也量同一份结果。
+	var plan := right_column(ledger.size(), relations.size(), endings.size())
 	if ledger.is_empty():
-		draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, y), "还没有做出任何决定。", HORIZONTAL_ALIGNMENT_LEFT, LEDGER_RECT.size.x - 36, 15, Color("8fa9ad"))
-	for item in ledger:
-		if y > LEDGER_RECT.end.y - 250:
-			draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, y), "……共 %d 条" % ledger.size(), HORIZONTAL_ALIGNMENT_LEFT, LEDGER_RECT.size.x - 36, 14, Color("8fa9ad"))
-			break
-		draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, y), ("★ " if item.persist else "· ") + str(item.label), HORIZONTAL_ALIGNMENT_LEFT, LEDGER_RECT.size.x - 36, 15, Color("ffdf9f") if item.persist else Color("dfeaf0"))
-		y += 22
-	y = maxf(y + 12, LEDGER_RECT.end.y - 232)
+		draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, LEDGER_RECT.position.y + LEDGER_TOP), "还没有做出任何决定。", HORIZONTAL_ALIGNMENT_LEFT, LEDGER_RECT.size.x - 36, 15, Color("8fa9ad"))
+	for i in range(int(plan.shown)):
+		var item: Dictionary = ledger[i]
+		var ly: float = LEDGER_RECT.position.y + LEDGER_TOP + LEDGER_LINE_H * float(i)
+		draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, ly), ("★ " if item.persist else "· ") + str(item.label), HORIZONTAL_ALIGNMENT_LEFT, LEDGER_RECT.size.x - 36, 15, Color("ffdf9f") if item.persist else Color("dfeaf0"))
+	if plan.truncated:
+		draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, LEDGER_RECT.position.y + float(plan.ledger_bottom) - 8.0), "……共 %d 条" % ledger.size(), HORIZONTAL_ALIGNMENT_LEFT, LEDGER_RECT.size.x - 36, 14, Color("8fa9ad"))
+	var y: float = LEDGER_RECT.position.y + float(plan.relations)
 	draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, y), "人物关系", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("ffcf86"))
-	y += 26
-	for relation in graph.relation_snapshot():
+	y += RELATION_HEAD_H
+	for relation in relations:
 		var value := int(relation.value)
 		draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, y), "%s  %+d" % [str(relation.name), value], HORIZONTAL_ALIGNMENT_LEFT, 150, 15, Color("dfeaf0"))
 		var bar := Rect2(LEDGER_RECT.position.x + 170, y - 12, 180, 10)
 		draw_rect(bar, Color("1b2a30"))
 		var ratio := clampf(float(value + 5) / 10.0, 0.0, 1.0)
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), Color("79c9a5") if value >= 0 else Color("d96a72"))
-		y += 24
-	y += 10
+		y += RELATION_LINE_H
+	y = LEDGER_RECT.position.y + float(plan.endings)
 	draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, y), "已见结局", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("ffcf86"))
-	y += 24
-	for ending in graph.meta.get("endings", []):
-		if str(ending.get("route", "")) != str(route_ids[selected]):
-			continue
+	y += ENDING_HEAD_H
+	for ending in endings:
 		var seen: bool = str(ending.get("id", "")) in archive.endings
 		draw_string(FONT, Vector2(LEDGER_RECT.position.x + 18, y), "%s %s（%s）" % ["◆" if seen else "◇", str(ending.get("title", "")), str(ending.get("subtitle", ""))], HORIZONTAL_ALIGNMENT_LEFT, LEDGER_RECT.size.x - 36, 15, Color("ffdf9f") if seen else Color("8fa9ad"))
-		y += 22
+		y += LEDGER_LINE_H
 	draw_string(FONT, Vector2(70, 760), "← → 切换路线    Tab/Esc/回车 返回    节点颜色：金色=当前章节，绿色=已走过，灰=未解锁", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("8fa9ad"))

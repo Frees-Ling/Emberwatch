@@ -16,6 +16,12 @@ const MAX_DEPTH := 24
 const MAX_ISSUES := 64
 const MAX_PENDING_ACHIEVEMENTS := 32
 const KINDS := ["survive", "purge", "defend", "duel"]
+## 台词预算（v0.4.1）：一行太长会让打字机变成等待，太短则撑着过场却推不动剧情。
+## 46 字/秒的速度下，150 字≈3.3 秒、40 字≈0.9 秒，都在可读区间内。
+const MAX_LINE_CHARS := 150
+## 每个章节至少要有这么多行、其中至少这么多行是"有人在说"，避免整章只靠大段旁白推进。
+const MIN_LINES := 3
+const MIN_SPOKEN_LINES := 2
 ## 与 main.gd 的竞技场常量保持一致（只用于数据校验；tests/field.gd 会断言两处相等）。
 const ARENA := Rect2(48, 126, 1184, 604)
 const MAX_LAMPS := 4
@@ -138,6 +144,65 @@ func flag_desc(id: String) -> String:
 
 func flag_persists(id: String) -> bool:
 	return bool(meta.get("flags", {}).get(id, {}).get("persist", false))
+
+## 说话人信息层的数据来源：story.json 的 speakers 表 + 本局关系值。
+## 界面层（dialogue_layer / dialogue_portrait）只读这里，缺字段时用中性缺省，
+## 因此"没登记过的说话人"不会借用某个已知角色的颜色或立绘。
+func speaker_info(name: String) -> Dictionary:
+	var entry: Dictionary = meta.get("speakers", {}).get(name, {})
+	var result := {
+		"key": str(entry.get("key", "")),
+		"color": str(entry.get("color", "8fa9ad")),
+		"role": str(entry.get("role", "身份未记录（数据里没有登记这个说话人）")),
+		"known": not entry.is_empty()
+	}
+	var relation := str(entry.get("relation", ""))
+	if relation != "" and relations.has(relation):
+		var value := int(relations[relation])
+		if value != 0:
+			result["role"] = "%s · 关系 %+d" % [result.role, value]
+	return result
+
+## 数据里出现过的全部说话人（启动时与 speakers 表交叉校验）。
+func declared_speakers() -> Array[String]:
+	var result: Array[String] = []
+	for id in order:
+		for line in _all_lines(chapters[id]):
+			var who := str(line.get("who", ""))
+			if who != "" and not who in result:
+				result.append(who)
+	return result
+
+## 章节里会出现给玩家看的全部台词行（开场 / 结算 / 条件变体），供校验与测试读取。
+func chapter_lines(id: String) -> Array:
+	return _all_lines(chapters.get(id, {}))
+
+## 注意：不要写 `value or []`——GDScript 的 or 返回 bool（不是 Python 那样返回操作数），
+## `for line in value or []` 会变成遍历 true 并抛 "Unable to iterate on object of type 'bool'"。
+## 所有取值都必须显式做类型判断。
+func _all_lines(entry: Dictionary) -> Array:
+	var result: Array = []
+	for key in ["lines", "outcome_lines"]:
+		_collect_lines(entry.get(key, []), result)
+	for variant in entry.get("variants", []):
+		if variant is Dictionary:
+			_collect_lines(variant.get("lines_add", []), result)
+	# 幕间节拍也算"给玩家看的台词"：说话人登记、行长预算与阅读时长都要覆盖它们。
+	for act in (entry.get("objective", {}) as Dictionary).get("acts", []):
+		if not act is Dictionary:
+			continue
+		_collect_lines(act.get("after", []), result)
+		for variant in act.get("after_if", []):
+			if variant is Dictionary:
+				_collect_lines(variant.get("lines_add", []), result)
+	return result
+
+func _collect_lines(source: Variant, into: Array) -> void:
+	if not source is Array:
+		return
+	for line in source:
+		if line is Dictionary:
+			into.append(line)
 
 func begin(id: String) -> void:
 	current = id
@@ -474,6 +539,7 @@ func mission_for(id: String) -> Dictionary:
 		"pool": (objective.get("pool", ["crawler"]) as Array).duplicate(),
 		"warden_kind": str(warden.get("kind", "none")),
 		"warden_name": str(warden.get("name", "守卫")),
+		"warden_hp": float(warden.get("hp_scale", 1.0)),
 		"beacon_name": str(beacon.get("name", "灯芯")),
 		"beacon_hp": float(beacon.get("hp", 120.0)),
 		"beacon_position": Vector2(float(position[0]), float(position[1])),
@@ -484,6 +550,12 @@ func mission_for(id: String) -> Dictionary:
 		"bell": _parse_bell(objective),
 		"ally": str(objective.get("ally", "")),
 		"hazard": str(objective.get("hazard", entry.get("hazard", "none"))),
+		# 地图主题：来自 objective.map 或幕自己的 map。**不能**回落到 entry["map"] ——
+		# 那是章节图上的节点坐标数组 [x, y]，不是主题 id（回落会把 "[0.08, 0.86]" 当成主题名）。
+		"map": str(objective.get("map", "")),
+		# 幕（v0.4.1）：一章由若干幕组成，每幕一个独立目标段，幕间插入休整。
+		# 没有声明 acts 的章节会在 StageDirector 里退化成"整章一幕"。
+		"acts": (objective.get("acts", entry.get("acts", [])) as Array).duplicate(true),
 		"events": (entry.get("events", []) as Array).duplicate(true),
 		"enemy_hp": float(objective.get("enemy_hp", 1.0)),
 		"enemy_damage": float(objective.get("enemy_damage", 1.0)),
@@ -666,6 +738,9 @@ func validate() -> Array[String]:
 		if not str(entry.get("hazard", "none")) in ["none", "ashfall"]:
 			issues.append("章节 %s 的场地事件未知：%s" % [id, entry.hazard])
 		_validate_effects(entry.get("on_clear", []), "章节 %s 的 on_clear" % id, issues)
+		_validate_lines(entry, id, issues)
+		_validate_acts(objective.get("acts", entry.get("acts", [])), id, issues)
+		_validate_map(objective.get("map", entry.get("map", "")), id, issues)
 		if entry.has("branch") and not str(entry.branch) in ["alone", "together"]:
 			issues.append("章节 %s 的分支类型未知：%s" % [id, entry.branch])
 		_validate_effects(entry.get("variants", []), "章节 %s 的变体" % id, issues, true)
@@ -895,6 +970,128 @@ func _validate_bell(bell: Variant, chapter_id: String, issues: Array[String], kn
 	for kind in bell.get("adds", []):
 		if not known.call(str(kind)):
 			issues.append("章节 %s 的回声含未知敌人：%s" % [chapter_id, kind])
+
+## 幕数据校验（v0.4.1）：一章由若干幕组成，每幕要有名字、说明、合法目标类型与合理数值。
+## 目标时长的"是否够长"由 tests/pacing.gd 用可复算模型判定，这里只管结构与合法性。
+const MIN_ACTS := 1
+
+func _validate_acts(source: Variant, chapter_id: String, issues: Array[String]) -> void:
+	if not source is Array or (source as Array).is_empty():
+		issues.append("章节 %s 没有幕数据（至少需要 %d 幕）" % [chapter_id, MIN_ACTS])
+		return
+	var acts: Array = source
+	if acts.size() < MIN_ACTS:
+		issues.append("章节 %s 只有 %d 幕（至少 %d 幕）" % [chapter_id, acts.size(), MIN_ACTS])
+	for i in range(acts.size()):
+		var act = acts[i]
+		if not act is Dictionary:
+			issues.append("章节 %s 的第 %d 幕不是字典" % [chapter_id, i + 1])
+			continue
+		if str(act.get("name", "")) == "":
+			issues.append("章节 %s 的第 %d 幕没有名字" % [chapter_id, i + 1])
+		if str(act.get("brief", "")) == "":
+			issues.append("章节 %s 的第 %d 幕没有说明" % [chapter_id, i + 1])
+		var kind := str(act.get("kind", ""))
+		if not kind in KINDS:
+			issues.append("章节 %s 第 %d 幕的目标类型未知：%s" % [chapter_id, i + 1, kind])
+		var duration := float(act.get("duration", 0.0))
+		if duration < 0.0 or duration > 1800.0:
+			issues.append("章节 %s 第 %d 幕的时长越界：%s" % [chapter_id, i + 1, str(duration)])
+		var kills := int(act.get("kills", 0))
+		if kills < 0 or kills > 400:
+			issues.append("章节 %s 第 %d 幕的击杀目标越界：%d" % [chapter_id, i + 1, kills])
+		if kind != "duel" and duration <= 0.0 and kills <= 0:
+			issues.append("章节 %s 第 %d 幕既没有时长也没有击杀目标，会立刻满足" % [chapter_id, i + 1])
+		var interval := float(act.get("spawn_interval", 0.0))
+		if interval <= 0.0 or interval > 4.0:
+			issues.append("章节 %s 第 %d 幕的出怪间隔越界：%s" % [chapter_id, i + 1, str(interval)])
+		var elite := int(act.get("elite", 0))
+		if elite < 0 or elite > 4:
+			issues.append("章节 %s 第 %d 幕的额外精英越界：%d" % [chapter_id, i + 1, elite])
+		for key in ["pool_add", "pool_remove"]:
+			for kind_name in as_list(act.get(key, [])):
+				if not _enemy_known(str(kind_name)):
+					issues.append("章节 %s 第 %d 幕的 %s 含未知敌人：%s" % [chapter_id, i + 1, key, kind_name])
+		if act.has("map") and str(act.map) != "":
+			_validate_map(act.map, "%s 第 %d 幕" % [chapter_id, i + 1], issues)
+		if act.has("hazard") and not str(act.hazard) in ["none", "ashfall"]:
+			issues.append("章节 %s 第 %d 幕的场地事件未知：%s" % [chapter_id, i + 1, act.hazard])
+		for event in as_list(act.get("events", [])):
+			if not event is Dictionary:
+				issues.append("章节 %s 第 %d 幕的事件不是字典" % [chapter_id, i + 1])
+				continue
+			if float(event.get("at", -1.0)) < 0.0:
+				issues.append("章节 %s 第 %d 幕的事件缺少 at" % [chapter_id, i + 1])
+			if str(event.get("kind", "")) == "":
+				issues.append("章节 %s 第 %d 幕的事件缺少 kind" % [chapter_id, i + 1])
+		_validate_effects(as_list(act.get("effects", [])), "章节 %s 第 %d 幕" % [chapter_id, i + 1], issues, true)
+		# 幕间节拍（after / after_if）：只说给玩家听，不写任何状态。
+		var where := "章节 %s 第 %d 幕的幕间节拍" % [chapter_id, i + 1]
+		_validate_after(as_list(act.get("after", [])), where, issues)
+		for variant in as_list(act.get("after_if", [])):
+			if not variant is Dictionary:
+				issues.append(where + " 的条件变体不是字典")
+				continue
+			_validate_condition(variant.get("if", {}), where, issues)
+			_validate_after(as_list(variant.get("lines_add", [])), where, issues)
+		# 幕间节拍只读：出现任何写状态的键都说明作者写错了地方。
+		for key in ["flag", "clear_flag", "relation", "reward", "battle", "achievement"]:
+			if act.has(key) and key != "elite":
+				issues.append("%s 含状态写入键 %s：幕间节拍只能读，不能写" % [where, key])
+	# 最后一幕必须是守卫幕（章节的收尾战）。
+	var last: Dictionary = acts[acts.size() - 1]
+	if str(last.get("kind", "")) != "duel" and str(last.get("warden_kind", "")) in ["", "none"]:
+		issues.append("章节 %s 的最后一幕没有守卫：收尾战会退化成普通清场" % chapter_id)
+
+## 幕间节拍：说话人必须登记、正文非空且不超预算。与章节台词同一套标准。
+func _validate_after(lines: Array, where: String, issues: Array[String]) -> void:
+	for line in lines:
+		if not line is Dictionary:
+			issues.append(where + " 的行不是字典")
+			continue
+		var who := str(line.get("who", ""))
+		if who != "" and not meta.get("speakers", {}).has(who):
+			issues.append("%s 的说话人未在 speakers 表登记：%s" % [where, who])
+		var text := str(line.get("text", ""))
+		if text == "":
+			issues.append(where + " 有一行是空的")
+		if text.length() > MAX_LINE_CHARS:
+			issues.append("%s 有一行 %d 字，超过单行预算 %d" % [where, text.length(), MAX_LINE_CHARS])
+
+## 地图主题必须能在 data/maps.json 里找到；空串表示默认广场。
+func _validate_map(wanted: Variant, chapter_id: String, issues: Array[String]) -> void:
+	var id := str(wanted)
+	if id == "":
+		return
+	var known: Array = []
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps.json"))
+	if parsed is Dictionary:
+		for entry in parsed.get("maps", []):
+			known.append(str(entry.get("id", "")))
+	if known.is_empty():
+		return
+	if not id in known:
+		issues.append("章节 %s 的地图主题未知：%s" % [chapter_id, id])
+
+## 对话数据校验（v0.4.1）：说话人必须在 speakers 表里登记、单行不超过预算、
+## 每章至少有 MIN_SPOKEN_LINES 行是"有人在说"。这三条共同保证
+## "说话人信息层不会拿到未登记的名字"与"章节不是靠大段旁白推进"。
+func _validate_lines(entry: Dictionary, chapter_id: String, issues: Array[String]) -> void:
+	var lines := _all_lines(entry)
+	if lines.size() < MIN_LINES:
+		issues.append("章节 %s 的台词只有 %d 行（至少 %d 行）" % [chapter_id, lines.size(), MIN_LINES])
+	var spoken := 0
+	for line in lines:
+		var who := str(line.get("who", ""))
+		var text := str(line.get("text", ""))
+		if who != "":
+			spoken += 1
+			if not meta.get("speakers", {}).has(who):
+				issues.append("章节 %s 的说话人未在 speakers 表登记：%s" % [chapter_id, who])
+		if text.length() > MAX_LINE_CHARS:
+			issues.append("章节 %s 有一行 %d 字，超过单行预算 %d" % [chapter_id, text.length(), MAX_LINE_CHARS])
+	if spoken < MIN_SPOKEN_LINES:
+		issues.append("章节 %s 只有 %d 行由角色说出（至少 %d 行），其余都是旁白" % [chapter_id, spoken, MIN_SPOKEN_LINES])
 
 func _validate_effects(effects: Array, where: String, issues: Array[String], variants: bool = false) -> void:
 	for entry in effects:

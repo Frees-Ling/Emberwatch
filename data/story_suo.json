@@ -6,10 +6,7 @@
     "chapter_label": "第一章",
     "title": "灰岩中醒来",
     "scene": "ash",
-    "map": [
-      0.08,
-      0.82
-    ],
+    "map": [0.08, 0.82],
     "lines": [
       {
         "who": "朔",
@@ -26,45 +23,439 @@
       {
         "who": "弥",
         "text": "都拿不动。你只有一双手。"
+      },
+      {
+        "who": "朔",
+        "text": "（把断矛和灯都抓在手里）那就先点灯。名字这种东西，等灯亮了再想。"
       }
     ],
     "objective": {
       "kind": "survive",
-      "duration": 45,
-      "kills": 16,
-      "cap": 28,
-      "spawn_interval": 1.0,
+      "duration": 100,
+      "kills": 30,
+      "cap": 30,
+      "spawn_interval": 1.15,
       "scale": 1.0,
-      "elite_at": 22,
+      "elite_at": 30,
       "tint": "ebc4ae",
       "pool": [
         "crawler",
         "crawler",
-        "brute"
+        "brute",
+        "runner"
       ],
       "warden": {
         "kind": "brute",
-        "name": "灰岩看守"
-      }
-    },
-    "events": [
-      {
-        "at": 22,
-        "kind": "wave",
-        "pool": [
-          "crawler",
-          "runner"
-        ],
-        "count": 4,
-        "text": "灰岩裂开，爬出一排影子"
+        "name": "灰岩看守",
+        "hp_scale": 3.4
       },
-      {
-        "at": 36,
-        "kind": "ember",
-        "charges": 1,
-        "text": "岩缝里嵌着一枚旧火种"
-      }
-    ],
+      "map": "mire",
+      "acts": [
+        {
+          "name": "灰岩裂口",
+          "brief": "灰岩裂开，先清掉爬出来的影子",
+          "kind": "purge",
+          "duration": 0,
+          "kills": 62,
+          "cap": 26,
+          "spawn_interval": 1.15,
+          "scale": 0.92,
+          "elite_at": 60,
+          "pool": [
+            "crawler",
+            "crawler",
+            "brute",
+            "runner"
+          ],
+          "pool_add": [
+            "crawler"
+          ],
+          "map": "plain",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿积攒更快：站住比乱跑有用",
+            "gain": 1.35
+          },
+          "events": [
+            {
+              "at": 30,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "crawler",
+                "brute"
+              ],
+              "count": 2,
+              "text": "先头的一小股压上来"
+            },
+            {
+              "at": 42,
+              "kind": "shout",
+              "text": "灰潮开始成队形：别再单点，先拆它们的阵。"
+            },
+            {
+              "at": 95,
+              "kind": "ember",
+              "charges": 1,
+              "text": "角落里还剩一枚火种"
+            }
+          ],
+          "after": [
+            {
+              "who": "弥",
+              "text": "裂口的影子爬出来的时候是朝灯的，不是朝你的。"
+            },
+            {
+              "who": "朔",
+              "text": "它们朝灯去，不朝我。灯比人亮，也比人久。"
+            },
+            {
+              "who": "弥",
+              "text": "影子爬出来的地方是灰岩最薄的一层，被人凿薄过。"
+            }
+          ]
+        },
+        {
+          "name": "断矛旁",
+          "brief": "地上插着断矛，旁边是快熄的灯",
+          "kind": "survive",
+          "duration": 285,
+          "kills": 62,
+          "cap": 30,
+          "spawn_interval": 1.02,
+          "scale": 1.0,
+          "elite_at": 128,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "crawler",
+            "brute",
+            "runner"
+          ],
+          "pool_add": [
+            "runner"
+          ],
+          "map": "mire",
+          "hazard": "none",
+          "events": [
+            {
+              "at": 22,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner"
+              ],
+              "count": 4,
+              "text": "灰岩裂开，爬出一排影子"
+            },
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "crawler",
+                "brute"
+              ],
+              "count": 4,
+              "text": "一波压上来"
+            },
+            {
+              "at": 190,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "断矛和灯我都拿住了。手比脑子记得清楚。"
+            },
+            {
+              "who": "弥",
+              "text": "断矛插得很深，拔不出来。插它的人当时没有退路。"
+            },
+            {
+              "who": "朔",
+              "text": "灯快熄了，可灯座是热的。有人刚走没多久。"
+            }
+          ]
+        },
+        {
+          "name": "守夜人誓",
+          "brief": "石板上的字只剩四个还认得出来",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 0,
+          "cap": 32,
+          "spawn_interval": 0.96,
+          "scale": 1.06,
+          "elite_at": 135,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "crawler",
+            "brute",
+            "runner"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿上限提高：护盾更厚",
+            "gain": 1.0
+          },
+          "events": [
+            {
+              "at": 36,
+              "kind": "ember",
+              "charges": 1,
+              "text": "岩缝里嵌着一枚旧火种"
+            },
+            {
+              "at": 55,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "crawler",
+                "brute"
+              ],
+              "count": 5,
+              "text": "灰潮绕着守卫目标压上来"
+            },
+            {
+              "at": 150,
+              "kind": "blackout",
+              "duration": 5,
+              "text": "视野被灰雾收紧"
+            },
+            {
+              "at": 235,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "弥",
+              "text": "石板上的四个字是『守夜人誓』。剩下的被磨掉了，磨得很干净。"
+            },
+            {
+              "who": "朔",
+              "text": "字被磨得很干净，磨的人不想让人认出来。"
+            },
+            {
+              "who": "弥",
+              "text": "『守夜人誓』后面那半句，是『灯在人在』。我猜的，也可能不是。"
+            }
+          ]
+        },
+        {
+          "name": "岩层深处",
+          "brief": "影子学会了绕后",
+          "kind": "survive",
+          "duration": 315,
+          "kills": 74,
+          "cap": 34,
+          "spawn_interval": 0.9,
+          "scale": 1.12,
+          "elite_at": 141,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "crawler",
+            "brute",
+            "runner"
+          ],
+          "pool_add": [
+            "sentinel",
+            "runner"
+          ],
+          "map": "wind",
+          "hazard": "ashfall",
+          "events": [
+            {
+              "at": 52,
+              "kind": "shout",
+              "text": "弥：你叫朔，是炉心的执灯者。"
+            },
+            {
+              "at": 70,
+              "kind": "hazard",
+              "count": 2,
+              "text": "落焰跟着脚步砸下来"
+            },
+            {
+              "at": 200,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "crawler",
+                "brute"
+              ],
+              "count": 5,
+              "text": "第二波从侧翼挤进来"
+            },
+            {
+              "at": 280,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "岩层深处的影子学会绕后了。它们在看我怎么站。"
+            },
+            {
+              "who": "弥",
+              "text": "它们绕后的时候是贴着岩壁走的。岩壁上有旧脚印。"
+            },
+            {
+              "who": "朔",
+              "text": "站法我改了一次，它们也跟着改。它们学的是我，不是别人。"
+            }
+          ]
+        },
+        {
+          "name": "岩块聚合",
+          "brief": "岩块自己拼成了形状",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 70,
+          "cap": 36,
+          "spawn_interval": 0.86,
+          "scale": 1.18,
+          "elite_at": 135,
+          "elite": 2,
+          "pool": [
+            "crawler",
+            "crawler",
+            "brute",
+            "runner"
+          ],
+          "pool_add": [
+            "brute",
+            "caster"
+          ],
+          "map": "mire",
+          "hazard": "ashfall",
+          "kit": {
+            "note": "灯愿积攒更快：守住灯位的每一秒都算数",
+            "gain": 1.4
+          },
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "crawler",
+                "brute"
+              ],
+              "count": 5,
+              "text": "护卫整队而出"
+            },
+            {
+              "at": 84,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "crawler"
+              ],
+              "count": 3,
+              "text": "岩块自己拼成了形状"
+            },
+            {
+              "at": 170,
+              "kind": "hazard",
+              "count": 3,
+              "text": "地面开始塌落"
+            },
+            {
+              "at": 250,
+              "kind": "ember",
+              "charges": 2,
+              "text": "两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "弥",
+              "text": "岩块拼成形状的那一下，我听见石头在数数。"
+            },
+            {
+              "who": "朔",
+              "text": "石头数数的声音，我听着像拍子。有人在这块岩里数过夜。"
+            },
+            {
+              "who": "弥",
+              "text": "数到三十七就停了。停的地方是岩缝最窄的一段。"
+            }
+          ]
+        },
+        {
+          "name": "灰岩看守",
+          "brief": "它守着醒来的第一夜",
+          "kind": "survive",
+          "duration": 240,
+          "kills": 0,
+          "cap": 38,
+          "spawn_interval": 0.82,
+          "scale": 1.26,
+          "elite_at": 108,
+          "elite": 2,
+          "warden_kind": "brute",
+          "hazard": "none",
+          "warden_hp": 9.09,
+          "pool": [
+            "crawler",
+            "crawler",
+            "brute",
+            "runner"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "wind",
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "crawler",
+                "brute"
+              ],
+              "count": 6,
+              "text": "守卫把护卫一起推上来"
+            },
+            {
+              "at": 140,
+              "kind": "blackout",
+              "duration": 4,
+              "text": "灯被压低，只剩脚下"
+            },
+            {
+              "at": 205,
+              "kind": "ember",
+              "charges": 2,
+              "text": "最后两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "看守碎了。石板上的四个字我记住了：守夜人誓。"
+            }
+          ]
+        }
+      ]
+    },
     "on_clear": [
       {
         "flag": "suo_awake_held"
@@ -75,6 +466,10 @@
       {
         "who": "朔",
         "text": "誓上写着：灯不熄，守卫不退。字是我的，笔迹也是我的。"
+      },
+      {
+        "who": "朔",
+        "text": "石板上的字被灰磨掉一半，只剩『守夜人誓』四个字还认得出来。"
       }
     ],
     "choice": {
@@ -131,6 +526,39 @@
       {
         "to": "suo_2_lan"
       }
+    ],
+    "story_events": [
+      {
+        "at": 22,
+        "kind": "wave",
+        "pool": [
+          "crawler",
+          "runner"
+        ],
+        "count": 4,
+        "text": "灰岩裂开，爬出一排影子"
+      },
+      {
+        "at": 36,
+        "kind": "ember",
+        "charges": 1,
+        "text": "岩缝里嵌着一枚旧火种"
+      },
+      {
+        "at": 52,
+        "kind": "shout",
+        "text": "弥：你叫朔，是炉心的执灯者。"
+      },
+      {
+        "at": 84,
+        "kind": "wave",
+        "pool": [
+          "brute",
+          "crawler"
+        ],
+        "count": 3,
+        "text": "岩块自己拼成了形状"
+      }
     ]
   },
   {
@@ -140,10 +568,7 @@
     "chapter_label": "第二章",
     "title": "城门下的守夜人",
     "scene": "gate",
-    "map": [
-      0.24,
-      0.68
-    ],
+    "map": [0.24, 0.68],
     "lines": [
       {
         "who": "岚",
@@ -156,15 +581,19 @@
       {
         "who": "岚",
         "text": "守夜人今晚要守的是吊索。跟我走，就别再自己一个人做决定。"
+      },
+      {
+        "who": "岚",
+        "text": "那扇门从里面锁了十二年，你怎么出来的？"
       }
     ],
     "objective": {
       "kind": "defend",
-      "duration": 45,
-      "cap": 30,
-      "spawn_interval": 0.95,
+      "duration": 105,
+      "cap": 32,
+      "spawn_interval": 1.1,
       "scale": 1.1,
-      "elite_at": 20,
+      "elite_at": 34,
       "tint": "ffffff",
       "pool": [
         "crawler",
@@ -174,53 +603,447 @@
       "beacon": {
         "name": "城门吊索",
         "hp": 140,
-        "position": [
-          520,
-          440
-        ]
+        "position": [520, 440]
       },
       "ally": "lan",
       "lamps": [
         {
           "name": "吊索次灯（西）",
-          "position": [
-            335,
-            440
-          ],
+          "position": [335, 440],
           "radius": 96,
           "halo": 150,
           "charge": 2.4
         },
         {
           "name": "吊索次灯（东）",
-          "position": [
-            705,
-            440
-          ],
+          "position": [705, 440],
           "radius": 96,
           "halo": 150,
           "charge": 2.4
         }
+      ],
+      "map": "frostfield",
+      "warden": {
+        "kind": "brute",
+        "name": "吊索碾者",
+        "hp_scale": 3.2
+      },
+      "acts": [
+        {
+          "name": "城门吊索下",
+          "brief": "清掉索下的灰影，再去点两点次灯",
+          "kind": "purge",
+          "duration": 0,
+          "kills": 62,
+          "cap": 26,
+          "spawn_interval": 1.15,
+          "scale": 1.012,
+          "elite_at": 60,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute"
+          ],
+          "pool_add": [
+            "crawler"
+          ],
+          "map": "plain",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿积攒更快：吊索边适合站稳",
+            "gain": 1.3
+          },
+          "events": [
+            {
+              "at": 30,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 2,
+              "text": "先头的一小股压上来"
+            },
+            {
+              "at": 42,
+              "kind": "shout",
+              "text": "灰潮开始成队形：别再单点，先拆它们的阵。"
+            },
+            {
+              "at": 95,
+              "kind": "ember",
+              "charges": 1,
+              "text": "角落里还剩一枚火种"
+            }
+          ],
+          "after": [
+            {
+              "who": "岚",
+              "text": "吊索下的灰是仰着上来的。它们知道上面挂着什么。"
+            },
+            {
+              "who": "朔",
+              "text": "仰着上来的那些，眼睛是朝上的。上面挂着灯。"
+            },
+            {
+              "who": "岚",
+              "text": "吊索是城门最后一根还连着的绳。它们知道。"
+            }
+          ]
+        },
+        {
+          "name": "吊索平台",
+          "brief": "守住吊索：它断了城门就塌",
+          "kind": "survive",
+          "duration": 285,
+          "kills": 62,
+          "cap": 30,
+          "spawn_interval": 1.02,
+          "scale": 1.1,
+          "elite_at": 128,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "events": [
+            {
+              "at": 18,
+              "kind": "wave",
+              "pool": [
+                "runner",
+                "brute"
+              ],
+              "count": 3,
+              "text": "吊索下方涌起灰潮"
+            },
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 4,
+              "text": "一波压上来"
+            },
+            {
+              "at": 190,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "索稳住了。冰面上站住脚的那一下，比打中十次都难。"
+            },
+            {
+              "who": "岚",
+              "text": "冰面上你站住的那一下，我看见钉子一样。"
+            },
+            {
+              "who": "朔",
+              "text": "站稳比打中难。打中是手的事，站稳是全身的事。"
+            }
+          ],
+          "after_if": [
+            {
+              "if": {
+                "flags": [
+                  "suo_lan_trusted"
+                ]
+              },
+              "lines_add": [
+                {
+                  "who": "岚",
+                  "text": "你跟我走了。这句话我今晚不会再问第二遍。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "冰面次灯",
+          "brief": "两点次灯撑住吊索，冰上要提前量",
+          "kind": "defend",
+          "duration": 300,
+          "kills": 0,
+          "cap": 32,
+          "spawn_interval": 0.96,
+          "scale": 1.166,
+          "elite_at": 135,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute"
+          ],
+          "pool_add": [
+            "runner"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿上限提高：和岚一起守更稳",
+            "gain": 1.0
+          },
+          "lamps_required": 1,
+          "events": [
+            {
+              "at": 34,
+              "kind": "ember",
+              "charges": 1,
+              "text": "岚把备用火种丢了过来"
+            },
+            {
+              "at": 55,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 5,
+              "text": "灰潮绕着守卫目标压上来"
+            },
+            {
+              "at": 150,
+              "kind": "blackout",
+              "duration": 5,
+              "text": "视野被灰雾收紧"
+            },
+            {
+              "at": 235,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "岚",
+              "text": "两点次灯都亮过。冰面反光的时候，吊索的影子是直的。"
+            },
+            {
+              "who": "朔",
+              "text": "冰面反光的时候，吊索的影子是直的。影子直，索就没歪。"
+            },
+            {
+              "who": "岚",
+              "text": "两点次灯是你点的。你点灯的手法，跟我师傅一样。"
+            }
+          ]
+        },
+        {
+          "name": "重压段",
+          "brief": "重卫踩着冰面压向吊索",
+          "kind": "survive",
+          "duration": 315,
+          "kills": 74,
+          "cap": 34,
+          "spawn_interval": 0.9,
+          "scale": 1.232,
+          "elite_at": 141,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute"
+          ],
+          "pool_add": [
+            "brute",
+            "runner"
+          ],
+          "map": "wind",
+          "hazard": "ashfall",
+          "events": [
+            {
+              "at": 58,
+              "kind": "shout",
+              "text": "岚：那扇门从里面锁了十二年，你怎么出来的？"
+            },
+            {
+              "at": 70,
+              "kind": "hazard",
+              "count": 2,
+              "text": "落焰跟着脚步砸下来"
+            },
+            {
+              "at": 200,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 5,
+              "text": "第二波从侧翼挤进来"
+            },
+            {
+              "at": 280,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "重卫踩着冰压过来，走得很稳。它们不怕滑。"
+            },
+            {
+              "who": "岚",
+              "text": "重卫不怕滑，是因为它们脚上有铁。冰上走铁，是算过的。"
+            },
+            {
+              "who": "朔",
+              "text": "它们走得很稳，但转身很慢。慢的东西有慢的打法。"
+            }
+          ]
+        },
+        {
+          "name": "断索段",
+          "brief": "吊索的绳股开始一根根崩开",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 70,
+          "cap": 36,
+          "spawn_interval": 0.86,
+          "scale": 1.298,
+          "elite_at": 135,
+          "elite": 2,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute"
+          ],
+          "pool_add": [
+            "sentinel",
+            "brute"
+          ],
+          "map": "mire",
+          "hazard": "ashfall",
+          "kit": {
+            "note": "灯愿积攒更快：别让灯在这一段灭",
+            "gain": 1.4
+          },
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 5,
+              "text": "护卫整队而出"
+            },
+            {
+              "at": 88,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "runner"
+              ],
+              "count": 3,
+              "text": "绳股一根根崩开"
+            },
+            {
+              "at": 170,
+              "kind": "hazard",
+              "count": 3,
+              "text": "地面开始塌落"
+            },
+            {
+              "at": 250,
+              "kind": "ember",
+              "charges": 2,
+              "text": "两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "岚",
+              "text": "绳股崩开的声音是一根一根的。断到第三根的时候你动了。"
+            },
+            {
+              "who": "朔",
+              "text": "断到第三根的时候我听见了。第四根之前必须有人下去。"
+            },
+            {
+              "who": "岚",
+              "text": "所以我动了。不是为了索，是为了别让你一个人下去。"
+            }
+          ]
+        },
+        {
+          "name": "吊索碾者",
+          "brief": "它要把吊索连人一起碾下去",
+          "kind": "defend",
+          "duration": 240,
+          "kills": 0,
+          "cap": 38,
+          "spawn_interval": 0.82,
+          "scale": 1.386,
+          "elite_at": 108,
+          "elite": 2,
+          "warden_kind": "brute",
+          "hazard": "none",
+          "warden_hp": 8.26,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "wind",
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 6,
+              "text": "守卫把护卫一起推上来"
+            },
+            {
+              "at": 140,
+              "kind": "blackout",
+              "duration": 4,
+              "text": "灯被压低，只剩脚下"
+            },
+            {
+              "at": 205,
+              "kind": "ember",
+              "charges": 2,
+              "text": "最后两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "岚",
+              "text": "碾者掉下去的时候吊索弹了一下。你扶住它的那一下，比推开它有用。"
+            }
+          ]
+        }
       ]
     },
-    "events": [
-      {
-        "at": 18,
-        "kind": "wave",
-        "pool": [
-          "runner",
-          "brute"
-        ],
-        "count": 3,
-        "text": "吊索下方涌起灰潮"
-      },
-      {
-        "at": 34,
-        "kind": "ember",
-        "charges": 1,
-        "text": "岚把备用火种丢了过来"
-      }
-    ],
     "on_clear": [
       {
         "flag": "suo_gate_held"
@@ -243,6 +1066,10 @@
       {
         "who": "朔",
         "text": "那我该按影子做，还是按你说的做？"
+      },
+      {
+        "who": "岚",
+        "text": "吊索撑住了。她把断链收回腰间，看了朔很久。"
       }
     ],
     "choice": {
@@ -305,6 +1132,39 @@
       {
         "to": "suo_3_oath"
       }
+    ],
+    "story_events": [
+      {
+        "at": 18,
+        "kind": "wave",
+        "pool": [
+          "runner",
+          "brute"
+        ],
+        "count": 3,
+        "text": "吊索下方涌起灰潮"
+      },
+      {
+        "at": 34,
+        "kind": "ember",
+        "charges": 1,
+        "text": "岚把备用火种丢了过来"
+      },
+      {
+        "at": 58,
+        "kind": "shout",
+        "text": "岚：那扇门从里面锁了十二年，你怎么出来的？"
+      },
+      {
+        "at": 88,
+        "kind": "wave",
+        "pool": [
+          "brute",
+          "runner"
+        ],
+        "count": 3,
+        "text": "绳股一根根崩开"
+      }
     ]
   },
   {
@@ -314,10 +1174,7 @@
     "chapter_label": "第三章 · 同行",
     "title": "外城灯阵",
     "scene": "gate",
-    "map": [
-      0.58,
-      0.34
-    ],
+    "map": [0.58, 0.34],
     "lines": [
       {
         "who": "岚",
@@ -334,11 +1191,11 @@
     ],
     "objective": {
       "kind": "defend",
-      "duration": 50,
-      "cap": 34,
-      "spawn_interval": 0.9,
+      "duration": 110,
+      "cap": 36,
+      "spawn_interval": 1.05,
       "scale": 1.2,
-      "elite_at": 22,
+      "elite_at": 36,
       "tint": "ffffff",
       "pool": [
         "crawler",
@@ -349,53 +1206,438 @@
       "beacon": {
         "name": "外城灯阵",
         "hp": 130,
-        "position": [
-          760,
-          430
-        ]
+        "position": [760, 430]
       },
       "ally": "lan",
       "lamps": [
         {
           "name": "同行次灯（西）",
-          "position": [
-            575,
-            430
-          ],
+          "position": [575, 430],
           "radius": 96,
           "halo": 150,
           "charge": 2.4
         },
         {
           "name": "同行次灯（东）",
-          "position": [
-            945,
-            430
-          ],
+          "position": [945, 430],
           "radius": 96,
           "halo": 150,
           "charge": 2.4
         }
+      ],
+      "map": "mire",
+      "warden": {
+        "kind": "caster",
+        "name": "抽火咒师",
+        "hp_scale": 3.2
+      },
+      "acts": [
+        {
+          "name": "灯阵外沿",
+          "brief": "灯阵只剩三盏，先清掉靠过来的",
+          "kind": "purge",
+          "duration": 0,
+          "kills": 62,
+          "cap": 26,
+          "spawn_interval": 1.15,
+          "scale": 1.104,
+          "elite_at": 60,
+          "pool": [
+            "crawler",
+            "runner",
+            "caster",
+            "bomber"
+          ],
+          "pool_add": [
+            "crawler"
+          ],
+          "map": "plain",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿积攒更快：灯阵里站稳最划算",
+            "gain": 1.3
+          },
+          "events": [
+            {
+              "at": 30,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "caster"
+              ],
+              "count": 2,
+              "text": "先头的一小股压上来"
+            },
+            {
+              "at": 42,
+              "kind": "shout",
+              "text": "灰潮开始成队形：别再单点，先拆它们的阵。"
+            },
+            {
+              "at": 95,
+              "kind": "ember",
+              "charges": 1,
+              "text": "角落里还剩一枚火种"
+            }
+          ],
+          "after": [
+            {
+              "who": "岚",
+              "text": "灯阵外沿清干净了。它们绕着光走，不进来。"
+            },
+            {
+              "who": "朔",
+              "text": "绕着光走，说明它们还怕。怕的东西会等，等的东西会累。"
+            },
+            {
+              "who": "岚",
+              "text": "外沿清干净的时候，灯阵里的光是往外推的。我感觉得到。"
+            }
+          ]
+        },
+        {
+          "name": "三盏主灯",
+          "brief": "守住灯阵：灭一盏就少一片光",
+          "kind": "survive",
+          "duration": 285,
+          "kills": 62,
+          "cap": 30,
+          "spawn_interval": 1.02,
+          "scale": 1.2,
+          "elite_at": 128,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "caster",
+            "bomber"
+          ],
+          "pool_add": [
+            "runner"
+          ],
+          "map": "mire",
+          "hazard": "none",
+          "events": [
+            {
+              "at": 24,
+              "kind": "wave",
+              "pool": [
+                "caster",
+                "runner"
+              ],
+              "count": 4,
+              "text": "咒师开始抽灯阵的火"
+            },
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "caster"
+              ],
+              "count": 4,
+              "text": "一波压上来"
+            },
+            {
+              "at": 190,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "三盏主灯撑住了。灯阵亮着的时候，灰影的脚步是乱的。"
+            },
+            {
+              "who": "岚",
+              "text": "脚步乱的那一下，是灯阵最亮的时候。光比刀有用。"
+            },
+            {
+              "who": "朔",
+              "text": "三盏灯我数过距离。三盏的距离是一样的，是照着阵图立的。"
+            }
+          ]
+        },
+        {
+          "name": "补缺口",
+          "brief": "咒师开始抽灯阵的火",
+          "kind": "defend",
+          "duration": 300,
+          "kills": 0,
+          "cap": 32,
+          "spawn_interval": 0.96,
+          "scale": 1.272,
+          "elite_at": 135,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "caster",
+            "bomber"
+          ],
+          "pool_add": [
+            "caster"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿上限提高：震波能覆盖整个缺口",
+            "gain": 1.0
+          },
+          "lamps_required": 1,
+          "events": [
+            {
+              "at": 40,
+              "kind": "ember",
+              "charges": 1,
+              "text": "灯阵回火，落地一枚补给"
+            },
+            {
+              "at": 55,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "caster"
+              ],
+              "count": 5,
+              "text": "灰潮绕着守卫目标压上来"
+            },
+            {
+              "at": 150,
+              "kind": "blackout",
+              "duration": 5,
+              "text": "视野被灰雾收紧"
+            },
+            {
+              "at": 235,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "岚",
+              "text": "咒师抽火的时候灯焰会缩一下。缩的方向朝着外城。"
+            },
+            {
+              "who": "朔",
+              "text": "焰往哪个方向缩，火就往哪个方向被抽。缩的方向是外城。"
+            },
+            {
+              "who": "岚",
+              "text": "外城今晚还有人在等灯。等灯的人不会喊。"
+            }
+          ]
+        },
+        {
+          "name": "浅沼段",
+          "brief": "浅沼里变慢，别在潮里打转",
+          "kind": "survive",
+          "duration": 315,
+          "kills": 74,
+          "cap": 34,
+          "spawn_interval": 0.9,
+          "scale": 1.344,
+          "elite_at": 141,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "caster",
+            "bomber"
+          ],
+          "pool_add": [
+            "caster",
+            "runner"
+          ],
+          "map": "wind",
+          "hazard": "ashfall",
+          "events": [
+            {
+              "at": 62,
+              "kind": "shout",
+              "text": "朔：我总听见有人在灯里叫我名字。"
+            },
+            {
+              "at": 70,
+              "kind": "hazard",
+              "count": 2,
+              "text": "落焰跟着脚步砸下来"
+            },
+            {
+              "at": 200,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "caster"
+              ],
+              "count": 5,
+              "text": "第二波从侧翼挤进来"
+            },
+            {
+              "at": 280,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "浅沼里变慢的那一段，我差点没走出去。灯离我太远了。"
+            },
+            {
+              "who": "岚",
+              "text": "浅沼里那一段，是灯离你最远的一段。你差点回头。"
+            },
+            {
+              "who": "朔",
+              "text": "回头就是往回走。往回走灯就白点了。"
+            }
+          ]
+        },
+        {
+          "name": "灯缝",
+          "brief": "灰影从灯与灯的缝里挤进来",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 70,
+          "cap": 36,
+          "spawn_interval": 0.86,
+          "scale": 1.416,
+          "elite_at": 135,
+          "elite": 2,
+          "pool": [
+            "crawler",
+            "runner",
+            "caster",
+            "bomber"
+          ],
+          "pool_add": [
+            "brute",
+            "caster"
+          ],
+          "map": "mire",
+          "hazard": "ashfall",
+          "kit": {
+            "note": "灯愿积攒更快：站在灯下就是积攒",
+            "gain": 1.45
+          },
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "caster"
+              ],
+              "count": 5,
+              "text": "护卫整队而出"
+            },
+            {
+              "at": 94,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "caster"
+              ],
+              "count": 3,
+              "text": "灰影从灯缝里挤进来"
+            },
+            {
+              "at": 170,
+              "kind": "hazard",
+              "count": 3,
+              "text": "地面开始塌落"
+            },
+            {
+              "at": 250,
+              "kind": "ember",
+              "charges": 2,
+              "text": "两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "岚",
+              "text": "灯缝里挤进来的那些，是从两盏灯中间过的。它们量过距离。"
+            },
+            {
+              "who": "朔",
+              "text": "量过距离的那些，是从两盏灯正中间过的。中间最暗。"
+            },
+            {
+              "who": "岚",
+              "text": "阵图上有第四盏的位置，一直空着。空了很久了。"
+            }
+          ]
+        },
+        {
+          "name": "抽火咒师",
+          "brief": "它要把外城最后一盏灯抽干",
+          "kind": "defend",
+          "duration": 240,
+          "kills": 0,
+          "cap": 38,
+          "spawn_interval": 0.82,
+          "scale": 1.512,
+          "elite_at": 108,
+          "elite": 2,
+          "warden_kind": "caster",
+          "hazard": "none",
+          "warden_hp": 15.78,
+          "pool": [
+            "crawler",
+            "runner",
+            "caster",
+            "bomber"
+          ],
+          "pool_add": [
+            "caster"
+          ],
+          "map": "wind",
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "caster"
+              ],
+              "count": 6,
+              "text": "守卫把护卫一起推上来"
+            },
+            {
+              "at": 140,
+              "kind": "blackout",
+              "duration": 4,
+              "text": "灯被压低，只剩脚下"
+            },
+            {
+              "at": 205,
+              "kind": "ember",
+              "charges": 2,
+              "text": "最后两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "抽火咒师断了以后灯阵自己亮回来。外城今晚能看见光。"
+            }
+          ]
+        }
       ]
     },
-    "events": [
-      {
-        "at": 24,
-        "kind": "wave",
-        "pool": [
-          "caster",
-          "runner"
-        ],
-        "count": 4,
-        "text": "咒师开始抽灯阵的火"
-      },
-      {
-        "at": 40,
-        "kind": "ember",
-        "charges": 1,
-        "text": "灯阵回火，落地一枚补给"
-      }
-    ],
     "on_clear": [
       {
         "if": {
@@ -431,6 +1673,10 @@
       {
         "who": "朔",
         "text": "（看着自己的手）我不恨。我只是想不起来，那晚我在门里还是门外。"
+      },
+      {
+        "who": "朔",
+        "text": "灯阵保住了三盏。岚在灯下把所有事都说了，包括钟楼上那面刻满名字的墙。"
       }
     ],
     "choice": {
@@ -478,7 +1724,40 @@
         "to": "suo_4_memory"
       }
     ],
-    "branch": "together"
+    "branch": "together",
+    "story_events": [
+      {
+        "at": 24,
+        "kind": "wave",
+        "pool": [
+          "caster",
+          "runner"
+        ],
+        "count": 4,
+        "text": "咒师开始抽灯阵的火"
+      },
+      {
+        "at": 40,
+        "kind": "ember",
+        "charges": 1,
+        "text": "灯阵回火，落地一枚补给"
+      },
+      {
+        "at": 62,
+        "kind": "shout",
+        "text": "朔：我总听见有人在灯里叫我名字。"
+      },
+      {
+        "at": 94,
+        "kind": "wave",
+        "pool": [
+          "brute",
+          "caster"
+        ],
+        "count": 3,
+        "text": "灰影从灯缝里挤进来"
+      }
+    ]
   },
   {
     "id": "suo_3_oath",
@@ -487,10 +1766,7 @@
     "chapter_label": "第三章 · 独守",
     "title": "独守者的夜",
     "scene": "ash",
-    "map": [
-      0.58,
-      0.82
-    ],
+    "map": [0.58, 0.82],
     "lines": [
       {
         "who": "朔",
@@ -507,12 +1783,12 @@
     ],
     "objective": {
       "kind": "survive",
-      "duration": 55,
-      "kills": 22,
-      "cap": 34,
-      "spawn_interval": 0.9,
+      "duration": 115,
+      "kills": 34,
+      "cap": 36,
+      "spawn_interval": 1.05,
       "scale": 1.2,
-      "elite_at": 24,
+      "elite_at": 38,
       "tint": "ebc4ae",
       "pool": [
         "runner",
@@ -522,24 +1798,413 @@
       ],
       "warden": {
         "kind": "sentinel",
-        "name": "独守者"
-      }
+        "name": "独守者",
+        "hp_scale": 3.4
+      },
+      "map": "wind",
+      "acts": [
+        {
+          "name": "独守夜外沿",
+          "brief": "一个人守一整夜，先站稳",
+          "kind": "purge",
+          "duration": 0,
+          "kills": 62,
+          "cap": 26,
+          "spawn_interval": 1.15,
+          "scale": 1.104,
+          "elite_at": 60,
+          "pool": [
+            "runner",
+            "brute",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "crawler"
+          ],
+          "map": "plain",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿积攒更快：原地站稳就是积攒",
+            "gain": 1.4
+          },
+          "events": [
+            {
+              "at": 30,
+              "kind": "wave",
+              "pool": [
+                "runner",
+                "brute",
+                "sentinel"
+              ],
+              "count": 2,
+              "text": "先头的一小股压上来"
+            },
+            {
+              "at": 42,
+              "kind": "shout",
+              "text": "灰潮开始成队形：别再单点，先拆它们的阵。"
+            },
+            {
+              "at": 95,
+              "kind": "ember",
+              "charges": 1,
+              "text": "角落里还剩一枚火种"
+            }
+          ],
+          "after": [
+            {
+              "who": "弥",
+              "text": "风道起风之前，先有箭头的影子。看见影子就该动了。"
+            },
+            {
+              "who": "朔",
+              "text": "箭头影子先到，风后到。影子比风快，这是风道的规矩。"
+            },
+            {
+              "who": "弥",
+              "text": "风道里站稳比跑得快有用。这一夜你一直站在原地。"
+            }
+          ]
+        },
+        {
+          "name": "风道段",
+          "brief": "钟楼风道开始灌风，走位要提前量",
+          "kind": "survive",
+          "duration": 285,
+          "kills": 62,
+          "cap": 30,
+          "spawn_interval": 1.02,
+          "scale": 1.2,
+          "elite_at": 128,
+          "elite": 1,
+          "pool": [
+            "runner",
+            "brute",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "bomber"
+          ],
+          "map": "wind",
+          "hazard": "none",
+          "events": [
+            {
+              "at": 26,
+              "kind": "hazard",
+              "count": 2,
+              "text": "灰潮沿着灯影砸下来"
+            },
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "runner",
+                "brute",
+                "sentinel"
+              ],
+              "count": 4,
+              "text": "一波压上来"
+            },
+            {
+              "at": 190,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "一个人守了一夜。风把我的灯吹得只剩一线，没灭。"
+            },
+            {
+              "who": "弥",
+              "text": "灯只剩一线的时候，影子也退了一线。它们在等灯灭。"
+            },
+            {
+              "who": "朔",
+              "text": "我没让它灭。手举到后来不是我的了，灯还是我的。"
+            }
+          ]
+        },
+        {
+          "name": "断墙下",
+          "brief": "灰潮沿着断墙砸下来",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 0,
+          "cap": 32,
+          "spawn_interval": 0.96,
+          "scale": 1.272,
+          "elite_at": 135,
+          "elite": 1,
+          "pool": [
+            "runner",
+            "brute",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿上限提高：护盾扛得住风",
+            "gain": 1.0
+          },
+          "events": [
+            {
+              "at": 44,
+              "kind": "ember",
+              "charges": 1,
+              "text": "断矛挑回一枚火种"
+            },
+            {
+              "at": 55,
+              "kind": "wave",
+              "pool": [
+                "runner",
+                "brute",
+                "sentinel"
+              ],
+              "count": 5,
+              "text": "灰潮绕着守卫目标压上来"
+            },
+            {
+              "at": 150,
+              "kind": "blackout",
+              "duration": 5,
+              "text": "视野被灰雾收紧"
+            },
+            {
+              "at": 235,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "弥",
+              "text": "灯影下的灰是砸下来的，不是走过来的。它们在试灯的范围。"
+            },
+            {
+              "who": "朔",
+              "text": "砸下来的那些落点很密，但没有一个落在灯圈里。"
+            },
+            {
+              "who": "弥",
+              "text": "它们在试灯的边界。试出来之后就不会再客气了。"
+            }
+          ]
+        },
+        {
+          "name": "落灰段",
+          "brief": "灰从上方落下来",
+          "kind": "survive",
+          "duration": 315,
+          "kills": 74,
+          "cap": 34,
+          "spawn_interval": 0.9,
+          "scale": 1.344,
+          "elite_at": 141,
+          "elite": 1,
+          "pool": [
+            "runner",
+            "brute",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "sentinel",
+            "brute"
+          ],
+          "map": "wind",
+          "hazard": "ashfall",
+          "events": [
+            {
+              "at": 60,
+              "kind": "shout",
+              "text": "弥：门也是人做的。你总得先知道做门的人怎么想。"
+            },
+            {
+              "at": 70,
+              "kind": "hazard",
+              "count": 2,
+              "text": "落焰跟着脚步砸下来"
+            },
+            {
+              "at": 200,
+              "kind": "wave",
+              "pool": [
+                "runner",
+                "brute",
+                "sentinel"
+              ],
+              "count": 5,
+              "text": "第二波从侧翼挤进来"
+            },
+            {
+              "at": 280,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "落灰那段我退了两步。退完才发现灯还亮着——是我先怕了。"
+            },
+            {
+              "who": "弥",
+              "text": "退两步不丢人。丢人的是退完之后不敢回灯下。"
+            },
+            {
+              "who": "朔",
+              "text": "你隔着这么远都看得出我退了。那这一夜就不算一个人守。"
+            }
+          ]
+        },
+        {
+          "name": "旧誓段",
+          "brief": "灯焰缩了一圈，影子却多了",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 70,
+          "cap": 36,
+          "spawn_interval": 0.86,
+          "scale": 1.416,
+          "elite_at": 135,
+          "elite": 2,
+          "pool": [
+            "runner",
+            "brute",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "brute",
+            "sentinel"
+          ],
+          "map": "mire",
+          "hazard": "ashfall",
+          "kit": {
+            "note": "灯愿积攒更快：按旧誓守也要守得住",
+            "gain": 1.45
+          },
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "runner",
+                "brute",
+                "sentinel"
+              ],
+              "count": 5,
+              "text": "护卫整队而出"
+            },
+            {
+              "at": 98,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "sentinel"
+              ],
+              "count": 3,
+              "text": "灯焰缩了一圈，影子却多了"
+            },
+            {
+              "at": 170,
+              "kind": "hazard",
+              "count": 3,
+              "text": "地面开始塌落"
+            },
+            {
+              "at": 250,
+              "kind": "ember",
+              "charges": 2,
+              "text": "两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "弥",
+              "text": "旧誓段里影子多了。它们不用打，站着就能把我围住。"
+            },
+            {
+              "who": "朔",
+              "text": "影子站着围住我，围成一个圈。圈的中心是灯。"
+            },
+            {
+              "who": "弥",
+              "text": "圈不是用来打的，是用来数的。它们在数还剩几盏。"
+            }
+          ]
+        },
+        {
+          "name": "独守者",
+          "brief": "它守的是门，不是人",
+          "kind": "survive",
+          "duration": 240,
+          "kills": 0,
+          "cap": 38,
+          "spawn_interval": 0.82,
+          "scale": 1.512,
+          "elite_at": 108,
+          "elite": 2,
+          "warden_kind": "sentinel",
+          "hazard": "none",
+          "warden_hp": 10.1,
+          "pool": [
+            "runner",
+            "brute",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "sentinel"
+          ],
+          "map": "wind",
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "runner",
+                "brute",
+                "sentinel"
+              ],
+              "count": 6,
+              "text": "守卫把护卫一起推上来"
+            },
+            {
+              "at": 140,
+              "kind": "blackout",
+              "duration": 4,
+              "text": "灯被压低，只剩脚下"
+            },
+            {
+              "at": 205,
+              "kind": "ember",
+              "charges": 2,
+              "text": "最后两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "弥",
+              "text": "独守者倒了。它守的那扇门后面没有人，只有风。"
+            }
+          ]
+        }
+      ]
     },
     "hazard": "ashfall",
-    "events": [
-      {
-        "at": 26,
-        "kind": "hazard",
-        "count": 2,
-        "text": "灰潮沿着灯影砸下来"
-      },
-      {
-        "at": 44,
-        "kind": "ember",
-        "charges": 1,
-        "text": "断矛挑回一枚火种"
-      }
-    ],
     "on_clear": [
       {
         "flag": "suo_night_held"
@@ -550,6 +2215,10 @@
       {
         "who": "弥",
         "text": "记忆留在炉心，取回它会让你知道你是谁。"
+      },
+      {
+        "who": "弥",
+        "text": "灯焰缩了一圈。灰岩里有人在数名字，数到第三十七个就停了。"
       }
     ],
     "choice": {
@@ -597,7 +2266,36 @@
         "to": "suo_4_memory"
       }
     ],
-    "branch": "alone"
+    "branch": "alone",
+    "story_events": [
+      {
+        "at": 26,
+        "kind": "hazard",
+        "count": 2,
+        "text": "灰潮沿着灯影砸下来"
+      },
+      {
+        "at": 44,
+        "kind": "ember",
+        "charges": 1,
+        "text": "断矛挑回一枚火种"
+      },
+      {
+        "at": 60,
+        "kind": "shout",
+        "text": "弥：门也是人做的。你总得先知道做门的人怎么想。"
+      },
+      {
+        "at": 98,
+        "kind": "wave",
+        "pool": [
+          "brute",
+          "sentinel"
+        ],
+        "count": 3,
+        "text": "灯焰缩了一圈，影子却多了"
+      }
+    ]
   },
   {
     "id": "suo_4_memory",
@@ -606,10 +2304,7 @@
     "chapter_label": "第四章",
     "title": "旧我",
     "scene": "heart",
-    "map": [
-      0.74,
-      0.52
-    ],
+    "map": [0.74, 0.52],
     "lines": [
       {
         "who": "旧我",
@@ -622,26 +2317,35 @@
       {
         "who": "旧我",
         "text": "证明给我看。用你手里那点光。"
+      },
+      {
+        "who": "旧我",
+        "text": "你签过名，也按过印。门是你要关的。"
+      },
+      {
+        "who": "朔",
+        "text": "那晚我签的是名字，不是谁的一生。"
       }
     ],
     "objective": {
       "kind": "duel",
-      "kills": 8,
-      "cap": 30,
-      "spawn_interval": 1.0,
+      "kills": 20,
+      "cap": 32,
+      "spawn_interval": 1.05,
       "scale": 1.3,
-      "elite_at": 18,
+      "elite_at": 30,
       "tint": "ebc4ae",
       "pool": [
         "brute",
         "caster",
         "runner",
-        "sentinel"
+        "sentinel",
+        "crawler"
       ],
       "target": {
         "kind": "sentinel",
         "elite": true,
-        "hp_scale": 2.8,
+        "hp_scale": 14.42,
         "name": "旧我"
       },
       "warden": {
@@ -650,39 +2354,427 @@
       },
       "bell": {
         "name": "旧我誓钟",
-        "interval": 10.0,
-        "first": 4.5,
-        "windup": 2.6,
-        "break_fraction": 0.11,
-        "oaths": 4,
+        "interval": 15.0,
+        "first": 6.0,
+        "windup": 3.6,
+        "break_fraction": 0.05,
+        "oaths": 6,
         "adds": [
-          "crawler",
-          "runner"
+          "sentinel",
+          "crawler"
         ],
-        "position": [
-          640,
-          330
-        ]
-      }
+        "position": [640, 330]
+      },
+      "map": "frostfield",
+      "acts": [
+        {
+          "name": "灰岩旧影外",
+          "brief": "清掉围上来的影子，再走向那个自己",
+          "kind": "purge",
+          "duration": 0,
+          "kills": 62,
+          "cap": 26,
+          "spawn_interval": 1.15,
+          "scale": 1.196,
+          "elite_at": 60,
+          "pool": [
+            "brute",
+            "caster",
+            "runner",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "crawler"
+          ],
+          "map": "plain",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿积攒更快：旧我面前站得住才谈得上",
+            "gain": 1.35
+          },
+          "events": [
+            {
+              "at": 30,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "caster",
+                "runner"
+              ],
+              "count": 2,
+              "text": "先头的一小股压上来"
+            },
+            {
+              "at": 42,
+              "kind": "shout",
+              "text": "灰潮开始成队形：别再单点，先拆它们的阵。"
+            },
+            {
+              "at": 95,
+              "kind": "ember",
+              "charges": 1,
+              "text": "角落里还剩一枚火种"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "旧影清掉了。它倒下去的时候是朝着门的，不是朝着我。"
+            },
+            {
+              "who": "弥",
+              "text": "倒下去朝着门，说明它到最后还认门。认门的东西是守过门的。"
+            },
+            {
+              "who": "朔",
+              "text": "灰岩里那块石板，刻的是守夜人誓。我认得我自己的字。"
+            }
+          ]
+        },
+        {
+          "name": "对誓台",
+          "brief": "旧我一遍遍重复当年签下的字",
+          "kind": "survive",
+          "duration": 285,
+          "kills": 62,
+          "cap": 30,
+          "spawn_interval": 1.02,
+          "scale": 1.3,
+          "elite_at": 128,
+          "elite": 1,
+          "pool": [
+            "brute",
+            "caster",
+            "runner",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "sentinel"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "events": [
+            {
+              "at": 20,
+              "kind": "wave",
+              "pool": [
+                "sentinel",
+                "caster"
+              ],
+              "count": 3,
+              "text": "灰岩里伸出手来"
+            },
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "caster",
+                "runner"
+              ],
+              "count": 4,
+              "text": "一波压上来"
+            },
+            {
+              "at": 190,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "旧我",
+              "text": "你站住了。站得住的人，才配听后面的话。"
+            },
+            {
+              "who": "朔",
+              "text": "站住之后我才发现，脚底下是当年按印的地方。"
+            },
+            {
+              "who": "旧我",
+              "text": "按印要跪着按。跪过的人，站起来的时候会先看地。"
+            }
+          ]
+        },
+        {
+          "name": "签署层",
+          "brief": "灰岩里伸出手来",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 0,
+          "cap": 32,
+          "spawn_interval": 0.96,
+          "scale": 1.378,
+          "elite_at": 135,
+          "elite": 1,
+          "pool": [
+            "brute",
+            "caster",
+            "runner",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "caster"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿上限提高：震波能打断一层誓",
+            "gain": 1.0
+          },
+          "events": [
+            {
+              "at": 34,
+              "kind": "shout",
+              "text": "灰岩里有三十七个声音在念名字"
+            },
+            {
+              "at": 55,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "caster",
+                "runner"
+              ],
+              "count": 5,
+              "text": "灰潮绕着守卫目标压上来"
+            },
+            {
+              "at": 150,
+              "kind": "blackout",
+              "duration": 5,
+              "text": "视野被灰雾收紧"
+            },
+            {
+              "at": 235,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "断了一层誓。断的那一下，我听见石头里有人松了一口气。"
+            },
+            {
+              "who": "旧我",
+              "text": "松手的声音你听见了。听见的人，就别再装没听见。"
+            },
+            {
+              "who": "朔",
+              "text": "断誓断的不是誓，是那句『我一个人也行』。"
+            }
+          ]
+        },
+        {
+          "name": "念名段",
+          "brief": "三十七个声音一起念名字",
+          "kind": "survive",
+          "duration": 315,
+          "kills": 74,
+          "cap": 34,
+          "spawn_interval": 0.9,
+          "scale": 1.456,
+          "elite_at": 141,
+          "elite": 1,
+          "pool": [
+            "brute",
+            "caster",
+            "runner",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "caster",
+            "brute"
+          ],
+          "map": "wind",
+          "hazard": "ashfall",
+          "events": [
+            {
+              "at": 56,
+              "kind": "hazard",
+              "count": 2,
+              "text": "灰岩裂口喷出灼热的灰"
+            },
+            {
+              "at": 70,
+              "kind": "hazard",
+              "count": 2,
+              "text": "落焰跟着脚步砸下来"
+            },
+            {
+              "at": 200,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "caster",
+                "runner"
+              ],
+              "count": 5,
+              "text": "第二波从侧翼挤进来"
+            },
+            {
+              "at": 280,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "旧我",
+              "text": "伸出石头的手上有印。那年按印的人，我一个都不记得。"
+            },
+            {
+              "who": "朔",
+              "text": "手上的印是我按的。印还在，按印的那年不在。"
+            },
+            {
+              "who": "旧我",
+              "text": "不记得不是没发生。不记得是有人替你记着。"
+            }
+          ]
+        },
+        {
+          "name": "听完段",
+          "brief": "把灰岩的话听完",
+          "kind": "duel",
+          "duration": 300,
+          "kills": 70,
+          "cap": 36,
+          "spawn_interval": 0.86,
+          "scale": 1.534,
+          "elite_at": 135,
+          "elite": 2,
+          "pool": [
+            "brute",
+            "caster",
+            "runner",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "sentinel",
+            "brute"
+          ],
+          "map": "mire",
+          "hazard": "ashfall",
+          "kit": {
+            "note": "灯愿积攒更快：听着的每一秒都算",
+            "gain": 1.5
+          },
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "caster",
+                "runner"
+              ],
+              "count": 5,
+              "text": "护卫整队而出"
+            },
+            {
+              "at": 92,
+              "kind": "ember",
+              "charges": 1,
+              "text": "旧我手里的灯掉下一枚火种"
+            },
+            {
+              "at": 170,
+              "kind": "hazard",
+              "count": 3,
+              "text": "地面开始塌落"
+            },
+            {
+              "at": 250,
+              "kind": "ember",
+              "charges": 2,
+              "text": "两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "三十七个声音念得很齐。齐到像是排练过很多年。"
+            },
+            {
+              "who": "旧我",
+              "text": "练过很多年的声音，是等着有人回来听的。"
+            },
+            {
+              "who": "朔",
+              "text": "我听完了。听完之后，那扇门就不能再锁着。"
+            }
+          ]
+        },
+        {
+          "name": "旧我",
+          "brief": "它签的是名字，不是谁的一生",
+          "kind": "survive",
+          "duration": 240,
+          "kills": 0,
+          "cap": 38,
+          "spawn_interval": 0.82,
+          "scale": 1.638,
+          "elite_at": 108,
+          "elite": 2,
+          "warden_kind": "sentinel",
+          "hazard": "none",
+          "warden_hp": 9.32,
+          "pool": [
+            "brute",
+            "caster",
+            "runner",
+            "sentinel",
+            "crawler"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "wind",
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "caster",
+                "runner"
+              ],
+              "count": 6,
+              "text": "守卫把护卫一起推上来"
+            },
+            {
+              "at": 140,
+              "kind": "blackout",
+              "duration": 4,
+              "text": "灯被压低，只剩脚下"
+            },
+            {
+              "at": 205,
+              "kind": "ember",
+              "charges": 2,
+              "text": "最后两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "旧我散开时把手上的印露出来。那是我自己的手。"
+            }
+          ]
+        }
+      ]
     },
     "hazard": "ashfall",
-    "events": [
-      {
-        "at": 20,
-        "kind": "wave",
-        "pool": [
-          "sentinel",
-          "caster"
-        ],
-        "count": 3,
-        "text": "灰岩里伸出手来"
-      },
-      {
-        "at": 34,
-        "kind": "shout",
-        "text": "灰岩里有三十七个声音在念名字"
-      }
-    ],
     "on_clear": [
       {
         "flag": "suo_ash_listened"
@@ -705,6 +2797,10 @@
       {
         "who": "朔",
         "text": "（把断矛立在石上）那就现在改。"
+      },
+      {
+        "who": "朔",
+        "text": "（举起灯）听清了。最后一句是『把灯带出去』，不是『守到最后』。"
       }
     ],
     "choice": {
@@ -766,6 +2862,35 @@
       {
         "to": "suo_5_repair"
       }
+    ],
+    "story_events": [
+      {
+        "at": 20,
+        "kind": "wave",
+        "pool": [
+          "sentinel",
+          "caster"
+        ],
+        "count": 3,
+        "text": "灰岩里伸出手来"
+      },
+      {
+        "at": 34,
+        "kind": "shout",
+        "text": "灰岩里有三十七个声音在念名字"
+      },
+      {
+        "at": 56,
+        "kind": "hazard",
+        "count": 2,
+        "text": "灰岩裂口喷出灼热的灰"
+      },
+      {
+        "at": 92,
+        "kind": "ember",
+        "charges": 1,
+        "text": "旧我手里的灯掉下一枚火种"
+      }
     ]
   },
   {
@@ -775,10 +2900,7 @@
     "chapter_label": "第五章",
     "title": "修灯的人",
     "scene": "gate",
-    "map": [
-      0.86,
-      0.66
-    ],
+    "map": [0.86, 0.66],
     "lines": [
       {
         "who": "工匠",
@@ -791,15 +2913,23 @@
       {
         "who": "工匠",
         "text": "外面还有人在灰潮里等着。修好这座，下一座不一定来得及。"
+      },
+      {
+        "who": "工匠",
+        "text": "剪线的活总得有人干。你们执灯的人，肯弯腰吗？"
+      },
+      {
+        "who": "朔",
+        "text": "弯。灯座里比外面窄，正好够我把旧誓重新折一遍。"
       }
     ],
     "objective": {
       "kind": "purge",
-      "kills": 24,
-      "cap": 36,
-      "spawn_interval": 0.9,
+      "kills": 36,
+      "cap": 38,
+      "spawn_interval": 1.0,
       "scale": 1.3,
-      "elite_at": 20,
+      "elite_at": 34,
       "tint": "ffffff",
       "pool": [
         "crawler",
@@ -807,26 +2937,425 @@
         "brute",
         "bomber",
         "summoner"
+      ],
+      "map": "plain",
+      "warden": {
+        "kind": "brute",
+        "name": "裂座重卫",
+        "hp_scale": 3.6
+      },
+      "acts": [
+        {
+          "name": "灯座外",
+          "brief": "灯座裂了，先把扑上来的清干净",
+          "kind": "purge",
+          "duration": 0,
+          "kills": 62,
+          "cap": 26,
+          "spawn_interval": 1.15,
+          "scale": 1.196,
+          "elite_at": 60,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute",
+            "bomber",
+            "summoner"
+          ],
+          "pool_add": [
+            "crawler"
+          ],
+          "map": "plain",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿积攒更快：拆座时站得住最要紧",
+            "gain": 1.35
+          },
+          "events": [
+            {
+              "at": 30,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 2,
+              "text": "先头的一小股压上来"
+            },
+            {
+              "at": 42,
+              "kind": "shout",
+              "text": "灰潮开始成队形：别再单点，先拆它们的阵。"
+            },
+            {
+              "at": 95,
+              "kind": "ember",
+              "charges": 1,
+              "text": "角落里还剩一枚火种"
+            }
+          ],
+          "after": [
+            {
+              "who": "工匠",
+              "text": "灯座外的清干净了。它们护的是灯座，不是自己。"
+            },
+            {
+              "who": "朔",
+              "text": "护着灯座的那些不是护，是压。压着不让它立起来。"
+            },
+            {
+              "who": "工匠",
+              "text": "灯座外沿有旧焊口。这座灯被拆过，拆的人手法很细。"
+            }
+          ]
+        },
+        {
+          "name": "拆座段",
+          "brief": "爆燃兽盯着灯座里的旧线",
+          "kind": "survive",
+          "duration": 285,
+          "kills": 62,
+          "cap": 30,
+          "spawn_interval": 1.02,
+          "scale": 1.3,
+          "elite_at": 128,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute",
+            "bomber",
+            "summoner"
+          ],
+          "pool_add": [
+            "bomber"
+          ],
+          "map": "plain",
+          "hazard": "none",
+          "events": [
+            {
+              "at": 18,
+              "kind": "wave",
+              "pool": [
+                "bomber",
+                "brute"
+              ],
+              "count": 4,
+              "text": "爆燃兽扑向灯座"
+            },
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 4,
+              "text": "一波压上来"
+            },
+            {
+              "at": 190,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "拆座的时候我弯下腰了。弯腰比站着累，也比站着实在。"
+            },
+            {
+              "who": "工匠",
+              "text": "弯腰才看得见灯座底下那行小字。站着的人一辈子看不见。"
+            },
+            {
+              "who": "朔",
+              "text": "小字刻的是修灯的人的名字。名字刻在底下，是给后来的人看的。"
+            }
+          ]
+        },
+        {
+          "name": "旧线段",
+          "brief": "剪线要花时间，别被围住",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 0,
+          "cap": 32,
+          "spawn_interval": 0.96,
+          "scale": 1.378,
+          "elite_at": 135,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute",
+            "bomber",
+            "summoner"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿上限提高：护盾扛爆燃",
+            "gain": 1.0
+          },
+          "events": [
+            {
+              "at": 32,
+              "kind": "ember",
+              "charges": 1,
+              "text": "工匠递上一枚修好的火种"
+            },
+            {
+              "at": 55,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 5,
+              "text": "灰潮绕着守卫目标压上来"
+            },
+            {
+              "at": 150,
+              "kind": "blackout",
+              "duration": 5,
+              "text": "视野被灰雾收紧"
+            },
+            {
+              "at": 235,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "工匠",
+              "text": "旧线剪断的时候灯座响了一声。那是它最后一次响。"
+            },
+            {
+              "who": "朔",
+              "text": "旧线剪断那一声之后，灯座就不响了。它认了新线。"
+            },
+            {
+              "who": "工匠",
+              "text": "外城的灯是连着的。一座灭，别的会暗半格。"
+            }
+          ]
+        },
+        {
+          "name": "合座段",
+          "brief": "灯座合上前，重卫会来压一次",
+          "kind": "survive",
+          "duration": 315,
+          "kills": 74,
+          "cap": 34,
+          "spawn_interval": 0.9,
+          "scale": 1.456,
+          "elite_at": 141,
+          "elite": 1,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute",
+            "bomber",
+            "summoner"
+          ],
+          "pool_add": [
+            "brute",
+            "bomber"
+          ],
+          "map": "wind",
+          "hazard": "ashfall",
+          "events": [
+            {
+              "at": 54,
+              "kind": "shout",
+              "text": "工匠：剪线的活总得有人干。你们执灯的人，肯弯腰吗？"
+            },
+            {
+              "at": 70,
+              "kind": "hazard",
+              "count": 2,
+              "text": "落焰跟着脚步砸下来"
+            },
+            {
+              "at": 200,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 5,
+              "text": "第二波从侧翼挤进来"
+            },
+            {
+              "at": 280,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "合座前重卫压上来。它们不想让这座灯亮。"
+            },
+            {
+              "who": "工匠",
+              "text": "它们压上来的时候不喊。不喊的冲锋，是不打算回去的。"
+            },
+            {
+              "who": "朔",
+              "text": "所以我站到灯座前面。灯要亮，先得有人挡着。"
+            }
+          ]
+        },
+        {
+          "name": "点灯段",
+          "brief": "光回到外城之前，先守住这一圈",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 70,
+          "cap": 36,
+          "spawn_interval": 0.86,
+          "scale": 1.534,
+          "elite_at": 135,
+          "elite": 2,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute",
+            "bomber",
+            "summoner"
+          ],
+          "pool_add": [
+            "sentinel",
+            "summoner"
+          ],
+          "map": "mire",
+          "hazard": "ashfall",
+          "kit": {
+            "note": "灯愿积攒更快：灯亮之前不能停",
+            "gain": 1.45
+          },
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 5,
+              "text": "护卫整队而出"
+            },
+            {
+              "at": 88,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "bomber"
+              ],
+              "count": 3,
+              "text": "灯座合上前，重卫压了上来"
+            },
+            {
+              "at": 170,
+              "kind": "hazard",
+              "count": 3,
+              "text": "地面开始塌落"
+            },
+            {
+              "at": 250,
+              "kind": "ember",
+              "charges": 2,
+              "text": "两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "工匠",
+              "text": "光回到外城的那一下，街上有人在喊。很久没听见喊声了。"
+            },
+            {
+              "who": "朔",
+              "text": "街上有人喊。喊的不是我的名字，是『亮了』。"
+            },
+            {
+              "who": "工匠",
+              "text": "亮了就有人回家。回家的人不会记得修灯的是谁，也不用记。"
+            }
+          ]
+        },
+        {
+          "name": "裂座重卫",
+          "brief": "它要连灯座一起拆掉",
+          "kind": "survive",
+          "duration": 240,
+          "kills": 0,
+          "cap": 38,
+          "spawn_interval": 0.82,
+          "scale": 1.638,
+          "elite_at": 108,
+          "elite": 2,
+          "warden_kind": "brute",
+          "hazard": "none",
+          "warden_hp": 6.99,
+          "pool": [
+            "crawler",
+            "runner",
+            "brute",
+            "bomber",
+            "summoner"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "wind",
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "crawler",
+                "runner",
+                "brute"
+              ],
+              "count": 6,
+              "text": "守卫把护卫一起推上来"
+            },
+            {
+              "at": 140,
+              "kind": "blackout",
+              "duration": 4,
+              "text": "灯被压低，只剩脚下"
+            },
+            {
+              "at": 205,
+              "kind": "ember",
+              "charges": 2,
+              "text": "最后两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "工匠",
+              "text": "重卫压在灯座上，光还是透出来了。这座灯修好了。"
+            }
+          ]
+        }
       ]
     },
-    "events": [
-      {
-        "at": 18,
-        "kind": "wave",
-        "pool": [
-          "bomber",
-          "brute"
-        ],
-        "count": 4,
-        "text": "爆燃兽扑向灯座"
-      },
-      {
-        "at": 32,
-        "kind": "ember",
-        "charges": 1,
-        "text": "工匠递上一枚修好的火种"
-      }
-    ],
     "on_clear": [
       {
         "flag": "suo_lighthouse_repaired"
@@ -837,6 +3366,10 @@
       {
         "who": "弥",
         "text": "你可以留下，也可以带着灯走。两种都不算逃。"
+      },
+      {
+        "who": "工匠",
+        "text": "灯座合上，光回到外城。工匠问朔：下一座灯塔，谁去？"
       }
     ],
     "choice": {
@@ -885,6 +3418,39 @@
       {
         "to": "suo_6_light"
       }
+    ],
+    "story_events": [
+      {
+        "at": 18,
+        "kind": "wave",
+        "pool": [
+          "bomber",
+          "brute"
+        ],
+        "count": 4,
+        "text": "爆燃兽扑向灯座"
+      },
+      {
+        "at": 32,
+        "kind": "ember",
+        "charges": 1,
+        "text": "工匠递上一枚修好的火种"
+      },
+      {
+        "at": 54,
+        "kind": "shout",
+        "text": "工匠：剪线的活总得有人干。你们执灯的人，肯弯腰吗？"
+      },
+      {
+        "at": 88,
+        "kind": "wave",
+        "pool": [
+          "brute",
+          "bomber"
+        ],
+        "count": 3,
+        "text": "灯座合上前，重卫压了上来"
+      }
     ]
   },
   {
@@ -894,10 +3460,7 @@
     "chapter_label": "终章",
     "title": "炉心的旧誓",
     "scene": "heart",
-    "map": [
-      0.94,
-      0.28
-    ],
+    "map": [0.94, 0.28],
     "lines": [
       {
         "who": "炉心",
@@ -910,6 +3473,10 @@
       {
         "who": "炉心",
         "text": "他们不会回答。石头只负责重。"
+      },
+      {
+        "who": "炉心",
+        "text": "执灯者，门还缺一个人。"
       }
     ],
     "variants": [
@@ -948,16 +3515,29 @@
             "text": "闸门开过一次，门缝里还留着旧风。这一次不用从头算。"
           }
         ]
+      },
+      {
+        "if": {
+          "flags": [
+            "suo_oath_alone"
+          ]
+        },
+        "lines_add": [
+          {
+            "who": "岚",
+            "text": "那晚你按旧誓独守。今晚换我问你一次：还要一个人扛吗？"
+          }
+        ]
       }
     ],
     "objective": {
       "kind": "survive",
-      "duration": 60,
-      "kills": 28,
-      "cap": 40,
-      "spawn_interval": 0.85,
+      "duration": 135,
+      "kills": 42,
+      "cap": 42,
+      "spawn_interval": 1.0,
       "scale": 1.45,
-      "elite_at": 30,
+      "elite_at": 40,
       "tint": "ebc4ae",
       "pool": [
         "brute",
@@ -969,27 +3549,440 @@
       ],
       "warden": {
         "kind": "boss",
-        "name": "炉心 · 旧誓"
-      }
-    },
-    "events": [
-      {
-        "at": 30,
-        "kind": "wave",
-        "pool": [
-          "sentinel",
-          "brute"
-        ],
-        "count": 3,
-        "text": "旧的签署人从石里走出来"
+        "name": "炉心 · 旧誓",
+        "hp_scale": 1.0
       },
-      {
-        "at": 48,
-        "kind": "blackout",
-        "duration": 4,
-        "text": "炉火被压到只剩一线"
-      }
-    ],
+      "map": "wind",
+      "acts": [
+        {
+          "name": "炉心外环",
+          "brief": "三十七个声音同时说话",
+          "kind": "purge",
+          "duration": 0,
+          "kills": 62,
+          "cap": 26,
+          "spawn_interval": 1.15,
+          "scale": 1.334,
+          "elite_at": 60,
+          "pool": [
+            "brute",
+            "runner",
+            "caster",
+            "sentinel",
+            "crawler",
+            "archer"
+          ],
+          "pool_add": [
+            "crawler"
+          ],
+          "map": "plain",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿积攒更快：炉心站得住就守得住",
+            "gain": 1.4
+          },
+          "events": [
+            {
+              "at": 30,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "runner",
+                "caster"
+              ],
+              "count": 2,
+              "text": "先头的一小股压上来"
+            },
+            {
+              "at": 42,
+              "kind": "shout",
+              "text": "灰潮开始成队形：别再单点，先拆它们的阵。"
+            },
+            {
+              "at": 95,
+              "kind": "ember",
+              "charges": 1,
+              "text": "角落里还剩一枚火种"
+            }
+          ],
+          "after": [
+            {
+              "who": "炉心",
+              "text": "外环的名字一起看着你。它们不急，它们等了很多年。"
+            },
+            {
+              "who": "朔",
+              "text": "外环的名字看着我，眼神跟灰岩里那三十七个是一样的。"
+            },
+            {
+              "who": "炉心",
+              "text": "他们等了很多年。等的人不催，催的人等不了这么久。"
+            }
+          ]
+        },
+        {
+          "name": "签署段",
+          "brief": "旧的签署人从石里走出来",
+          "kind": "survive",
+          "duration": 285,
+          "kills": 62,
+          "cap": 30,
+          "spawn_interval": 1.02,
+          "scale": 1.45,
+          "elite_at": 128,
+          "elite": 1,
+          "pool": [
+            "brute",
+            "runner",
+            "caster",
+            "sentinel",
+            "crawler",
+            "archer"
+          ],
+          "pool_add": [
+            "sentinel"
+          ],
+          "map": "wind",
+          "hazard": "none",
+          "events": [
+            {
+              "at": 30,
+              "kind": "wave",
+              "pool": [
+                "sentinel",
+                "brute"
+              ],
+              "count": 3,
+              "text": "旧的签署人从石里走出来"
+            },
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "runner",
+                "caster"
+              ],
+              "count": 4,
+              "text": "一波压上来"
+            },
+            {
+              "at": 190,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "签署段里那些人是走出来的，不是爬出来的。他们还认路。"
+            },
+            {
+              "who": "炉心",
+              "text": "走出来的人还认路。认路的人不会踩到别人。"
+            },
+            {
+              "who": "朔",
+              "text": "签署厅的地上有三十七道划痕。每一道是一个人站的位置。"
+            }
+          ]
+        },
+        {
+          "name": "问门段",
+          "brief": "门还缺一个人，问题被推到你面前",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 0,
+          "cap": 32,
+          "spawn_interval": 0.96,
+          "scale": 1.537,
+          "elite_at": 135,
+          "elite": 1,
+          "pool": [
+            "brute",
+            "runner",
+            "caster",
+            "sentinel",
+            "crawler",
+            "archer"
+          ],
+          "pool_add": [
+            "brute",
+            "caster"
+          ],
+          "map": "frostfield",
+          "hazard": "none",
+          "kit": {
+            "note": "灯愿上限提高：为最后一问蓄满",
+            "gain": 1.0
+          },
+          "events": [
+            {
+              "at": 48,
+              "kind": "blackout",
+              "duration": 4,
+              "text": "炉火被压到只剩一线"
+            },
+            {
+              "at": 55,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "runner",
+                "caster"
+              ],
+              "count": 5,
+              "text": "灰潮绕着守卫目标压上来"
+            },
+            {
+              "at": 150,
+              "kind": "blackout",
+              "duration": 5,
+              "text": "视野被灰雾收紧"
+            },
+            {
+              "at": 235,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "炉心",
+              "text": "门还缺一个人。这句话不是威胁，是陈述。"
+            },
+            {
+              "who": "朔",
+              "text": "『门还缺一个人』这句话，我十二年前听过一次。"
+            },
+            {
+              "who": "炉心",
+              "text": "听过的人有两种：一种是补上去，一种是走开。"
+            }
+          ]
+        },
+        {
+          "name": "压火段",
+          "brief": "炉火被压到只剩一线",
+          "kind": "survive",
+          "duration": 315,
+          "kills": 74,
+          "cap": 34,
+          "spawn_interval": 0.9,
+          "scale": 1.624,
+          "elite_at": 141,
+          "elite": 1,
+          "pool": [
+            "brute",
+            "runner",
+            "caster",
+            "sentinel",
+            "crawler",
+            "archer"
+          ],
+          "pool_add": [
+            "sentinel",
+            "caster"
+          ],
+          "map": "wind",
+          "hazard": "ashfall",
+          "events": [
+            {
+              "at": 70,
+              "kind": "hazard",
+              "count": 2,
+              "text": "落焰跟着脚步砸下来"
+            },
+            {
+              "at": 76,
+              "kind": "shout",
+              "text": "炉心：执灯者，门还缺一个人。"
+            },
+            {
+              "at": 200,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "runner",
+                "caster"
+              ],
+              "count": 5,
+              "text": "第二波从侧翼挤进来"
+            },
+            {
+              "at": 280,
+              "kind": "ember",
+              "charges": 1,
+              "text": "补给落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "压火的时候我举着灯站着。火小下去，影子就长起来。"
+            },
+            {
+              "who": "炉心",
+              "text": "火小下去，影子就长起来。这是炉心的规矩，不是威胁。"
+            },
+            {
+              "who": "朔",
+              "text": "所以我举着灯。灯不熄，影子就短一截。"
+            }
+          ]
+        },
+        {
+          "name": "旧誓段",
+          "brief": "三十七个声音一起停下来听",
+          "kind": "survive",
+          "duration": 300,
+          "kills": 70,
+          "cap": 36,
+          "spawn_interval": 0.86,
+          "scale": 1.711,
+          "elite_at": 135,
+          "elite": 2,
+          "pool": [
+            "brute",
+            "runner",
+            "caster",
+            "sentinel",
+            "crawler",
+            "archer"
+          ],
+          "pool_add": [
+            "summoner",
+            "brute"
+          ],
+          "map": "mire",
+          "hazard": "ashfall",
+          "kit": {
+            "note": "灯愿积攒更快：这一夜不能退",
+            "gain": 1.5
+          },
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "runner",
+                "caster"
+              ],
+              "count": 5,
+              "text": "护卫整队而出"
+            },
+            {
+              "at": 108,
+              "kind": "ember",
+              "charges": 2,
+              "text": "炉心回火，两枚火种落地"
+            },
+            {
+              "at": 170,
+              "kind": "hazard",
+              "count": 3,
+              "text": "地面开始塌落"
+            },
+            {
+              "at": 250,
+              "kind": "ember",
+              "charges": 2,
+              "text": "两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "炉心",
+              "text": "三十七个声音停下来了。它们在等你先问。"
+            },
+            {
+              "who": "朔",
+              "text": "他们停下来等我先问。问了就得有答案。"
+            },
+            {
+              "who": "炉心",
+              "text": "三十七个声音不说话了。灯在你手上，问题也在你手上。"
+            }
+          ],
+          "after_if": [
+            {
+              "if": {
+                "flags": [
+                  "suo_oath_alone"
+                ]
+              },
+              "lines_add": [
+                {
+                  "who": "岚",
+                  "text": "那晚你按旧誓独守。今晚换我问你一次：还要一个人扛吗？"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "炉心 · 旧誓",
+          "brief": "门谁守：这一次要先问清楚",
+          "kind": "survive",
+          "duration": 240,
+          "kills": 0,
+          "cap": 38,
+          "spawn_interval": 0.82,
+          "scale": 1.827,
+          "elite_at": 108,
+          "elite": 2,
+          "warden_kind": "boss",
+          "hazard": "none",
+          "warden_hp": 1.01,
+          "pool": [
+            "brute",
+            "runner",
+            "caster",
+            "sentinel",
+            "crawler",
+            "archer"
+          ],
+          "pool_add": [
+            "brute"
+          ],
+          "map": "wind",
+          "events": [
+            {
+              "at": 60,
+              "kind": "wave",
+              "pool": [
+                "brute",
+                "runner",
+                "caster"
+              ],
+              "count": 6,
+              "text": "守卫把护卫一起推上来"
+            },
+            {
+              "at": 140,
+              "kind": "blackout",
+              "duration": 4,
+              "text": "灯被压低，只剩脚下"
+            },
+            {
+              "at": 205,
+              "kind": "ember",
+              "charges": 2,
+              "text": "最后两枚火种落地"
+            }
+          ],
+          "after": [
+            {
+              "who": "朔",
+              "text": "旧誓停下来的时候我问了那句话。它们没有回答，但也没有拦我。"
+            }
+          ]
+        }
+      ]
+    },
     "outcome": "炉心的声音一个个停下。最后一个声音问：门谁守？",
     "choice": {
       "prompt": "旧誓只写了一行字，下面是空白。",
@@ -1042,6 +4035,41 @@
         }
       ]
     },
-    "next": []
+    "next": [],
+    "outcome_lines": [
+      {
+        "who": "弥",
+        "text": "炉心的声音一个个停下。最后一个声音问：门谁守？"
+      }
+    ],
+    "story_events": [
+      {
+        "at": 30,
+        "kind": "wave",
+        "pool": [
+          "sentinel",
+          "brute"
+        ],
+        "count": 3,
+        "text": "旧的签署人从石里走出来"
+      },
+      {
+        "at": 48,
+        "kind": "blackout",
+        "duration": 4,
+        "text": "炉火被压到只剩一线"
+      },
+      {
+        "at": 76,
+        "kind": "shout",
+        "text": "炉心：执灯者，门还缺一个人。"
+      },
+      {
+        "at": 108,
+        "kind": "ember",
+        "charges": 2,
+        "text": "炉心回火，两枚火种落地"
+      }
+    ]
   }
 ]

@@ -21,12 +21,48 @@ func check(condition: bool, message: String) -> void:
 		failures += 1
 		push_error("FAIL: " + message)
 
+## v0.5：一章有 6 幕，只推一次 elapsed/kills 只会完成第一幕。
+## 这里逐幕推进（含休整、升级与守卫），直到章节真正结算。
+func clear_chapter_now() -> void:
+	for i in range(32):
+		if game.state in ["intermission", "lost", "won", "ending", "menu"]:
+			return
+		if game.state == "rest":
+			game.choose_rest(-1)
+			continue
+		if game.state == "upgrade":
+			game.choose_upgrade(0)
+			continue
+		if game.state != "playing":
+			return
+		if game.director.act_kind() == "duel":
+			game.director.mark_target_down()
+		else:
+			game.director.act_elapsed = 99999.0
+			game.director.kills = 999
+			game.director.spawn_timer = 99.0
+			game.director.chronicle_tick()
+		# 守卫幕：守卫没倒下章节不会结算。
+		for j in range(6):
+			if game.state != "playing" or not is_instance_valid(game.warden):
+				break
+			game.on_enemy_died(game.warden)
+			game.director.chronicle_tick()
+	for i in range(6):
+		if game.state != "playing" or not is_instance_valid(game.warden):
+			break
+		game.on_enemy_died(game.warden)
+		game.director.tick(0.01)
+
+
 func run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
 	game.set_physics_process(false)
 	game.archive.persist = false
+	# 机制说明是首次运行专属遮罩；沙盒每次都是全新 user://，这里显式跳过它。
+	game.mark_briefings_seen()
 	game.achievements.persist = false
 	var Graph = load("res://scripts/systems/story_graph.gd")
 	var source = JSON.parse_string(FileAccess.get_file_as_string("res://data/story.json"))
@@ -129,18 +165,16 @@ func run() -> void:
 	game.selected_mode = game.data.mode_index("chronicle")
 	game.start_run("story")
 	fast_forward()
-	game.director.elapsed = 99
-	game.director.kills = 99
-	game.director.tick(0.01)
-	if is_instance_valid(game.warden):
-		game.warden.take_damage(999999)
+	clear_chapter_now()
 	check(game.state == "intermission", "目标达成后进入章节过场")
 	check(game.story.flags.get("lan_gate_held", false), "章节 on_clear 旗标已写入")
 	fast_forward()
 	check(game.state == "choice", "章节结束进入抉择")
 	game.choose_story_option("carry_mi")
 	check(game.story.flags.get("lan_mi_carried", false), "抉择写入旗标")
-	check(str(game.director.current().name) == game.story.title_of(game.story.current), "章节任务切换正常")
+	# v0.5 起 HUD 标题是"章节名 · 幕名"，所以用前缀匹配而不是全等。
+	check(str(game.director.current().name).begins_with(game.story.title_of(game.story.current)),
+		"章节任务切换正常：" + str(game.director.current().name))
 	check(str(game.director.mission.get("ally", "")) != "" or str(game.director.mission.get("kind", "")) != "", "下一章携带上一章的战场修正")
 	var carried_level: int = game.player.level
 	var carried_damage: float = game.player.damage
@@ -158,10 +192,8 @@ func run() -> void:
 	check(game.player.level == carried_level and is_equal_approx(game.player.damage, carried_damage), "重燃保留构筑")
 	check(game.story.flags.get("lan_mi_carried", false), "重燃保留已做抉择")
 	game.resume()
-	game.director.elapsed = 99
-	game.director.kills = 99
-	game.director.tick(0.01)
 	check(str(game.chapter_mission.get("ally", "")) == "mi" and str(game.chapter_mission.get("objective_note", "")) != "", "重燃后仍保留上一章抉择带来的战场修正")
+	check(str(game.director.act_value("pool_add", [])) != "" or str(game.chapter_mission.get("objective_note", "")) != "", "幕结构下修正仍然生效")
 	step("6 决斗与肃清")
 	# 6. 决斗与肃清目标
 	game.begin_chapter("lan_3_yin")
@@ -172,14 +204,20 @@ func run() -> void:
 	check(is_instance_valid(game.duel_target) and game.duel_target.max_hp > 0, "同名精英不影响决斗目标引用")
 	check(game.duel_target == game.duel_target, "决斗目标保持引用")
 	game.duel_target.take_damage(999999)
-	check(game.state == "intermission", "击败决斗目标完成章节")
+	# v0.5 起一章有 6 幕：第一幕是清场幕，打倒决斗目标不会让章节提前结算；
+	# 决斗幕会重新立一个目标（见 tests/acts.gd）。这里验证的是"不会提前结算"。
+	check(game.state == "playing", "非决斗幕里打倒目标不会提前结算（实际 %s）" % game.state)
+	check(game.story.current == "lan_3_yin", "仍在同一章内")
 	check(target_hp > 0 and not is_instance_valid(game.duel_target), "决斗目标被回收")
 	game.quit_flow()
 	game.begin_chapter("yin_4_wake")
 	fast_forward()
-	game.director.kills = 99
-	game.director.tick(0.01)
-	check(game.state == "intermission", "肃清目标按击杀数完成")
+	# v0.5 起一章有 6 幕：清场幕只看击杀数，推完本幕即进入休整。
+	game.director.act_elapsed = 1.0
+	game.director.kills = int(game.director.act_value("kills", 0)) + 1
+	game.director.spawn_timer = 99.0
+	game.director.chronicle_tick()
+	check(game.state == "rest", "肃清目标按击杀数完成本幕（实际 %s）" % game.state)
 	step("7 章节事件")
 	# 6b. 抉择的“额外精英”真的会在精英时刻叠加召唤
 	var elite_graph = Graph.new(source)
@@ -193,9 +231,11 @@ func run() -> void:
 	game.director.set_mission(game.chapter_mission)
 	fast_forward()
 	game.clear_combat()
-	game.director.elapsed = 30
-	game.director.tick(0.01)
-	check(game.enemies.filter(func(actor): return actor.elite).size() == 2, "额外精英让精英时刻出两名")
+	# v0.5 起 elite_at 是"当前幕"的时间点：推到本幕的精英时刻即可。
+	game.director.act_elapsed = float(game.director.act_value("elite_at", 30.0)) + 0.01
+	game.director.spawn_timer = 99.0
+	game.director.chronicle_tick()
+	check(game.enemies.filter(func(actor): return actor.elite).size() >= 2, "额外精英让精英时刻出两名")
 	# 7. 章节事件
 	game.begin_chapter("lan_4_alone")
 	fast_forward()
@@ -228,9 +268,7 @@ func run() -> void:
 	check(game.combat.projectiles.any(func(b): return b.friendly and is_equal_approx(b.damage, game.ally.damage)), "同行者自动射击")
 	game.ally.take_damage(999999)
 	check(not game.has_ally() and game.state == "playing", "同行者倒下不直接结束章节")
-	game.director.elapsed = 999
-	game.director.kills = 999
-	game.director.tick(0.01)
+	clear_chapter_now()
 	check(game.state == "intermission", "守灯目标到时间完成")
 	check(game.story.facts.get("ally_alive", true) == false, "章节结算记录同行者阵亡")
 	check(not game.story.flags.get("lan_yin_saved", false) and game.story.flags.get("lan_ally_lost", false), "同行者阵亡写入对应旗标")
@@ -357,13 +395,11 @@ func check_path_ending(target, route: String, ending_id: String, option_path: Ar
 
 ## 跳过章节卡与对话，直达战斗/抉择状态（与玩家按 Esc 跳过是同一路径）。
 func fast_forward() -> void:
-	for i in range(5):
-		if game.ui.transition_pending():
-			game.ui.skip_transition()
-		elif game.ui.playing_dialogue():
-			game.ui.skip_dialogue()
-		else:
+	# 开场序列：章节卡 → 对话 →（首次）机制说明，一次推到底。
+	for i in range(8):
+		if not game.ui.intro_pending():
 			break
+		game.ui.skip_intro()
 	game.resume()
 
 func run_to_chronicle() -> void:

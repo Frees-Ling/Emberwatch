@@ -74,9 +74,22 @@ func position_for(world: Node, radius: float) -> Vector2:
 		if distance >= 230: return candidate
 	return best
 
+## 威胁预算：决定"场上同时能有多少敌人"。这是后期压力的主旋钮。
+##
+## v0.4.0 的写法用 director.index，而长夜纪事的章节永远把 index 重置成 0，
+## 于是第 1 章和第 7 章的同时在场敌人上限完全一样——后期只有血量和间隔在变，
+## 玩家感受到的是"更肉的同样的怪"，而不是"更难的战场"。v0.4.1 改用 pressure_index()，
+## 长夜纪事按章节在路线里的位置从 0 递增到 6。旧三幕仍按幕序号（0/1/2）保持不变。
+func threat_budget(world: Node) -> float:
+	var per_index := 2.0
+	var index := float(world.pressure_index())
+	if not world.director.is_chronicle():
+		per_index = 7.0
+		index = float(world.director.index)
+	return 12.0 + index * per_index + minf(world.director.elapsed * 0.18, 16.0) + minf(world.director.cycle * 3.0, 12.0)
+
 func can_afford(world: Node, kind: String) -> bool:
 	var spent := 0.0
 	for enemy in world.enemies:
 		if not enemy.dead: spent += float(COSTS[enemy.kind]) * (1.5 if enemy.elite else 1.0)
-	var budget: float = 12.0 + world.director.index * 7.0 + minf(world.director.elapsed * 0.18, 16) + minf(world.director.cycle * 3, 12)
-	return spent + float(COSTS[kind]) <= budget
+	return spent + float(COSTS[kind]) <= threat_budget(world)

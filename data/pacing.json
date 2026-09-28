@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "summary": "章节节奏的设计目标与可复算模型（v0.5 多幕口径）。tools/pacing_report.py 与 tests/pacing.gd 读同一份数据，避免文档与断言各说各话。**这是预测，不是真人实测**：见 model.caveat。",
+  "targets": {
+    "chapter_min_seconds": 1500,
+    "chapter_max_seconds": 2100,
+    "act_min_seconds": 120,
+    "act_max_seconds": 420,
+    "min_acts": 5,
+    "min_events_per_act": 3,
+    "rest_seconds": 35.0,
+    "note": "章节总时长 = 各幕时长之和 + 幕间休整。区间 25~35 分钟来自用户要求，按 model 的『最慢构筑』口径计算。"
+  },
+  "model": {
+    "player_damage": 18.0,
+    "player_interval": 0.55,
+    "kill_seconds": 2.2,
+    "reading_chars_per_second": 7.0,
+    "elite_hp_multiplier": 2.5,
+    "caveat": "kill_seconds / reading_chars_per_second / rest_seconds 都是设计假设，不是实测读数。未做真人试玩前，本表只能用于『章节之间是否平衡』的比较，不能当成玩家实际时长。"
+  },
+  "ratio_target": {
+    "combat_share_min": 0.72,
+    "combat_share_max": 0.95,
+    "note": "一章之内战斗应占绝对多数：幕间休整只占几分钟。低于 0.72 说明非战斗等待过多。"
+  }
+}
