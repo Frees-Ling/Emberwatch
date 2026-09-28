@@ -1038,7 +1038,10 @@ func on_mission_failed(reason: String) -> void:
 
 ## 剧情战斗失败：保留旗标与构筑，可以只重燃本章。
 func chronicle_failed(title: String, detail: String) -> void:
-	if state in ["lost", "lost_choice", "won", "ending"]: return
+	# `lost_choice` 曾在这里，但它**全仓库没有任何写入点**（BAL-017 的幽灵状态值）。
+	# 它使这个守卫永远为真地多出一个恒假的分支，读代码的人却会以为那条路活着。
+	# 由 `tests/state_vocab.gd` 静态守卫保证不再出现（读到的值必须先被写过）。
+	if state in ["lost", "won", "ending"]: return
 	archive.record(false, 0)
 	audio.play_music("ambient")
 	audio.play_sfx("defeat", -3, 0.2)
