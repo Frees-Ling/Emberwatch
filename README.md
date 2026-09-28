@@ -1,6 +1,6 @@
 # 余烬守夜人 · Emberwatch
 
-原创 Godot 4.7.2 二维俯视角肉鸽。**v0.2.0 长夜与归人**。v0.1.0首个桌面Demo保留在Releases。
+原创 Godot 4.7.2 二维俯视角肉鸽。**v0.2.0 长夜与归人**（[已在GitHub发布预发布](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.2.0)，核验边界见[发布与验收记录](docs/release-v0.2.0.md)）。v0.1.0首个桌面Demo保留在Releases。
 
 ## 运行
 
@@ -28,7 +28,7 @@
 
 玩法结构参考 [Vampire Survivors](https://store.steampowered.com/app/1794680/Vampire_Survivors/) 与 [Brotato](https://store.steampowered.com/app/1942280/Brotato/)，角色、剧情和数值为本项目原创，不使用它们的素材。
 
-开发与发布：[GitHub 仓库](https://github.com/Frees-Ling/Emberwatch)、[Releases](https://github.com/Frees-Ling/Emberwatch/releases)。首个桌面Demo提供macOS DMG和Windows EXE；Windows运行待目标设备测试，macOS未Apple公证。
+开发与发布：[GitHub 仓库](https://github.com/Frees-Ling/Emberwatch)、[Releases](https://github.com/Frees-Ling/Emberwatch/releases)。v0.2.0预发布提供macOS DMG、Windows EXE、SHA256SUMS.txt与manifest.json；Windows运行待目标设备测试，macOS为ad-hoc签名且未Apple公证。
 
 
 ## 文档与导出
