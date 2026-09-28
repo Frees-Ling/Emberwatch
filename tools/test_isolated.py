@@ -27,7 +27,7 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ## sandbox_guard 放在最前：它断言的是「隔离判定本身」是否仍然成立，
 ## 其它套件全部跑在它保护的前提下。纯断言，不启动游戏，开销可忽略。
-DEFAULT_SUITES = ["sandbox_guard", "smoke", "expansion", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040",
+DEFAULT_SUITES = ["sandbox_guard", "art_ground", "smoke", "expansion", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040",
                   "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "metrics", "quit_smoke"]
 CAPTURE_SUITES = ["capture", "shots"]
 # 需要真实渲染的套件：--headless 的 dummy 渲染器不会发出 frame_post_draw，

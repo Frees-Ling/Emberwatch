@@ -14,12 +14,12 @@
 |---|---|---|
 | §50 Core Gameplay | `PARTIAL` | 三角色**玩法差异无证据**；遗物数值不在数据层（BAL-014） |
 | §51 Content | `PARTIAL` | 21 章可达有测试（`acts` 2413 checks）；**九结局可达性无独立证据** |
-| §52 Art | **`FAIL`** | 21 项 REDESIGN + 6 项 MISSING；**战场无视觉身份**；`archer` 实拍近黑剪影 |
+| §52 Art | **`FAIL`** | 21 项 REDESIGN + 6 项 MISSING；**战场视觉身份仅部分推进**（C9：idle 陈设已落地 + 静态守卫，但 640 宽判读下不构成身份 → VF-05）；`archer` 实拍近黑剪影 |
 | §53 Animation | **`FAIL`** | **零动画帧**。`assets/generated/animations/` = 12 个 0 字节 `.gitkeep` |
 | §54 Audio | `UNKNOWN` | 仅 2 首 BGM；4 种敌人攻击共用**逐字相同**的预警参数；无环境音层。**必须人工试听** |
 | §55 UX | `PARTIAL` | 帮助系统已建（371 行 + 337 行数据 + 279 checks）；1024×640 待逐页核 |
 | §56 Engineering | `PARTIAL` | 测试全绿，但 **SEC-001 沙盒可伪造**未修；BAL-015 容器无上限；BAL-013 旧模式回归 |
-| §57 Tests | `PASS`（带保留） | 18 套件零错误；但 BAL-016：3 套件固定种子是空操作 |
+| §57 Tests | `PASS`（带保留） | **20 套件**零错误；但 BAL-016：3 套件固定种子是空操作 |
 | §58 Balance | `PARTIAL` | 闸门计数与观测报告已就位（`--observed`）；实测显示 **cap 从未生效、22/27 用例无约束**。手感与真人难度曲线仍待验证 |
 | §59 Performance | `UNKNOWN` | 无 profiling 数据；纹理显存估算 ~146MB 未实测 |
 | §60 Release Eng. | `PARTIAL` | 有 DMG/EXE/manifest/SHA；但 6 个 Release **全是 prerelease**、v0.3.0 是 draft、`/releases/latest` **404**、**无 CI** |
@@ -35,6 +35,24 @@
 美术审计的判定原话：「不看 Logo，我无法回答凭什么认出这是 Emberwatch」。
 
 **DoD**：能指出至少 3 个**只属于 Emberwatch** 的战场视觉元素，且在 640 宽判读下仍可辨。
+
+**进度（C9）**：**部分推进，DoD 未达成。**
+
+`arena_view.gd` 新增程序化地面陈设（四主题各一套：裂纹 / 熄灭灯座 / 余烬积灰 /
+冻裂 / 冰封余烬 / 薄冰 / 湿痕 / 芦苇 / 积灰长痕 / 挂布残片），确定性布置、
+上限 64、在 Telegraph 与敌人**之前**绘制。
+
+C9 同时修掉了初版的**三处 §1.6 语汇违规**（`draw_arc(..., TAU)` 闭合圆环、
+暖金实心圆点、`draw_line` 直线段——而 `warning_kind == "line"` 的预警就是直线），
+并把 §1.6 从散文编译成 `tests/art_ground.gd` 的 56 条静态断言。
+
+**实测判定**：1280 宽下清晰可辨且与玩家金环 / 红色光束 / 蓝色线状预警无一混淆；
+但 §2.2 的判读基线是 **640 宽**，在那个尺寸下陈设降级为「地面有磨损质感」，
+**指不出 3 个 Emberwatch 专属元素**。原因是**尺寸不是亮度**——20px 级碎屑
+在任何 alpha 下都撑不住 50% 缩放，再加 alpha 也无效（且会撞 §1.6 上界）。
+
+**结论**：本 Gate 的答案不在碎屑，在 **VF-05 大型地标几何**（150–400px 剪影）。
+另：仅 `plain` 主题做过实机目视验收，`frost`/`mire`/`wind` 未验收。
 
 ### GAP-2 `FAIL` 零动画帧（§53）
 

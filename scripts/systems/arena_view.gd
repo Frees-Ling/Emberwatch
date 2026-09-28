@@ -8,6 +8,184 @@ func sprite(key: String, p: Vector2, size: float, color: Color) -> void:
 	else:
 		draw_circle(p, size / 3, color)
 
+## ---------------------------------------------------------------- 环境陈设
+##
+## 为什么需要它：draw_map_theme() 只画**机制预警**（冰面线 / 浅沼圈 / 风箭头），
+## 而那些全是 warn/active 态的 telegraph。主题在 idle 时——也就是大部分时间——
+## 场地只剩一张共用 floor × tint，**空间身份为零**：四个主题看起来是同一个房间。
+##
+## 三条硬约束（都不是风格偏好，是正确性）：
+##   1 **确定性**：位置由固定种子一次算出并缓存，绝不逐帧或逐次重算。
+##      逐帧随机会闪烁，比没有陈设更糟。
+##   2 **不得占用 Telegraph 语汇**：§1.6 禁止地面出现**容易被误读为**危险圈 /
+##      目标标记 / 箭头 / 敌方弹丸 / 可交互辉光的高对比形状。
+##      **口径**：禁止的是「语义」，不是「可见度」。C9 之前这里把 §1.6 读成了
+##      「整体极低 alpha」，结果实机截图里**什么都看不见**——地面依旧没有身份，
+##      规范也没被满足。正确做法是**保持可见，但只用非 Telegraph 的形状**：
+##        · 不画闭合圆 / 闭合环（危险圈语汇：`draw_circle`、`draw_arc(..., TAU)`）
+##        · 不画直线段（线状预警语汇：`warning_kind == "line"` 就是一条直线）
+##        · 不用暖金实心块（奖励物 / 友方核心金语汇，§1.3）
+##      改用**折线、角形、不规则多边形**，亮度落在「看得见但不喊叫」的区间。
+##      该区间由 `tests/art_ground.gd` 静态守卫强制，不靠作者自觉。
+##   3 **不遮挡**：在敌人与预警**之前**绘制，永远不盖住玩法信息。
+##
+## 数量有上限、无逐帧分配：只在主题切换时重建一次。
+const DRESSING_SEED := 20261006
+const DRESSING_MAX := 64
+var _dressing_theme := "@none"
+var _dressing: Array = []
+
+
+func _scatter(rng: RandomNumberGenerator, count: int, margin: float) -> Array:
+	var out: Array = []
+	var a: Rect2 = world.ARENA.grow(-margin)
+	for i in range(count):
+		out.append(Vector2(rng.randf_range(a.position.x, a.end.x), rng.randf_range(a.position.y, a.end.y)))
+	return out
+
+
+func ensure_dressing() -> void:
+	var theme_id: String = str(world.map_theme.id)
+	if theme_id == _dressing_theme:
+		return
+	_dressing_theme = theme_id
+	_dressing.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = DRESSING_SEED
+	match theme_id:
+		"frostfield": _dress_frost(rng)
+		"mire": _dress_mire(rng)
+		"wind": _dress_wind(rng)
+		_: _dress_plain(rng)
+
+
+## alpha 取值区间：**由 tests/art_ground.gd 强制**为 [0.06, 0.32]。
+## 下界来自实机：C9 之前用 0.03–0.10，截图里完全看不见（§2.2 的判读基线是
+## 「缩到 640 宽仍能识别」，缩一半后 2px 折线只剩 1px，对比度再折半）。
+## 上界来自 §1.6：地面不得与 Telegraph 抢读，再高就开始「喊叫」。
+func _dress_plain(rng: RandomNumberGenerator) -> void:
+	# 灰石广场是视觉基准：旧城的碎石板（折线裂缝）、**熄灭的灯座**、**余烬积灰**。
+	# 后两者是 Emberwatch 自己的名词——身份来自「这里死过灯」，不是来自花纹。
+	for p in _scatter(rng, 26, 40.0):
+		_dressing.append({"kind": "crack", "p": p, "r": rng.randf_range(18, 46), "rot": rng.randf_range(0, TAU), "a": rng.randf_range(0.16, 0.26)})
+	for p in _scatter(rng, 8, 90.0):
+		_dressing.append({"kind": "lampbase", "p": p, "r": rng.randf_range(9, 13), "rot": rng.randf_range(0, TAU), "a": rng.randf_range(0.22, 0.30)})
+	for p in _scatter(rng, 14, 60.0):
+		_dressing.append({"kind": "ashdrift", "p": p, "r": rng.randf_range(26, 62), "rot": rng.randf_range(0, TAU), "a": rng.randf_range(0.11, 0.18)})
+
+
+func _dress_frost(rng: RandomNumberGenerator) -> void:
+	# 霜原：冻裂、**被封住的余烬**、薄冰反光。淡蓝白。
+	for p in _scatter(rng, 22, 40.0):
+		_dressing.append({"kind": "frostcrack", "p": p, "r": rng.randf_range(24, 58), "rot": rng.randf_range(0, TAU), "a": rng.randf_range(0.18, 0.28)})
+	for p in _scatter(rng, 10, 60.0):
+		_dressing.append({"kind": "frozenember", "p": p, "r": rng.randf_range(5, 9), "rot": rng.randf_range(0, TAU), "a": rng.randf_range(0.24, 0.32)})
+	for p in _scatter(rng, 12, 50.0):
+		_dressing.append({"kind": "icesheen", "p": p, "r": rng.randf_range(40, 90), "rot": rng.randf_range(0, TAU), "a": rng.randf_range(0.09, 0.15)})
+
+
+func _dress_mire(rng: RandomNumberGenerator) -> void:
+	# 浅沼：湿痕、灰烬芦苇、退潮后的滞水。**刻意不画圆、不画弧**——
+	# 那是机制圈（warn/active）的语汇，静态陈设用了会让玩家分不清哪个才要躲。
+	for p in _scatter(rng, 18, 40.0):
+		_dressing.append({"kind": "dampspot", "p": p, "r": rng.randf_range(30, 74), "rot": rng.randf_range(0, TAU), "a": rng.randf_range(0.12, 0.20)})
+	for p in _scatter(rng, 20, 40.0):
+		_dressing.append({"kind": "reed", "p": p, "r": rng.randf_range(10, 20), "rot": rng.randf_range(-0.5, 0.5), "a": rng.randf_range(0.22, 0.30)})
+
+
+func _dress_wind(rng: RandomNumberGenerator) -> void:
+	# 风道：积灰被吹出的长痕、挂布残片。长痕沿**固定**主风向（不是运行时的
+	# wind_dir）——静态陈设若跟着机制转向，就会和预警箭头抢读。
+	for p in _scatter(rng, 24, 40.0):
+		_dressing.append({"kind": "duststreak", "p": p, "r": rng.randf_range(40, 110), "rot": 0.0, "a": rng.randf_range(0.10, 0.16)})
+	for p in _scatter(rng, 8, 90.0):
+		_dressing.append({"kind": "cloth", "p": p, "r": rng.randf_range(14, 24), "rot": rng.randf_range(-0.3, 0.3), "a": rng.randf_range(0.18, 0.26)})
+
+
+func draw_dressing() -> void:
+	for item in _dressing:
+		var p: Vector2 = item["p"]
+		var r: float = item["r"]
+		var a: float = item["a"]
+		# 语汇纪律（由 tests/art_ground.gd 静态守卫强制）：
+		#   本函数内**不得出现** draw_circle / draw_arc / draw_line。
+		#   前两者是「以某点为心的闭合形状」= 危险圈语汇；
+		#   draw_line 是直线段 = 线状预警（warning_kind == "line"）语汇。
+		#   需要「一条线」时，画**折线**或**两端收窄的多边形**。
+		match str(item["kind"]):
+			"crack":
+				# 碎石板裂缝：折线，带两处横向偏移，因此不与直线预警同形。
+				var dc := Vector2.RIGHT.rotated(float(item["rot"]))
+				var nc := dc.orthogonal()
+				draw_polyline(PackedVector2Array([
+					p - dc * r * 0.5, p - nc * r * 0.15, p + nc * r * 0.12, p + dc * r * 0.5]),
+					Color(0.46, 0.51, 0.54, a), 2, true)
+			"lampbase":
+				# 熄灭的灯座。**缺口角环，不是闭合圆**：6 点跨 257°，留约 100° 缺口。
+				# 缺口是功能性的——闭合圆环正是 §1.6 点名禁止的危险圈。
+				var lb: Array[Vector2] = []
+				for k in range(6):
+					lb.append(p + Vector2.RIGHT.rotated(TAU * float(k) / 7.0 + 0.4) * r)
+				draw_polyline(PackedVector2Array(lb), Color(0.58, 0.49, 0.34, a), 2, true)
+				# 灯座内的凹槽：四边形，不是实心圆点。
+				draw_colored_polygon(PackedVector2Array([
+					p + Vector2(-r * 0.30, -r * 0.12), p + Vector2(r * 0.30, -r * 0.12),
+					p + Vector2(r * 0.20, r * 0.44), p + Vector2(-r * 0.20, r * 0.44)]),
+					Color(0.24, 0.22, 0.19, minf(a * 1.2, 0.32)))
+			"ashdrift":
+				draw_colored_polygon(PackedVector2Array([
+					p + Vector2(-r, 0), p + Vector2(-r * 0.3, -r * 0.34),
+					p + Vector2(r * 0.5, -r * 0.22), p + Vector2(r, 0),
+					p + Vector2(r * 0.4, r * 0.30), p + Vector2(-r * 0.5, r * 0.24)]),
+					Color(0.40, 0.40, 0.42, a))
+			"frostcrack":
+				var df := Vector2.RIGHT.rotated(float(item["rot"]))
+				var nf := df.orthogonal()
+				draw_polyline(PackedVector2Array([p - df * r * 0.5, p - nf * r * 0.12, p + nf * r * 0.10, p + df * r * 0.5]),
+					Color(0.80, 0.90, 1.0, a), 2, true)
+			"frozenember":
+				# 被封在冰里的余烬。**冷色棱片，不是暖金圆点**——暖金实心圆属于
+				# 奖励物 / 友方核心金的语义层（§1.3），静态地面用它会让人以为可拾取。
+				var se := Vector2.RIGHT.rotated(float(item["rot"]))
+				var sne := se.orthogonal()
+				draw_colored_polygon(PackedVector2Array([
+					p + se * r, p + sne * r * 0.45, p - se * r * 0.8, p - sne * r * 0.40]),
+					Color(0.60, 0.71, 0.86, a))
+			"icesheen":
+				# 薄冰反光：不规则四边形面片。**不用宽直线**——宽直线仍与线状预警同形。
+				var d2 := Vector2.RIGHT.rotated(float(item["rot"]))
+				var n2 := d2.orthogonal()
+				var w2 := r * 0.40
+				draw_colored_polygon(PackedVector2Array([
+					p - d2 * r * 0.5 + n2 * w2 * 0.35, p + d2 * r * 0.5 + n2 * w2,
+					p + d2 * r * 0.5 - n2 * w2 * 0.30, p - d2 * r * 0.5 - n2 * w2 * 0.75]),
+					Color(0.78, 0.90, 1.0, a))
+			"dampspot":
+				var d3 := Vector2.RIGHT.rotated(float(item["rot"]))
+				draw_colored_polygon(PackedVector2Array([
+					p - d3 * r * 0.5, p + d3.orthogonal() * r * 0.30,
+					p + d3 * r * 0.5, p - d3.orthogonal() * r * 0.30]),
+					Color(0.32, 0.34, 0.28, a))
+			"reed":
+				# 芦苇：折断的秆，两段折线，不是一根直线。
+				var rd := Vector2(float(item["rot"]) * 6.0, -r)
+				draw_polyline(PackedVector2Array([p, p + rd * 0.55 + Vector2(2.0, 0), p + rd]),
+					Color(0.50, 0.48, 0.35, a), 2, true)
+			"duststreak":
+				# 积灰被吹出的长痕：两端收窄的长条多边形，不用 draw_line。
+				var hd := Vector2(r * 0.5, 0)
+				var hw := Vector2(0, r * 0.09)
+				draw_colored_polygon(PackedVector2Array([
+					p - hd, p - hd * 0.2 + hw, p + hd * 0.6 + hw * 0.7,
+					p + hd, p + hd * 0.6 - hw * 0.7, p - hd * 0.2 - hw]),
+					Color(0.72, 0.78, 0.84, a))
+			"cloth":
+				var w := r * 0.6
+				draw_colored_polygon(PackedVector2Array([
+					p + Vector2(-w, -r), p + Vector2(w, -r * 0.8),
+					p + Vector2(w * 0.5, r), p + Vector2(-w * 0.7, r * 0.9)]),
+					Color(0.52, 0.48, 0.42, a))
+
 func _draw() -> void:
 	if not is_instance_valid(world): return
 	draw_rect(Rect2(0, 0, 1280, 800), Color("0c141e"))
@@ -25,6 +203,10 @@ func _draw() -> void:
 				draw_texture_rect_region(texture, Rect2(x, y, width, height), Rect2(0, 0, texture.get_width() * width / 256, texture.get_height() * height / 256), tint * Color(0.7, 0.7, 0.7))
 	else:
 		draw_rect(world.ARENA, Color("17252b"))
+	# 环境陈设：地面之上、机制预警与敌人之下。它只提供「这是哪个地方」，
+	# 不承担任何玩法信息——§36 要求 Telegraph 永远拥有更高层级。
+	ensure_dressing()
+	draw_dressing()
 	draw_map_theme()
 	draw_rect(world.ARENA, Color("5b797c"), false, 2)
 	draw_ward_links()
