@@ -242,18 +242,27 @@ def run_probe() -> list:
             raise SystemExit("导入报错 %d 行，中止探针：\n%s" % (errors, output[-2000:]))
         report = iso.run_suite(godot, project, PROBE_SUITE)
         if report["exit"] != 0 or report["script_errors"] or report["errors"]:
-            raise SystemExit("探针失败（exit=%s script_errors=%s errors=%s）：\n%s"
+            # 失败时输出**完整**探针日志：只给末几行会把自己变成瞎子
+            # （上一轮就是这么被自己的截断坑掉的）。PROBE-NOTE 行优先。
+            lines = report["output"].splitlines()
+            notes = [l for l in lines if l.startswith("PROBE-NOTE:") or "FAIL:" in l]
+            raise SystemExit("探针失败（exit=%s script_errors=%s errors=%s）\n"
+                             "关键行：\n%s\n\n完整输出：\n%s"
                              % (report["exit"], report["script_errors"], report["errors"],
-                                "\n".join(report["output"].splitlines()[-25:])))
+                                "\n".join(notes) or "（无）", "\n".join(lines)))
         if iso.hash_real_user_data() != before:
             raise SystemExit("真实 user:// 在探针运行期间发生了变化——这是红线，中止")
-        cases = []
+        cases, act_rows, notes = [], [], []
         for line in report["output"].splitlines():
             if line.startswith("METRICS-JSON: "):
                 cases.append(json.loads(line[len("METRICS-JSON: "):]))
+            elif line.startswith("METRICS-ACT-JSON: "):
+                act_rows.append(json.loads(line[len("METRICS-ACT-JSON: "):]))
+            elif line.startswith("PROBE-NOTE: "):
+                notes.append(line[len("PROBE-NOTE: "):])
         if not cases:
             raise SystemExit("探针没有输出任何 METRICS-JSON 行")
-        return cases
+        return cases, act_rows, notes
     finally:
         shutil.rmtree(project, ignore_errors=True)
         shutil.rmtree(sandbox_dir, ignore_errors=True)
@@ -305,7 +314,94 @@ def classify(cap_use: dict, budget_use: dict) -> str:
     return "neither-bound"
 
 
-def build_observed(cases: list) -> str:
+def _act_means(row: dict) -> tuple:
+    """(逐幕平均敌数, 逐幕平均威胁成本, 逐幕 Cap 占用 P95, 逐幕 Budget 占用 P95)"""
+    samples = row.get("samples") or []
+    n = [float(s.get("n", 0)) for s in samples]
+    cost = [float(s.get("cost", 0.0)) for s in samples]
+    cap_use = _usage(samples, "n", "cap")
+    budget_use = _usage(samples, "cost", "budget")
+    return (sum(n) / len(n) if n else 0.0,
+            sum(cost) / len(cost) if cost else 0.0,
+            cap_use.get("p95", 0.0), budget_use.get("p95", 0.0), len(samples))
+
+
+def build_act_section(act_rows: list) -> list:
+    """逐幕趋势：同一章内 幕1→幕6，以及跨章节的早/中/晚。"""
+    lines = []
+    add = lines.append
+    add("## Per-Act Trend（幕间趋势）")
+    add("")
+    add("这是回答「后期是否更密」真正需要的数据。**同一章内**比较幕 1→6，")
+    add("**跨章**比较 early → late。")
+    add("")
+    add("> **方法学限制**：幕按**自然推进**获取（幕内采样 → 用 `field.gd` 已验证的方式")
+    add("> 完成本幕 → 休整里的 `next_act()` 推进下一幕）。每幕仅采 40 秒，")
+    add("> **不代表整幕的平均水平**；幕首的爬升段在 40 秒窗口里占比会被放大。")
+    add("> 玩家在探针中无敌，敌人照常出场与攻击，因此人口与闸门数据有效，")
+    add("> 但**压力体感**不在本表范围内。")
+    add("")
+    if not act_rows:
+        add("（探针未产出幕级数据）")
+        add("")
+        return lines
+
+    order = {"early": 0, "mid": 1, "late": 2}
+    act_rows = sorted(act_rows, key=lambda r: (order.get(r["stage"], 9), r["difficulty"], r["act"]))
+    max_act = max(int(r["act"]) for r in act_rows) + 1
+
+    add("### 平均同屏敌数（按幕）")
+    add("")
+    header = "| 阶段 | 难度 | " + " | ".join("幕%d" % (i + 1) for i in range(max_act)) + " | 首→末 |"
+    add(header)
+    add("| --- | --- | " + " | ".join("---" for _ in range(max_act)) + " | --- |")
+    for stage in ["early", "mid", "late"]:
+        for difficulty in DIFFICULTIES:
+            rows = {int(r["act"]): r for r in act_rows
+                    if r["stage"] == stage and r["difficulty"] == difficulty}
+            if not rows:
+                continue
+            vals = [_act_means(rows[i])[0] if i in rows else None for i in range(max_act)]
+            cells = ["%.1f" % v if v is not None else "—" for v in vals]
+            real = [v for v in vals if v is not None]
+            ratio = ("%.2f×" % (real[-1] / real[0])) if len(real) > 1 and real[0] > 0 else "—"
+            add("| %s | %s | %s | %s |" % (stage, difficulty, " | ".join(cells), ratio))
+    add("")
+
+    add("### 平均威胁成本（按幕）")
+    add("")
+    add(header)
+    add("| --- | --- | " + " | ".join("---" for _ in range(max_act)) + " | --- |")
+    for stage in ["early", "mid", "late"]:
+        for difficulty in DIFFICULTIES:
+            rows = {int(r["act"]): r for r in act_rows
+                    if r["stage"] == stage and r["difficulty"] == difficulty}
+            if not rows:
+                continue
+            vals = [_act_means(rows[i])[1] if i in rows else None for i in range(max_act)]
+            cells = ["%.1f" % v if v is not None else "—" for v in vals]
+            real = [v for v in vals if v is not None]
+            ratio = ("%.2f×" % (real[-1] / real[0])) if len(real) > 1 and real[0] > 0 else "—"
+            add("| %s | %s | %s | %s |" % (stage, difficulty, " | ".join(cells), ratio))
+    add("")
+
+    add("### 逐幕闸门占用（P95）与出怪结果")
+    add("")
+    add("| 阶段 | 难度 | 幕 | Cap P95 | Budget P95 | 尝试 | 成功 | 软上限挡 | 预算挡 | 攻击尝试 | 并发挡 | 样本 |")
+    add("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for r in act_rows:
+        m = _act_means(r)
+        sp, at = r.get("spawn", {}), r.get("attack", {})
+        add("| %s | %s | %d | %.2f | %.2f | %d | %d | %d | %d | %d | %d | %d |"
+            % (r["stage"], r["difficulty"], int(r["act"]) + 1, m[2], m[3],
+               sp.get("attempts", 0), sp.get("success", 0),
+               sp.get("blocked_soft_cap", 0), sp.get("blocked_budget", 0),
+               at.get("attempts", 0), at.get("blocked_concurrency", 0), m[4]))
+    add("")
+    return lines
+
+
+def build_observed(cases: list, act_rows: list = None, probe_notes: list = None) -> str:
     import subprocess as _sp
     head = _sp.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
                    capture_output=True, text=True).stdout.strip()
@@ -330,6 +426,8 @@ def build_observed(cases: list) -> str:
     add("**方法学限制（不得省略）**：")
     add("- 输入是脚本化的保守行为（朝最近敌人开火、不做走位决策），")
     add("  它测的是**机制是否接通**，不是手感，也不能冒充真人胜率。")
+    add("- **探针让玩家无敌**：机器人不会走位，噩梦档后期会在采样窗口内死亡并中断扫描。")
+    add("  因此本报告**不能**回答死亡率、承伤、续航相关问题——那需要真人试玩。")
     add("- 矩阵覆盖 3 难度 × 3 角色 × 3 个代表章节，**不覆盖全部 21 章**。")
     add("- 固定种子在每例内一致；跨例不可比绝对值，只能比趋势。")
     add("")
@@ -433,6 +531,20 @@ def build_observed(cases: list) -> str:
                at["attempts"], at["blocked_concurrency"],
                pop["peak_enemy_count"], pop["peak_threat_cost"]))
     add("")
+    lines.extend(build_act_section(act_rows or []))
+
+    add("## Probe Notes（探针自述的异常）")
+    add("")
+    if probe_notes:
+        add("探针在下列情况**提前离开 playing**，该章档采到的幕数少于 6；")
+        add("表格里的「—」就是这些缺口。**不要**把缺口当成 0。")
+        add("")
+        for n in probe_notes:
+            add("- %s" % n)
+    else:
+        add("（无：所有章档都跑满了全部幕）")
+    add("")
+
     add("## Conclusions")
     add("")
     add("- **Observed**：见上表；均由实跑得到。")
@@ -454,15 +566,15 @@ def main():
     args = parser.parse_args()
 
     if args.observed:
-        cases = run_probe()
+        cases, act_rows, probe_notes = run_probe()
         # 采样序列在报告里按需使用，不原样打印（可能上千条）。
         raw = cases
         for c in cases:
             c["_samples"] = c.pop("samples_raw", [])
         if args.observed_json:
-            print(json.dumps(raw, ensure_ascii=False, indent=1))
+            print(json.dumps({"cases": raw, "acts": act_rows}, ensure_ascii=False, indent=1))
             return 0
-        text = build_observed(cases)
+        text = build_observed(cases, act_rows, probe_notes)
         if args.write:
             OBSERVED_TARGET.parent.mkdir(parents=True, exist_ok=True)
             OBSERVED_TARGET.write_text(text)
