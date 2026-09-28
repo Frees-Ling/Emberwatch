@@ -20,7 +20,7 @@
 | §55 UX | `PARTIAL` | 帮助系统已建（371 行 + 337 行数据 + 279 checks）；1024×640 待逐页核 |
 | §56 Engineering | `PARTIAL` | 测试全绿，但 **SEC-001 沙盒可伪造**未修；BAL-015 容器无上限；BAL-013 旧模式回归 |
 | §57 Tests | `PASS`（带保留） | 18 套件零错误；但 BAL-016：3 套件固定种子是空操作 |
-| §58 Balance | `UNKNOWN` | **BAL-008：无运行时闸门计数 → 压力无法测量**，调参即盲调 |
+| §58 Balance | `PARTIAL` | 闸门计数与观测报告已就位（`--observed`）；实测显示 **cap 从未生效、22/27 用例无约束**。手感与真人难度曲线仍待验证 |
 | §59 Performance | `UNKNOWN` | 无 profiling 数据；纹理显存估算 ~146MB 未实测 |
 | §60 Release Eng. | `PARTIAL` | 有 DMG/EXE/manifest/SHA；但 6 个 Release **全是 prerelease**、v0.3.0 是 draft、`/releases/latest` **404**、**无 CI** |
 
@@ -55,12 +55,40 @@
 **DoD**：`RunMetrics` 落地并可 snapshot；报告能输出 `EnemyCount/SoftCap`、
 `ThreatCost/ThreatBudget`、以及每次出怪 attempt 的 primary failure reason。
 
-**进度（C5，`2983195`）**：**一半完成**。
-`RunMetrics` 已落地（`scripts/systems/run_metrics.gd`，34 checks 覆盖互斥口径、
-软/硬上限分离、攻击计数不污染出怪计数、debug 排除、重燃语义、采样有界、默认不落盘），
-每次出怪 attempt 现在都有唯一的 primary failure reason。
-**但报告工具尚未接上**——`tools/difficulty_report.py` 仍是纯解析式复算（`ANALYTICAL`），
-不读 `snapshot()`。因此 §58 仍判 `UNKNOWN`，**仍然不得据此调整 `budget` 或 `cap`**。
+**进度（C5+C6）**：**已完成**。
+`RunMetrics` 落地（34 checks）；报告工具新增 `--observed` 模式，在隔离沙盒里跑
+`tests/metrics_probe.gd` 的 27 用例矩阵（3 难度 × 3 角色 × 3 章节阶段），
+解析实测快照并输出观测报告到 `docs/generated/difficulty-report.md`。
+
+### 首次实测结论（C6）：**cap 从未约束过出怪**
+
+| 指标 | 实测（27 用例） |
+|---|---|
+| `cap` 占用率 P95 | **0.04 – 0.42**（最高仅到软上限的 42%） |
+| `cap` 占用 ≥80% 的时长占比 | **全部 0%** |
+| `blocked_soft_cap` / `blocked_hard_cap` | **0 / 0** |
+| `budget` 占用率 P95 | 0.15 – 0.99（仅 5 例 ≥0.90） |
+| 约束分类 | **neither-bound 22 · budget-bound 5 · cap-bound 0** |
+| 出怪成功率 | 294/302 = **97.4%** |
+| 攻击并发挡住 | 3246 次尝试中 **4 次（0.1%）** |
+
+**这同时推翻了此前两个相反论断**：
+- 「cap 截断预算」——错，`cap` 一次都没生效；
+- 「预算才是约束、cap 不绑定」——基本错，22/27 用例**两个都不绑定**。
+
+**真实情况**：出怪节流几乎完全来自 **spawn timer 本身**，三个闸门里两个形同虚设。
+因此在当前参数下：
+
+- **提高 `cap` 完全无效**——占用率离生效还差一倍以上；
+- **提高 `budget` 基本无效**——只在噩梦档的中期/末期有意义；
+- 若目标是「后期更密」，有效旋钮是 **`spawn_interval` 与 `budget` 的组合**，不是 `cap`。
+
+**方法学限制（不得省略）**：输入是脚本化保守行为（朝最近敌人开火、不做走位），
+测的是**机制是否接通**，不是手感，也不能冒充真人胜率；矩阵只覆盖 3 个代表章节。
+这些结论**不能**替代真人试玩。
+
+**§58 判定更新**：由 `UNKNOWN` 改为 **`PARTIAL`** —— 现在能回答「谁在约束」，
+但「玩家实际感受到的难度是否递增」仍须真人验证。
 
 ### GAP-4 `OPEN` 测试隔离可伪造（§56/§33）
 
