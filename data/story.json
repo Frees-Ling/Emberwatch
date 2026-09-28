@@ -1,0 +1,486 @@
+{
+  "version": 1,
+  "title": "长夜纪事",
+  "summary": "三人各自的六到七章长线，抉择以旗标、关系与战场修正留下痕迹，并在九种结局里收束。",
+  "flags": {
+    "lan_gate_held": {
+      "label": "城门没有失守",
+      "desc": "岚独自顶住了第一波灰潮。"
+    },
+    "lan_mi_carried": {
+      "label": "背弥同行",
+      "desc": "岚把弥从灯房背了出来，腿甲因负荷而发烫。"
+    },
+    "lan_mi_stayed": {
+      "label": "让弥留下修灯",
+      "desc": "弥留在灯房继续织线，岚独自上路。"
+    },
+    "lan_burden_carried": {
+      "label": "负重前行",
+      "desc": "背上的人让岚的每一步都更慢。"
+    },
+    "lan_bell_lit": {
+      "label": "敲响钟楼警钟",
+      "desc": "钟声把外城的人叫回了城里。"
+    },
+    "lan_truth_public": {
+      "label": "把真相说给守夜人",
+      "desc": "岚在钟楼公开了封城之夜的记录。"
+    },
+    "lan_truth_hidden": {
+      "label": "先把真相压下来",
+      "desc": "岚选择先稳住人心，真相留到炉心再说。"
+    },
+    "lan_pool_joined": {
+      "label": "外城人回到防线",
+      "desc": "被救下的人选择回来并肩。"
+    },
+    "lan_sentinel_down": {
+      "label": "放倒断光哨兵",
+      "desc": "布防图上的哨兵被拆了下来。"
+    },
+    "lan_yin_trusted": {
+      "label": "相信砚",
+      "desc": "岚把名单交给了砚，两人同行下炉心。"
+    },
+    "lan_yin_left": {
+      "label": "独自下炉心",
+      "desc": "岚没有等砚，一个人走向炉心。"
+    },
+    "lan_yin_saved": {
+      "label": "砚活着走出走廊",
+      "desc": "砚在灰潮走廊里活了下来。"
+    },
+    "lan_ally_lost": {
+      "label": "同行者倒在半途",
+      "desc": "与岚同行的人没能走到炉心。"
+    },
+    "lan_memory_kept": {
+      "label": "保留弥的记忆",
+      "desc": "岚没有把弥的记忆炼成火药。"
+    },
+    "lan_memory_burned": {
+      "label": "把记忆炼成火药",
+      "desc": "为了让更多人活下来，岚烧掉了一段记忆。"
+    },
+    "lan_alone_crossed": {
+      "label": "独自穿过灰潮中段",
+      "desc": "没有弩位灯，岚靠断链找到了方向。"
+    },
+    "lan_ash_read": {
+      "label": "读懂闸门铭牌",
+      "desc": "岚在闸门上读到了初代守夜人的名字。"
+    },
+    "lan_gate_pact": {
+      "label": "替他们守着闸门",
+      "desc": "岚把名字写进了闸门的第二行。"
+    },
+    "lan_gate_open": {
+      "label": "拆开闸门",
+      "desc": "岚选择让积压的灰潮散尽，而不是继续封。"
+    },
+    "lan_duty_shared": {
+      "label": "把守夜交还给众人",
+      "desc": "闸门的钥匙交给活着的人轮流看守。"
+    },
+    "lan_shared_ember": {
+      "label": "把火种分给所有人",
+      "desc": "岚把炉心的火分出去，而不是一个人抱住。"
+    },
+    "lan_self_ember": {
+      "label": "成为新的灯",
+      "desc": "岚把自己接进了炉心的灯位。"
+    },
+    "lan_left_lamp": {
+      "label": "带着灯芯离开炉心",
+      "desc": "岚没有留下，也没有分火，只带走了灯芯。"
+    },
+    "yin_tower_held": {
+      "label": "钟楼守住了第一夜",
+      "desc": "断绳守卫倒在绳索扣旁。"
+    },
+    "yin_list_kept": {
+      "label": "名单带在身上",
+      "desc": "砚把所有折角的名字带进了灰潮。"
+    },
+    "yin_list_left": {
+      "label": "名单留在钟楼",
+      "desc": "砚把名单钉在钟楼墙上，轻装上路。"
+    },
+    "yin_rope_held": {
+      "label": "守住绳索扣",
+      "desc": "绳索扣重新绷紧，城门没有断线。"
+    },
+    "yin_rope_truth": {
+      "label": "承认剪断绳索",
+      "desc": "砚承认是自己剪断绳索，才让一部分人活下来。"
+    },
+    "yin_blame_tide": {
+      "label": "把责任推给灰潮",
+      "desc": "砚说那是灰潮的选择，不是她的。"
+    },
+    "yin_shadow_down": {
+      "label": "击碎旧影执灯者",
+      "desc": "灰岩里的旧影散开，露出被封住的名字。"
+    },
+    "yin_suo_trusted": {
+      "label": "唤醒朔的记忆",
+      "desc": "砚把旧誓重新交还给朔。"
+    },
+    "yin_suo_left": {
+      "label": "让朔继续无记忆地守着",
+      "desc": "砚没有告诉朔他是谁。"
+    },
+    "yin_suo_alive": {
+      "label": "朔活着离开炉心",
+      "desc": "执灯者在这一夜没有变成石头。"
+    },
+    "yin_ally_lost": {
+      "label": "弩位无人接替",
+      "desc": "与砚同行的射手倒在走廊里。"
+    },
+    "yin_lamp_woven": {
+      "label": "把名单织进灯芯",
+      "desc": "砚用名单当作灯芯的引线。"
+    },
+    "yin_suo_keeps_list": {
+      "label": "名单交给朔保管",
+      "desc": "记得的人继续拿着名单。"
+    },
+    "yin_corridor_crossed": {
+      "label": "独自穿过无声走廊",
+      "desc": "没有引路人，砚走完了那段路。"
+    },
+    "yin_wall_held": {
+      "label": "守住钟壁",
+      "desc": "刻名字的那面墙没有裂。"
+    },
+    "yin_names_restored": {
+      "label": "把名字刻回钟楼",
+      "desc": "砚把最后一个名字重新刻上钟壁。"
+    },
+    "yin_blank_page": {
+      "label": "留一页空白",
+      "desc": "砚把最后一页留给还活着的人。"
+    },
+    "yin_names_shared": {
+      "label": "名单由守夜人共同保管",
+      "desc": "承认过的人才有资格一起记账。"
+    },
+    "yin_sealed_again": {
+      "label": "独自封门",
+      "desc": "砚把绳索交到自己手里，再一次。"
+    },
+    "yin_gave_rope": {
+      "label": "把绳索交给活着的人",
+      "desc": "绳索分段看守，账本公开。"
+    },
+    "yin_kept_writing": {
+      "label": "名单继续写下去",
+      "desc": "今晚先活下来，账以后再算。"
+    },
+    "suo_awake_held": {
+      "label": "守住醒来的第一夜",
+      "desc": "灰岩看守碎成一地岩块。"
+    },
+    "suo_spear_taken": {
+      "label": "捡起断矛",
+      "desc": "朔先握住了能打的那件东西。"
+    },
+    "suo_lamp_first": {
+      "label": "先找灯芯",
+      "desc": "朔先把灯点亮，再谈守。"
+    },
+    "suo_gate_held": {
+      "label": "守住城门吊索",
+      "desc": "吊索撑住了，城门没有塌。"
+    },
+    "suo_lan_trusted": {
+      "label": "相信岚的判断",
+      "desc": "朔和岚一起走向城门。"
+    },
+    "suo_oath_alone": {
+      "label": "按旧誓独守",
+      "desc": "朔把旧誓放在活人前面。"
+    },
+    "suo_lan_alive": {
+      "label": "岚走出城门",
+      "desc": "城门下的人还活着。"
+    },
+    "suo_ally_lost": {
+      "label": "同行者没能走出灰潮",
+      "desc": "与朔同行的人留在了门后。"
+    },
+    "suo_memory_taken": {
+      "label": "取回记忆",
+      "desc": "朔取回了封城之夜属于自己的一段记忆。"
+    },
+    "suo_memory_refused": {
+      "label": "拒绝取回记忆",
+      "desc": "朔让那段记忆留在炉心里。"
+    },
+    "suo_night_held": {
+      "label": "独守过一整夜",
+      "desc": "灯焰缩了一圈，人还站着。"
+    },
+    "suo_ash_listened": {
+      "label": "听灰岩说完",
+      "desc": "朔听完了灰岩里那些声音的最后一句。"
+    },
+    "suo_oath_rewritten": {
+      "label": "改写誓言",
+      "desc": "朔把誓言从守卫改成了引路。"
+    },
+    "suo_kept_oath": {
+      "label": "守着旧誓的原文",
+      "desc": "守卫不退，一字不改。"
+    },
+    "suo_names_remembered": {
+      "label": "记住被封住的名字",
+      "desc": "上一夜有人替他把名字找回来过。"
+    },
+    "suo_lighthouse_repaired": {
+      "label": "修好第一座灯塔",
+      "desc": "灯座合上，光回到外城。"
+    },
+    "suo_village_led": {
+      "label": "带人离开故城",
+      "desc": "朔带着幸存者走向下一个村落。"
+    },
+    "suo_rebuild_gate": {
+      "label": "留在城门重建防线",
+      "desc": "把故城的灯一盏盏修回来。"
+    },
+    "suo_became_stone": {
+      "label": "把自己放进灰岩",
+      "desc": "朔用自己补上了闸门缺的那一个人。"
+    },
+    "suo_led_lamps": {
+      "label": "举灯引路",
+      "desc": "朔把光带到还没有灯的地方。"
+    },
+    "suo_kept_watch": {
+      "label": "留在炉心守着旧誓",
+      "desc": "灯还亮着，问题也还留着。"
+    },
+    "echo_yin_saved": {
+      "label": "回响 · 钟楼还留着砚",
+      "desc": "上一条线里，砚走出过灰潮走廊。",
+      "persist": true
+    },
+    "echo_suo_woken": {
+      "label": "回响 · 执灯者取回记忆",
+      "desc": "上一条线里，朔想起了封城之夜。",
+      "persist": true
+    },
+    "echo_lan_truth": {
+      "label": "回响 · 真相已经被公开",
+      "desc": "上一条线里，岚在钟楼说出了真相。",
+      "persist": true
+    },
+    "echo_mi_woven": {
+      "label": "回响 · 弥的记忆留在灯里",
+      "desc": "上一条线里，弥的记忆被织进了灯塔。",
+      "persist": true
+    },
+    "echo_names_restored": {
+      "label": "回响 · 钟壁上刻满了名字",
+      "desc": "上一条线里，缺失的名字被刻回钟楼。",
+      "persist": true
+    },
+    "echo_gate_open": {
+      "label": "回响 · 闸门曾经打开",
+      "desc": "上一条线里，积压的灰潮被放走过一次。",
+      "persist": true
+    }
+  },
+  "relations": {
+    "mi": {
+      "name": "弥",
+      "desc": "织灯人。她的记忆是灯芯的燃料，也是三座灯塔的钥匙。"
+    },
+    "yin": {
+      "name": "砚",
+      "desc": "钟楼弩手。她手里有一份折角名单，折角的名字都是她送走的人。"
+    },
+    "suo": {
+      "name": "朔",
+      "desc": "炉心执灯者。他记不清自己是谁，只知道灯不能灭。"
+    },
+    "lan": {
+      "name": "岚",
+      "desc": "归城守夜人。她带回火种，也带回了封城之夜的记录。"
+    }
+  },
+  "routes": [
+    {
+      "id": "lan",
+      "name": "岚",
+      "subtitle": "归城守夜人",
+      "theme": "责任与真相",
+      "start": "lan_1_gate",
+      "file": "res://data/story_lan.json"
+    },
+    {
+      "id": "yin",
+      "name": "砚",
+      "subtitle": "钟楼弩手",
+      "theme": "名单与修复",
+      "start": "yin_1_list",
+      "file": "res://data/story_yin.json"
+    },
+    {
+      "id": "suo",
+      "name": "朔",
+      "subtitle": "炉心执灯者",
+      "theme": "记忆与誓言",
+      "start": "suo_1_awake",
+      "file": "res://data/story_suo.json"
+    }
+  ],
+  "endings": [
+    {
+      "id": "lan_complete",
+      "route": "lan",
+      "kind": "complete",
+      "priority": 30,
+      "title": "灯火归人",
+      "subtitle": "圆满",
+      "condition": {
+        "flags": [
+          "lan_shared_ember"
+        ],
+        "not_flags": [
+          "lan_ally_lost"
+        ]
+      },
+      "text": "岚把炉心的火分成许多份。她没有替谁守门：闸门被拆开，积压十二年的灰潮在无人处散尽，钥匙交给还活着的人轮流看守。弥留在灯房，用被保住的记忆重织三座灯塔。钟声响过第三遍时，岚站在城门口，第一次不是最后一个回来的人。",
+      "coda": "灯塔规则从此由活着的人重写：不再用谁的名字填补封印，而是每年换一次守夜人。",
+      "achievement": "ending_lan_complete"
+    },
+    {
+      "id": "lan_tragedy",
+      "route": "lan",
+      "kind": "tragedy",
+      "priority": 20,
+      "title": "门后的第二个名字",
+      "subtitle": "悲剧",
+      "condition": {
+        "flags_any": [
+          "lan_self_ember",
+          "lan_gate_pact"
+        ],
+        "not_flags": [
+          "lan_left_lamp",
+          "lan_shared_ember"
+        ]
+      },
+      "text": "岚读懂了铭牌：闸门原来是靠名字撑着的。她把断链卡回原位，也把自己的名字留在门上，然后接住炉心那点不肯熄的火。灰潮安静下来，外城的人得救了；弥抱着灯芯在门外喊了三天，只听见门后传来的风声。第四天，钟楼报时，敲的是她的名字。",
+      "coda": "用一个人换一座城，是巡灯队当年的算法，也是她没能改掉的那一行。",
+      "achievement": "ending_lan_tragedy"
+    },
+    {
+      "id": "lan_quiet",
+      "route": "lan",
+      "kind": "quiet",
+      "priority": 0,
+      "title": "归城的脚步",
+      "subtitle": "平淡",
+      "condition": {},
+      "text": "岚带走了灯芯，也带回了城。灯塔亮着，闸门还关着，灯里烧的是别人留下的记忆。没有人再追问封城之夜是谁关的闸，因为每个人都在忙着补屋顶。岚在哨站门口坐下，把断链放在膝盖上，很久没有说话。",
+      "coda": "问题被搁置，日子继续，代价只是没有人再提起那些名字。",
+      "achievement": "ending_lan_quiet"
+    },
+    {
+      "id": "yin_complete",
+      "route": "yin",
+      "kind": "complete",
+      "priority": 30,
+      "title": "所有名字都回家",
+      "subtitle": "圆满",
+      "condition": {
+        "flags": [
+          "yin_gave_rope"
+        ]
+      },
+      "text": "砚把绳索交了出去，一头系在城上，一头系在守夜人的轮值表上。名单上最后一个折角被摊平，刻进钟壁；钟声不再只报时，也开始念名字。她说的第一句是“是我剪的”，第二句是“我们还活着”。弥把名单织进灯芯，朔负责记下每一段交接——此后再没有人需要独自握住那根绳子。",
+      "coda": "名单不再是她送走的人，而是她带回来的人。",
+      "achievement": "ending_yin_complete"
+    },
+    {
+      "id": "yin_tragedy",
+      "route": "yin",
+      "kind": "tragedy",
+      "priority": 20,
+      "title": "最后一支箭",
+      "subtitle": "悲剧",
+      "condition": {
+        "flags": [
+          "yin_sealed_again"
+        ]
+      },
+      "text": "绳索又一次握在砚手里。她算得很清楚：门这头是三百个还在喘气的人，门那头是她自己。她剪断绳索，把自己和灰潮一起关在外面，最后一支箭射穿了钟楼的绳索扣，让钟壁上的名字留了下来。第二天钟声照常响起，弩位空着。",
+      "coda": "她把同一个选择做了第二遍，这一次没有人在门里替她记名字。",
+      "achievement": "ending_yin_tragedy"
+    },
+    {
+      "id": "yin_quiet",
+      "route": "yin",
+      "kind": "quiet",
+      "priority": 0,
+      "title": "名单的下一页",
+      "subtitle": "平淡",
+      "condition": {},
+      "text": "砚把绳索留在钟楼，名单继续写。三支箭带回来两支，纸角被灰潮泡得发皱。有人劝她把折角都摊平，她没答应，也没拒绝，只是每天路过时看一眼。钟楼恢复了报时，名单停在同一页。",
+      "coda": "有些名字还没决定该写在哪一栏，日子就先过去了。",
+      "achievement": "ending_yin_quiet"
+    },
+    {
+      "id": "suo_complete",
+      "route": "suo",
+      "kind": "complete",
+      "priority": 30,
+      "title": "引路人的灯",
+      "subtitle": "圆满",
+      "condition": {
+        "flags": [
+          "suo_led_lamps"
+        ],
+        "not_flags": [
+          "suo_ally_lost"
+        ]
+      },
+      "text": "朔没有把自己放回灰岩。他把誓言翻过去，改写成一句话：灯不熄，是因为有人愿意带着它走。他举着残灯离开炉心，为外城的幸存者引路，一路点起九盏小灯。走到第一个村口时，他终于想起自己是谁——一个曾经守门的、现在引路的人。",
+      "coda": "誓言从石头上搬进了脚步里，不再需要谁替谁站着。",
+      "achievement": "ending_suo_complete"
+    },
+    {
+      "id": "suo_tragedy",
+      "route": "suo",
+      "kind": "tragedy",
+      "priority": 20,
+      "title": "石上的名字",
+      "subtitle": "悲剧",
+      "condition": {
+        "flags": [
+          "suo_became_stone"
+        ]
+      },
+      "text": "朔走进闸门原来的位置，用自己的名字补上那道裂缝。灯芯在他胸口最后一次亮起，照见灰岩里所有旧名字。外城的人活了下来，钟楼的人看见门自己闭上了。多年以后有人凿开灰岩，只找到半截断矛和一句刻得很浅的话：灯有人接。",
+      "coda": "他兑现了旧誓的字面意思，也把“守”这个字永远留在了原地。",
+      "achievement": "ending_suo_tragedy"
+    },
+    {
+      "id": "suo_quiet",
+      "route": "suo",
+      "kind": "quiet",
+      "priority": 0,
+      "title": "未完的誓言",
+      "subtitle": "平淡",
+      "condition": {},
+      "text": "朔留在炉心，把今晚守完。灯还亮着，只是比进门前暗了一圈。他不确定誓言改没改，也说不清封城那夜他做了什么，只把捡来的几片灰岩放进灯里。天亮时岚来叫他，他没有出去，也没有关门。",
+      "coda": "旧誓还在，只是没有人再问它到底要什么。",
+      "achievement": "ending_suo_quiet"
+    }
+  ]
+}

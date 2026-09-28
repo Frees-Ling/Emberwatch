@@ -1,47 +1,648 @@
-[
-  {
-    "id": "first_blood",
-    "name": "首杀",
-    "description": "在任意难度下首次击败一个敌人。",
-    "event": "enemy_killed",
-    "target": 1,
-    "difficulty": "any",
-    "mode": "any"
-  },
-  {
-    "id": "hundred_kills",
-    "name": "百杀",
-    "description": "在任意难度下累计击败100个敌人。",
-    "event": "enemy_killed",
-    "target": 100,
-    "difficulty": "any",
-    "mode": "any"
-  },
-  {
-    "id": "campaign_victor",
-    "name": "战役胜利者",
-    "description": "在任意难度下完成战役模式。",
-    "event": "run_won",
-    "target": 1,
-    "difficulty": "any",
-    "mode": "campaign"
-  },
-  {
-    "id": "normal_victor",
-    "name": "复杂征服者",
-    "description": "在复杂难度下完成战役模式。",
-    "event": "run_won",
-    "target": 1,
-    "difficulty": "normal",
-    "mode": "campaign"
-  },
-  {
-    "id": "nightmare_victor",
-    "name": "炼狱征服者",
-    "description": "在炼狱难度下完成战役模式。",
-    "event": "run_won",
-    "target": 1,
-    "difficulty": "nightmare",
-    "mode": "campaign"
-  }
-]
+{
+  "version": 2,
+  "categories": [
+    {
+      "id": "combat",
+      "name": "战斗",
+      "desc": "击败、精英与各模式的通关记录。"
+    },
+    {
+      "id": "explore",
+      "name": "探索",
+      "desc": "目标类型、分支章节与场上意外情况。"
+    },
+    {
+      "id": "story",
+      "name": "剧情",
+      "desc": "三条人物长线的推进程度。"
+    },
+    {
+      "id": "choice",
+      "name": "抉择",
+      "desc": "关键分歧点上的不同选择。"
+    },
+    {
+      "id": "echo",
+      "name": "回响",
+      "desc": "跨路线留下的痕迹。"
+    },
+    {
+      "id": "ending",
+      "name": "结局",
+      "desc": "圆满、平淡与悲剧的收束（未解锁时隐藏细节）。"
+    },
+    {
+      "id": "collection",
+      "name": "收集",
+      "desc": "总目标：需要多种条件同时满足，不是空计数。"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first_blood",
+      "name": "首杀",
+      "description": "在任意难度下首次击败一个敌人。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "enemy_killed",
+      "target": 1
+    },
+    {
+      "id": "hundred_kills",
+      "name": "百杀",
+      "description": "在任意难度下累计击败100个敌人。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "enemy_killed",
+      "target": 100
+    },
+    {
+      "id": "thousand_kills",
+      "name": "千灰散尽",
+      "description": "累计击败1000个敌人。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "enemy_killed",
+      "target": 1000
+    },
+    {
+      "id": "enemy_codex",
+      "name": "灰潮图鉴",
+      "description": "击败过全部9类敌人。",
+      "category": "combat",
+      "kind": "set",
+      "event": "enemy_killed",
+      "distinct_field": "enemy_kind",
+      "target": 9
+    },
+    {
+      "id": "elite_hunter",
+      "name": "精英猎手",
+      "description": "累计击败20名精英灰影。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "elite_killed",
+      "target": 20
+    },
+    {
+      "id": "campaign_victor",
+      "name": "战役胜利者",
+      "description": "在任意难度下完成战役模式。",
+      "category": "combat",
+      "kind": "event",
+      "event": "run_won",
+      "target": 1,
+      "mode": "campaign"
+    },
+    {
+      "id": "normal_victor",
+      "name": "复杂征服者",
+      "description": "在复杂难度下完成战役模式。",
+      "category": "combat",
+      "kind": "event",
+      "event": "run_won",
+      "target": 1,
+      "difficulty": "normal",
+      "mode": "campaign"
+    },
+    {
+      "id": "nightmare_victor",
+      "name": "炼狱征服者",
+      "description": "在炼狱难度下完成战役模式。",
+      "category": "combat",
+      "kind": "event",
+      "event": "run_won",
+      "target": 1,
+      "difficulty": "nightmare",
+      "mode": "campaign"
+    },
+    {
+      "id": "hunt_three",
+      "name": "猎场常客",
+      "description": "在守卫猎场中完成3局。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "run_won",
+      "target": 3,
+      "mode": "hunt"
+    },
+    {
+      "id": "endless_three",
+      "name": "长夜无终",
+      "description": "在无尽长夜中抵达第3轮。",
+      "category": "combat",
+      "kind": "event",
+      "event": "endless_cycle",
+      "target": 1,
+      "min_context": {
+        "cycle": 3
+      }
+    },
+    {
+      "id": "explore_objectives",
+      "name": "四种活计",
+      "description": "完成生存、肃清、守灯、决斗四种目标各至少一次。",
+      "category": "explore",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "objective",
+      "target": 4
+    },
+    {
+      "id": "explore_branches",
+      "name": "独行与同行",
+      "description": "完成4个分支章节（同行或独行都算）。",
+      "category": "explore",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "chapter_id",
+      "target": 4,
+      "context": {
+        "branch": "any"
+      }
+    },
+    {
+      "id": "explore_flawless",
+      "name": "不落一灯",
+      "description": "守灯章节结束时灯芯没有掉过血。",
+      "category": "explore",
+      "kind": "event",
+      "event": "chapter_cleared",
+      "target": 1,
+      "context": {
+        "objective": "defend",
+        "beacon_intact": true
+      }
+    },
+    {
+      "id": "explore_blackout",
+      "name": "灰雾中的脚步",
+      "description": "在视野被黑场收紧的章节里活到最后。",
+      "category": "explore",
+      "kind": "event",
+      "event": "chapter_cleared",
+      "target": 1,
+      "context": {
+        "blackout_survived": true
+      }
+    },
+    {
+      "id": "explore_ally_kept",
+      "name": "谁都没有留下",
+      "description": "带着同行者走到章节结束。",
+      "category": "explore",
+      "kind": "event",
+      "event": "chapter_cleared",
+      "target": 1,
+      "context": {
+        "ally_survived": true
+      }
+    },
+    {
+      "id": "chronicle_chapter",
+      "name": "写下第一行",
+      "description": "在长夜纪事中完成一个章节。",
+      "category": "story",
+      "kind": "counter",
+      "event": "chapter_cleared",
+      "target": 1
+    },
+    {
+      "id": "story_lan_route",
+      "name": "岚 · 归城的路",
+      "description": "走完岚线（该路线6个不同章节）。",
+      "category": "story",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "chapter_id",
+      "target": 6,
+      "context": {
+        "route": "lan"
+      }
+    },
+    {
+      "id": "story_yin_route",
+      "name": "砚 · 折角的名单",
+      "description": "走完砚线（该路线6个不同章节）。",
+      "category": "story",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "chapter_id",
+      "target": 6,
+      "context": {
+        "route": "yin"
+      }
+    },
+    {
+      "id": "story_suo_route",
+      "name": "朔 · 未完的誓言",
+      "description": "走完朔线（该路线6个不同章节）。",
+      "category": "story",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "chapter_id",
+      "target": 6,
+      "context": {
+        "route": "suo"
+      }
+    },
+    {
+      "id": "story_ten_chapters",
+      "name": "走过长夜",
+      "description": "在长夜纪事中完成12个不同章节。",
+      "category": "story",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "chapter_id",
+      "target": 12
+    },
+    {
+      "id": "story_first_choice",
+      "name": "第一次抉择",
+      "description": "在长夜纪事中做出第一次抉择。",
+      "category": "story",
+      "kind": "counter",
+      "event": "choice_made",
+      "target": 1
+    },
+    {
+      "id": "choice_ten",
+      "name": "抉择的重量",
+      "description": "做出10次不同的抉择。",
+      "category": "choice",
+      "kind": "set",
+      "event": "choice_made",
+      "distinct_field": "choice_id",
+      "target": 10
+    },
+    {
+      "id": "choice_alone",
+      "name": "独行者的夜",
+      "description": "完成3个“独自上路”的分支章节。",
+      "category": "choice",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "chapter_id",
+      "target": 3,
+      "context": {
+        "branch": "alone"
+      }
+    },
+    {
+      "id": "choice_together",
+      "name": "同行的灯",
+      "description": "完成3个“结伴同行”的分支章节。",
+      "category": "choice",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "chapter_id",
+      "target": 3,
+      "context": {
+        "branch": "together"
+      }
+    },
+    {
+      "id": "choice_keep_memory",
+      "name": "记忆留下",
+      "description": "在炉心选择保住弥的那段记忆。",
+      "category": "choice",
+      "kind": "plot",
+      "hidden": true,
+      "hint": "炉心的一个抉择"
+    },
+    {
+      "id": "choice_burn_memory",
+      "name": "记忆成灰",
+      "description": "在炉心把那段记忆炼成火药。",
+      "category": "choice",
+      "kind": "plot",
+      "hidden": true,
+      "hint": "炉心的另一个可能"
+    },
+    {
+      "id": "choice_public_truth",
+      "name": "真相说出口",
+      "description": "在钟楼把封城之夜的记录交给守夜人。",
+      "category": "choice",
+      "kind": "plot",
+      "hidden": true,
+      "hint": "钟楼上的一个抉择"
+    },
+    {
+      "id": "choice_shared_duty",
+      "name": "把守夜还回去",
+      "description": "让守夜人轮流看守闸门，而不是把它交给一个人。",
+      "category": "choice",
+      "kind": "plot",
+      "hidden": true,
+      "hint": "闸门前的一个抉择"
+    },
+    {
+      "id": "choice_wake_suo",
+      "name": "唤醒执灯者",
+      "description": "让朔想起封城之夜。",
+      "category": "choice",
+      "kind": "plot",
+      "hidden": true,
+      "hint": "灰岩里的一个抉择"
+    },
+    {
+      "id": "choice_admit_rope",
+      "name": "承认那一剪",
+      "description": "承认绳索是自己剪断的。",
+      "category": "choice",
+      "kind": "plot",
+      "hidden": true,
+      "hint": "钟楼下的一个抉择"
+    },
+    {
+      "id": "choice_rewrite_oath",
+      "name": "改写誓言",
+      "description": "把“守卫不退”改成“引路”。",
+      "category": "choice",
+      "kind": "plot",
+      "hidden": true,
+      "hint": "旧我面前的一个抉择"
+    },
+    {
+      "id": "echo_first",
+      "name": "回响初现",
+      "description": "第一条回响被写进本机档案。",
+      "category": "echo",
+      "kind": "set",
+      "event": "echo_written",
+      "distinct_field": "echo_id",
+      "target": 1
+    },
+    {
+      "id": "echo_four",
+      "name": "交织的回响",
+      "description": "本机档案里留下4条不同的回响。",
+      "category": "echo",
+      "kind": "set",
+      "event": "echo_written",
+      "distinct_field": "echo_id",
+      "target": 4
+    },
+    {
+      "id": "echo_six",
+      "name": "六重回响",
+      "description": "集齐全部6条回响。",
+      "category": "echo",
+      "kind": "set",
+      "event": "echo_written",
+      "distinct_field": "echo_id",
+      "target": 6
+    },
+    {
+      "id": "ending_kind_complete",
+      "name": "灯火与归人（圆满）",
+      "description": "抵达任意一条路线的圆满结局。",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "kind": "complete"
+      }
+    },
+    {
+      "id": "ending_kind_quiet",
+      "name": "长夜未尽（平淡）",
+      "description": "抵达任意一条路线的平淡结局。",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "kind": "quiet"
+      }
+    },
+    {
+      "id": "ending_kind_tragedy",
+      "name": "门后的名字（悲剧）",
+      "description": "抵达任意一条路线的悲剧结局。",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "kind": "tragedy"
+      }
+    },
+    {
+      "id": "ending_three_routes",
+      "name": "三条路都走到底",
+      "description": "三名角色各自抵达过一次结局（任意类型）。",
+      "category": "ending",
+      "kind": "set",
+      "event": "ending_seen",
+      "distinct_field": "route",
+      "target": 3
+    },
+    {
+      "id": "chronicle_three_endings",
+      "name": "三种收束",
+      "description": "累计抵达3种不同结局。",
+      "category": "ending",
+      "kind": "set",
+      "event": "ending_seen",
+      "distinct_field": "ending_id",
+      "target": 3
+    },
+    {
+      "id": "ending_all_nine",
+      "name": "九种收束",
+      "description": "抵达全部9种结局。",
+      "category": "ending",
+      "kind": "set",
+      "event": "ending_seen",
+      "distinct_field": "ending_id",
+      "target": 9
+    },
+    {
+      "id": "ending_lan_complete",
+      "name": "灯火归人",
+      "description": "岚把炉心的火分成许多份。她没有替谁守门：闸门被拆开，积压十二年的灰潮在无人处散尽，钥匙交给还活着的人轮流看守……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "lan_complete"
+      },
+      "hidden": true,
+      "hint": "岚的一个结局"
+    },
+    {
+      "id": "ending_lan_tragedy",
+      "name": "门后的第二个名字",
+      "description": "岚读懂了铭牌：闸门原来是靠名字撑着的。她把断链卡回原位，也把自己的名字留在门上，然后接住炉心那点不肯熄的火。……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "lan_tragedy"
+      },
+      "hidden": true,
+      "hint": "岚的一个结局"
+    },
+    {
+      "id": "ending_lan_quiet",
+      "name": "归城的脚步",
+      "description": "岚带走了灯芯，也带回了城。灯塔亮着，闸门还关着，灯里烧的是别人留下的记忆。没有人再追问封城之夜是谁关的闸，因……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "lan_quiet"
+      },
+      "hidden": true,
+      "hint": "岚的一个结局"
+    },
+    {
+      "id": "ending_yin_complete",
+      "name": "所有名字都回家",
+      "description": "砚把绳索交了出去，一头系在城上，一头系在守夜人的轮值表上。名单上最后一个折角被摊平，刻进钟壁；钟声不再只报时……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "yin_complete"
+      },
+      "hidden": true,
+      "hint": "砚的一个结局"
+    },
+    {
+      "id": "ending_yin_tragedy",
+      "name": "最后一支箭",
+      "description": "绳索又一次握在砚手里。她算得很清楚：门这头是三百个还在喘气的人，门那头是她自己。她剪断绳索，把自己和灰潮一起……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "yin_tragedy"
+      },
+      "hidden": true,
+      "hint": "砚的一个结局"
+    },
+    {
+      "id": "ending_yin_quiet",
+      "name": "名单的下一页",
+      "description": "砚把绳索留在钟楼，名单继续写。三支箭带回来两支，纸角被灰潮泡得发皱。有人劝她把折角都摊平，她没答应，也没拒绝……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "yin_quiet"
+      },
+      "hidden": true,
+      "hint": "砚的一个结局"
+    },
+    {
+      "id": "ending_suo_complete",
+      "name": "引路人的灯",
+      "description": "朔没有把自己放回灰岩。他把誓言翻过去，改写成一句话：灯不熄，是因为有人愿意带着它走。他举着残灯离开炉心，为外……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "suo_complete"
+      },
+      "hidden": true,
+      "hint": "朔的一个结局"
+    },
+    {
+      "id": "ending_suo_tragedy",
+      "name": "石上的名字",
+      "description": "朔走进闸门原来的位置，用自己的名字补上那道裂缝。灯芯在他胸口最后一次亮起，照见灰岩里所有旧名字。外城的人活了……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "suo_tragedy"
+      },
+      "hidden": true,
+      "hint": "朔的一个结局"
+    },
+    {
+      "id": "ending_suo_quiet",
+      "name": "未完的誓言",
+      "description": "朔留在炉心，把今晚守完。灯还亮着，只是比进门前暗了一圈。他不确定誓言改没改，也说不清封城那夜他做了什么，只把……",
+      "category": "ending",
+      "kind": "event",
+      "event": "ending_seen",
+      "target": 1,
+      "context": {
+        "ending_id": "suo_quiet"
+      },
+      "hidden": true,
+      "hint": "朔的一个结局"
+    },
+    {
+      "id": "collection_ten",
+      "name": "灯下十记",
+      "description": "解锁10个成就（不含收集类）。",
+      "category": "collection",
+      "kind": "meta",
+      "requires_count": {
+        "count": 10
+      }
+    },
+    {
+      "id": "collection_twenty",
+      "name": "半卷手记",
+      "description": "解锁20个成就（不含收集类）。",
+      "category": "collection",
+      "kind": "meta",
+      "requires_count": {
+        "count": 20
+      }
+    },
+    {
+      "id": "collection_all_chapters",
+      "name": "二十一个夜晚",
+      "description": "走过长夜纪事的全部21个章节节点。",
+      "category": "collection",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "chapter_id",
+      "target": 21
+    },
+    {
+      "id": "collection_all_endings",
+      "name": "所有名字都回家",
+      "description": "集齐全部9种结局（与九种收束同一目标，作为总收集登记）。",
+      "category": "collection",
+      "kind": "meta",
+      "requires": [
+        "ending_all_nine"
+      ]
+    },
+    {
+      "id": "collection_main_story",
+      "name": "合卷",
+      "description": "通关三种收束与四条主脉络：圆满/平淡/悲剧各至少一次、三条路线都抵达过结局、4条回响、10次不同抉择、30个成就。",
+      "category": "collection",
+      "kind": "meta",
+      "requires": [
+        "ending_kind_complete",
+        "ending_kind_quiet",
+        "ending_kind_tragedy",
+        "ending_three_routes",
+        "echo_four",
+        "choice_ten"
+      ],
+      "requires_count": {
+        "count": 30
+      }
+    }
+  ]
+}

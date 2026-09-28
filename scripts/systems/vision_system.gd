@@ -6,6 +6,7 @@ var mask: ColorRect
 var material: ShaderMaterial
 var hint: Control
 var radius := 240.0
+const BLACKOUT_RATIO := 0.55
 func _ready() -> void:
 	layer = 1
 	mask = ColorRect.new()
@@ -19,8 +20,12 @@ func _ready() -> void:
 	hint = ThreatHint.new()
 	hint.setup(radius)
 	add_child(hint)
+func effective_radius(world: Node) -> float:
+	# 章节事件“灰雾收紧”会临时缩小视野；事件结束后恢复，不作永久惩罚。
+	return radius * (BLACKOUT_RATIO if world.blackout > 0 else 1.0)
+
 func refresh(world: Node) -> void:
 	visible = world.director.difficulty == "nightmare" and world.state in ["playing", "paused", "upgrade", "relic", "build"]
 	material.set_shader_parameter("light_position", world.player.position)
-	material.set_shader_parameter("vision_radius", radius)
-	hint.refresh(world)
+	material.set_shader_parameter("vision_radius", effective_radius(world))
+	hint.refresh(world, effective_radius(world))

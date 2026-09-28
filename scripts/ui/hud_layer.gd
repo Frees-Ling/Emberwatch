@@ -1,0 +1,104 @@
+extends Control
+## 战斗HUD：分区显示生命、目标、成长、补给与冷却。全部用 Control + 文本绘制，
+## 不把中文烘焙进图片；缺任何美术资源都能显示。减少粒子时不闪烁。
+const FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+const TOP_HEIGHT := 116.0
+var world: Node
+var top_bar: ColorRect
+var name_label: Label
+var hp_label: Label
+var hp_track: ColorRect
+var hp_fill: ColorRect
+var status_label: Label
+var title_label: Label
+var objective_label: Label
+var changes_label: Label
+var xp_label: Label
+var xp_track: ColorRect
+var xp_fill: ColorRect
+var supply_label: Label
+var cooldown_label: Label
+var hint_label: Label
+var visible_chapter := ""
+
+func setup(controller: Node) -> void:
+	world = controller
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar = ColorRect.new()
+	top_bar.color = Color(0.03, 0.06, 0.09, 0.78)
+	top_bar.position = Vector2(0, 0)
+	top_bar.size = Vector2(1280, TOP_HEIGHT)
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(top_bar)
+	name_label = make_label(Vector2(48, 14), 24, Color("ffdf9f"))
+	hp_label = make_label(Vector2(48, 46), 17, Color("f2e7d6"))
+	hp_track = make_rect(Vector2(48, 72), Vector2(320, 16), Color("241a20", 0.9))
+	hp_fill = make_rect(Vector2(50, 74), Vector2(316, 12), Color("d96a72"))
+	status_label = make_label(Vector2(48, 92), 14, Color("9ab4b8"))
+	title_label = make_label(Vector2(360, 10), 22, Color("ffcf86"), HORIZONTAL_ALIGNMENT_CENTER, 560)
+	objective_label = make_label(Vector2(360, 40), 16, Color("dfeaf0"), HORIZONTAL_ALIGNMENT_CENTER, 560)
+	changes_label = make_label(Vector2(360, 64), 14, Color("b7d8c6"), HORIZONTAL_ALIGNMENT_CENTER, 560)
+	xp_label = make_label(Vector2(900, 14), 17, Color("cfe8e2"))
+	xp_track = make_rect(Vector2(900, 40), Vector2(332, 16), Color("12262c", 0.9))
+	xp_fill = make_rect(Vector2(902, 42), Vector2(328, 12), Color("69d6c5"))
+	supply_label = make_label(Vector2(48, 742), 16, Color("cfe0d6"))
+	cooldown_label = make_label(Vector2(760, 742), 16, Color("ffd79a"), HORIZONTAL_ALIGNMENT_RIGHT, 472)
+	hint_label = make_label(Vector2(48, 768), 15, Color("8fa9ad"))
+
+func make_label(at: Vector2, size: int, color: Color, align: int = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0) -> Label:
+	var control := Label.new()
+	control.position = at
+	control.add_theme_font_size_override("font_size", size)
+	control.add_theme_color_override("font_color", color)
+	control.horizontal_alignment = align
+	if width > 0:
+		control.size.x = width
+	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	control.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	control.add_theme_constant_override("shadow_offset_x", 1)
+	control.add_theme_constant_override("shadow_offset_y", 1)
+	add_child(control)
+	return control
+
+func make_rect(at: Vector2, box_size: Vector2, color: Color) -> ColorRect:
+	var rect := ColorRect.new()
+	rect.position = at
+	rect.size = box_size
+	rect.color = color
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rect)
+	return rect
+
+## 提示改由 GameUI 的独立提示层绘制，HUD 隐藏时也要能看见。
+func tick(_dt: float) -> void:
+	pass
+
+func refresh() -> void:
+	if not is_instance_valid(world) or not is_instance_valid(world.player):
+		return
+	var player = world.player
+	var profile: Dictionary = world.data.characters[world.selected_character]
+	name_label.text = "%s · %s" % [profile.name, str(profile.role)]
+	var ratio: float = clampf(player.hp / maxf(1.0, player.max_hp), 0.0, 1.0)
+	hp_label.text = "生命 %d / %d" % [ceili(player.hp), roundi(player.max_hp)]
+	hp_fill.size.x = 316.0 * ratio
+	hp_fill.color = Color("d96a72") if ratio > 0.35 else Color("ff8b6f")
+	status_label.text = "%s · %s · %s" % [world.director.MODES[world.director.difficulty].name, world.mode_name(), world.version]
+	var stage: Dictionary = world.director.current()
+	title_label.text = str(stage.get("name", ""))
+	if visible_chapter != title_label.text:
+		visible_chapter = title_label.text
+		title_label.modulate = Color(1, 1, 1, 0)
+		var tween := create_tween()
+		tween.tween_property(title_label, "modulate", Color.WHITE, 0.35 if not world.effects.reduced_motion else 0.01)
+	objective_label.text = world.objective_line()
+	var note: String = world.objective_note()
+	changes_label.text = note
+	changes_label.visible = note != ""
+	xp_label.text = "Lv.%d · 经验 %d/%d · 击败 %d" % [player.level, player.xp, player.xp_needed(), world.kills]
+	xp_fill.size.x = 328.0 * clampf(float(player.xp) / maxf(1.0, float(player.xp_needed())), 0.0, 1.0)
+	supply_label.text = "Q 回复药 ×%d   R 护盾符 ×%d   F 爆燃瓶 ×%d   ·   灰币 %d   遗物 %d/6" % [world.inventory.supplies.heal, world.inventory.supplies.barrier, world.inventory.supplies.bomb, world.inventory.gold, world.inventory.relics.size()]
+	var skill_name: String = {"lan": "焚潮", "yin": "流星弩雨", "suo": "守誓震波"}.get(player.character_id, "技能")
+	var pattern: String = {"straight": "直线", "wave": "波形", "return": "回旋", "split": "裂变"}.get(player.shot_pattern, player.shot_pattern)
+	cooldown_label.text = "冲刺 %s   ·   E %s %s   ·   C %s" % ["就绪" if player.dash_cd <= 0 else "%.1fs" % player.dash_cd, skill_name, "就绪" if player.skill_cd <= 0 else "%.1fs" % player.skill_cd, pattern]
+	hint_label.text = "WASD/方向键 移动    空格 冲刺    E 技能    Q/R/F 补给    C 弹型    Tab 构筑与因果账本    Esc 暂停"

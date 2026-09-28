@@ -1,5 +1,10 @@
 [
   {
+    "id": "chronicle",
+    "name": "长夜纪事",
+    "description": "三条长线，每章一次抉择；旗标、关系、敌群与结局都由抉择推导。"
+  },
+  {
     "id": "campaign",
     "name": "三幕战役",
     "description": "完整人物剧情、幕间抉择与三幕守卫。"

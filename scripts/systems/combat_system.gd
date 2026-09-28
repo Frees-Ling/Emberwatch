@@ -41,6 +41,12 @@ func hurt_player(world: Node, amount: float) -> void:
 		world.effects.text(world.player.position, "-%d" % amount, Color("ff8b89"))
 		world.effects.burst(world.player.position, Color("ff8b89"), 10)
 
+func hurt_ally(world: Node, amount: float) -> void:
+	if not world.has_ally(): return
+	if world.ally.take_damage(amount):
+		world.audio.play_sfx("hurt", -8, 0.12)
+		world.effects.text(world.ally.position, "-%d" % amount, Color("ffb3a7"))
+
 func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bool) -> void:
 	if not friendly: world.audio.play_sfx("skill", -9, 0.2, 0.65)
 	world.effects.ring(p, radius, Color("ffcf86") if friendly else Color("ef6b77"))
@@ -53,6 +59,8 @@ func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bo
 	else:
 		if world.player.position.distance_to(p) < radius + world.player.radius:
 			hurt_player(world, amount)
+		if world.has_ally() and world.ally.position.distance_to(p) < radius + world.ally.radius:
+			hurt_ally(world, amount)
 
 func tick(dt: float, world: Node) -> void:
 	for i in range(projectiles.size() - 1, -1, -1):
@@ -125,6 +133,8 @@ func enemy_beam(world: Node, start: Vector2, end: Vector2, radius: float, damage
 	world.audio.play_sfx("enemy_shot", -6, 0.1)
 	if swept_circle_time(start, end, world.player.position, world.player.radius + radius) >= 0:
 		hurt_player(world, damage)
+	elif world.has_ally() and swept_circle_time(start, end, world.ally.position, world.ally.radius + radius) >= 0:
+		hurt_ally(world, damage)
 
 func cast_skill(world: Node) -> void:
 	var p = world.player

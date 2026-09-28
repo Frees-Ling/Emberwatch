@@ -1,0 +1,830 @@
+extends RefCounted
+## 数据驱动的章节图：旗标、关系、选项后效、战场修正与结局判定。
+##
+## 状态边界（防止无限增长）：
+## - flags 只接受 story.json 声明过的 id，未声明的写入被拒绝并记录问题；
+## - choices / visited / log_lines 都有硬上限，超出时丢弃最旧记录；
+## - pending_battle 只保存“下一个章节”的战场修正，章节开始时被消费，不会累积。
+## 跨局痕迹只有声明 persist 的回响旗标会写进 story_archive，其它状态随本局结束丢弃。
+
+signal changed
+const MAX_LOG := 60
+const MAX_CHOICES := 40
+const MAX_VISITED := 32
+const MAX_PATHS := 20000
+const MAX_DEPTH := 24
+const MAX_ISSUES := 64
+const MAX_PENDING_ACHIEVEMENTS := 32
+const KINDS := ["survive", "purge", "defend", "duel"]
+const ALLY_IDS := ["mi", "lan", "yin", "suo"]
+const BATTLE_KEYS := ["pool_add", "pool_remove", "enemy_hp", "enemy_damage", "extra_elite",
+	"ally", "hazard", "kills_delta", "duration_delta", "beacon_hp_delta", "warden", "note"]
+const REWARD_KEYS := ["hp", "max_hp", "damage", "gold", "speed", "armor"]
+
+var meta: Dictionary = {}
+var chapters: Dictionary = {}
+var order: Array[String] = []
+var enemy_names: Dictionary = {}
+var flags: Dictionary = {}
+var relations: Dictionary = {}
+var choices: Array[String] = []
+var visited: Array[String] = []
+var log_lines: Array[Dictionary] = []
+var pending_battle: Dictionary = {}
+var pending_achievements: Array[String] = []
+var facts: Dictionary = {"ally_alive": true}
+var route := ""
+var current := ""
+var ending_resolved := false
+var data_issues: Array[String] = []
+
+func _init(source: Dictionary = {}, archive: RefCounted = null) -> void:
+	meta = source
+	for id in meta.get("flags", {}):
+		flags[id] = false
+	_load_enemy_names()
+	if archive and "echoes" in archive:
+		for id in flags:
+			if flag_persists(id) and bool(archive.echoes.get(id, false)):
+				flags[id] = true
+
+func _load_enemy_names() -> void:
+	if not FileAccess.file_exists("res://data/enemies.json"):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/enemies.json"))
+	if parsed is Dictionary:
+		for kind in parsed:
+			enemy_names[kind] = str(parsed[kind].get("name", kind))
+
+## 路线文件在运行时读取（导出时 data/*.json 已在包内）。测试可以先加载再手工 add_chapters。
+func load_routes() -> void:
+	for entry in meta.get("routes", []):
+		var path := str(entry.get("file", ""))
+		if path == "":
+			continue
+		if not FileAccess.file_exists(path):
+			data_issues.append("路线文件缺失：" + path)
+			continue
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is Array:
+			add_chapters(parsed)
+		else:
+			data_issues.append("路线文件格式错误：" + path)
+
+func add_chapters(source: Array) -> void:
+	for chapter in source:
+		if not chapter is Dictionary or not chapter.has("id"):
+			data_issues.append("章节缺少 id")
+			continue
+		if chapters.has(chapter.id):
+			data_issues.append("章节 id 重复：" + str(chapter.id))
+			continue
+		chapters[chapter.id] = chapter
+		order.append(str(chapter.id))
+
+
+## 旗标/关系写入允许字符串或数组两种写法，避免数据作者漏写方括号。
+static func as_list(value: Variant) -> Array:
+	if value == null:
+		return []
+	if value is Array:
+		return value
+	return [value]
+
+# ---------------------------------------------------------------- 本局状态
+
+func start_route(route_id: String, archive: RefCounted = null) -> String:
+	route = route_id
+	current = ""
+	ending_resolved = false
+	flags.clear()
+	for id in meta.get("flags", {}):
+		flags[id] = false
+	relations.clear()
+	for id in meta.get("relations", {}):
+		relations[id] = 0
+	choices.clear()
+	visited.clear()
+	log_lines.clear()
+	pending_battle.clear()
+	pending_achievements.clear()
+	facts = {"ally_alive": true}
+	if archive and "echoes" in archive:
+		# 只还原声明为 persist 的回响；其它局内旗标不会跨局继承。
+		for id in flags:
+			if flag_persists(id) and bool(archive.echoes.get(id, false)):
+				flags[id] = true
+	begin(current_of_route(route_id))
+	return current
+
+func current_of_route(route_id: String) -> String:
+	for entry in meta.get("routes", []):
+		if str(entry.id) == route_id:
+			return str(entry.start)
+	return ""
+
+func chapter(id: String) -> Dictionary:
+	return chapters.get(id, {})
+
+func flag_label(id: String) -> String:
+	return str(meta.get("flags", {}).get(id, {}).get("label", id))
+
+func flag_desc(id: String) -> String:
+	return str(meta.get("flags", {}).get(id, {}).get("desc", ""))
+
+func flag_persists(id: String) -> bool:
+	return bool(meta.get("flags", {}).get(id, {}).get("persist", false))
+
+func begin(id: String) -> void:
+	current = id
+	if not id in visited and visited.size() < MAX_VISITED:
+		visited.append(id)
+	changed.emit()
+
+func title_of(id: String) -> String:
+	var entry: Dictionary = chapter(id)
+	return str(entry.get("chapter_label", "")) + " · " + str(entry.get("title", ""))
+
+func route_meta(route_id: String = "") -> Dictionary:
+	var wanted := route_id if route_id != "" else route
+	for entry in meta.get("routes", []):
+		if str(entry.id) == wanted:
+			return entry
+	return {}
+
+func route_ids() -> Array[String]:
+	var result: Array[String] = []
+	for entry in meta.get("routes", []):
+		result.append(str(entry.id))
+	return result
+
+func route_of(id: String) -> String:
+	return str(chapters.get(id, {}).get("route", ""))
+
+# ---------------------------------------------------------------- 条件与效果
+
+func test(condition: Dictionary) -> bool:
+	return matches(condition, flags, relations, choices, facts)
+
+## 条件求值：flags / flags_any / not_flags / relations(最小值) / options / facts(相等)。
+## 空条件恒为真，所以“平淡”结局不需要额外规则就能兜底。
+static func matches(condition: Dictionary, state_flags: Dictionary, state_relations: Dictionary, state_options: Array, state_facts: Dictionary = {}) -> bool:
+	for id in condition.get("flags", []):
+		if not bool(state_flags.get(id, false)):
+			return false
+	for id in condition.get("not_flags", []):
+		if bool(state_flags.get(id, false)):
+			return false
+	var any: Array = condition.get("flags_any", [])
+	if not any.is_empty():
+		var found := false
+		for id in any:
+			if bool(state_flags.get(id, false)):
+				found = true
+				break
+		if not found:
+			return false
+	for id in condition.get("relations", {}):
+		if int(state_relations.get(id, 0)) < int(condition.relations[id]):
+			return false
+	for id in condition.get("options", []):
+		if not id in state_options:
+			return false
+	for key in condition.get("facts", {}):
+		if bool(state_facts.get(key, false)) != bool(condition.facts[key]):
+			return false
+	return true
+
+## 应用效果数组，返回 {rewards, battle, messages, applied}。未声明的旗标只记录不写入。
+func apply(effects: Array, context: Dictionary = {}) -> Dictionary:
+	var result := {"rewards": {}, "battle": {}, "messages": [], "applied": []}
+	var evaluation := facts.duplicate()
+	for key in context:
+		evaluation[key] = context[key]
+	for entry in effects:
+		if not entry is Dictionary:
+			continue
+		if entry.has("if") and not matches(entry.if, flags, relations, choices, evaluation):
+			continue
+		apply_one(entry, result)
+	return result
+
+## 数据问题只保留有限条数：异常数据在反复重试时也不会让容器无限增长。
+func note_issue(message: String) -> void:
+	if data_issues.size() < MAX_ISSUES and not message in data_issues:
+		data_issues.append(message)
+
+func apply_one(entry: Dictionary, result: Dictionary) -> void:
+	for id in as_list(entry.get("flag", [])):
+		if not flags.has(id):
+			note_issue("未声明的旗标：" + str(id))
+			continue
+		flags[id] = true
+		result.applied.append(id)
+		result.messages.append(flag_label(id))
+	if entry.has("clear_flag"):
+		for id in as_list(entry.clear_flag):
+			if flags.has(id):
+				flags[id] = false
+	if entry.has("relation"):
+		for id in entry.relation:
+			if not relations.has(id):
+				note_issue("未声明的关系：" + str(id))
+				continue
+			relations[id] = clampi(int(relations[id]) + int(entry.relation[id]), -5, 5)
+	if entry.has("reward"):
+		for key in entry.reward:
+			if not key in REWARD_KEYS:
+				note_issue("未知奖励：" + str(key))
+				continue
+			result.rewards[key] = float(result.rewards.get(key, 0.0)) + float(entry.reward[key])
+	if entry.has("achievement"):
+		# 剧情成就由数据声明，只在效果真正应用时进入待授予队列（真实事件，不看界面文案）。
+		for id in as_list(entry.achievement):
+			var key := str(id)
+			if key != "" and not key in pending_achievements and pending_achievements.size() < MAX_PENDING_ACHIEVEMENTS:
+				pending_achievements.append(key)
+				result.messages.append("成就线索")
+	if entry.has("battle"):
+		merge_battle(result.battle, entry.battle)
+
+func merge_battle(target: Dictionary, source: Dictionary) -> void:
+	for key in source:
+		if not key in BATTLE_KEYS:
+			note_issue("未知战场修正：" + str(key))
+			continue
+		if key == "pool_add" or key == "pool_remove":
+			var merged: Array = target.get(key, [])
+			for value in source[key]:
+				if not str(value) in merged:
+					merged.append(str(value))
+			target[key] = merged
+		elif key == "note":
+			var notes: Array = target.get("note", [])
+			if not str(source.note) in notes:
+				notes.append(str(source.note))
+			target["note"] = notes
+		else:
+			target[key] = source[key]
+
+# ---------------------------------------------------------------- 章节流程
+
+func intro_lines(id: String) -> Array:
+	var result: Array = []
+	result.append_array(chapter(id).get("lines", []))
+	for variant in chapter(id).get("variants", []):
+		if test(variant.get("if", {})):
+			result.append_array(variant.get("lines_add", []))
+	return result
+
+func variant_rewards(id: String) -> Dictionary:
+	var result := {"rewards": {}, "battle": {}, "messages": [], "applied": []}
+	for variant in chapter(id).get("variants", []):
+		if not test(variant.get("if", {})):
+			continue
+		if variant.has("reward"):
+			apply_one({"reward": variant.reward}, result)
+		if variant.has("battle"):
+			apply_one({"battle": variant.battle}, result)
+	return result
+
+## 由条件过滤后的选项：不满足前置的选项不会出现，避免“假选项”。
+func options_for(id: String) -> Array:
+	var result: Array = []
+	for option in chapter(id).get("choice", {}).get("options", []):
+		if test(option.get("if", {})):
+			result.append(option)
+	return result
+
+func has_choice(id: String) -> bool:
+	return not options_for(id).is_empty()
+
+func choose(id: String, option_id: String, context: Dictionary = {}) -> Dictionary:
+	var chosen: Dictionary = {}
+	for option in options_for(id):
+		if str(option.id) == option_id:
+			chosen = option
+			break
+	if chosen.is_empty():
+		return {}
+	var outcome := apply(chosen.get("effects", []), context)
+	if choices.size() < MAX_CHOICES:
+		choices.append(str(chosen.id))
+	if outcome.battle.size() > 0:
+		merge_battle(pending_battle, outcome.battle)
+	if not outcome.messages.is_empty():
+		push_log("抉择：" + str(chosen.get("label", "")), outcome.messages, "choice")
+	changed.emit()
+	return outcome
+
+func push_log(title: String, messages: Array, kind: String) -> void:
+	log_lines.append({"kind": kind, "title": title, "items": messages.duplicate()})
+	while log_lines.size() > MAX_LOG:
+		log_lines.remove_at(0)
+
+## 章节结算第一步：应用 on_clear、记录事实，返回本奖励与提示。
+## 与 advance() 分开是必需的：章节末尾的抉择会改变跳转目标，先应用选项再解析下一章。
+func finish_chapter(id: String, context: Dictionary = {}) -> Dictionary:
+	for key in context:
+		facts[key] = context[key]
+	var outcome := apply(chapter(id).get("on_clear", []), context)
+	if not outcome.messages.is_empty():
+		push_log("章节完成：" + title_of(id), outcome.messages, "chapter")
+	changed.emit()
+	return outcome
+
+## 章节结算第二步：按当前旗标解析下一章；没有下一章时结算结局。
+func advance(id: String) -> Dictionary:
+	var next_id := resolve_next(id)
+	var result := {"next": next_id, "ending": {}}
+	if next_id == "":
+		result.ending = resolve_ending()
+	return result
+
+## 便捷组合（测试与文档使用）：结算 + 前进。
+func complete(id: String, context: Dictionary = {}) -> Dictionary:
+	var outcome := finish_chapter(id, context)
+	var moved := advance(id)
+	var result := {"next": moved.next, "ending": moved.ending, "rewards": outcome.rewards, "messages": outcome.messages}
+	changed.emit()
+	return result
+
+func resolve_next(id: String) -> String:
+	for rule in chapter(id).get("next", []):
+		if test(rule.get("if", {})):
+			var target := str(rule.get("to", ""))
+			return target if chapters.has(target) else ""
+	return ""
+
+func resolve_ending() -> Dictionary:
+	if ending_resolved:
+		return {}
+	var candidates: Array = []
+	for ending in meta.get("endings", []):
+		if str(ending.get("route", "")) != route:
+			continue
+		if test(ending.get("condition", {})):
+			candidates.append(ending)
+	if candidates.is_empty():
+		for ending in meta.get("endings", []):
+			if str(ending.get("route", "")) == route and str(ending.get("kind", "")) == "quiet":
+				candidates.append(ending)
+	if candidates.is_empty():
+		for ending in meta.get("endings", []):
+			if str(ending.get("route", "")) == route:
+				candidates.append(ending)
+				break
+	if candidates.is_empty():
+		return {}
+	candidates.sort_custom(func(a, b): return int(a.get("priority", 0)) > int(b.get("priority", 0)))
+	ending_resolved = true
+	var resolved: Dictionary = candidates[0]
+	if resolved.has("achievement"):
+		for id in as_list(resolved.achievement):
+			if not str(id) in pending_achievements and pending_achievements.size() < MAX_PENDING_ACHIEVEMENTS:
+				pending_achievements.append(str(id))
+	push_log("结局：" + str(resolved.get("title", "")), ledger(true), "ending")
+	changed.emit()
+	return resolved
+
+## 因果线索：本局已点亮的旗标（结局页、章节图与暂停面板共用）。
+func ledger(only_persist: bool = false) -> Array:
+	var result: Array = []
+	for id in meta.get("flags", {}):
+		if not bool(flags.get(id, false)):
+			continue
+		if only_persist and not flag_persists(id):
+			continue
+		result.append({"id": id, "label": flag_label(id), "desc": flag_desc(id), "persist": flag_persists(id)})
+	return result
+
+func relation_snapshot() -> Array:
+	var result: Array = []
+	for id in meta.get("relations", {}):
+		result.append({"id": id, "name": str(meta.relations[id].get("name", id)), "value": int(relations.get(id, 0)), "desc": str(meta.relations[id].get("desc", ""))})
+	return result
+
+## 主脚本在每次剧情状态变化后取走待授予的成就 id。
+func take_achievements() -> Array[String]:
+	var result := pending_achievements.duplicate()
+	pending_achievements.clear()
+	return result
+
+## 数据里出现的全部成就 id（启动时与成就表交叉校验，防止写错 id 静默失效）。
+func declared_achievements() -> Array[String]:
+	var result: Array[String] = []
+	for ending in meta.get("endings", []):
+		for id in as_list(ending.get("achievement", [])):
+			if not str(id) in result:
+				result.append(str(id))
+	for id in order:
+		for effect in _all_effects(chapters[id]):
+			for key in as_list(effect.get("achievement", [])):
+				if not str(key) in result:
+					result.append(str(key))
+	return result
+
+func _all_effects(entry: Dictionary) -> Array:
+	var result: Array = []
+	result.append_array(entry.get("on_clear", []))
+	for variant in entry.get("variants", []):
+		result.append(variant)
+	for option in entry.get("choice", {}).get("options", []):
+		result.append_array(option.get("effects", []))
+	return result
+
+## 待应用的战场修正，章节开始时被主脚本消费一次。
+func consume_pending() -> Dictionary:
+	var battle := pending_battle.duplicate(true)
+	pending_battle.clear()
+	return battle
+
+# ---------------------------------------------------------------- 战场任务
+
+## 把章节数据、条件变体与待应用修正合成一个可直接交给 StageDirector 的任务字典。
+func mission_for(id: String) -> Dictionary:
+	var entry: Dictionary = chapter(id)
+	var objective: Dictionary = (entry.get("objective", {}) as Dictionary).duplicate(true)
+	var changes: Array = []
+	var variant_data := variant_rewards(id)
+	if not variant_data.battle.is_empty():
+		_merge_objective(objective, variant_data.battle, changes)
+	var pending := consume_pending()
+	if not pending.is_empty():
+		_merge_objective(objective, pending, changes)
+	var kind := str(objective.get("kind", "survive"))
+	var warden: Dictionary = objective.get("warden", {})
+	var beacon: Dictionary = objective.get("beacon", {})
+	var position: Array = beacon.get("position", [640, 430])
+	var mission := {
+		"chapter_id": id,
+		"kind": kind,
+		"title": title_of(id),
+		"duration": float(objective.get("duration", 0.0)),
+		"kills": int(objective.get("kills", 0)),
+		"cap": int(objective.get("cap", 32)),
+		"spawn_interval": float(objective.get("spawn_interval", 1.0)),
+		"scale": float(objective.get("scale", 1.0)),
+		"elite_at": float(objective.get("elite_at", 999)),
+		"tint": str(objective.get("tint", "ffffff")),
+		"pool": (objective.get("pool", ["crawler"]) as Array).duplicate(),
+		"warden_kind": str(warden.get("kind", "none")),
+		"warden_name": str(warden.get("name", "守卫")),
+		"beacon_name": str(beacon.get("name", "灯芯")),
+		"beacon_hp": float(beacon.get("hp", 120.0)),
+		"beacon_position": Vector2(float(position[0]), float(position[1])),
+		"target": objective.get("target", {}),
+		"ally": str(objective.get("ally", "")),
+		"hazard": str(objective.get("hazard", entry.get("hazard", "none"))),
+		"events": (entry.get("events", []) as Array).duplicate(true),
+		"enemy_hp": float(objective.get("enemy_hp", 1.0)),
+		"enemy_damage": float(objective.get("enemy_damage", 1.0)),
+		"extra_elite": int(objective.get("extra_elite", 0)),
+		"changes": changes,
+		"variant_rewards": variant_data.rewards,
+		"objective_note": "｜".join(changes)
+	}
+	if kind == "defend" and mission.beacon_hp <= 0:
+		mission.beacon_hp = 120.0
+	return mission
+
+func _merge_objective(objective: Dictionary, patch: Dictionary, changes: Array) -> void:
+	if patch.has("pool_add"):
+		for kind in patch.pool_add:
+			if not str(kind) in objective.get("pool", []):
+				objective["pool"] = (objective.get("pool", []) as Array) + [str(kind)]
+				changes.append("敌群加入" + enemy_label(str(kind)))
+	if patch.has("pool_remove"):
+		var pool: Array = objective.get("pool", [])
+		for kind in patch.pool_remove:
+			pool.erase(str(kind))
+		objective["pool"] = pool
+	if patch.has("enemy_hp") and not is_equal_approx(float(patch.enemy_hp), 1.0):
+		objective["enemy_hp"] = float(objective.get("enemy_hp", 1.0)) * float(patch.enemy_hp)
+		changes.append("敌人生命 %+d%%" % roundi((float(patch.enemy_hp) - 1.0) * 100))
+	if patch.has("enemy_damage") and not is_equal_approx(float(patch.enemy_damage), 1.0):
+		objective["enemy_damage"] = float(objective.get("enemy_damage", 1.0)) * float(patch.enemy_damage)
+		changes.append("敌人伤害 %+d%%" % roundi((float(patch.enemy_damage) - 1.0) * 100))
+	if patch.has("extra_elite") and int(patch.extra_elite) != 0:
+		objective["extra_elite"] = int(objective.get("extra_elite", 0)) + int(patch.extra_elite)
+		changes.append("额外精英 +%d" % int(patch.extra_elite))
+	if patch.has("ally") and str(patch.ally) != "":
+		if str(patch.ally) == "none":
+			objective["ally"] = ""
+		else:
+			objective["ally"] = str(patch.ally)
+			changes.append(ally_label(str(patch.ally)) + "随行")
+	if patch.has("hazard"):
+		objective["hazard"] = str(patch.hazard)
+		if str(patch.hazard) != "none":
+			changes.append("场地落焰")
+	if patch.has("kills_delta") and int(patch.kills_delta) != 0:
+		objective["kills"] = maxi(1, int(objective.get("kills", 0)) + int(patch.kills_delta))
+		changes.append("击杀目标 %+d" % int(patch.kills_delta))
+	if patch.has("duration_delta") and int(patch.duration_delta) != 0:
+		objective["duration"] = maxf(10.0, float(objective.get("duration", 40.0)) + float(patch.duration_delta))
+		changes.append("生存目标 %+d 秒" % int(patch.duration_delta))
+	if patch.has("beacon_hp_delta"):
+		var beacon: Dictionary = objective.get("beacon", {})
+		beacon["hp"] = maxf(30.0, float(beacon.get("hp", 120.0)) + float(patch.beacon_hp_delta))
+		objective["beacon"] = beacon
+		changes.append("%s生命 %+d" % [str(beacon.get("name", "灯芯")), int(patch.beacon_hp_delta)])
+	if patch.has("spawn_interval"):
+		objective["spawn_interval"] = maxf(0.2, float(objective.get("spawn_interval", 1.0)) * float(patch.spawn_interval))
+	if patch.has("warden"):
+		var warden: Dictionary = objective.get("warden", {})
+		warden["kind"] = str(patch.warden)
+		objective["warden"] = warden
+		changes.append("守卫：" + enemy_label(str(patch.warden)))
+	if patch.has("note"):
+		for note in patch.note:
+			if not str(note) in changes:
+				changes.append(str(note))
+
+func enemy_label(kind: String) -> String:
+	return str(enemy_names.get(kind, kind))
+
+func ally_label(id: String) -> String:
+	var profiles := {"mi": "织灯人弥", "lan": "守夜人岚", "yin": "弩手砚", "suo": "执灯者朔"}
+	return str(profiles.get(id, id))
+
+# ---------------------------------------------------------------- 校验与可达性
+
+## 结构检查 + 穷举可达性：每个章节都必须可达，每条路线三种结局都能走到。
+func validate() -> Array[String]:
+	var issues: Array[String] = []
+	for problem in data_issues:
+		if not problem in issues:
+			issues.append(problem)
+	var route_ids: Array[String] = []
+	for entry in meta.get("routes", []):
+		route_ids.append(str(entry.get("id", "")))
+		var start := str(entry.get("start", ""))
+		if not chapters.has(start):
+			issues.append("路线 %s 的起始章节不存在：%s" % [entry.get("id", "?"), start])
+	for id in order:
+		var entry: Dictionary = chapters[id]
+		var chapter_route := str(entry.get("route", ""))
+		if not chapter_route in route_ids:
+			issues.append("章节 %s 的路线未声明：%s" % [id, chapter_route])
+		var objective: Dictionary = entry.get("objective", {})
+		var kind := str(objective.get("kind", ""))
+		if not kind in KINDS:
+			issues.append("章节 %s 的目标类型未知：%s" % [id, kind])
+		for enemy_kind in objective.get("pool", []):
+			if not _enemy_known(str(enemy_kind)):
+				issues.append("章节 %s 的敌人池含未知种类：%s" % [id, enemy_kind])
+		var warden: Dictionary = objective.get("warden", {})
+		if warden.has("kind") and str(warden.kind) != "none" and not _enemy_known(str(warden.kind)):
+			issues.append("章节 %s 的守卫种类未知：%s" % [id, warden.kind])
+		var target: Dictionary = objective.get("target", {})
+		if kind == "duel" and (target.is_empty() or not _enemy_known(str(target.get("kind", "")))):
+			issues.append("章节 %s 的决斗目标缺失或未知" % id)
+		if str(objective.get("ally", "")) != "" and not str(objective.ally) in ALLY_IDS:
+			issues.append("章节 %s 的同行者未知：%s" % [id, objective.ally])
+		if not str(entry.get("hazard", "none")) in ["none", "ashfall"]:
+			issues.append("章节 %s 的场地事件未知：%s" % [id, entry.hazard])
+		_validate_effects(entry.get("on_clear", []), "章节 %s 的 on_clear" % id, issues)
+		if entry.has("branch") and not str(entry.branch) in ["alone", "together"]:
+			issues.append("章节 %s 的分支类型未知：%s" % [id, entry.branch])
+		_validate_effects(entry.get("variants", []), "章节 %s 的变体" % id, issues, true)
+		var option_ids: Array[String] = []
+		for option in entry.get("choice", {}).get("options", []):
+			if str(option.id) in option_ids:
+				issues.append("章节 %s 的选项 id 重复：%s" % [id, option.id])
+			option_ids.append(str(option.id))
+			_validate_condition(option.get("if", {}), "章节 %s 的选项 %s" % [id, option.id], issues)
+			_validate_effects(option.get("effects", []), "章节 %s 的选项 %s" % [id, option.id], issues)
+		for rule in entry.get("next", []):
+			var target_id := str(rule.get("to", ""))
+			if not chapters.has(target_id):
+				issues.append("章节 %s 指向不存在的章节：%s" % [id, target_id])
+			elif str(chapters[target_id].get("route", "")) != chapter_route:
+				issues.append("章节 %s 跨路线跳转到 %s" % [id, target_id])
+			_validate_condition(rule.get("if", {}), "章节 %s 的跳转" % id, issues)
+	if not _acyclic():
+		issues.append("章节图存在环，路线可能永远走不到结局")
+	var reachable := reachability()
+	if bool(reachable.get("truncated", false)):
+		issues.append("可达性搜索在 %d 条路径处触顶（truncated），可能有结局未被验证" % MAX_PATHS)
+	if bool(reachable.get("depth_limited", false)):
+		issues.append("可达性搜索超过深度上限 %d，结果不完整" % MAX_DEPTH)
+	for id in order:
+		if not id in reachable.chapters:
+			issues.append("章节不可达：" + id)
+	for entry in meta.get("routes", []):
+		var route_id := str(entry.get("id", ""))
+		for ending in meta.get("endings", []):
+			if str(ending.get("route", "")) != route_id:
+				continue
+			if not str(ending.get("id", "")) in reachable.endings:
+				issues.append("路线 %s 的结局不可达：%s" % [route_id, ending.id])
+		for kind in ["complete", "quiet", "tragedy"]:
+			var found := false
+			for ending in meta.get("endings", []):
+				if str(ending.get("route", "")) == route_id and str(ending.get("kind", "")) == kind and str(ending.id) in reachable.endings:
+					found = true
+			if not found:
+				issues.append("路线 %s 缺少可达的 %s 结局" % [route_id, kind])
+	data_issues = issues
+	return issues
+
+## 穷举所有选项组合后的可达章节与可达结局；规模由 MAX_PATHS / MAX_DEPTH 限制。
+## 顺序很重要：先应用选项效果，再解析下一章，否则“选项决定分支”的章节会被判成不可达。
+func reachability() -> Dictionary:
+	var result := {"chapters": {}, "endings": {}, "paths": 0, "truncated": false, "depth_limited": false}
+	for entry in meta.get("routes", []):
+		var start := str(entry.get("start", ""))
+		if not chapters.has(start):
+			continue
+		var stack: Array = [_symbolic_state(start, {}, {}, [])]
+		while not stack.is_empty():
+			if result.paths >= MAX_PATHS or stack.size() > MAX_PATHS:
+				# 触顶必须显式报告：否则内容增长后可能悄悄漏掉不可达的结局。
+				result.truncated = true
+				return result
+			var state: Dictionary = stack.pop_back()
+			if int(state.depth) > MAX_DEPTH:
+				# 章节链比分析器允许的深度更长：结果不完整，必须上报而不是静默跳过。
+				result.depth_limited = true
+				continue
+			result.paths += 1
+			var id := str(state.id)
+			result.chapters[id] = true
+			# on_clear 里带 facts 条件的分支两种结果都要探索（同伴存活/阵亡）。
+			for branch in _clear_branches(id, state):
+				branch.id = id
+				var options: Array = []
+				for option in chapters[id].get("choice", {}).get("options", []):
+					if _symbolic_test(option.get("if", {}), branch):
+						options.append(option)
+				if options.is_empty():
+					_advance(branch, result, stack)
+					continue
+				for option in options:
+					var applied := _symbolic_state(id, branch.flags, branch.relations, branch.options, option)
+					applied.depth = int(branch.depth) + 1
+					_advance(applied, result, stack)
+	return result
+
+## 从当前状态走到下一章；没有下一章时结算结局。
+func _advance(state: Dictionary, result: Dictionary, stack: Array) -> void:
+	var id := str(state.id)
+	var next_id := ""
+	for rule in chapters[id].get("next", []):
+		if _symbolic_test(rule.get("if", {}), state):
+			next_id = str(rule.get("to", ""))
+			break
+	if next_id == "" or not chapters.has(next_id):
+		var ending := _symbolic_ending(state)
+		if ending != "":
+			result.endings[ending] = true
+		return
+	var next_state := _symbolic_state(next_id, state.flags, state.relations, state.options)
+	next_state.depth = int(state.depth) + 1
+	stack.append(next_state)
+
+func _symbolic_state(id: String, state_flags: Dictionary, state_relations: Dictionary, state_options: Array, option: Variant = null) -> Dictionary:
+	var state := {"id": id, "flags": state_flags.duplicate(), "relations": state_relations.duplicate(), "options": state_options.duplicate(), "depth": 0}
+	if option is Dictionary:
+		for effect in option.get("effects", []):
+			if not effect is Dictionary:
+				continue
+			if effect.has("if") and not _symbolic_test(effect.if, state):
+				continue
+			_apply_symbolic(effect, state)
+		state.options.append(str(option.get("id", "")))
+	return state
+
+func _apply_symbolic(effect: Dictionary, state: Dictionary) -> void:
+	for id in as_list(effect.get("flag", [])):
+		state.flags[id] = true
+	if effect.has("relation"):
+		for id in effect.relation:
+			state.relations[id] = int(state.relations.get(id, 0)) + int(effect.relation[id])
+
+func _clear_branches(id: String, state: Dictionary) -> Array:
+	var branches: Array = [state]
+	for effect in chapters[id].get("on_clear", []):
+		if not effect is Dictionary:
+			continue
+		if effect.has("if") and (effect.if as Dictionary).has("facts"):
+			var expanded: Array = []
+			for branch in branches:
+				var applied: Dictionary = branch.duplicate(true)
+				_apply_symbolic(effect, applied)
+				expanded.append(applied)
+				if expanded.size() < 8:
+					expanded.append(branch.duplicate(true))
+			branches = expanded
+		else:
+			for branch in branches:
+				if _symbolic_test(effect.get("if", {}), branch):
+					_apply_symbolic(effect, branch)
+	return branches
+
+func _symbolic_test(condition: Dictionary, state: Dictionary) -> bool:
+	if condition.is_empty():
+		return true
+	# facts 在静态可达性里无法判定：保守地按“可能成立”处理，宁可多探索也不漏结局。
+	var unknown_facts := condition.has("facts")
+	var local: Dictionary = condition.duplicate(true)
+	local.erase("facts")
+	if not matches(local, state.flags, state.relations, state.options, {}):
+		return false
+	return unknown_facts or true
+
+func _symbolic_ending(state: Dictionary) -> String:
+	var chapter_route := route_of(str(state.id))
+	var candidates: Array = []
+	for ending in meta.get("endings", []):
+		if str(ending.get("route", "")) != chapter_route:
+			continue
+		if _symbolic_test(ending.get("condition", {}), state):
+			candidates.append(ending)
+	if candidates.is_empty():
+		for ending in meta.get("endings", []):
+			if str(ending.get("route", "")) == chapter_route and str(ending.get("kind", "")) == "quiet":
+				candidates.append(ending)
+	if candidates.is_empty():
+		return ""
+	candidates.sort_custom(func(a, b): return int(a.get("priority", 0)) > int(b.get("priority", 0)))
+	return str(candidates[0].get("id", ""))
+
+func _acyclic() -> bool:
+	var colors := {}
+	for id in order:
+		if _has_cycle(id, colors):
+			return false
+	return true
+
+func _has_cycle(id: String, colors: Dictionary) -> bool:
+	if int(colors.get(id, 0)) == 1:
+		return true
+	if int(colors.get(id, 0)) == 2:
+		return false
+	colors[id] = 1
+	for rule in chapters[id].get("next", []):
+		var target := str(rule.get("to", ""))
+		if chapters.has(target) and _has_cycle(target, colors):
+			return true
+	colors[id] = 2
+	return false
+
+func _enemy_known(kind: String) -> bool:
+	if kind == "":
+		return false
+	if enemy_names.is_empty():
+		return true
+	return enemy_names.has(kind)
+
+func _validate_effects(effects: Array, where: String, issues: Array[String], variants: bool = false) -> void:
+	for entry in effects:
+		if not entry is Dictionary:
+			issues.append(where + " 的效果不是字典")
+			continue
+		if entry.has("if"):
+			_validate_condition(entry.if, where, issues)
+		if variants:
+			if entry.has("battle"):
+				_validate_battle(entry.battle, where, issues)
+			if entry.has("reward"):
+				_validate_reward(entry.reward, where, issues)
+			continue
+		for id in as_list(entry.get("flag", [])):
+			if not meta.get("flags", {}).has(id):
+				issues.append("%s 使用了未声明的旗标：%s" % [where, id])
+		if entry.has("relation"):
+			for id in entry.relation:
+				if not meta.get("relations", {}).has(id):
+					issues.append("%s 使用了未声明的关系：%s" % [where, id])
+		if entry.has("battle"):
+			_validate_battle(entry.battle, where, issues)
+		if entry.has("reward"):
+			_validate_reward(entry.reward, where, issues)
+
+func _validate_battle(battle: Dictionary, where: String, issues: Array[String]) -> void:
+	for key in battle:
+		if not key in BATTLE_KEYS:
+			issues.append("%s 含未知战场修正：%s" % [where, key])
+	for kind in battle.get("pool_add", []):
+		if not _enemy_known(str(kind)):
+			issues.append("%s 的敌群修正含未知敌人：%s" % [where, kind])
+	if battle.has("ally") and str(battle.ally) != "none" and not str(battle.ally) in ALLY_IDS:
+		issues.append("%s 的同行者未知：%s" % [where, battle.ally])
+	if battle.has("hazard") and not str(battle.hazard) in ["none", "ashfall"]:
+		issues.append("%s 的场地事件未知：%s" % [where, battle.hazard])
+
+func _validate_reward(reward: Dictionary, where: String, issues: Array[String]) -> void:
+	for key in reward:
+		if not key in REWARD_KEYS:
+			issues.append("%s 含未知奖励：%s" % [where, key])
+
+func _validate_condition(condition: Dictionary, where: String, issues: Array[String]) -> void:
+	for key in ["flags", "flags_any", "not_flags"]:
+		for id in condition.get(key, []):
+			if not meta.get("flags", {}).has(id):
+				issues.append("%s 的条件引用了未声明的旗标：%s" % [where, id])
+	for id in condition.get("relations", {}):
+		if not meta.get("relations", {}).has(id):
+			issues.append("%s 的条件引用了未声明的关系：%s" % [where, id])

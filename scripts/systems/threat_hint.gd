@@ -20,7 +20,9 @@ func setup(vision_radius: float) -> void:
 	z_index = 1
 	visible = false
 
-func refresh(world: Node) -> void:
+func refresh(world: Node, radius_override: float = 0.0) -> void:
+	if radius_override > 0.0:
+		radius = radius_override
 	reduced_motion = bool(world.effects.reduced_motion)
 	elapsed = world.elapsed
 	# 只在本局战斗进行时提示；菜单、暂停、升级与结算都不出现。

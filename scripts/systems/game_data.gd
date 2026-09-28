@@ -6,8 +6,9 @@ var modes: Array
 var enemies: Dictionary
 var stages: Array
 var upgrades: Array
-var achievements: Array
+var achievements: Variant
 var release_notes: Dictionary
+var story: Dictionary
 func _init() -> void:
 	characters = read_json("res://data/characters.json")
 	relics = read_json("res://data/relics.json")
@@ -17,9 +18,15 @@ func _init() -> void:
 	upgrades = read_json("res://data/upgrades.json")
 	achievements = read_json("res://data/achievements.json")
 	release_notes = read_json("res://data/release_notes.json")
+	story = read_json("res://data/story.json")
 func read_json(path: String) -> Variant:
 	var file := FileAccess.open(path, FileAccess.READ)
 	assert(file != null, "无法读取数据：" + path)
 	var value = JSON.parse_string(file.get_as_text())
 	assert(value != null, "JSON 格式错误：" + path)
 	return value
+func mode_index(id: String) -> int:
+	for i in range(modes.size()):
+		if str(modes[i].id) == id:
+			return i
+	return 0

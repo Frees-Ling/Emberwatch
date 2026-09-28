@@ -1,0 +1,1022 @@
+[
+  {
+    "id": "lan_1_gate",
+    "route": "lan",
+    "index": 1,
+    "chapter_label": "第一章",
+    "title": "断灯城门",
+    "scene": "gate",
+    "map": [
+      0.08,
+      0.86
+    ],
+    "lines": [
+      {
+        "who": "弥",
+        "text": "断链还在你手上？岚，那不是锁链，是钟楼的紧急索。十二年前剪断它的人，得自己去把它接回去。"
+      },
+      {
+        "who": "岚",
+        "text": "剪索的人现在站在城门外。我先把还活着的人叫回来。"
+      },
+      {
+        "who": "弥",
+        "text": "带不带我？我腿断了，手还能织线。你背我走，灯芯我来修；你把我留下，外城的灯先亮，炉心的事你一个人扛。"
+      },
+      {
+        "who": "岚",
+        "text": "（把断链在手上绕了两圈）外城的灯，和你的手，我都想要。但今晚只能选一个。"
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 45,
+      "kills": 16,
+      "cap": 28,
+      "spawn_interval": 1.0,
+      "scale": 1.0,
+      "elite_at": 22,
+      "tint": "ffffff",
+      "pool": [
+        "crawler",
+        "crawler",
+        "runner"
+      ],
+      "warden": {
+        "kind": "brute",
+        "name": "城门守骸"
+      }
+    },
+    "events": [
+      {
+        "at": 24,
+        "kind": "wave",
+        "pool": [
+          "runner",
+          "runner"
+        ],
+        "count": 3,
+        "text": "灰潮从城门缝里挤进来"
+      },
+      {
+        "at": 36,
+        "kind": "ember",
+        "charges": 1,
+        "text": "巡灯队的火种还留着一枚"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "lan_gate_held"
+      }
+    ],
+    "outcome": "守门者倒下，盔甲里是失踪巡灯队的徽记。它的手套上还缠着钟楼紧急索的另一端。",
+    "outcome_lines": [
+      {
+        "who": "岚",
+        "text": "这些怪物……曾经也是守夜人。他们替我守了十二年的门。"
+      },
+      {
+        "who": "弥",
+        "text": "所以别急着杀光。先去钟楼，把索接回去。"
+      }
+    ],
+    "choice": {
+      "prompt": "灯房的门在身后合上。背负与效率，只能先选一个。",
+      "options": [
+        {
+          "id": "carry_mi",
+          "label": "背弥同行",
+          "detail": "弥随行协助射击，灯芯当场就能修。",
+          "consequence": "下一章：弥作为同行者参战；岚负重，受到的伤害 +8%。",
+          "effects": [
+            {
+              "flag": "lan_mi_carried"
+            },
+            {
+              "flag": "lan_burden_carried"
+            },
+            {
+              "relation": {
+                "mi": 1
+              }
+            },
+            {
+              "battle": {
+                "ally": "mi",
+                "enemy_damage": 1.08,
+                "note": "弥随行 / 负重受伤 +8%"
+              }
+            }
+          ]
+        },
+        {
+          "id": "leave_mi",
+          "label": "让弥留下修灯",
+          "detail": "外城的灯先亮起来，但岚要独自进钟楼。",
+          "consequence": "下一章：敌人生命 -8%（灯阵压制灰潮）；场上没有同行者。",
+          "effects": [
+            {
+              "flag": "lan_mi_stayed"
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.92,
+                "note": "外城灯阵压制 / 无同行者"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "lan_2_tower"
+      }
+    ]
+  },
+  {
+    "id": "lan_2_tower",
+    "route": "lan",
+    "index": 2,
+    "chapter_label": "第二章",
+    "title": "失声钟楼",
+    "scene": "tower",
+    "map": [
+      0.24,
+      0.72
+    ],
+    "lines": [
+      {
+        "who": "弥",
+        "text": "钟芯在漏。守夜人把它当钟敲，它其实是一枚钉子，钉住通往炉心的裂口。"
+      },
+      {
+        "who": "岚",
+        "text": "所以钟一停，灰潮就往下灌。我去把钉子敲回去，你告诉我要撑多久。"
+      },
+      {
+        "who": "弥",
+        "text": "撑到钟声把外城的人叫回来为止。钟芯一碎，这条线就断了。"
+      }
+    ],
+    "objective": {
+      "kind": "defend",
+      "duration": 45,
+      "cap": 30,
+      "spawn_interval": 0.95,
+      "scale": 1.05,
+      "elite_at": 20,
+      "tint": "b9cee8",
+      "pool": [
+        "crawler",
+        "runner",
+        "archer"
+      ],
+      "beacon": {
+        "name": "钟芯",
+        "hp": 150,
+        "position": [
+          640,
+          430
+        ]
+      }
+    },
+    "events": [
+      {
+        "at": 18,
+        "kind": "wave",
+        "pool": [
+          "runner",
+          "crawler"
+        ],
+        "count": 4,
+        "text": "裂口吐出一波灰影"
+      },
+      {
+        "at": 32,
+        "kind": "blackout",
+        "duration": 5,
+        "text": "钟声停了半拍，视野被灰雾收紧"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "lan_bell_lit"
+      }
+    ],
+    "outcome": "钟芯重新咬合，钟声传了很远。外城的灯一盏盏亮起来，像有人终于应了一声。",
+    "outcome_lines": [
+      {
+        "who": "守夜人",
+        "text": "钟响了。谁在钟楼上？"
+      },
+      {
+        "who": "岚",
+        "text": "一个迟到了十二年的人。"
+      }
+    ],
+    "choice": {
+      "prompt": "你手里有封城之夜的记录。守夜人会因此动摇，也可能因此来投奔。",
+      "options": [
+        {
+          "id": "speak_truth",
+          "label": "把真相说给守夜人听",
+          "detail": "灯塔不是被潮水推倒的，是被人从里面拆的。",
+          "consequence": "下一章：有人来投奔，也有人来阻拦——额外出现一名精英。",
+          "effects": [
+            {
+              "flag": "lan_truth_public",
+              "achievement": "choice_public_truth"
+            },
+            {
+              "flag": "lan_pool_joined"
+            },
+            {
+              "battle": {
+                "extra_elite": 1,
+                "note": "投奔与阻拦同时到来 / 额外精英"
+              }
+            },
+            {
+              "relation": {
+                "yin": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "hold_truth",
+          "label": "先把真相压下来",
+          "detail": "今晚需要的是能站住的人，不是被真相击倒的人。",
+          "consequence": "下一章：压下的消息引来唤灰祭司，敌群加入祭司。",
+          "effects": [
+            {
+              "flag": "lan_truth_hidden"
+            },
+            {
+              "battle": {
+                "pool_add": [
+                  "summoner"
+                ],
+                "note": "消息引来唤灰祭司"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "lan_3_yin"
+      }
+    ]
+  },
+  {
+    "id": "lan_3_yin",
+    "route": "lan",
+    "index": 3,
+    "chapter_label": "第三章",
+    "title": "钟楼下的弩手",
+    "scene": "tower",
+    "map": [
+      0.4,
+      0.6
+    ],
+    "lines": [
+      {
+        "who": "砚",
+        "text": "别动。你胸前那盏灯，是弥的织线。她还在，说明她选了跟你走，或者选了自己留下。"
+      },
+      {
+        "who": "岚",
+        "text": "两条你都猜得到。你是砚，名单上折角的人都是你送走的。"
+      },
+      {
+        "who": "砚",
+        "text": "断光哨兵跟在钟声后面。它认得布防图，我们谁先到它就先标谁。你要一起打，还是各打各的？"
+      }
+    ],
+    "objective": {
+      "kind": "duel",
+      "kills": 6,
+      "cap": 26,
+      "spawn_interval": 1.0,
+      "scale": 1.1,
+      "elite_at": 14,
+      "tint": "b9cee8",
+      "pool": [
+        "runner",
+        "archer",
+        "crawler"
+      ],
+      "target": {
+        "kind": "sentinel",
+        "elite": true,
+        "hp_scale": 2.2,
+        "name": "断光哨兵"
+      }
+    },
+    "on_clear": [
+      {
+        "flag": "lan_sentinel_down"
+      }
+    ],
+    "outcome": "断光哨兵倒下时，它的镜面对准了钟楼外墙——上面刻着一排被划掉的名字。",
+    "outcome_lines": [
+      {
+        "who": "砚",
+        "text": "墙上那些名字，是我划的。射断绳索那晚，我选了让一半人留下。"
+      },
+      {
+        "who": "岚",
+        "text": "现在换我选。你的名单，交给谁？"
+      }
+    ],
+    "choice": {
+      "prompt": "砚把名单递过来一半，另一半还捏在自己手里。",
+      "options": [
+        {
+          "id": "trust_yin",
+          "label": "相信砚，交出名单",
+          "detail": "两人同行下炉心，名字由两个人一起念。",
+          "consequence": "下一章：砚随行（弩位灯由她守）；关系 +2。",
+          "effects": [
+            {
+              "flag": "lan_yin_trusted"
+            },
+            {
+              "relation": {
+                "yin": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "leave_yin",
+          "label": "独自下炉心",
+          "detail": "名单留在她手里更安全，路我一个人走。",
+          "consequence": "下一章：无同行者，灰潮落焰加强（场地危险）。",
+          "effects": [
+            {
+              "flag": "lan_yin_left"
+            },
+            {
+              "relation": {
+                "yin": -1
+              },
+              "battle": {
+                "hazard": "ashfall",
+                "note": "独行 / 场地落焰"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "lan_4_together",
+        "if": {
+          "flags": [
+            "lan_yin_trusted"
+          ]
+        }
+      },
+      {
+        "to": "lan_4_alone"
+      }
+    ]
+  },
+  {
+    "id": "lan_4_together",
+    "route": "lan",
+    "index": 4,
+    "chapter_label": "第四章 · 同行",
+    "title": "弩位灯走廊",
+    "scene": "tower",
+    "map": [
+      0.58,
+      0.38
+    ],
+    "lines": [
+      {
+        "who": "砚",
+        "text": "我守着弩位灯，你别管我。灯亮着，走廊就知道往哪边走。"
+      },
+      {
+        "who": "岚",
+        "text": "这次我管。你剪过一次绳索，我知道那种算法。今晚换个算法：两个人都活。"
+      },
+      {
+        "who": "砚",
+        "text": "（把名单压回怀里）那就别让灯灭。"
+      }
+    ],
+    "objective": {
+      "kind": "defend",
+      "duration": 50,
+      "cap": 34,
+      "spawn_interval": 0.9,
+      "scale": 1.2,
+      "elite_at": 22,
+      "tint": "cfd8ef",
+      "pool": [
+        "crawler",
+        "runner",
+        "brute",
+        "archer"
+      ],
+      "beacon": {
+        "name": "弩位灯",
+        "hp": 130,
+        "position": [
+          880,
+          430
+        ]
+      },
+      "ally": "yin"
+    },
+    "events": [
+      {
+        "at": 26,
+        "kind": "wave",
+        "pool": [
+          "brute",
+          "runner"
+        ],
+        "count": 3,
+        "text": "走廊尽头压来重脚步"
+      },
+      {
+        "at": 40,
+        "kind": "ember",
+        "charges": 1,
+        "text": "灯芯回火，补给落地"
+      }
+    ],
+    "on_clear": [
+      {
+        "if": {
+          "facts": {
+            "ally_alive": true
+          }
+        },
+        "flag": "lan_yin_saved"
+      },
+      {
+        "if": {
+          "facts": {
+            "ally_alive": true
+          }
+        },
+        "flag": "echo_yin_saved"
+      },
+      {
+        "if": {
+          "facts": {
+            "ally_alive": false
+          }
+        },
+        "flag": "lan_ally_lost"
+      }
+    ],
+    "outcome": "弩位灯没有灭。砚把最后一支箭收回箭筒，走廊两侧的灰影退回暗处。",
+    "outcome_lines": [
+      {
+        "who": "砚",
+        "text": "我还活着，名单上那个折角不用画了。"
+      },
+      {
+        "who": "弥",
+        "text": "炉心在下面等着。岚，灯芯里还剩一段记忆——我的。你可以留着，也可以烧掉。"
+      }
+    ],
+    "choice": {
+      "prompt": "灯芯里那段记忆，是弥的一生，也是炉心的钥匙。",
+      "options": [
+        {
+          "id": "keep_memory",
+          "label": "保留弥的记忆",
+          "detail": "她活着，也可能继续用记忆喂养灯塔。",
+          "consequence": "下一章：灯芯缺一段燃料，敌人生命 +6%；结局保留完整线索。",
+          "effects": [
+            {
+              "flag": "lan_memory_kept",
+              "achievement": "choice_keep_memory"
+            },
+            {
+              "relation": {
+                "mi": 1
+              }
+            },
+            {
+              "battle": {
+                "enemy_hp": 1.06,
+                "note": "保留记忆 / 灯芯偏弱"
+              }
+            }
+          ]
+        },
+        {
+          "id": "burn_memory",
+          "label": "把记忆炼成火药",
+          "detail": "这一段能换掉一整波灰潮。",
+          "consequence": "下一章：敌人生命 -6%；弥失去那段记忆，关系的线索断裂。",
+          "effects": [
+            {
+              "flag": "lan_memory_burned",
+              "achievement": "choice_burn_memory"
+            },
+            {
+              "relation": {
+                "mi": -1
+              }
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.94,
+                "note": "记忆化作火药 / 敌人脆弱"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "lan_5_gate_of_ash"
+      }
+    ],
+    "branch": "together"
+  },
+  {
+    "id": "lan_4_alone",
+    "route": "lan",
+    "index": 4,
+    "chapter_label": "第四章 · 独行",
+    "title": "灰潮中段",
+    "scene": "ash",
+    "map": [
+      0.58,
+      0.8
+    ],
+    "lines": [
+      {
+        "who": "岚",
+        "text": "没有弩位灯，走廊就没有方向。断链在手上发烫，它指向炉心。"
+      },
+      {
+        "who": "弥",
+        "text": "（声音从灯里传来）岚，落焰会跟着你的脚印走。别停，也别回头。"
+      },
+      {
+        "who": "岚",
+        "text": "不停。回头也没有人在等我。"
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 55,
+      "kills": 22,
+      "cap": 34,
+      "spawn_interval": 0.9,
+      "scale": 1.2,
+      "elite_at": 24,
+      "tint": "ebc4ae",
+      "pool": [
+        "runner",
+        "brute",
+        "caster",
+        "crawler"
+      ],
+      "warden": {
+        "kind": "brute",
+        "name": "灰潮聚合体"
+      }
+    },
+    "hazard": "ashfall",
+    "events": [
+      {
+        "at": 28,
+        "kind": "hazard",
+        "count": 2,
+        "text": "落焰跟着脚步砸下来"
+      },
+      {
+        "at": 44,
+        "kind": "ember",
+        "charges": 1,
+        "text": "有人在暗处放下了一枚火种"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "lan_alone_crossed"
+      }
+    ],
+    "outcome": "聚合体散开时，露出里面缠成一团的巡灯队索具——他们是从里面被封住的。",
+    "outcome_lines": [
+      {
+        "who": "弥",
+        "text": "灯芯里还剩一段记忆——我的。你可以留着，也可以烧掉。"
+      },
+      {
+        "who": "岚",
+        "text": "（看着手里的断链）说说看，这段记忆能换什么。"
+      }
+    ],
+    "choice": {
+      "prompt": "灯芯里那段记忆，是弥的一生，也是炉心的钥匙。",
+      "options": [
+        {
+          "id": "keep_memory",
+          "label": "保留弥的记忆",
+          "detail": "她活着，也可能继续用记忆喂养灯塔。",
+          "consequence": "下一章：灯芯缺一段燃料，敌人生命 +6%；结局保留完整线索。",
+          "effects": [
+            {
+              "flag": "lan_memory_kept",
+              "achievement": "choice_keep_memory"
+            },
+            {
+              "relation": {
+                "mi": 1
+              }
+            },
+            {
+              "battle": {
+                "enemy_hp": 1.06,
+                "note": "保留记忆 / 灯芯偏弱"
+              }
+            }
+          ]
+        },
+        {
+          "id": "burn_memory",
+          "label": "把记忆炼成火药",
+          "detail": "这一段能换掉一整波灰潮。",
+          "consequence": "下一章：敌人生命 -6%；弥失去那段记忆，关系的线索断裂。",
+          "effects": [
+            {
+              "flag": "lan_memory_burned",
+              "achievement": "choice_burn_memory"
+            },
+            {
+              "relation": {
+                "mi": -1
+              }
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.94,
+                "note": "记忆化作火药 / 敌人脆弱"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "lan_5_gate_of_ash"
+      }
+    ],
+    "branch": "alone"
+  },
+  {
+    "id": "lan_5_gate_of_ash",
+    "route": "lan",
+    "index": 5,
+    "chapter_label": "第五章",
+    "title": "炉心闸门",
+    "scene": "heart",
+    "map": [
+      0.74,
+      0.56
+    ],
+    "lines": [
+      {
+        "who": "闸影",
+        "text": "持索者。你手上的断链，是这扇门的第二把锁。"
+      },
+      {
+        "who": "岚",
+        "text": "锁是从里面上的。拆锁的人也是从里面走的。"
+      },
+      {
+        "who": "闸影",
+        "text": "那就证明你能替他们站着。站着的人不会死，只会变成门。"
+      }
+    ],
+    "objective": {
+      "kind": "duel",
+      "kills": 8,
+      "cap": 30,
+      "spawn_interval": 1.0,
+      "scale": 1.3,
+      "elite_at": 18,
+      "tint": "ebc4ae",
+      "pool": [
+        "brute",
+        "runner",
+        "sentinel"
+      ],
+      "target": {
+        "kind": "sentinel",
+        "elite": true,
+        "hp_scale": 2.6,
+        "name": "闸影"
+      },
+      "warden": {
+        "kind": "none",
+        "name": ""
+      }
+    },
+    "hazard": "ashfall",
+    "events": [
+      {
+        "at": 20,
+        "kind": "wave",
+        "pool": [
+          "sentinel",
+          "brute"
+        ],
+        "count": 2,
+        "text": "闸门把守夜人推了出来"
+      },
+      {
+        "at": 34,
+        "kind": "ember",
+        "charges": 1,
+        "text": "闸门缝里透出一线火光"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "lan_ash_read"
+      }
+    ],
+    "outcome": "闸影碎开，露出门上密密麻麻的名字。最上面一行是初代守夜人，第二行空着。",
+    "outcome_lines": [
+      {
+        "who": "弥",
+        "text": "空行不是留给你的。别顺手就往上写。"
+      },
+      {
+        "who": "岚",
+        "text": "我知道。可总得有人守着，直到有人愿意换班。"
+      }
+    ],
+    "choice": {
+      "prompt": "闸门的第二把锁，在你手里。",
+      "options": [
+        {
+          "id": "take_pact",
+          "label": "替他们守着闸门",
+          "detail": "把自己的名字写进第二行，灰潮立刻安静。",
+          "consequence": "终章：守卫更强（生命 +15%），并且带来断光哨戒；结局走向悲剧。",
+          "effects": [
+            {
+              "flag": "lan_gate_pact"
+            },
+            {
+              "relation": {
+                "mi": -1
+              }
+            },
+            {
+              "battle": {
+                "enemy_hp": 1.15,
+                "pool_add": [
+                  "sentinel"
+                ],
+                "note": "闸门记住了名字"
+              }
+            }
+          ]
+        },
+        {
+          "id": "open_gate",
+          "label": "拆开闸门，让灰潮散尽",
+          "detail": "门开着，风险自己承担；至少不再用人填。",
+          "consequence": "终章：灰潮涌出，场地出现落焰；结局走向圆满。",
+          "effects": [
+            {
+              "flag": "lan_gate_open"
+            },
+            {
+              "flag": "echo_gate_open"
+            },
+            {
+              "battle": {
+                "hazard": "ashfall",
+                "note": "闸门打开 / 场地落焰"
+              }
+            }
+          ]
+        },
+        {
+          "id": "share_duty",
+          "if": {
+            "flags": [
+              "lan_truth_public"
+            ]
+          },
+          "label": "把守夜交还给众人",
+          "detail": "真相已经公开，换班的人会来。",
+          "consequence": "终章：无需额外代价；结局走向圆满。",
+          "effects": [
+            {
+              "flag": "lan_duty_shared",
+              "achievement": "choice_shared_duty"
+            },
+            {
+              "flag": "lan_gate_open"
+            },
+            {
+              "flag": "echo_gate_open"
+            },
+            {
+              "relation": {
+                "yin": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "lan_6_heart"
+      }
+    ]
+  },
+  {
+    "id": "lan_6_heart",
+    "route": "lan",
+    "index": 6,
+    "chapter_label": "终章",
+    "title": "余烬炉心",
+    "scene": "heart",
+    "map": [
+      0.9,
+      0.3
+    ],
+    "lines": [
+      {
+        "who": "守卫",
+        "text": "你带回了火种，也带回了十二年前的问题。"
+      },
+      {
+        "who": "岚",
+        "text": "问题是我自己问的。我来接他们回家。"
+      },
+      {
+        "who": "守卫",
+        "text": "那先证明，你承受得住答案。"
+      }
+    ],
+    "variants": [
+      {
+        "if": {
+          "flags_any": [
+            "lan_mi_carried"
+          ],
+          "not_flags": [
+            "lan_ally_lost"
+          ]
+        },
+        "battle": {
+          "ally": "mi",
+          "note": "弥随行点火"
+        },
+        "lines_add": [
+          {
+            "who": "弥",
+            "text": "灯芯我修好了，你只管往前。这次我从头看到尾。"
+          }
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "echo_yin_saved"
+          ]
+        },
+        "reward": {
+          "hp": 30
+        },
+        "lines_add": [
+          {
+            "who": "砚",
+            "text": "（远处弩响）走廊那头我守过了，这头归你。"
+          }
+        ]
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 60,
+      "kills": 28,
+      "cap": 40,
+      "spawn_interval": 0.85,
+      "scale": 1.45,
+      "elite_at": 30,
+      "tint": "ebc4ae",
+      "pool": [
+        "runner",
+        "brute",
+        "caster",
+        "archer",
+        "crawler",
+        "bomber"
+      ],
+      "warden": {
+        "kind": "boss",
+        "name": "炉心守卫 · 归灯"
+      }
+    },
+    "events": [
+      {
+        "at": 30,
+        "kind": "wave",
+        "pool": [
+          "brute",
+          "caster"
+        ],
+        "count": 3,
+        "text": "炉壁上的旧名字一起睁眼"
+      },
+      {
+        "at": 48,
+        "kind": "blackout",
+        "duration": 4,
+        "text": "炉火压下去，视野只剩脚下"
+      }
+    ],
+    "on_clear": [],
+    "outcome": "守卫熄灭，炉心的名字一片片暗下去。剩下的路，走向三个方向。",
+    "next": [],
+    "outcome_lines": [
+      {
+        "who": "弥",
+        "text": "炉心的火只剩一点。分不掉，也带不远。"
+      }
+    ],
+    "choice": {
+      "prompt": "最后一点炉火，只有三种处置方式。",
+      "options": [
+        {
+          "id": "share_ember",
+          "if": {
+            "flags_any": [
+              "lan_gate_open",
+              "lan_duty_shared",
+              "lan_truth_public"
+            ],
+            "not_flags": [
+              "lan_gate_pact",
+              "lan_ally_lost"
+            ]
+          },
+          "label": "把火种分给所有人",
+          "detail": "闸门已经处理过，城里有足够的人接手。",
+          "consequence": "结局：圆满。灯塔由活着的人轮流看守。",
+          "effects": [
+            {
+              "flag": "lan_shared_ember"
+            }
+          ]
+        },
+        {
+          "id": "become_ember",
+          "label": "接住炉心，把自己的名字写上门",
+          "detail": "门缺一个人，她站过十二年了，再站一次不难。",
+          "consequence": "结局：悲剧。城门得救，钟楼报的是她的名字。",
+          "effects": [
+            {
+              "flag": "lan_self_ember"
+            }
+          ]
+        },
+        {
+          "id": "take_lamp",
+          "if": {
+            "not_flags": [
+              "lan_gate_pact"
+            ]
+          },
+          "label": "带着灯芯离开炉心",
+          "detail": "今晚先活着回去，答案留到明天。",
+          "consequence": "结局：平淡。问题被搁置，日子继续。",
+          "effects": [
+            {
+              "flag": "lan_left_lamp"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

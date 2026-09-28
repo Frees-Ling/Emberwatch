@@ -26,7 +26,8 @@ func setup(enemy_kind: String, stats: Dictionary, texture: Texture2D, scale_fact
 
 func tick(dt: float, world: Node) -> void:
 	attack_timer -= dt
-	move_to(world.player.position, speed, dt)
+	# 移动焦点由主控制器决定：守灯任务里近战单位会先扑向灯芯。
+	move_to(world.enemy_focus(self), speed, dt)
 	animate_tick(dt)
 
 func move_to(target: Vector2, move_speed: float, dt: float) -> void:

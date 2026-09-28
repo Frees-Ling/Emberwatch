@@ -6,12 +6,13 @@ func reset() -> void:
 	hazards.clear()
 	timer = 9
 func tick(dt: float, world: Node) -> void:
-	if world.director.difficulty != "nightmare": return
-	timer -= dt
-	if timer <= 0 and hazards.size() < 6:
-		timer = 9
-		hazards.append({"p":world.player.position, "radius":72.0, "delay":1.4})
-		world.audio.play_sfx("warning", -6, 0.2)
+	# 炼狱自带周期性落焰；剧情事件也可以在任意难度投放落焰，因此结算部分始终执行。
+	if world.director.difficulty == "nightmare":
+		timer -= dt
+		if timer <= 0 and hazards.size() < 6:
+			timer = 9
+			hazards.append({"p":world.player.position, "radius":72.0, "delay":1.4})
+			world.audio.play_sfx("warning", -6, 0.2)
 	for i in range(hazards.size() - 1, -1, -1):
 		hazards[i].delay -= dt
 		if hazards[i].delay <= 0:

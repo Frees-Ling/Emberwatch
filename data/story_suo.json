@@ -1,0 +1,938 @@
+[
+  {
+    "id": "suo_1_awake",
+    "route": "suo",
+    "index": 1,
+    "chapter_label": "第一章",
+    "title": "灰岩中醒来",
+    "scene": "ash",
+    "map": [
+      0.08,
+      0.82
+    ],
+    "lines": [
+      {
+        "who": "朔",
+        "text": "（睁开眼）我不记得自己躺了多久。只记得灯不能灭。"
+      },
+      {
+        "who": "弥",
+        "text": "你叫朔，是炉心的执灯者。灰岩把三座灯塔一起拖进了长夜。"
+      },
+      {
+        "who": "朔",
+        "text": "灰岩里插着一根断矛，旁边扔着一盏快熄的灯。先拿哪个？"
+      },
+      {
+        "who": "弥",
+        "text": "都拿不动。你只有一双手。"
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 45,
+      "kills": 16,
+      "cap": 28,
+      "spawn_interval": 1.0,
+      "scale": 1.0,
+      "elite_at": 22,
+      "tint": "ebc4ae",
+      "pool": [
+        "crawler",
+        "crawler",
+        "brute"
+      ],
+      "warden": {
+        "kind": "brute",
+        "name": "灰岩看守"
+      }
+    },
+    "events": [
+      {
+        "at": 22,
+        "kind": "wave",
+        "pool": [
+          "crawler",
+          "runner"
+        ],
+        "count": 4,
+        "text": "灰岩裂开，爬出一排影子"
+      },
+      {
+        "at": 36,
+        "kind": "ember",
+        "charges": 1,
+        "text": "岩缝里嵌着一枚旧火种"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "suo_awake_held"
+      }
+    ],
+    "outcome": "看守碎成一地岩块，岩块里裹着半截刻字的石板：守夜人誓。",
+    "outcome_lines": [
+      {
+        "who": "朔",
+        "text": "誓上写着：灯不熄，守卫不退。字是我的，笔迹也是我的。"
+      }
+    ],
+    "choice": {
+      "prompt": "一双手，只能先拿一件。",
+      "options": [
+        {
+          "id": "take_spear",
+          "label": "捡起断矛",
+          "detail": "先能打，再谈守。",
+          "consequence": "立刻：弹丸伤害 +6。",
+          "effects": [
+            {
+              "flag": "suo_spear_taken"
+            },
+            {
+              "reward": {
+                "damage": 6
+              }
+            }
+          ]
+        },
+        {
+          "id": "take_lamp",
+          "label": "先找灯芯",
+          "detail": "灯亮着，才有人愿意跟着走。",
+          "consequence": "立刻：生命上限 +15，回复 30 生命。",
+          "effects": [
+            {
+              "flag": "suo_lamp_first"
+            },
+            {
+              "reward": {
+                "max_hp": 15,
+                "hp": 30
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "suo_2_lan"
+      }
+    ]
+  },
+  {
+    "id": "suo_2_lan",
+    "route": "suo",
+    "index": 2,
+    "chapter_label": "第二章",
+    "title": "城门下的守夜人",
+    "scene": "gate",
+    "map": [
+      0.24,
+      0.68
+    ],
+    "lines": [
+      {
+        "who": "岚",
+        "text": "你是炉心的人？那扇门从里面锁了十二年，你怎么出来的？"
+      },
+      {
+        "who": "朔",
+        "text": "（看着自己的手）我不记得锁过门。我只记得该守着。"
+      },
+      {
+        "who": "岚",
+        "text": "守夜人今晚要守的是吊索。跟我走，就别再自己一个人做决定。"
+      }
+    ],
+    "objective": {
+      "kind": "defend",
+      "duration": 45,
+      "cap": 30,
+      "spawn_interval": 0.95,
+      "scale": 1.1,
+      "elite_at": 20,
+      "tint": "ffffff",
+      "pool": [
+        "crawler",
+        "runner",
+        "brute"
+      ],
+      "beacon": {
+        "name": "城门吊索",
+        "hp": 140,
+        "position": [
+          520,
+          440
+        ]
+      },
+      "ally": "lan"
+    },
+    "events": [
+      {
+        "at": 18,
+        "kind": "wave",
+        "pool": [
+          "runner",
+          "brute"
+        ],
+        "count": 3,
+        "text": "吊索下方涌起灰潮"
+      },
+      {
+        "at": 34,
+        "kind": "ember",
+        "charges": 1,
+        "text": "岚把备用火种丢了过来"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "suo_gate_held"
+      }
+    ],
+    "outcome": "吊索撑住了。岚把断链收回腰间，看了朔很久。",
+    "outcome_lines": [
+      {
+        "who": "岚",
+        "text": "你举灯的样子，和钟楼上那个影子一模一样。"
+      },
+      {
+        "who": "朔",
+        "text": "那我该按影子做，还是按你说的做？"
+      }
+    ],
+    "choice": {
+      "prompt": "旧誓只有一行字，活人有三百张脸。",
+      "options": [
+        {
+          "id": "trust_lan",
+          "label": "相信岚的判断",
+          "detail": "两个人一起走，谁也不必独自算账。",
+          "consequence": "下一章：岚随行；她帮你分担正面压力。",
+          "effects": [
+            {
+              "flag": "suo_lan_trusted"
+            },
+            {
+              "relation": {
+                "lan": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "oath_alone",
+          "label": "按旧誓独守",
+          "detail": "守夜人守门，不守人。",
+          "consequence": "下一章：无同行者，敌人伤害 +8%。",
+          "effects": [
+            {
+              "flag": "suo_oath_alone"
+            },
+            {
+              "relation": {
+                "lan": -1
+              },
+              "battle": {
+                "enemy_damage": 1.08,
+                "note": "独守 / 无人分担"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "suo_3_together",
+        "if": {
+          "flags": [
+            "suo_lan_trusted"
+          ]
+        }
+      },
+      {
+        "to": "suo_3_oath"
+      }
+    ]
+  },
+  {
+    "id": "suo_3_together",
+    "route": "suo",
+    "index": 3,
+    "chapter_label": "第三章 · 同行",
+    "title": "外城灯阵",
+    "scene": "gate",
+    "map": [
+      0.58,
+      0.34
+    ],
+    "lines": [
+      {
+        "who": "岚",
+        "text": "外城的灯阵只剩三盏。你举主灯，我补缺口。"
+      },
+      {
+        "who": "朔",
+        "text": "灯阵亮着，灰影就慢。可我总听见有人在灯里叫我名字。"
+      },
+      {
+        "who": "岚",
+        "text": "那是闸门后面的声音。今晚先让活人睡一觉，明天再听它说。"
+      }
+    ],
+    "objective": {
+      "kind": "defend",
+      "duration": 50,
+      "cap": 34,
+      "spawn_interval": 0.9,
+      "scale": 1.2,
+      "elite_at": 22,
+      "tint": "ffffff",
+      "pool": [
+        "crawler",
+        "runner",
+        "caster",
+        "bomber"
+      ],
+      "beacon": {
+        "name": "外城灯阵",
+        "hp": 130,
+        "position": [
+          760,
+          430
+        ]
+      },
+      "ally": "lan"
+    },
+    "events": [
+      {
+        "at": 24,
+        "kind": "wave",
+        "pool": [
+          "caster",
+          "runner"
+        ],
+        "count": 4,
+        "text": "咒师开始抽灯阵的火"
+      },
+      {
+        "at": 40,
+        "kind": "ember",
+        "charges": 1,
+        "text": "灯阵回火，落地一枚补给"
+      }
+    ],
+    "on_clear": [
+      {
+        "if": {
+          "facts": {
+            "ally_alive": true
+          }
+        },
+        "flag": "suo_lan_alive"
+      },
+      {
+        "if": {
+          "facts": {
+            "ally_alive": true
+          }
+        },
+        "flag": "echo_lan_truth"
+      },
+      {
+        "if": {
+          "facts": {
+            "ally_alive": false
+          }
+        },
+        "flag": "suo_ally_lost"
+      }
+    ],
+    "outcome": "灯阵保住了三盏。岚在灯下把所有事都说了，包括钟楼上那面刻满名字的墙。",
+    "outcome_lines": [
+      {
+        "who": "岚",
+        "text": "封城那夜，是守夜人自己关的门。你要恨就恨我，别恨灯。"
+      },
+      {
+        "who": "朔",
+        "text": "（看着自己的手）我不恨。我只是想不起来，那晚我在门里还是门外。"
+      }
+    ],
+    "choice": {
+      "prompt": "记忆留在炉心，取回它会让你知道你是谁。",
+      "options": [
+        {
+          "id": "take_memory",
+          "label": "取回记忆",
+          "detail": "知道自己做过什么。",
+          "consequence": "下一章：旧我会拦路，出现更强的精英目标。",
+          "effects": [
+            {
+              "flag": "suo_memory_taken"
+            }
+          ]
+        },
+        {
+          "id": "refuse_memory",
+          "label": "拒绝取回记忆",
+          "detail": "从今晚开始重新认识自己。",
+          "consequence": "下一章：敌人生命 -5%，路径更轻。",
+          "effects": [
+            {
+              "flag": "suo_memory_refused"
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.95,
+                "note": "不带旧账上路"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "suo_4_memory"
+      }
+    ],
+    "branch": "together"
+  },
+  {
+    "id": "suo_3_oath",
+    "route": "suo",
+    "index": 3,
+    "chapter_label": "第三章 · 独守",
+    "title": "独守者的夜",
+    "scene": "ash",
+    "map": [
+      0.58,
+      0.82
+    ],
+    "lines": [
+      {
+        "who": "朔",
+        "text": "岚走了。她说守夜人守的是人，可我只会守门。"
+      },
+      {
+        "who": "弥",
+        "text": "门也是人做的。你总得先知道做门的人怎么想。"
+      },
+      {
+        "who": "朔",
+        "text": "那就先撑过今晚。灯在，我就还在。"
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 55,
+      "kills": 22,
+      "cap": 34,
+      "spawn_interval": 0.9,
+      "scale": 1.2,
+      "elite_at": 24,
+      "tint": "ebc4ae",
+      "pool": [
+        "runner",
+        "brute",
+        "sentinel",
+        "crawler"
+      ],
+      "warden": {
+        "kind": "sentinel",
+        "name": "独守者"
+      }
+    },
+    "hazard": "ashfall",
+    "events": [
+      {
+        "at": 26,
+        "kind": "hazard",
+        "count": 2,
+        "text": "灰潮沿着灯影砸下来"
+      },
+      {
+        "at": 44,
+        "kind": "ember",
+        "charges": 1,
+        "text": "断矛挑回一枚火种"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "suo_night_held"
+      }
+    ],
+    "outcome": "独守者倒下时，灯焰缩了一圈。朔听见灰岩里有人在数名字。",
+    "outcome_lines": [
+      {
+        "who": "弥",
+        "text": "记忆留在炉心，取回它会让你知道你是谁。"
+      }
+    ],
+    "choice": {
+      "prompt": "记忆留在炉心，取回它会让你知道你是谁。",
+      "options": [
+        {
+          "id": "take_memory",
+          "label": "取回记忆",
+          "detail": "知道自己做过什么。",
+          "consequence": "下一章：旧我会拦路，出现更强的精英目标。",
+          "effects": [
+            {
+              "flag": "suo_memory_taken"
+            }
+          ]
+        },
+        {
+          "id": "refuse_memory",
+          "label": "拒绝取回记忆",
+          "detail": "从今晚开始重新认识自己。",
+          "consequence": "下一章：敌人生命 -5%，路径更轻。",
+          "effects": [
+            {
+              "flag": "suo_memory_refused"
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.95,
+                "note": "不带旧账上路"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "suo_4_memory"
+      }
+    ],
+    "branch": "alone"
+  },
+  {
+    "id": "suo_4_memory",
+    "route": "suo",
+    "index": 4,
+    "chapter_label": "第四章",
+    "title": "旧我",
+    "scene": "heart",
+    "map": [
+      0.74,
+      0.52
+    ],
+    "lines": [
+      {
+        "who": "旧我",
+        "text": "持灯者。你签过名，也按过印。门是你要关的。"
+      },
+      {
+        "who": "朔",
+        "text": "（举起灯）那晚我签的是名字，不是谁的一生。"
+      },
+      {
+        "who": "旧我",
+        "text": "证明给我看。用你手里那点光。"
+      }
+    ],
+    "objective": {
+      "kind": "duel",
+      "kills": 8,
+      "cap": 30,
+      "spawn_interval": 1.0,
+      "scale": 1.3,
+      "elite_at": 18,
+      "tint": "ebc4ae",
+      "pool": [
+        "brute",
+        "caster",
+        "runner",
+        "sentinel"
+      ],
+      "target": {
+        "kind": "sentinel",
+        "elite": true,
+        "hp_scale": 2.8,
+        "name": "旧我"
+      },
+      "warden": {
+        "kind": "none",
+        "name": ""
+      }
+    },
+    "hazard": "ashfall",
+    "events": [
+      {
+        "at": 20,
+        "kind": "wave",
+        "pool": [
+          "sentinel",
+          "caster"
+        ],
+        "count": 3,
+        "text": "灰岩里伸出手来"
+      },
+      {
+        "at": 34,
+        "kind": "shout",
+        "text": "灰岩里有三十七个声音在念名字"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "suo_ash_listened"
+      }
+    ],
+    "outcome": "旧我碎开，灰岩安静下来。朔第一次听清了那些声音的最后一句话：把灯带出去。",
+    "outcome_lines": [
+      {
+        "who": "弥",
+        "text": "誓是人写的。你也可以改。"
+      },
+      {
+        "who": "朔",
+        "text": "（把断矛立在石上）那就现在改。"
+      }
+    ],
+    "choice": {
+      "prompt": "誓词只有一行，改写它就走出一条新路。",
+      "options": [
+        {
+          "id": "rewrite_oath",
+          "label": "把誓言改成引路",
+          "detail": "灯不熄，是因为有人愿意带着它走。",
+          "consequence": "终章：无额外压力；结局保留完整线索。",
+          "effects": [
+            {
+              "flag": "suo_oath_rewritten",
+              "achievement": "choice_rewrite_oath"
+            }
+          ]
+        },
+        {
+          "id": "keep_oath",
+          "label": "守着旧誓的原文",
+          "detail": "守卫不退，一字不改。",
+          "consequence": "终章：敌人生命 +7%；结局的线索指向石上的名字。",
+          "effects": [
+            {
+              "flag": "suo_kept_oath"
+            },
+            {
+              "battle": {
+                "enemy_hp": 1.07,
+                "note": "旧誓压在身上"
+              }
+            }
+          ]
+        },
+        {
+          "id": "remember_names",
+          "if": {
+            "flags": [
+              "echo_suo_woken"
+            ]
+          },
+          "label": "让朔记住被封住的名字",
+          "detail": "上一夜有人替他把名字找回来过。",
+          "consequence": "立刻：回复 25 生命；结局保留完整线索。",
+          "effects": [
+            {
+              "flag": "suo_names_remembered"
+            },
+            {
+              "reward": {
+                "hp": 25
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "suo_5_repair"
+      }
+    ]
+  },
+  {
+    "id": "suo_5_repair",
+    "route": "suo",
+    "index": 5,
+    "chapter_label": "第五章",
+    "title": "修灯的人",
+    "scene": "gate",
+    "map": [
+      0.86,
+      0.66
+    ],
+    "lines": [
+      {
+        "who": "工匠",
+        "text": "灯塔的底座裂了。要修，先得有人爬进去把旧线剪干净。"
+      },
+      {
+        "who": "朔",
+        "text": "剪线的活我来。你们把灯芯按时换，别等我。"
+      },
+      {
+        "who": "工匠",
+        "text": "外面还有人在灰潮里等着。修好这座，下一座不一定来得及。"
+      }
+    ],
+    "objective": {
+      "kind": "purge",
+      "kills": 24,
+      "cap": 36,
+      "spawn_interval": 0.9,
+      "scale": 1.3,
+      "elite_at": 20,
+      "tint": "ffffff",
+      "pool": [
+        "crawler",
+        "runner",
+        "brute",
+        "bomber",
+        "summoner"
+      ]
+    },
+    "events": [
+      {
+        "at": 18,
+        "kind": "wave",
+        "pool": [
+          "bomber",
+          "brute"
+        ],
+        "count": 4,
+        "text": "爆燃兽扑向灯座"
+      },
+      {
+        "at": 32,
+        "kind": "ember",
+        "charges": 1,
+        "text": "工匠递上一枚修好的火种"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "suo_lighthouse_repaired"
+      }
+    ],
+    "outcome": "灯座合上，光回到外城。工匠问朔：下一座灯塔，谁去？",
+    "outcome_lines": [
+      {
+        "who": "弥",
+        "text": "你可以留下，也可以带着灯走。两种都不算逃。"
+      }
+    ],
+    "choice": {
+      "prompt": "留下重建，还是带着灯去更远的地方。",
+      "options": [
+        {
+          "id": "lead_village",
+          "label": "带人离开故城，去下一个村落",
+          "detail": "把光带去还没有灯的地方。",
+          "consequence": "终章：敌人生命 -5%（路上学会了更省力的打法）。",
+          "effects": [
+            {
+              "flag": "suo_village_led"
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.95,
+                "note": "跋涉者的节奏"
+              }
+            }
+          ]
+        },
+        {
+          "id": "rebuild_gate",
+          "label": "留在城门重建防线",
+          "detail": "把故城的灯一盏盏修回来。",
+          "consequence": "立刻：生命上限 +20，回复 40 生命；岚更信任你。",
+          "effects": [
+            {
+              "flag": "suo_rebuild_gate"
+            },
+            {
+              "relation": {
+                "lan": 1
+              },
+              "reward": {
+                "max_hp": 20,
+                "hp": 40
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "suo_6_light"
+      }
+    ]
+  },
+  {
+    "id": "suo_6_light",
+    "route": "suo",
+    "index": 6,
+    "chapter_label": "终章",
+    "title": "炉心的旧誓",
+    "scene": "heart",
+    "map": [
+      0.94,
+      0.28
+    ],
+    "lines": [
+      {
+        "who": "炉心",
+        "text": "（三十七个声音同时说话）执灯者，门还缺一个人。"
+      },
+      {
+        "who": "朔",
+        "text": "我知道。这次我要先问清楚：门里的人愿意让我替吗？"
+      },
+      {
+        "who": "炉心",
+        "text": "他们不会回答。石头只负责重。"
+      }
+    ],
+    "variants": [
+      {
+        "if": {
+          "flags": [
+            "suo_lan_alive"
+          ],
+          "not_flags": [
+            "suo_ally_lost"
+          ]
+        },
+        "battle": {
+          "ally": "lan",
+          "note": "岚随行断后"
+        },
+        "lines_add": [
+          {
+            "who": "岚",
+            "text": "这次换我守你背后。走。"
+          }
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "echo_gate_open"
+          ]
+        },
+        "reward": {
+          "hp": 25
+        },
+        "lines_add": [
+          {
+            "who": "弥",
+            "text": "闸门开过一次，门缝里还留着旧风。这一次不用从头算。"
+          }
+        ]
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 60,
+      "kills": 28,
+      "cap": 40,
+      "spawn_interval": 0.85,
+      "scale": 1.45,
+      "elite_at": 30,
+      "tint": "ebc4ae",
+      "pool": [
+        "brute",
+        "runner",
+        "caster",
+        "sentinel",
+        "crawler",
+        "archer"
+      ],
+      "warden": {
+        "kind": "boss",
+        "name": "炉心 · 旧誓"
+      }
+    },
+    "events": [
+      {
+        "at": 30,
+        "kind": "wave",
+        "pool": [
+          "sentinel",
+          "brute"
+        ],
+        "count": 3,
+        "text": "旧的签署人从石里走出来"
+      },
+      {
+        "at": 48,
+        "kind": "blackout",
+        "duration": 4,
+        "text": "炉火被压到只剩一线"
+      }
+    ],
+    "outcome": "炉心的声音一个个停下。最后一个声音问：门谁守？",
+    "choice": {
+      "prompt": "旧誓只写了一行字，下面是空白。",
+      "options": [
+        {
+          "id": "become_stone",
+          "if": {
+            "flags_any": [
+              "suo_oath_alone",
+              "suo_kept_oath"
+            ]
+          },
+          "label": "把自己放进灰岩",
+          "detail": "门缺一个人，他站过十二年了，再站一次不难。",
+          "consequence": "结局：悲剧。门自己闭上了，灯留在外面。",
+          "effects": [
+            {
+              "flag": "suo_became_stone"
+            }
+          ]
+        },
+        {
+          "id": "lead_lamps",
+          "if": {
+            "flags_any": [
+              "suo_lan_trusted",
+              "suo_memory_refused",
+              "suo_oath_rewritten"
+            ]
+          },
+          "label": "改写誓言，举灯引路",
+          "detail": "灯不熄，是因为有人带着它走。",
+          "consequence": "结局：圆满。光被带到下一个村落。",
+          "effects": [
+            {
+              "flag": "suo_led_lamps"
+            }
+          ]
+        },
+        {
+          "id": "keep_watch",
+          "label": "留在炉心，继续守着旧誓",
+          "detail": "不改也不走，先把今晚守完。",
+          "consequence": "结局：平淡。灯还亮着，问题还留着。",
+          "effects": [
+            {
+              "flag": "suo_kept_watch"
+            }
+          ]
+        }
+      ]
+    },
+    "next": []
+  }
+]

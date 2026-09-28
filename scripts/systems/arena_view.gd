@@ -88,7 +88,7 @@ func _draw() -> void:
 		draw_line(cursor - Vector2(0, 18), cursor + Vector2(0, 18), Color("a7d6ec"), 1, true)
 	if world.player.dash_time > 0:
 		draw_line(world.player.position - world.player.facing * 60, world.player.position, Color(1, 0.8, 0.4, 0.4), 14, true)
-	draw_string(font, Vector2(48, 770), "WASD/方向键 移动    空格 冲刺    E 技能    Q/R/F 补给    C 弹型    Tab 构筑    Esc 暂停", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("91acae"))
+	# 底部按键提示由战斗HUD统一绘制，避免与世界层文字重叠。
 
 func draw_home() -> void:
 	var art_key := "home" if world.state == "menu" else "camp"

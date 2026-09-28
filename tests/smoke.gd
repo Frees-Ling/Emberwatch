@@ -16,6 +16,9 @@ func run() -> void:
 	game.set_physics_process(false)
 	game.archive.persist = false
 	check(game.state == "menu", "title")
+	check(game.data.mode_index("chronicle") == 0 and game.data.mode_index("campaign") == 1, "长夜纪事为默认入口且旧模式保留")
+	check(game.story.order.size() == 21 and game.story.validate().is_empty(), "章节图随游戏加载并通过校验")
+	game.selected_mode = game.data.mode_index("campaign")
 	check(game.audio.sounds.size() == 16 and game.audio.tracks.size() == 2, "licensed audio assets loaded")
 	check(game.audio.voices.size() == 16 and game.audio.music.size() == 2, "bounded audio pools")
 	game.audio.play_sfx("click", -10, 10)
@@ -166,6 +169,15 @@ func run() -> void:
 		game.player.invulnerable = 100
 		game.simulate(1.0 / 60)
 	check(game.elapsed > 0, "240s continuous multi-act simulation")
+	# 长夜纪事的战斗HUD与目标行（不影响旧战役断言）
+	game.selected_mode = game.data.mode_index("chronicle")
+	game.start_run()
+	game.ui.skip_transition()
+	game.resume()
+	game.ui.refresh()
+	check(game.state == "playing" and game.ui.hud.visible, "chronicle battle HUD visible")
+	check(game.objective_line().length() > 6 and game.ui.hud.objective_label.text == game.objective_line(), "HUD objective follows the chapter")
+	check(game.ui.hud.get_index() > game.ui.vignette.get_index(), "HUD stays above the danger edge")
 	check(game.enemies.size() <= 64 and game.gems.size() <= 180 and game.combat.projectiles.size() <= 240, "bounded containers")
 	print(("PASS" if failures == 0 else "FAIL") + ": %d checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak" % checks)
 	if failures == 0 and "--capture" in OS.get_cmdline_user_args():

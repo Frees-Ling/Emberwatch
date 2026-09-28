@@ -159,3 +159,116 @@ v0.2.1的两个反馈都用“屏幕空间小节点”实现，不改战斗数�
 误还原本轮素材清单时运行`python3 tools/rebuild_asset_docs.py`，只恢复v0.2追加提示词和目录，不覆盖PNG。12张新增静态图已补齐，`python3 tools/export_image_jobs.py`现在应输出0个缺失静态任务；加`--include-animations`才包含仍待制作的48张可选动画。这个工具不生图；密钥不要写进项目或Git。
 
 项目文档可本机直接阅读：先用`brew install pandoc`安装转换器，再从根目录运行`python3 tools/serve_docs.py`，浏览器打开`http://127.0.0.1:8765/`，结束时按Ctrl+C。服务只监听127.0.0.1，不向局域网开放。
+
+
+## v0.3 追加：把长篇剧情做成数据、把界面做成分层
+
+这一节记录 v0.3 里真正用到的做法，命令都能在本仓库直接跑。
+
+### 1. 剧情写成数据，而不是写在主脚本里
+
+章节图分两个层次：
+
+- `data/story.json`：全局字典（旗标声明、关系、路线、结局）。
+- `data/story_lan.json` / `story_yin.json` / `story_suo.json`：每条路线的章节数组。
+
+每个章节是一份普通字典：`lines`（台词）、`objective`（战斗目标）、`events`（时间轴事件）、
+`choice.options[].effects`（选项效果）、`next[].if`（带条件的跳转）。`scripts/systems/story_graph.gd`
+只做四件事：**条件求值、效果写入、跳转解析、结局判定**，它不创建任何节点。
+
+最小示例（改数据即可加一章）：
+
+```json
+{
+  "id": "lan_7_new", "route": "lan", "index": 7, "chapter_label": "第七章", "title": "新的一章",
+  "map": [0.5, 0.5],
+  "lines": [{"who": "岚", "text": "……"}],
+  "objective": {"kind": "purge", "kills": 20, "pool": ["runner", "brute"], "cap": 32, "scale": 1.2},
+  "choice": {"prompt": "……", "options": [
+	{"id": "a", "label": "……", "consequence": "下一章：敌人生命 +6%",
+	 "effects": [{"flag": "some_flag"}, {"battle": {"enemy_hp": 1.06, "note": "……"}}]}
+  ]},
+  "next": [{"to": "lan_6_heart", "if": {"flags": ["some_flag"]}}]
+}
+```
+
+加完之后必须让它可达：`StoryGraph.reachability()` 会穷举所有选项组合（有路径与深度上限），
+`validate()` 会报告不可达章节、不可达结局、引用了未声明旗标、跨路线跳转与环。把它们接进 CI 式脚本（`tests/story.gd`）即可。
+
+### 2. 一处数据，三种消费者
+
+同一份章节数据被三种消费者读取：
+
+1. `main.gd` 编排流程（开场对话、战斗、结算、抉择）；
+2. `stage_director.gd` 只接受“任务字典”（目标类型、池、事件时间轴、守卫），不认识旗标；
+3. `chapter_map.gd` 只读章节的 `map` 坐标与 `next` 连线，画出章节图。
+
+这种“同一数据、多种只读视图”的写法，比让界面直接读游戏状态更容易维护。
+
+### 3. 界面分层与冻结
+
+`GameUI` 用一个 `CanvasLayer`，内部按**添加顺序**决定层级：低生命边缘 → 战斗HUD → 转场 → 面板 → 对话 → 章节图。
+冻结不是靠 `get_tree().paused`，而是靠主状态机：
+
+```gdscript
+func _physics_process(dt: float) -> void:
+	if state == "playing": simulate(dt)     # 只有战斗状态推进世界
+	ui.refresh(); vision.refresh(self); view.queue_redraw()
+```
+
+对话、抉择、章节卡、章节图都不在 `playing`，因此“读剧情时怪物还在打你”这类问题在结构上不会发生。
+
+### 4. 可跳过与减少动态
+
+转场层保留一份 `pending: Callable`，既可以被 Tween 正常触发，也可以被“任意键/点击”调用 `finish_now()` 立刻触发——
+两条路径共用一个回调，避免“跳过之后卡住”。减少动态时把所有 Tween 时长压到 0.01 秒，逐字机直接整行显示。
+
+### 5. 渲染截图做人工视觉检查
+
+```sh
+/Applications/Godot.app/Contents/MacOS/Godot --path . --script tests/capture.gd
+```
+
+脚本驱动到固定画面后：
+
+```gdscript
+await process_frame
+await RenderingServer.frame_post_draw
+root.get_texture().get_image().save_png("res://docs/xxx.png")
+```
+
+这一步在本轮抓到 3 个真实问题（文字被裁切、两处文字重叠、边界列表溢出），比只看代码有效得多。
+
+### 6. 自动化流水线
+
+`tools/build.py` 现在是：导入 → 基础检查 → 退出检查 → 扩展检查 → **长夜纪事检查** → 导出 macOS/Windows，
+任一环节出现 `ERROR:` 或缺少 `PASS:` 都会中止。发布脚本 `tools/release.py` 会校验版本号、工作区干净、
+标签未占用、产物数量为 2 再上传，避免“构建成功但内容不对”。
+
+### 7. 数据驱动的成就与“防刷”约定
+
+`data/achievements.json` 只描述“什么条件解锁什么”，代码不认识具体条目。三种常见形态：
+
+```json
+// 计数：每次事件 +1
+{"id": "hundred_kills", "event": "enemy_killed", "kind": "counter", "target": 100}
+// 集合：按上下文字段去重，同一结局反复抵达不会涨进度
+{"id": "chronicle_three_endings", "event": "ending_seen", "kind": "set", "distinct_field": "ending_id", "target": 3}
+// 总成就：前置 + 解锁数量门槛（计数不含总成就自身，避免循环定义）
+{"id": "collection_main_story", "kind": "meta",
+ "requires": ["ending_kind_complete", "ending_kind_tragedy", "echo_four", "choice_ten"],
+ "requires_count": {"count": 30}}
+```
+
+事件上报时带上上下文，条件就能写得非常具体：
+
+```gdscript
+achieve("chapter_cleared", chapter_facts())   # 含 chapter_id/route/objective/branch/beacon_intact...
+```
+
+两条工程约定值得照搬：
+
+1. **解锁只增不减**：存档里单独记 `unlocked`，读档时使用“已标记解锁 **或** 进度 ≥ 目标”。
+   这样以后把“计数型”改成“集合型”、或追加新成就，都不会让玩家已经拿到的成就消失。
+2. **判定只看真实事件**：`chapter_cleared` 只在战斗状态结算、死亡重开不写完成、跳过过场不产生事件；
+   剧透项在未解锁时只显示提示语。这些都能用无窗口测试直接验证（本仓库见 `tests/achievements.gd`）。

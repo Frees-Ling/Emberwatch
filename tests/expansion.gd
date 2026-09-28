@@ -27,6 +27,7 @@ func run() -> void:
 	check(achievements.record("run_won", {"difficulty":"nightmare", "mode":"endless"}).is_empty(), "endless cannot duplicate campaign achievements")
 	game.simulate(2)
 	check(game.state == "menu" and game.elapsed == 0, "home simulation frozen")
+	game.selected_mode = game.data.mode_index("campaign")
 	game.select_character(1)
 	game.launch_run()
 	check(game.state == "story" and "yin:intro" in game.archive.memories, "character prologue automatically follows launch")
@@ -34,20 +35,24 @@ func run() -> void:
 	check(game.state == "playing", "story continues to combat")
 	for index in range(3):
 		game.selected_character = index
+		game.selected_mode = game.data.mode_index("campaign")
 		game.start_run()
 		check(game.player.character_id == game.data.characters[index].id and game.player.hp == game.data.characters[index].hp, "character stats")
 	game.selected_character = 1
+	game.selected_mode = game.data.mode_index("campaign")
 	game.start_run()
 	game.resume()
 	game.use_skill()
 	check(game.combat.projectiles.size() == 7 and game.combat.projectiles.all(func(b): return b.remaining == 5), "Yin piercing active volley")
 	check(game.player.pierce == 1 and game.player.crit_chance == 0.15, "marksman signature")
 	game.selected_character = 2
+	game.selected_mode = game.data.mode_index("campaign")
 	game.start_run()
 	game.resume()
 	game.use_skill()
 	check(game.player.shield_charges == 1, "Suo active protective wave")
 	game.selected_character = 0
+	game.selected_mode = game.data.mode_index("campaign")
 	game.start_run()
 	game.resume()
 	check(game.player.dash_burst, "Lan dash fire")
@@ -174,10 +179,10 @@ func run() -> void:
 	game.player.invulnerable = 0
 	game.encounters.tick(1.41, game)
 	check(game.encounters.hazards.is_empty() and game.player.hp == hp and hazard_p != game.player.position, "nightmare hazard locks and is dodgeable")
-	game.selected_mode = 1
+	game.selected_mode = game.data.mode_index("hunt")
 	game.start_run()
 	check(game.director.current().duration == 30 and game.director.current().kills == 12, "hunt objectives")
-	game.selected_mode = 2
+	game.selected_mode = game.data.mode_index("endless")
 	game.start_run()
 	game.begin_stage(2)
 	game.resume()
@@ -199,7 +204,7 @@ func run() -> void:
 	game.combat.explode(game, game.player.position, 200, 99999, true)
 	check(game.director.cycle == 3 and game.director.kills == 0, "AoE stops after stage transition")
 	check(game.director.hp_scale() > game.director.MODES[game.director.difficulty].hp and game.director.damage_scale() > game.director.MODES[game.director.difficulty].damage, "endless scales next cycle")
-	game.selected_mode = 0
+	game.selected_mode = game.data.mode_index("campaign")
 	game.start_run()
 	check(game.director.cycle == 0 and game.inventory.relics.is_empty() and game.inventory.gold == 0, "restart resets run-only state")
 	# 制导与弹型分别验证，使用注入鼠标坐标，不依赖桌面位置。
@@ -356,21 +361,31 @@ func run() -> void:
 	check(restored.memories.size() == 1 and restored.victories == 1 and restored.best_cycle == 3, "story persistence roundtrip and deduplication")
 	DirAccess.remove_absolute(test_path)
 	# 全模式组合压力检查，自动处理宝箱与升级，覆盖新内容生命周期。
-	for mode in range(3):
+	for mode in range(game.data.modes.size()):
 		game.selected_mode = mode
-		game.selected_character = mode
+		game.selected_character = mode % game.data.characters.size()
 		game.start_run("nightmare")
-		game.resume()
 		game.rng.seed = 567 + mode
 		for i in range(6000):
 			if game.state == "relic": game.decline_relic()
 			if game.state == "upgrade": game.choose_upgrade(0)
 			if game.state == "intermission": game.choose_story("seek")
-			if game.state == "story": game.resume()
+			if game.state == "choice":
+				var choices_now: Array = game.story.options_for(game.story.current)
+				if not choices_now.is_empty(): game.choose_story_option(str(choices_now[0].id))
+			if game.state == "story":
+				game.ui.skip_transition()
+				game.ui.skip_dialogue()
+				game.resume()
+			if game.state == "intermission":
+				game.ui.skip_transition()
+				game.ui.skip_dialogue()
 			if game.state in ["won", "lost"]: break
 			game.player.invulnerable = 100
 			game.simulate(1.0 / 30)
 		check(game.enemies.size() <= 64 and game.inventory.pickups.size() <= 24 and game.combat.projectiles.size() <= 240, "expanded mode bounded simulation")
+		check(game.story.ledger().size() <= game.story.meta.flags.size(), "chronicle flags stay bounded")
+		check(game.archive.memories.size() <= 96 and game.archive.echoes.size() <= 24, "archive containers are bounded")
 	print(("PASS" if failures == 0 else "FAIL") + ": %d expansion checks" % checks)
 	if failures == 0 and "--capture" in OS.get_cmdline_user_args(): await capture()
 	game.queue_free()

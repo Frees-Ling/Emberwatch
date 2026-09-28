@@ -1,9 +1,12 @@
 @tool
 extends Node2D
 ## 主协调器：生命周期、状态流转、系统连接。不实现具体敌人攻击或绘图。
+## v0.3 起同时驱动两类关卡：旧三幕/猎场/无尽（data/stages.json）与长夜纪事章节图（data/story*.json）。
 const ARENA := Rect2(48, 126, 1184, 604)
 const Data = preload("res://scripts/systems/game_data.gd")
 const Player = preload("res://scripts/actors/player.gd")
+const Ally = preload("res://scripts/actors/ally.gd")
+const Beacon = preload("res://scripts/systems/beacon.gd")
 const Combat = preload("res://scripts/systems/combat_system.gd")
 const Director = preload("res://scripts/systems/stage_director.gd")
 const Upgrades = preload("res://scripts/systems/upgrade_system.gd")
@@ -18,6 +21,7 @@ const Archive = preload("res://scripts/systems/story_archive.gd")
 const Achievements = preload("res://scripts/systems/achievement_system.gd")
 const Encounters = preload("res://scripts/systems/encounter_system.gd")
 const Vision = preload("res://scripts/systems/vision_system.gd")
+const Story = preload("res://scripts/systems/story_graph.gd")
 const ENEMY_SCRIPTS := {
 	"crawler": preload("res://scripts/actors/enemies/chaser.gd"),
 	"runner": preload("res://scripts/actors/enemies/charger.gd"),
@@ -29,39 +33,54 @@ const ENEMY_SCRIPTS := {
 	"sentinel": preload("res://scripts/actors/enemies/sentinel.gd"),
 	"boss": preload("res://scripts/actors/enemies/boss.gd")
 }
-var version := "v0.2.1 · 余光"
-var inventory: RefCounted
-var archive: RefCounted
-var achievements: RefCounted
-var encounters: RefCounted
+const MELEE_KINDS := ["crawler", "runner", "brute", "bomber", "boss"]
+const ALLY_HP := {"story": 84.0, "normal": 104.0, "nightmare": 140.0}
+var version := "v0.3.0 · 长夜纪事"
+var inventory: Inventory
+var archive: Archive
+var achievements: Achievements
+var encounters: Encounters
+var story: Story
 var selected_character := 0
 var selected_mode := 0
 var selected_difficulty := "story"
-var vision: CanvasLayer
+var vision: Vision
 var aim_override := Vector2.INF
 var shop_stock: Dictionary = {}
 var rng := RandomNumberGenerator.new()
-var data: RefCounted
+var data: Data
 var player: Node2D
 var enemies: Array = []
 var gems: Array[Dictionary] = []
 var textures: Dictionary = {}
-var combat: RefCounted
-var director: RefCounted
-var upgrades: RefCounted
-var grid: RefCounted
-var spawner: RefCounted
-var effects: Node2D
-var view: Node2D
+var combat: Combat
+var director: Director
+var upgrades: Upgrades
+var grid: Grid
+var spawner: Spawner
+var effects: Effects
+var view: View
 var actors: Node2D
-var ui: CanvasLayer
-var audio: Node
+var ui: UI
+var audio: Audio
 var state := "menu"
 var kills := 0
 var elapsed := 0.0
 var choices: Array[String] = []
 var next_stage := 0
 var gem_timer := 0.0
+# 长夜纪事专用状态
+var chapter_mission: Dictionary = {}
+var chapter_missions: Dictionary = {}
+var chapter_rewarded: Array[String] = []
+var ally: Node2D
+var warden: Node2D
+var duel_target: Node2D
+var beacon: Node2D
+var blackout := 0.0
+var blackout_used := false
+var beacon_damaged := false
+var state_before_overlay := "menu"
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -80,9 +99,22 @@ func _ready() -> void:
 	director.setup(data.stages)
 	director.boss_requested.connect(spawn_boss)
 	director.elite_requested.connect(spawn_elite)
+	director.wave_requested.connect(spawn_wave)
+	director.event_requested.connect(handle_event)
+	director.mission_finished.connect(chapter_cleared)
+	director.mission_failed.connect(on_mission_failed)
 	upgrades = Upgrades.new()
 	grid = Grid.new()
 	spawner = Spawner.new()
+	story = Story.new(data.story, archive)
+	story.load_routes()
+	# 启动时做一次章节图校验（结构、环、可达性、结局可达）：数据改错会立即在控制台报出。
+	for issue in story.validate():
+		push_warning("章节图校验：" + str(issue))
+	# 剧情数据里声明的成就 id 必须能在成就表里找到，避免写错 id 后静默失效。
+	for id in story.declared_achievements():
+		if not achievements.definition_by_id.has(id):
+			push_warning("剧情数据引用了未声明的成就：" + id)
 	for key in ["player", "crawler", "runner", "brute", "caster", "boss", "gem", "bullet", "floor", "player_yin", "player_suo", "archer", "bomber", "summoner", "sentinel", "home", "chest", "item_heal", "item_barrier", "item_bomb"]:
 		var path := "res://assets/generated/%s.png" % key
 		if ResourceLoader.exists(path): textures[key] = load(path)
@@ -109,7 +141,7 @@ func _ready() -> void:
 	show_update_notice()
 
 func setup_inputs() -> void:
-	var mapping := {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C]}
+	var mapping := {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M]}
 	for action in mapping:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 		for code in mapping[action]:
@@ -129,6 +161,7 @@ func create_player() -> void:
 	player.died.connect(on_player_died)
 	actors.add_child(player)
 
+## 清理战斗对象：敌人、弹丸、场地、同行者、灯芯与守卫引用一起回收，避免跨章残留。
 func clear_combat() -> void:
 	for enemy in enemies:
 		actors.remove_child(enemy)
@@ -136,10 +169,33 @@ func clear_combat() -> void:
 	enemies.clear()
 	gems.clear()
 	combat.projectiles.clear()
+	# 守卫与决斗目标同时也在 enemies 里，避免重复 remove_child。
+	for node in [ally, beacon, warden, duel_target]:
+		if is_instance_valid(node) and node.get_parent() == actors:
+			actors.remove_child(node)
+			node.queue_free()
+	ally = null
+	beacon = null
+	warden = null
+	duel_target = null
+	blackout = 0.0
+	blackout_used = false
+	beacon_damaged = false
 	if inventory: inventory.reset_stage()
 	if encounters: encounters.reset()
 	grid.rebuild(enemies)
 	effects.clear()
+
+# ---------------------------------------------------------------- 标题与设置
+
+func mode_id() -> String:
+	return str(data.modes[clampi(selected_mode, 0, data.modes.size() - 1)].id)
+
+func mode_name() -> String:
+	return str(data.modes[clampi(selected_mode, 0, data.modes.size() - 1)].name)
+
+func character_id() -> String:
+	return str(data.characters[clampi(selected_character, 0, data.characters.size() - 1)].id)
 
 func show_menu() -> void:
 	state = "menu"
@@ -147,14 +203,47 @@ func show_menu() -> void:
 	audio.play_music("ambient")
 	clear_combat()
 	actors.hide()
-	ui.display("长夜与归人", "选择后直接启程，人物故事随关卡推进。\n简单追踪敌人 / 复杂鼠标制导 / 炼狱窄视野")
+	ui.hide_map()
+	ui.display("长夜纪事", "三名守夜人各自的长线。局内抉择会写下旗标、改变人物关系、改写下一章的目标与敌群，并推导出圆满、平淡或悲剧结局。")
 	ui.hero_layout()
-	ui.selector("守夜人", data.characters.map(func(item): return item.name), selected_character, select_character)
-	ui.selector("玩法", data.modes.map(func(item): return item.name), selected_mode, select_mode)
-	var modes := ["story", "normal", "nightmare"]
-	ui.selector("难度", modes.map(func(id): return director.MODES[id].name), modes.find(selected_difficulty), select_difficulty)
-	ui.button("点亮灯塔 · 开始游戏", launch_run)
+	ui.section("选择角色与路线")
+	var character_items: Array = []
+	for i in range(data.characters.size()):
+		var profile: Dictionary = data.characters[i]
+		character_items.append({"label": "%s · %s" % [profile.name, str(profile.role)], "detail": route_progress_text(str(profile.id))})
+	ui.cards(character_items, selected_character, select_character)
+	ui.section("玩法")
+	var mode_items: Array = []
+	for mode in data.modes:
+		mode_items.append({"label": str(mode.name), "detail": ""})
+	ui.cards(mode_items, selected_mode, select_mode, 2)
+	ui.subtitle(str(data.modes[clampi(selected_mode, 0, data.modes.size() - 1)].description))
+	ui.button("点亮灯塔 · 开始游戏", launch_run, true)
+	var difficulties := ["story", "normal", "nightmare"]
+	var difficulty_items: Array = []
+	for id in difficulties:
+		difficulty_items.append({"label": str(director.MODES[id].name), "detail": ""})
+	ui.cards(difficulty_items, difficulties.find(selected_difficulty), select_difficulty, 3, true)
+	var totals: Dictionary = achievements.totals()
+	ui.button("成就 · 已解锁 %d/%d" % [totals.unlocked, totals.total], show_achievements)
+	ui.button("章节图 · 因果账本", show_map)
 	ui.button("设置与手记", show_settings)
+
+## 首页摘要：本机档案里的路线进度、结局与回响，不用打开二级菜单。
+func route_progress_text(route_id: String) -> String:
+	var total := 0
+	var seen := 0
+	for id in story.order:
+		if story.route_of(id) != route_id: continue
+		total += 1
+		if str(route_id) + ":" + str(id) in archive.memories: seen += 1
+	var ending_total := 0
+	var ending_seen := 0
+	for ending in story.meta.get("endings", []):
+		if str(ending.get("route", "")) != route_id: continue
+		ending_total += 1
+		if str(ending.get("id", "")) in archive.endings: ending_seen += 1
+	return "长夜纪事 %d/%d 章 · 已见结局 %d/%d" % [seen, total, ending_seen, ending_total]
 
 func show_update_notice() -> void:
 	var config := ConfigFile.new()
@@ -184,38 +273,99 @@ func select_difficulty(index: int) -> void:
 	selected_difficulty = ["story", "normal", "nightmare"][clampi(index, 0, 2)]
 	show_menu()
 
-func launch_run() -> void:
-	start_run(selected_difficulty)
+## 章节图需要本局状态；从菜单打开时先建立一张只读的临时图，不改变本局进度。
+func show_map() -> void:
+	if state == "quitting": return
+	state_before_overlay = state
+	state = "map"
+	ui.show_map(story, archive, character_id(), close_map)
+	ui.panel.hide()
+
+func close_map() -> void:
+	ui.hide_map()
+	state = state_before_overlay if state_before_overlay != "map" else "menu"
+	if state == "menu":
+		show_menu()
+	elif state == "paused":
+		open_pause_menu()
+
+## 独立成就页面：分类筛选、滚动、键鼠操作、返回；打开期间战斗冻结（simulate 只在 playing 执行）。
+## 暂停菜单：战斗冻结（simulate 只在 playing 执行），面板由这里统一构建。
+func open_pause_menu() -> void:
+	state = "paused"
+	ui.display("长夜暂歇", "战斗、预警和冷却均已暂停。")
+	ui.button("继续", resume)
+	ui.button("章节图 · 因果账本", show_map)
+	ui.button("成就 · 分类与总进度", show_achievements)
+	ui.button("本局构筑", show_build)
+	ui.button("返回标题", show_menu)
+
+func show_achievements() -> void:
+	if state == "quitting": return
+	state_before_overlay = state
+	state = "achievements"
+	ui.show_achievements(achievements, func():
+		state = state_before_overlay if state_before_overlay != "achievements" else "menu"
+		if state == "menu":
+			show_menu()
+		elif state == "paused":
+			# 从暂停进成就页再返回时，把暂停面板放回来。
+			open_pause_menu()
+		else:
+			ui.panel.hide())
+
+func close_achievements() -> void:
+	ui.hide_achievements()
 
 func show_codex() -> void:
 	state = "codex"
-	var lines := "人物手记\n"
+	var lines := "人物手记 · 长夜纪事\n"
 	for profile in data.characters:
+		var route_id := str(profile.id)
 		lines += "\n%s — %s\n%s\n" % [profile.name, profile.role, profile.intro]
-		for i in range(data.stages.size()):
-			var id := "%s:%s" % [profile.id, data.stages[i].id]
-			lines += ("已解锁：" + data.stages[i].outro if id in archive.memories else "尚未寻回：" + data.stages[i].name) + "\n"
+		lines += route_progress_text(route_id) + "\n"
+		for id in story.order:
+			if story.route_of(id) != route_id: continue
+			var known: bool = ("%s:%s" % [route_id, id]) in archive.memories
+			lines += ("　已走过：" if known else "　尚未走到：") + story.title_of(id) + "\n"
+	lines += "\n回响 · 你在别的路线里留下的痕迹\n"
+	var echo_found := 0
+	for flag_id in story.meta.get("flags", {}):
+		if not story.flag_persists(flag_id): continue
+		if bool(archive.echoes.get(str(flag_id), false)):
+			lines += "★ %s —— %s\n" % [story.flag_label(str(flag_id)), story.flag_desc(str(flag_id))]
+			echo_found += 1
+	if echo_found == 0:
+		lines += "（还没有回响；三条路线会互相留下痕迹）\n"
+	lines += "\n已见结局（本机记录）\n"
+	for ending in story.meta.get("endings", []):
+		lines += "%s %s · %s（%s）\n" % ["◆" if str(ending.get("id", "")) in archive.endings else "◇", str(ending.get("route", "")), str(ending.get("title", "")), str(ending.get("subtitle", ""))]
+	lines += "\n通关记录（含长夜纪事的结局）：%d 次 · 无尽最远轮次：%d\n" % [archive.victories, archive.best_cycle]
 	lines += "\n敌人图鉴 · 优先处理支援单位\n"
 	var counters := {"crawler":"维持距离", "runner":"锁线后横向闪避", "brute":"离开蓄力红圈", "caster":"躲开锁定弹道", "archer":"从扇形间隙离开", "bomber":"提前击杀或远离自爆圈", "summoner":"优先击杀，阻止新敌人", "sentinel":"不要沿着长预警线跑", "boss":"观察圈与环射交替"}
 	for kind in data.enemies:
 		lines += "%s：%s\n" % [data.enemies[kind].name, counters[kind]]
-	lines += "\n通关记录：%d · 无尽最远轮次：%d\n手记保存在本机，不提供永久数值强化。" % [archive.victories, archive.best_cycle]
-	lines += "\n\n成就 · 本机永久记录，不提供数值强化\n"
-	for achievement in data.achievements:
-		lines += "%s %s：%s（%d/%d）\n" % ["◆" if achievements.count(achievement.id) >= int(achievement.target) else "◇", achievement.name, achievement.description, achievements.count(achievement.id), achievement.target]
-	ui.display("归城档案", "人物旧事随战役推进解锁；敌人反制提示随时可查。")
+	lines += "\n成就 · 本机永久记录，不提供数值强化\n"
+	var totals: Dictionary = achievements.totals()
+	lines += "总进度 %d / %d（%d%%）；分类与筛选见主菜单“成就”。\n" % [totals.unlocked, totals.total, roundi(float(totals.ratio) * 100)]
+	for category in achievements.categories:
+		var part: Dictionary = achievements.totals(str(category.id))
+		lines += "  %s %d/%d\n" % [str(category.name), part.unlocked, part.total]
+	lines += "未解锁的剧透成就在成就页里只显示“？？？”与不剧透提示。\n"
+	ui.display("归城档案", "人物旧事随章节推进解锁；敌人反制提示随时可查。")
 	ui.document(lines)
 	ui.button("返回设置", show_settings)
 
 func show_settings() -> void:
 	state = "settings"
-	ui.display("声音与视觉", "音效 Kenney · 音乐 SkyleTheFrench / Theodore Kerr
-48个CC0音效分三套难度音效库，2首循环音乐。")
+	ui.display("声音与视觉", "音效 Kenney · 音乐 SkyleTheFrench / Theodore Kerr\n48个CC0音效分三套难度音效库，2首循环音乐。")
 	for bus in ["Master", "Music", "SFX"]:
 		ui.slider({"Master":"总音量", "Music":"音乐", "SFX":"音效"}[bus], audio.volume[bus], audio.set_volume.bind(bus))
 	ui.button("静音：%s" % ("开" if audio.muted else "关"), toggle_mute)
-	ui.button("减少粒子：%s" % ("开" if effects.reduced_motion else "关"), toggle_effects)
-	ui.button("人物手记与敌人图鉴", show_codex)
+	ui.button("减少粒子与动态：%s" % ("开" if effects.reduced_motion else "关"), toggle_effects)
+	ui.button("人物手记 · 回响 · 结局收集", show_codex)
+	ui.button("成就 · 分类与总进度", show_achievements)
+	ui.button("章节图 · 因果账本", show_map)
 	ui.button("完整素材与引擎许可", show_credits)
 	ui.button("退出游戏", request_quit)
 	ui.button("返回标题", show_menu)
@@ -239,14 +389,21 @@ func toggle_effects() -> void:
 	effects.reduced_motion = not effects.reduced_motion
 	show_settings()
 
+# ---------------------------------------------------------------- 开局
+
+func launch_run() -> void:
+	start_run(selected_difficulty)
+
 func start_run(mode: String = "story") -> void:
 	clear_combat()
 	create_player()
 	inventory = Inventory.new()
 	shop_stock.clear()
+	chapter_missions.clear()
+	chapter_rewarded.clear()
 	rng.randomize()
 	director.cycle = 0
-	director.run_mode = data.modes[selected_mode].id
+	director.run_mode = mode_id()
 	director.difficulty = mode if director.MODES.has(mode) else "story"
 	audio.set_difficulty(director.difficulty)
 	kills = 0
@@ -254,7 +411,257 @@ func start_run(mode: String = "story") -> void:
 	choices.clear()
 	gem_timer = 0
 	next_stage = 0
-	begin_stage(0)
+	if mode_id() == "chronicle":
+		start_chronicle()
+	else:
+		director.set_mission({})
+		begin_stage(0)
+
+# ---------------------------------------------------------------- 长夜纪事
+
+func start_chronicle() -> void:
+	var route_id := character_id()
+	story.start_route(route_id, archive)
+	achieve("chapter_started")
+	begin_chapter(story.current)
+
+## 结局页重新走一局时，连同构筑、章节任务缓存与局内统计一起重置。
+func restart_chronicle() -> void:
+	start_run(director.difficulty)
+
+## 章节开始：解析任务（含条件变体与上一章抉择的战场修正）、布置场上对象、播放章节卡与对话。
+func begin_chapter(chapter_id: String) -> void:
+	clear_combat()
+	actors.show()
+	story.begin(chapter_id)
+	if chapter_missions.has(chapter_id):
+		# 死亡重燃本章时复用同一任务，避免重复叠加或丢失上一章的战场修正。
+		chapter_mission = chapter_missions[chapter_id].duplicate(true)
+	else:
+		chapter_mission = story.mission_for(chapter_id)
+		chapter_missions[chapter_id] = chapter_mission.duplicate(true)
+	director.set_mission(chapter_mission)
+	player.position = ARENA.get_center()
+	player.invulnerable = 1.0
+	player.dash_time = 0
+	player.dash_cd = 0
+	player.skill_cd = 0
+	setup_mission_actors()
+	if not chapter_id in chapter_rewarded:
+		chapter_rewarded.append(chapter_id)
+		apply_rewards(chapter_mission.get("variant_rewards", {}))
+	state = "story"
+	audio.play_music("ambient")
+	ui.panel.hide()
+	archive.remember("%s:%s" % [character_id(), chapter_id])
+	var title := story.title_of(chapter_id)
+	var brief := director.objective_text()
+	if str(chapter_mission.get("objective_note", "")) != "":
+		brief += "\n本章变化：" + str(chapter_mission.objective_note)
+	ui.card(title, brief, func():
+		ui.dialogue(title, story.intro_lines(chapter_id), resume))
+
+## 布置灯芯、同行者与决斗目标；这些对象只在战斗允许时 tick。
+func setup_mission_actors() -> void:
+	if chapter_mission.is_empty(): return
+	if str(chapter_mission.get("kind", "")) == "defend":
+		beacon = Beacon.new()
+		beacon.setup(str(chapter_mission.get("beacon_name", "灯芯")), float(chapter_mission.get("beacon_hp", 120.0)))
+		beacon.position = chapter_mission.get("beacon_position", Vector2(640, 430))
+		beacon.destroyed.connect(on_beacon_destroyed)
+		actors.add_child(beacon)
+	if str(chapter_mission.get("ally", "")) != "":
+		spawn_ally(str(chapter_mission.ally))
+	if str(chapter_mission.get("kind", "")) == "duel":
+		var target: Dictionary = chapter_mission.get("target", {})
+		if not target.is_empty():
+			duel_target = spawn_enemy(str(target.get("kind", "brute")), true, Vector2.INF, float(target.get("hp_scale", 2.0)))
+			if duel_target:
+				duel_target.contact_damage *= 1.1
+				effects.text(duel_target.position - Vector2(0, 80), str(target.get("name", "目标")), Color("ff9b8d"))
+
+func spawn_ally(ally_id: String) -> void:
+	ally = Ally.new()
+	ally.setup(ally_id, story.ally_label(ally_id), textures.get("player_" + ally_id, textures.get("player")), float(ALLY_HP.get(director.difficulty, 100.0)), player.damage * 0.45 + 4.0)
+	ally.position = player.position + Vector2(-70, 40)
+	ally.downed.connect(on_ally_downed)
+	actors.add_child(ally)
+	effects.text(ally.position - Vector2(0, 60), story.ally_label(ally_id) + "同行", Color("ffdf9f"))
+
+func on_ally_downed(_node: Node2D) -> void:
+	effects.text(player.position, "同行者倒下了", Color("ff8b89"))
+	audio.play_sfx("defeat", -8, 0.2)
+	ui.toast("同行者倒下：这一章仍然继续，但结局线索已经改变")
+
+func on_beacon_destroyed(_node: Node2D) -> void:
+	if state != "playing": return
+	chronicle_failed("灯火熄灭", "%s被灰潮压碎。守夜人没能替它挡住这一夜。" % str(chapter_mission.get("beacon_name", "灯芯")))
+
+func on_mission_failed(reason: String) -> void:
+	if state != "playing": return
+	chronicle_failed("任务失败", reason)
+
+## 剧情战斗失败：保留旗标与构筑，可以只重燃本章。
+func chronicle_failed(title: String, detail: String) -> void:
+	if state in ["lost", "lost_choice", "won", "ending"]: return
+	state = "lost"
+	archive.record(false, 0)
+	audio.play_music("ambient")
+	audio.play_sfx("defeat", -3, 0.2)
+	ui.display(title, detail + "\n\n本局旗标与关系保留；重燃本章不会重复触发已完成的抉择。")
+	ui.label("战斗 %d 秒 · 等级 %d · 击败 %d" % [elapsed, player.level, kills])
+	ui.button("重燃本章 · 保留旗标与构筑", restart_chapter)
+	ui.button("查看章节图 · 因果账本", show_map)
+	ui.button("返回标题", show_menu)
+
+func restart_chapter() -> void:
+	if state == "quitting": return
+	if story.current == "" or not director.is_chronicle():
+		start_run(director.difficulty)
+		return
+	begin_chapter(story.current)
+
+## 章节战斗目标达成：先收经验、结算 on_clear，再播过场；抉择在过场之后。
+func chapter_cleared() -> void:
+	if state != "playing": return
+	state = "intermission"
+	achieve("chapter_cleared", chapter_facts())
+	drain_story_achievements()
+	archive.remember("%s:%s" % [character_id(), story.current])
+	for gem in gems: player.xp += int(gem.value)
+	gems.clear()
+	audio.play_music("ambient")
+	audio.play_sfx("victory", -5, 0.3)
+	var context := {"ally_alive": has_ally()}
+	var outcome: Dictionary = story.finish_chapter(story.current, context)
+	apply_rewards(outcome.rewards)
+	var lines: Array = []
+	lines.append(str(story.chapter(story.current).get("outcome", "")))
+	lines.append_array(story.chapter(story.current).get("outcome_lines", []))
+	if not outcome.messages.is_empty():
+		lines.append("本章写入：" + "、".join(outcome.messages))
+	ui.card("章节完成", director.objective_text(), func():
+		ui.dialogue(story.title_of(story.current), lines, after_chapter_outcome))
+
+func after_chapter_outcome() -> void:
+	if state == "quitting": return
+	if story.has_choice(story.current):
+		state = "choice"
+		var choice_data: Dictionary = story.chapter(story.current).get("choice", {})
+		ui.choice(str(choice_data.get("prompt", "选择")), story.options_for(story.current), choose_story_option)
+		return
+	advance_story()
+
+func choose_story_option(option_id: String) -> void:
+	if state != "choice": return
+	var outcome: Dictionary = story.choose(story.current, option_id, {"ally_alive": has_ally()})
+	if outcome.is_empty(): return
+	achieve("choice_made", {"choice_id": option_id, "chapter_id": story.current, "route": story.route_of(story.current)})
+	drain_story_achievements()
+	apply_rewards(outcome.rewards)
+	if not outcome.messages.is_empty():
+		ui.toast("写入旗标：" + "、".join(outcome.messages))
+	advance_story()
+
+func advance_story() -> void:
+	var result: Dictionary = story.advance(story.current)
+	if not result.ending.is_empty():
+		show_ending(result.ending)
+		return
+	if str(result.next) != "":
+		begin_chapter(str(result.next))
+		return
+	show_ending({})
+
+func show_ending(ending_data: Dictionary) -> void:
+	state = "ending"
+	var persist_keys: Array = []
+	for item in story.ledger(true):
+		persist_keys.append(item.id)
+	var fresh_echoes: Array = archive.record_echoes(persist_keys)
+	for echo_id in fresh_echoes:
+		achieve("echo_written", {"echo_id": str(echo_id)})
+	if not ending_data.is_empty():
+		archive.record_ending(str(ending_data.get("id", "")))
+		archive.record(true, 0)
+		achieve("ending_seen", {"ending_id": str(ending_data.get("id", "")), "kind": str(ending_data.get("kind", "")), "route": story.route})
+	drain_story_achievements()
+	audio.play_music("ambient")
+	var tragic := str(ending_data.get("kind", "")) == "tragedy"
+	audio.play_sfx("defeat" if tragic else "victory", -3, 0.2)
+	var buttons: Array = [
+		{"label": "重走这条线 · 换一组抉择", "callback": restart_chronicle},
+		{"label": "切换角色 · 看另一条线", "callback": show_menu},
+		{"label": "查看章节图 · 因果账本", "callback": show_map}
+	]
+	if ending_data.is_empty():
+		ending_data = {"title": "长夜未尽", "subtitle": "停顿", "text": "这一局的路径没有收束成结局，故事停在这里。", "coda": "可以换一组抉择再走一次。"}
+	ui.ending(ending_data, story.ledger(), story.relation_snapshot(), buttons)
+
+## 测试与调试用：把当前章节流程干净结束（不写旗标），回到可继续的状态。
+func quit_flow() -> void:
+	if state in ["quitting", "menu"]: return
+	state = "menu"
+
+func has_ally() -> bool:
+	return is_instance_valid(ally) and not ally.dead
+
+## 章节结束时的事实快照，供成就条件判定（同一局内不重复结算）。
+func chapter_facts() -> Dictionary:
+	return {
+		"chapter_id": story.current,
+		"route": story.route_of(story.current),
+		"objective": str(chapter_mission.get("kind", "")),
+		"branch": str(story.chapter(story.current).get("branch", "")),
+		"beacon_intact": str(chapter_mission.get("kind", "")) == "defend" and not beacon_damaged,
+		"blackout_survived": blackout_used,
+		"ally_survived": has_ally(),
+		"had_ally": str(chapter_mission.get("ally", "")) != ""
+	}
+
+func apply_rewards(rewards: Dictionary) -> void:
+	if rewards.is_empty(): return
+	for key in rewards:
+		var value := float(rewards[key])
+		match key:
+			"hp": player.hp = minf(player.max_hp, player.hp + value)
+			"max_hp":
+				player.max_hp += value
+				player.hp = minf(player.max_hp, player.hp + value)
+			"damage": player.damage += value
+			"gold": inventory.gold += int(value)
+			"speed": player.speed = minf(340, player.speed + value)
+			"armor": player.armor = minf(8, player.armor + value)
+	effects.text(player.position, "获得成长", Color("86dfcc"))
+
+## 统一事件上报：难度/模式自动带上，其余上下文由调用点补充。
+func achieve(event: String, extra: Dictionary = {}) -> Array[String]:
+	var context := {"difficulty": director.difficulty, "mode": mode_id()}
+	for key in extra:
+		context[key] = extra[key]
+	var gained: Array = achievements.record(event, context)
+	report_unlocks(gained)
+	return gained
+
+## 领取剧情数据声明的成就（StoryGraph 只在效果真正应用时才会把它放进队列）。
+func drain_story_achievements() -> void:
+	var pending: Array = story.take_achievements()
+	var gained: Array[String] = []
+	for id in pending:
+		if achievements.grant(str(id)):
+			gained.append(str(id))
+	report_unlocks(gained)
+
+## 解锁反馈保持克制：战斗与章节过场里只给一行HUD提示，不做特效爆发、不推进模拟。
+func report_unlocks(gained: Array) -> void:
+	for id in gained:
+		var entry: Dictionary = achievements.definition(str(id))
+		if is_instance_valid(ui):
+			ui.toast("成就解锁：" + str(entry.get("name", id)))
+		if is_instance_valid(effects) and state == "playing":
+			effects.text(Vector2(520, 210), "成就：" + str(entry.get("name", id)), Color("ffdf9f"), 19)
+
+# ---------------------------------------------------------------- 旧三幕 / 猎场 / 无尽
 
 func begin_stage(index: int) -> void:
 	clear_combat()
@@ -270,11 +677,16 @@ func begin_stage(index: int) -> void:
 	var profile: Dictionary = data.characters[selected_character]
 	archive.remember(str(profile.id) + ":intro")
 	var personal: String = (profile.intro + "\n\n" + profile.dialogue[0]) if index == 0 else (profile.dialogue[1] if index == 1 else "织灯人弥：这一次，带着你自己的答案走进炉心。")
-	ui.display(director.current().name, "人物故事随关卡推进 · 继续后开始战斗。")
-	ui.document(personal + "\n\n" + "%s\n\n" % data.characters[selected_character].name + director.current().intro.replace("岚", str(data.characters[selected_character].name).split(" · ")[0]) + "\n\n目标：" + director.current().goal)
-	ui.button("举灯前行", resume)
+	var lines: Array = [{"who": "", "text": personal}, {"who": "", "text": director.current().intro.replace("岚", str(profile.name).split(" · ")[0])}, {"who": "", "text": "目标：" + director.current().goal}]
+	ui.dialogue(director.current().name, lines, resume)
 
 func resume() -> void:
+	# 只允许从“等待玩家确认”的状态回到战斗，避免过场/结算被误跳过。
+	if not state in ["story", "paused", "build", "upgrade", "relic"]: return
+	if ui.map_open(): return
+	if ui.playing_dialogue():
+		ui.skip_dialogue()
+		return
 	state = "playing"
 	audio.play_music("battle")
 	ui.panel.hide()
@@ -282,15 +694,21 @@ func resume() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or not event is InputEventKey or not event.pressed or event.echo: return
+	if ui.map_open() or ui.achievements_open(): return
+	if ui.playing_dialogue(): return
 	if event.is_action_pressed("pause"):
 		if state == "playing":
-			state = "paused"
-			ui.display("长夜暂歇", "战斗、预警和冷却均已暂停。")
-			ui.button("继续", resume)
-			ui.button("返回标题", show_menu)
+			open_pause_menu()
 		elif state == "paused": resume()
 	if state == "upgrade" and event.keycode in [KEY_1, KEY_2, KEY_3]:
 		choose_upgrade(int(event.keycode - KEY_1))
+	if state == "choice" and event.keycode in [KEY_1, KEY_2, KEY_3]:
+		var options: Array = story.options_for(story.current)
+		var picked := int(event.keycode - KEY_1)
+		if picked >= 0 and picked < options.size():
+			choose_story_option(str(options[picked].id))
+	if event.is_action_pressed("chapter_map") and state in ["playing", "paused"]:
+		show_map()
 	if event.is_action_pressed("build"):
 		if state == "playing": show_build()
 		elif state == "build": resume()
@@ -325,11 +743,13 @@ func _physics_process(dt: float) -> void:
 func simulate(dt: float) -> void:
 	if state != "playing": return
 	elapsed += dt
+	blackout = maxf(0.0, blackout - dt)
 	player.tick(dt, ARENA, Input.get_vector("move_left", "move_right", "move_up", "move_down"))
 	audio.footsteps(dt, player.velocity.length() > 5, player.dash_time > 0)
 	if director.tick(dt) and enemies.size() < int(director.current().cap):
 		var kind: String = spawner.choose_kind(self)
 		if kind != "": spawn_enemy(kind)
+	if state != "playing": return
 	grid.rebuild(enemies)
 	for enemy in enemies.duplicate():
 		if enemy.dead: continue
@@ -339,6 +759,11 @@ func simulate(dt: float) -> void:
 			enemy.position += grid.separation(enemy) * 45 * dt
 			enemy.position = enemy.position.clamp(ARENA.position + Vector2.ONE * enemy.radius, ARENA.end - Vector2.ONE * enemy.radius)
 		if state != "playing": return
+	if is_instance_valid(beacon):
+		beacon.tick(dt)
+		damage_beacon(dt)
+	if has_ally():
+		ally.tick(dt, self)
 	grid.rebuild(enemies)
 	if player.shot_timer <= 0 and (not enemies.is_empty() or director.difficulty != "story"):
 		combat.fire(self)
@@ -365,19 +790,37 @@ func simulate(dt: float) -> void:
 	effects.tick(dt)
 	if player.xp >= player.xp_needed(): level_up()
 
+## 守灯任务里，近战单位贴着灯芯持续造成伤害；远程与支援单位仍然盯着玩家。
+func damage_beacon(dt: float) -> void:
+	if not is_instance_valid(beacon) or beacon.hp <= 0: return
+	for enemy in enemies:
+		if enemy.dead or not str(enemy.kind) in MELEE_KINDS: continue
+		if enemy.position.distance_to(beacon.position) < beacon.radius + enemy.radius:
+			beacon.take_damage(enemy.contact_damage * dt * 0.55)
+			beacon_damaged = true
+			if beacon.hp <= 0: return
+
+## 敌人在守灯任务里的移动焦点。
+func enemy_focus(enemy: Node2D) -> Vector2:
+	if director.is_chronicle() and str(chapter_mission.get("kind", "")) == "defend" and is_instance_valid(beacon) and beacon.hp > 0:
+		if str(enemy.kind) in MELEE_KINDS:
+			return beacon.position
+	return player.position
+
 func can_begin_attack(actor: Node2D) -> bool:
 	var count := 0
 	for enemy in enemies:
 		if enemy != actor and enemy.phase in ["windup", "charge"]: count += 1
 	return count < (2 + director.index + (1 if director.difficulty == "nightmare" else 0))
 
-func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = Vector2.INF) -> Node2D:
+func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = Vector2.INF, hp_scale: float = 1.0) -> Node2D:
 	if enemies.size() >= 64: return null
+	if not ENEMY_SCRIPTS.has(kind): return null
 	var enemy: Node2D = ENEMY_SCRIPTS[kind].new()
 	var stats: Dictionary = data.enemies[kind].duplicate()
-	stats.damage = float(stats.damage) * director.damage_scale()
+	stats.damage = float(stats.damage) * director.damage_scale() * director.mission_damage_scale()
 	var texture = textures.get(str(stats.asset), textures.get(str(stats.get("fallback", ""))))
-	enemy.setup(kind, stats, texture, float(director.current().scale) * director.hp_scale(), elite)
+	enemy.setup(kind, stats, texture, float(director.current().scale) * director.hp_scale() * director.mission_hp_scale() * hp_scale, elite)
 	enemy.position = spawner.position_for(self, enemy.radius) if forced_position == Vector2.INF else forced_position
 	enemy.died.connect(on_enemy_died)
 	actors.add_child(enemy)
@@ -385,21 +828,70 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 	return enemy
 
 func spawn_elite() -> void:
-	spawn_enemy("runner" if director.index == 0 else "brute", true)
+	var kinds := ["runner", "brute", "caster", "sentinel"]
+	var kind: String = kinds[rng.randi_range(0, kinds.size() - 1)] if director.is_chronicle() else ("runner" if director.index == 0 else "brute")
+	spawn_enemy(kind, true)
 	effects.text(Vector2(540, 170), "精英灰影出现", Color("ffcf86"))
 
+## 章节事件：一波指定敌群。
+func spawn_wave(pool: Array, count: int, text: String) -> void:
+	if state != "playing": return
+	for i in range(count):
+		if enemies.size() >= 64: break
+		var kind := str(pool[rng.randi_range(0, maxi(0, pool.size() - 1))]) if not pool.is_empty() else "crawler"
+		spawn_enemy(kind)
+	ui.toast(text)
+	effects.text(Vector2(540, 176), text, Color("ff9b8d"))
+
+## 章节事件总入口：wave / blackout / hazard / ember / shout。
+func handle_event(event: Dictionary) -> void:
+	if state != "playing": return
+	var kind := str(event.get("kind", "shout"))
+	match kind:
+		"wave":
+			spawn_wave(event.get("pool", ["crawler"]), int(event.get("count", 3)), str(event.get("text", "灰潮涌动")))
+		"blackout":
+			blackout = maxf(blackout, float(event.get("duration", 4.0)))
+			blackout_used = true
+			ui.toast(str(event.get("text", "灰雾收紧视野")))
+			audio.play_sfx("warning", -6, 0.3)
+		"hazard":
+			for i in range(int(event.get("count", 1))):
+				if encounters.hazards.size() >= 6: break
+				encounters.hazards.append({"p": player.position + Vector2(rng.randf_range(-140, 140), rng.randf_range(-110, 110)), "radius": 72.0, "delay": 1.3})
+			ui.toast(str(event.get("text", "落焰砸下")))
+			audio.play_sfx("warning", -5, 0.2)
+		"ember":
+			for i in range(int(event.get("charges", 1))):
+				if inventory.pickups.size() >= 24: break
+				inventory.pickups.append({"kind": "heal", "p": player.position + Vector2(rng.randf_range(-160, 160), rng.randf_range(-120, 120))})
+			ui.toast(str(event.get("text", "补给落地")))
+		_:
+			ui.toast(str(event.get("text", "")))
+
 func spawn_boss() -> void:
-	var boss := spawn_enemy("boss")
-	if boss:
+	var kind := "boss"
+	var label := "守卫降临 · 清除全部威胁"
+	var hp_scale := 0.75 if director.index == 0 else (1.0 if director.index == 1 else 1.25)
+	if director.is_chronicle():
+		kind = str(chapter_mission.get("warden_kind", "boss"))
+		label = "%s 出现" % str(chapter_mission.get("warden_name", "守卫"))
+		hp_scale = 1.0
+	warden = spawn_enemy(kind, false, Vector2.INF, hp_scale)
+	if warden:
+		if kind == "boss":
+			warden.max_hp *= 0.75 if director.index == 0 else (1.0 if director.index == 1 else 1.25)
+			warden.hp = warden.max_hp
 		audio.play_sfx("boss", -3, 0.3, 0.65)
-		boss.max_hp *= 0.75 if director.index == 0 else (1.0 if director.index == 1 else 1.25)
-		boss.hp = boss.max_hp
-		effects.ring(boss.position, 100, Color("d04f63"))
-		effects.text(Vector2(510, 170), "守卫降临 · 清除全部威胁", Color("ff9b8d"))
+		effects.ring(warden.position, 100, Color("d04f63"))
+		effects.text(Vector2(510, 170), label, Color("ff9b8d"))
+		ui.toast(label + " · " + str(chapter_mission.get("warden_name", "")) if director.is_chronicle() else label)
 
 func on_enemy_died(enemy: Node2D) -> void:
 	inventory.on_kill(self, enemy)
-	achievements.record("enemy_killed", {"difficulty":director.difficulty, "mode":director.run_mode})
+	achieve("enemy_killed", {"enemy_kind": str(enemy.kind)})
+	if enemy.elite:
+		achieve("elite_killed", {"enemy_kind": str(enemy.kind)})
 	if director.run_mode == "hunt": enemy.xp_value *= 2
 	audio.play_sfx("kill", -9, 0.08)
 	kills += 1
@@ -410,18 +902,36 @@ func on_enemy_died(enemy: Node2D) -> void:
 	else:
 		# 上限时合并到现有结晶，保留经验总量。
 		gems[0].value += enemy.xp_value
+	var was_duel: bool = enemy == duel_target
+	var was_warden: bool = enemy == warden
 	enemies.erase(enemy)
 	enemy.queue_free()
-	if enemy.kind == "boss": stage_cleared()
+	if was_duel:
+		duel_target = null
+		effects.text(Vector2(540, 186), "目标倒下", Color("ffdf9f"))
+	if was_warden:
+		warden = null
+		if director.is_chronicle():
+			director.mark_warden_down()
+			return
+	if enemy.kind == "boss":
+		stage_cleared()
+		return
+	if was_duel:
+		director.mark_target_down()
 
 func on_player_died(_actor: Node2D) -> void:
+	if director.is_chronicle():
+		chronicle_failed("火种暂熄", "岚的断链、砚的名单、朔的灯，都停在这一章。")
+		return
 	finish(false)
 
 func stage_cleared() -> void:
-	achievements.record("stage_cleared", {"difficulty":director.difficulty, "mode":director.run_mode})
-	archive.remember("%s:%s" % [data.characters[selected_character].id, director.current().id])
+	achieve("stage_cleared")
+	archive.remember("%s:%s" % [character_id(), director.current().id])
 	if director.run_mode == "endless" and director.index == data.stages.size() - 1:
 		director.cycle += 1
+		achieve("endless_cycle", {"cycle": director.cycle})
 		archive.record(false, director.cycle + 1)
 		player.hp = minf(player.max_hp, player.hp + 45)
 		begin_stage(0)
@@ -463,8 +973,9 @@ func choose_upgrade(index: int) -> void:
 	resume()
 
 func finish(won: bool) -> void:
+	if state in ["won", "lost", "ending"]: return
 	state = "won" if won else "lost"
-	if won: achievements.record("run_won", {"difficulty":director.difficulty, "mode":director.run_mode})
+	if won: achieve("run_won")
 	archive.record(won, director.cycle + 1 if director.run_mode == "endless" else 0)
 	audio.play_music("ambient")
 	audio.play_sfx("victory" if won else "defeat", -3, 0.2)
@@ -475,27 +986,6 @@ func finish(won: bool) -> void:
 	ui.label("战斗 %d 秒 · 等级 %d · 击败 %d" % [elapsed, player.level, kills])
 	ui.button("重新守夜", start_run.bind(director.difficulty))
 	ui.button("返回标题", show_menu)
-
-func _draw() -> void:
-	if not Engine.is_editor_hint(): return
-	# 独立静态预览，不运行系统，不修改资源，不创建战斗节点。
-	draw_rect(Rect2(0, 0, 1280, 800), Color("0c141e"))
-	var floor_path := "res://assets/generated/floor.png"
-	if ResourceLoader.exists(floor_path):
-		draw_texture_rect(load(floor_path), ARENA, true, Color(0.7, 0.7, 0.7))
-	else: draw_rect(ARENA, Color("17252b"))
-	var entries := {"player":Vector3(640, 420, 58), "crawler":Vector3(340, 320, 48), "runner":Vector3(880, 300, 44), "brute":Vector3(400, 560, 82), "boss":Vector3(1000, 540, 145)}
-	for key in entries:
-		var path := "res://assets/generated/%s.png" % key
-		var point: Vector3 = entries[key]
-		if ResourceLoader.exists(path):
-			draw_texture_rect(load(path), Rect2(point.x - point.z / 2, point.y - point.z / 2, point.z, point.z), false)
-	draw_rect(ARENA, Color("5b797c"), false, 2)
-	draw_string(load("res://assets/fonts/NotoSansSC-VF.ttf"), Vector2(48, 82), "余烬守夜人 / 三幕预览 / F5 开始", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffcf86"))
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and not Engine.is_editor_hint():
-		request_quit()
 
 func request_quit() -> void:
 	if state == "quitting": return
@@ -509,9 +999,13 @@ func request_quit() -> void:
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit()
 
-func on_achievement_unlocked(definition: Dictionary) -> void:
-	if is_instance_valid(effects):
-		effects.text(Vector2(520, 185), "成就：" + str(definition.name), Color("ffdf9f"))
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not Engine.is_editor_hint():
+		request_quit()
+
+func on_achievement_unlocked(_definition: Dictionary) -> void:
+	# 反馈统一由 report_unlocks 输出，避免同一解锁弹两次。
+	pass
 
 func show_relics() -> void:
 	state = "relic"
@@ -533,13 +1027,23 @@ func decline_relic() -> void:
 	resume()
 
 func show_build() -> void:
+	var previous := state
 	state = "build"
 	var detail := "%s\n伤害 %.1f · 攻击间隔 %.2f · 暴击 %d%%\n额外穿透 %d · 护甲 %.0f · 火环 %d\n灰币 %d · 遗物 %d/6\n" % [data.characters[selected_character].name, player.damage, player.interval, player.crit_chance * 100, player.pierce, player.armor, player.aura, inventory.gold, inventory.relics.size()]
 	for item in data.relics:
 		if item.id in inventory.relics: detail += "\n" + item.name + "：" + item.description
-	ui.display("本局构筑 · 战斗已暂停", "Tab可快速关闭。Q回复药 / R护盾符 / F爆燃瓶，补给每类最多3份。")
+	if director.is_chronicle():
+		detail += "\n\n本章任务：" + director.objective_text()
+		detail += "\n本章变化：" + (str(chapter_mission.get("objective_note", "")) if str(chapter_mission.get("objective_note", "")) != "" else "无")
+		detail += "\n因果账本（%d 条旗标）：" % story.ledger().size()
+		for item in story.ledger():
+			detail += "\n· " + str(item.label)
+		detail += "\n本机回响 %d 条 · 已见结局 %d/%d" % [archive.echo_count(), archive.endings.size(), story.meta.get("endings", []).size()]
+	ui.display("本局构筑 · 因果账本", "Tab 关闭；M 打开章节图。Q回复药 / R护盾符 / F爆燃瓶，补给每类最多3份。")
 	ui.document(detail)
 	ui.button("继续守夜", resume)
+	if previous == "paused":
+		ui.button("返回标题", show_menu)
 
 func show_shop() -> void:
 	state = "shop"
@@ -562,3 +1066,33 @@ func buy_supply(id: String) -> void:
 func aim_position() -> Vector2:
 	# 测试注入坐标与运行时鼠标读取共用一条制导路径。
 	return get_global_mouse_position().clamp(ARENA.position, ARENA.end) if aim_override == Vector2.INF else aim_override
+
+## HUD 用的一行目标描述：章节任务与旧三幕共用。
+func objective_line() -> String:
+	if director.is_chronicle():
+		return "%s · %s" % [director.objective_text(), director.progress_text()]
+	var stage: Dictionary = director.current()
+	if director.boss_active:
+		return "击败本幕守卫"
+	return "时间 %d/%d 秒 · 击败 %d/%d" % [director.elapsed, stage.duration, director.kills, stage.kills]
+
+func objective_note() -> String:
+	if not director.is_chronicle(): return ""
+	return str(chapter_mission.get("objective_note", ""))
+
+func _draw() -> void:
+	if not Engine.is_editor_hint(): return
+	# 独立静态预览，不运行系统，不修改资源，不创建战斗节点。
+	draw_rect(Rect2(0, 0, 1280, 800), Color("0c141e"))
+	var floor_path := "res://assets/generated/floor.png"
+	if ResourceLoader.exists(floor_path):
+		draw_texture_rect(load(floor_path), ARENA, true, Color(0.7, 0.7, 0.7))
+	else: draw_rect(ARENA, Color("17252b"))
+	var entries := {"player":Vector3(640, 420, 58), "crawler":Vector3(340, 320, 48), "runner":Vector3(880, 300, 44), "brute":Vector3(400, 560, 82), "boss":Vector3(1000, 540, 145)}
+	for key in entries:
+		var path := "res://assets/generated/%s.png" % key
+		var point: Vector3 = entries[key]
+		if ResourceLoader.exists(path):
+			draw_texture_rect(load(path), Rect2(point.x - point.z / 2, point.y - point.z / 2, point.z, point.z), false)
+	draw_rect(ARENA, Color("5b797c"), false, 2)
+	draw_string(load("res://assets/fonts/NotoSansSC-VF.ttf"), Vector2(48, 82), "余烬守夜人 / 长夜纪事章节图 / F5 开始", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffcf86"))

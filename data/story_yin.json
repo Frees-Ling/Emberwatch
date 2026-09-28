@@ -1,0 +1,972 @@
+[
+  {
+    "id": "yin_1_list",
+    "route": "yin",
+    "index": 1,
+    "chapter_label": "第一章",
+    "title": "折角名单",
+    "scene": "tower",
+    "map": [
+      0.08,
+      0.84
+    ],
+    "lines": [
+      {
+        "who": "弥",
+        "text": "你还在看那份名单？折角的人名，是你亲手送走的。"
+      },
+      {
+        "who": "砚",
+        "text": "射断绳索那晚，我以为能救下所有人。名单是我欠的账，不是纪念。"
+      },
+      {
+        "who": "弥",
+        "text": "带着账本进灰潮，箭会抖。留在钟楼，你就会忘。"
+      },
+      {
+        "who": "砚",
+        "text": "忘不忘另说。先让门口这些东西安静下来。"
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 45,
+      "kills": 16,
+      "cap": 28,
+      "spawn_interval": 1.0,
+      "scale": 1.0,
+      "elite_at": 22,
+      "tint": "b9cee8",
+      "pool": [
+        "crawler",
+        "crawler",
+        "archer"
+      ],
+      "warden": {
+        "kind": "brute",
+        "name": "断绳守卫"
+      }
+    },
+    "events": [
+      {
+        "at": 22,
+        "kind": "wave",
+        "pool": [
+          "archer",
+          "runner"
+        ],
+        "count": 3,
+        "text": "钟楼外的散射手列成一线"
+      },
+      {
+        "at": 36,
+        "kind": "ember",
+        "charges": 1,
+        "text": "箭筒里还剩一支备用弩箭"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "yin_tower_held"
+      }
+    ],
+    "outcome": "断绳守卫倒下，绳索扣上还留着被箭削过的痕迹——那是砚自己的箭。",
+    "outcome_lines": [
+      {
+        "who": "砚",
+        "text": "是我剪的。绳索那一头系着三十七个名字，另一头是三百个人。"
+      },
+      {
+        "who": "弥",
+        "text": "这次你打算把名单放在哪？"
+      }
+    ],
+    "choice": {
+      "prompt": "名单只有两份，一份在身上，一份留在墙上。",
+      "options": [
+        {
+          "id": "keep_list",
+          "label": "名单带在身上",
+          "detail": "每个折角她都记得，箭不会射错人。",
+          "consequence": "下一章：敌人生命 -6%（她认得出每个灰影的旧伤）。",
+          "effects": [
+            {
+              "flag": "yin_list_kept"
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.94,
+                "note": "名单在手 / 识得弱点"
+              }
+            }
+          ]
+        },
+        {
+          "id": "leave_list",
+          "label": "名单留在钟楼",
+          "detail": "轻装，但少了参照。",
+          "consequence": "下一章：敌人伤害 +8%（误判灰影身份）。",
+          "effects": [
+            {
+              "flag": "yin_list_left"
+            },
+            {
+              "battle": {
+                "enemy_damage": 1.08,
+                "note": "名单离身 / 判断变慢"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "yin_2_rope"
+      }
+    ]
+  },
+  {
+    "id": "yin_2_rope",
+    "route": "yin",
+    "index": 2,
+    "chapter_label": "第二章",
+    "title": "绳索扣",
+    "scene": "tower",
+    "map": [
+      0.24,
+      0.7
+    ],
+    "lines": [
+      {
+        "who": "弥",
+        "text": "绳索扣在松。它一动，城门的灯就会连着一排灭掉。"
+      },
+      {
+        "who": "砚",
+        "text": "我守着它。上一回我剪的是绳子，这一回我守的是扣子。"
+      },
+      {
+        "who": "弥",
+        "text": "守扣子的时候，别又从自己身上找答案。"
+      }
+    ],
+    "objective": {
+      "kind": "defend",
+      "duration": 45,
+      "cap": 30,
+      "spawn_interval": 0.95,
+      "scale": 1.05,
+      "elite_at": 20,
+      "tint": "cfd8ef",
+      "pool": [
+        "crawler",
+        "runner",
+        "bomber"
+      ],
+      "beacon": {
+        "name": "绳索扣",
+        "hp": 130,
+        "position": [
+          520,
+          440
+        ]
+      }
+    },
+    "events": [
+      {
+        "at": 20,
+        "kind": "wave",
+        "pool": [
+          "bomber",
+          "runner"
+        ],
+        "count": 3,
+        "text": "爆燃兽贴着绳索冲过来"
+      },
+      {
+        "at": 34,
+        "kind": "blackout",
+        "duration": 4,
+        "text": "钟壁的灯灭了一排"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "yin_rope_held"
+      }
+    ],
+    "outcome": "绳索扣重新绷紧，钟楼把力传回城门。灰影退开半步，像在等一句解释。",
+    "outcome_lines": [
+      {
+        "who": "钟楼的人",
+        "text": "当年绳索是谁剪的？说清楚，我们才好守下一夜。"
+      }
+    ],
+    "choice": {
+      "prompt": "钟楼下站着一排守夜人，他们在等一个名字。",
+      "options": [
+        {
+          "id": "admit",
+          "label": "承认是自己剪断绳索",
+          "detail": "三十七个人换三百个人，这个账她认。",
+          "consequence": "下一章：守夜人跟过来讨说法，额外出现一名精英；弥更信任你。",
+          "effects": [
+            {
+              "flag": "yin_rope_truth",
+              "achievement": "choice_admit_rope"
+            },
+            {
+              "relation": {
+                "mi": 1
+              }
+            },
+            {
+              "battle": {
+                "extra_elite": 1,
+                "note": "来讨说法的守夜人"
+              }
+            }
+          ]
+        },
+        {
+          "id": "blame_tide",
+          "label": "把责任推给灰潮",
+          "detail": "没人会为一场潮水记账，事情就这样过去。",
+          "consequence": "下一章：无人支援，敌群加入噬火咒师；弥对你的信任下降。",
+          "effects": [
+            {
+              "flag": "yin_blame_tide"
+            },
+            {
+              "relation": {
+                "mi": -1
+              },
+              "battle": {
+                "pool_add": [
+                  "caster"
+                ],
+                "note": "无人支援 / 咒师渗入"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "yin_3_suo"
+      }
+    ]
+  },
+  {
+    "id": "yin_3_suo",
+    "route": "yin",
+    "index": 3,
+    "chapter_label": "第三章",
+    "title": "灰岩执灯者",
+    "scene": "ash",
+    "map": [
+      0.4,
+      0.58
+    ],
+    "lines": [
+      {
+        "who": "砚",
+        "text": "灰岩里站着一个人，还举着灯。他不认得我，但他认得这盏灯的织纹。"
+      },
+      {
+        "who": "弥",
+        "text": "那是朔。他把自己的一部分留在了炉心，所以记不清自己是谁。"
+      },
+      {
+        "who": "朔",
+        "text": "灯不熄，守卫不退。你们是来取灯的，还是来替我守的？"
+      },
+      {
+        "who": "砚",
+        "text": "都不是。我们缺一个知道闸门怎么开的人。"
+      }
+    ],
+    "objective": {
+      "kind": "duel",
+      "kills": 6,
+      "cap": 26,
+      "spawn_interval": 1.0,
+      "scale": 1.15,
+      "elite_at": 14,
+      "tint": "ebc4ae",
+      "pool": [
+        "brute",
+        "caster",
+        "runner"
+      ],
+      "target": {
+        "kind": "brute",
+        "elite": true,
+        "hp_scale": 2.3,
+        "name": "旧影执灯者"
+      }
+    },
+    "on_clear": [
+      {
+        "flag": "yin_shadow_down"
+      }
+    ],
+    "outcome": "旧影碎开，灰岩里传出很多声音，都在念同一个名字：朔。",
+    "outcome_lines": [
+      {
+        "who": "朔",
+        "text": "他们在念我。可我想不起来那晚我做了什么。"
+      },
+      {
+        "who": "砚",
+        "text": "想知道，就跟我下去。不想知道，我也不勉强。"
+      }
+    ],
+    "choice": {
+      "prompt": "记忆就在灰岩里，取与不取都有代价。",
+      "options": [
+        {
+          "id": "wake_suo",
+          "label": "唤醒朔的记忆",
+          "detail": "他会想起封城之夜，也会想起自己封了什么。",
+          "consequence": "下一章：朔随行协助；他把炉心的走向告诉你。",
+          "effects": [
+            {
+              "flag": "yin_suo_trusted",
+              "achievement": "choice_wake_suo"
+            },
+            {
+              "relation": {
+                "suo": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "leave_suo",
+          "label": "让他继续无记忆地守着",
+          "detail": "不知道，就不会崩。",
+          "consequence": "下一章：朔不随行，敌人生命 +8%（少了引路的人）。",
+          "effects": [
+            {
+              "flag": "yin_suo_left"
+            },
+            {
+              "relation": {
+                "suo": -1
+              },
+              "battle": {
+                "enemy_hp": 1.08,
+                "note": "无人引路 / 敌人更难击穿"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "yin_4_wake",
+        "if": {
+          "flags": [
+            "yin_suo_trusted"
+          ]
+        }
+      },
+      {
+        "to": "yin_4_leave"
+      }
+    ]
+  },
+  {
+    "id": "yin_4_wake",
+    "route": "yin",
+    "index": 4,
+    "chapter_label": "第四章 · 记忆",
+    "title": "记起名字的人",
+    "scene": "heart",
+    "map": [
+      0.58,
+      0.36
+    ],
+    "lines": [
+      {
+        "who": "朔",
+        "text": "我想起来了。封城那夜，闸门是我们自己关的。守夜人签了名，然后把名字按在门上。"
+      },
+      {
+        "who": "砚",
+        "text": "所以你一直在守一扇不该锁的门。"
+      },
+      {
+        "who": "朔",
+        "text": "该不该锁，等把人带出去再说。灯给我，我走前面。"
+      }
+    ],
+    "objective": {
+      "kind": "purge",
+      "kills": 22,
+      "cap": 34,
+      "spawn_interval": 0.9,
+      "scale": 1.25,
+      "elite_at": 18,
+      "tint": "ebc4ae",
+      "pool": [
+        "brute",
+        "caster",
+        "sentinel",
+        "runner"
+      ],
+      "ally": "suo"
+    },
+    "events": [
+      {
+        "at": 16,
+        "kind": "wave",
+        "pool": [
+          "sentinel",
+          "brute"
+        ],
+        "count": 3,
+        "text": "闸门后的旧守卫整队而出"
+      },
+      {
+        "at": 30,
+        "kind": "ember",
+        "charges": 1,
+        "text": "朔的灯芯回火"
+      }
+    ],
+    "on_clear": [
+      {
+        "if": {
+          "facts": {
+            "ally_alive": true
+          }
+        },
+        "flag": "yin_suo_alive"
+      },
+      {
+        "if": {
+          "facts": {
+            "ally_alive": true
+          }
+        },
+        "flag": "echo_suo_woken"
+      },
+      {
+        "if": {
+          "facts": {
+            "ally_alive": false
+          }
+        },
+        "flag": "yin_ally_lost"
+      }
+    ],
+    "outcome": "守卫退去。朔站在闸门前，第一次没有举灯，而是把手按在门上听。",
+    "outcome_lines": [
+      {
+        "who": "朔",
+        "text": "门里有声音，都是名字。他们没走，他们在等有人来接手。"
+      },
+      {
+        "who": "弥",
+        "text": "名单可以当引线。织进灯芯，名字就会一直亮着。你决定。"
+      }
+    ],
+    "choice": {
+      "prompt": "名单和灯芯，只能合在一起，或者各自留着。",
+      "options": [
+        {
+          "id": "weave_list",
+          "label": "把名单织进灯芯",
+          "detail": "名字成为光，也就再也不能改。",
+          "consequence": "下一章：灯更亮，敌人生命 -5%；名单不再是纸。",
+          "effects": [
+            {
+              "flag": "yin_lamp_woven"
+            },
+            {
+              "flag": "echo_mi_woven"
+            },
+            {
+              "relation": {
+                "mi": 1
+              }
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.95,
+                "note": "名单化为灯芯 / 敌人脆弱"
+              }
+            }
+          ]
+        },
+        {
+          "id": "suo_keeps_list",
+          "label": "把名单交给朔保管",
+          "detail": "让记得的人来拿着它。",
+          "consequence": "下一章：朔随行；关系 +1。",
+          "effects": [
+            {
+              "flag": "yin_suo_keeps_list"
+            },
+            {
+              "relation": {
+                "suo": 1
+              }
+            },
+            {
+              "battle": {
+                "ally": "suo",
+                "note": "朔随行"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "yin_5_names"
+      }
+    ],
+    "branch": "together"
+  },
+  {
+    "id": "yin_4_leave",
+    "route": "yin",
+    "index": 4,
+    "chapter_label": "第四章 · 独行",
+    "title": "无声走廊",
+    "scene": "ash",
+    "map": [
+      0.58,
+      0.8
+    ],
+    "lines": [
+      {
+        "who": "砚",
+        "text": "他不肯想起，也不肯离开。走廊里只剩我一个人的脚步。"
+      },
+      {
+        "who": "弥",
+        "text": "脚步会引来祭司。你手里那三支箭，要省着用。"
+      },
+      {
+        "who": "砚",
+        "text": "省不了。省下来的箭，最后都会用来射自己人。"
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 55,
+      "kills": 22,
+      "cap": 34,
+      "spawn_interval": 0.9,
+      "scale": 1.2,
+      "elite_at": 24,
+      "tint": "ebc4ae",
+      "pool": [
+        "caster",
+        "summoner",
+        "runner",
+        "brute"
+      ],
+      "warden": {
+        "kind": "caster",
+        "name": "无声的织线者"
+      }
+    },
+    "hazard": "ashfall",
+    "events": [
+      {
+        "at": 26,
+        "kind": "hazard",
+        "count": 2,
+        "text": "灰雾里落下一排余烬"
+      },
+      {
+        "at": 44,
+        "kind": "ember",
+        "charges": 1,
+        "text": "墙缝里塞着半袋补给"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "yin_corridor_crossed"
+      }
+    ],
+    "outcome": "织线者散成一团线。线团里裹着一张纸，是名单的抄件，字迹不是砚的。",
+    "outcome_lines": [
+      {
+        "who": "砚",
+        "text": "有人替我抄过名单。抄的人没写自己的名字。"
+      }
+    ],
+    "choice": {
+      "prompt": "名单和灯芯，只能合在一起，或者各自留着。",
+      "options": [
+        {
+          "id": "weave_list",
+          "label": "把名单织进灯芯",
+          "detail": "名字成为光，也就再也不能改。",
+          "consequence": "下一章：灯更亮，敌人生命 -5%；名单不再是纸。",
+          "effects": [
+            {
+              "flag": "yin_lamp_woven"
+            },
+            {
+              "flag": "echo_mi_woven"
+            },
+            {
+              "relation": {
+                "mi": 1
+              }
+            },
+            {
+              "battle": {
+                "enemy_hp": 0.95,
+                "note": "名单化为灯芯 / 敌人脆弱"
+              }
+            }
+          ]
+        },
+        {
+          "id": "suo_keeps_list",
+          "label": "把名单交给朔保管",
+          "detail": "让记得的人来拿着它。",
+          "consequence": "下一章：朔随行；关系 +1。",
+          "effects": [
+            {
+              "flag": "yin_suo_keeps_list"
+            },
+            {
+              "relation": {
+                "suo": 1
+              },
+              "battle": {
+                "ally": "suo",
+                "note": "朔随行"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "yin_5_names"
+      }
+    ],
+    "branch": "alone"
+  },
+  {
+    "id": "yin_5_names",
+    "route": "yin",
+    "index": 5,
+    "chapter_label": "第五章",
+    "title": "钟壁上的空行",
+    "scene": "tower",
+    "map": [
+      0.74,
+      0.54
+    ],
+    "lines": [
+      {
+        "who": "砚",
+        "text": "钟壁上有三十七个名字被划掉。刻回去，灰潮就会知道我们还记得。"
+      },
+      {
+        "who": "弥",
+        "text": "记得是好事，也会被听见。你要刻，就得守得住这面墙。"
+      },
+      {
+        "who": "砚",
+        "text": "那就守着。这次我不用剪的。"
+      }
+    ],
+    "objective": {
+      "kind": "defend",
+      "duration": 50,
+      "cap": 36,
+      "spawn_interval": 0.85,
+      "scale": 1.35,
+      "elite_at": 22,
+      "tint": "cfd8ef",
+      "pool": [
+        "crawler",
+        "runner",
+        "archer",
+        "bomber",
+        "summoner"
+      ],
+      "beacon": {
+        "name": "钟壁",
+        "hp": 140,
+        "position": [
+          640,
+          430
+        ]
+      }
+    },
+    "events": [
+      {
+        "at": 20,
+        "kind": "wave",
+        "pool": [
+          "summoner",
+          "brute"
+        ],
+        "count": 3,
+        "text": "唤灰祭司对着钟壁念起了名字"
+      },
+      {
+        "at": 38,
+        "kind": "blackout",
+        "duration": 5,
+        "text": "灰潮盖住钟楼，字看不清了"
+      }
+    ],
+    "on_clear": [
+      {
+        "flag": "yin_wall_held"
+      }
+    ],
+    "outcome": "钟壁没有裂。刻刀停在最后一行的第一个字上，等砚做决定。",
+    "outcome_lines": [
+      {
+        "who": "弥",
+        "text": "最后一个名字，是你自己。写不写？"
+      }
+    ],
+    "choice": {
+      "prompt": "最后一行先写谁，决定了这座钟楼记得什么。",
+      "options": [
+        {
+          "id": "restore_names",
+          "label": "把最后一个名字刻回去",
+          "detail": "三十七个名字一个不少。",
+          "consequence": "终章：灰潮被名字惊动，敌人生命 +8%；结局保留完整线索。",
+          "effects": [
+            {
+              "flag": "yin_names_restored"
+            },
+            {
+              "flag": "echo_names_restored"
+            },
+            {
+              "battle": {
+                "enemy_hp": 1.08,
+                "note": "名字被听见"
+              }
+            }
+          ]
+        },
+        {
+          "id": "blank_page",
+          "label": "留一页空白给他们自己写",
+          "detail": "名字由活着的人补。",
+          "consequence": "终章：敌人伤害 -5%（钟楼不再引来注意）。",
+          "effects": [
+            {
+              "flag": "yin_blank_page"
+            },
+            {
+              "battle": {
+                "enemy_damage": 0.95,
+                "note": "钟楼安静"
+              }
+            }
+          ]
+        },
+        {
+          "id": "shared_list",
+          "if": {
+            "flags": [
+              "yin_rope_truth"
+            ]
+          },
+          "label": "把名单交给守夜人共同保管",
+          "detail": "承认过的人才有资格一起记账。",
+          "consequence": "终章：开始回复25生命；不引来额外压力。",
+          "effects": [
+            {
+              "flag": "yin_names_shared"
+            },
+            {
+              "reward": {
+                "hp": 25
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "next": [
+      {
+        "to": "yin_6_arrow"
+      }
+    ]
+  },
+  {
+    "id": "yin_6_arrow",
+    "route": "yin",
+    "index": 6,
+    "chapter_label": "终章",
+    "title": "最后一支箭",
+    "scene": "heart",
+    "map": [
+      0.9,
+      0.28
+    ],
+    "lines": [
+      {
+        "who": "绳索守卫",
+        "text": "持索者。这根绳子一头系着城，一头系着你。"
+      },
+      {
+        "who": "砚",
+        "text": "我知道。所以这次我要看清两头是谁。"
+      },
+      {
+        "who": "绳索守卫",
+        "text": "看清了，就再也装不回看不见。"
+      }
+    ],
+    "variants": [
+      {
+        "if": {
+          "flags": [
+            "yin_suo_alive"
+          ],
+          "not_flags": [
+            "yin_ally_lost"
+          ]
+        },
+        "battle": {
+          "ally": "suo",
+          "note": "朔随行引路"
+        },
+        "lines_add": [
+          {
+            "who": "朔",
+            "text": "门后面我熟。你射你的，我举我的灯。"
+          }
+        ]
+      },
+      {
+        "if": {
+          "flags": [
+            "echo_names_restored"
+          ]
+        },
+        "reward": {
+          "hp": 25
+        },
+        "lines_add": [
+          {
+            "who": "弥",
+            "text": "钟壁上刻过的名字在应你。这一章你不是从零开始。"
+          }
+        ]
+      }
+    ],
+    "objective": {
+      "kind": "survive",
+      "duration": 60,
+      "kills": 28,
+      "cap": 40,
+      "spawn_interval": 0.85,
+      "scale": 1.45,
+      "elite_at": 30,
+      "tint": "ebc4ae",
+      "pool": [
+        "runner",
+        "brute",
+        "archer",
+        "caster",
+        "crawler",
+        "bomber"
+      ],
+      "warden": {
+        "kind": "boss",
+        "name": "绳索守卫 · 末灯"
+      }
+    },
+    "events": [
+      {
+        "at": 28,
+        "kind": "wave",
+        "pool": [
+          "archer",
+          "caster"
+        ],
+        "count": 4,
+        "text": "旧名单上的人一起出现"
+      },
+      {
+        "at": 46,
+        "kind": "ember",
+        "charges": 1,
+        "text": "箭筒里出现了三支新箭"
+      }
+    ],
+    "outcome": "守卫的绳子断了，两头都落在砚手里。城在下面，炉心也在下面。",
+    "choice": {
+      "prompt": "绳索握在手里，剪与不剪，这次由她说了算。",
+      "options": [
+        {
+          "id": "seal_alone",
+          "if": {
+            "not_flags": [
+              "yin_rope_truth",
+              "yin_names_shared"
+            ]
+          },
+          "label": "再剪一次，把自己关在外面",
+          "detail": "只有她算得清这道账，也只有她会付。",
+          "consequence": "结局：悲剧。城门守住，弩位空着。",
+          "effects": [
+            {
+              "flag": "yin_sealed_again"
+            }
+          ]
+        },
+        {
+          "id": "hand_rope",
+          "if": {
+            "flags_any": [
+              "yin_rope_truth",
+              "yin_names_restored",
+              "yin_suo_alive"
+            ]
+          },
+          "label": "把绳索交给活着的人",
+          "detail": "分段看守，账本公开。",
+          "consequence": "结局：圆满。名单上的人都回家。",
+          "effects": [
+            {
+              "flag": "yin_gave_rope"
+            }
+          ]
+        },
+        {
+          "id": "keep_writing",
+          "label": "把绳索留在钟楼，名单继续写",
+          "detail": "今晚先活下来，账以后再算。",
+          "consequence": "结局：平淡。名单停在同一页。",
+          "effects": [
+            {
+              "flag": "yin_kept_writing"
+            }
+          ]
+        }
+      ]
+    },
+    "next": []
+  }
+]
