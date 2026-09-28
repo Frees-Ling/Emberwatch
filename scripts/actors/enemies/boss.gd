@@ -1,4 +1,5 @@
 extends "res://scripts/actors/enemies/enemy_base.gd"
+const Metrics = preload("res://scripts/systems/run_metrics.gd")
 var pattern := 0
 var enraged := false
 ## 阶段（v0.4.0 C33）：1 环射/砸圈交替；2 加入扫射与召唤；3 狂暴。
@@ -84,9 +85,13 @@ func tick(dt: float, world: Node) -> void:
 							world.combat.enemy_shot(world, position, Vector2.RIGHT.rotated(TAU * i / count2), 185, contact_damage * 0.6)
 					else:
 						# 召唤：受敌人上限与预算约束（不会无限增兵）。
-						if world.enemies.size() < int(world.director.current().cap):
-							world.spawn_enemy("runner")
-							world.spawn_enemy("crawler")
+						for add_kind in ["runner", "crawler"]:
+							if world.enemies.size() >= int(world.director.current().cap):
+								world.metrics.note_spawn("boss", Metrics.SPAWN_BLOCKED_SOFT_CAP)
+								break
+							if world.spawn_enemy(add_kind, false, Vector2.INF, 1.0, "boss") == null:
+								break   # 硬上限记录由 spawn_enemy 内部写入
+							world.metrics.note_spawn("boss", Metrics.SPAWN_SUCCESS, add_kind)
 					world.effects.burst(position, Color("d04f63"), 22)
 				_:
 					if pattern % 2 == 0:

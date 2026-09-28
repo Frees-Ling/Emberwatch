@@ -1,4 +1,5 @@
 extends "res://scripts/actors/enemies/enemy_base.gd"
+const Metrics = preload("res://scripts/systems/run_metrics.gd")
 ## 支援型：召唤仍受普通预算、软上限与安全出生距离限制。
 func tick(dt: float, world: Node) -> void:
 	attack_timer -= dt
@@ -8,9 +9,17 @@ func tick(dt: float, world: Node) -> void:
 		attack_pose = 0.1
 		if windup <= 0:
 			for i in range(3):
-				if world.enemies.size() >= int(world.director.current().cap): break
-				if not world.spawner.can_afford(world, "crawler"): break
-				world.spawn_enemy("crawler")
+				# 召唤物走独立来源标记：报告要能区分"谁在撞上限"，
+				# 而不是把召唤与导演出怪混成一笔账。
+				if world.enemies.size() >= int(world.director.current().cap):
+					world.metrics.note_spawn("summoner", Metrics.SPAWN_BLOCKED_SOFT_CAP)
+					break
+				if not world.spawner.can_afford(world, "crawler"):
+					world.metrics.note_spawn("summoner", Metrics.SPAWN_BLOCKED_BUDGET)
+					break
+				if world.spawn_enemy("crawler", false, Vector2.INF, 1.0, "summoner") == null:
+					break   # 硬上限那条记录由 spawn_enemy 内部写入
+				world.metrics.note_spawn("summoner", Metrics.SPAWN_SUCCESS, "crawler")
 			world.effects.ring(position, 55, Color("73d4af"))
 			phase = "approach"
 			clear_warning()

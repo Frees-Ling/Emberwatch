@@ -1,6 +1,10 @@
 extends RefCounted
 ## 受威胁预算、数量和安全距离共同约束的随机刷新。
 const COSTS := {"crawler":1.0, "runner":1.7, "brute":3.0, "caster":2.5, "boss":8.0, "archer":2.5, "bomber":2.0, "summoner":4.0, "sentinel":3.5}
+## 上一次 choose_kind 的空池原因（""/ "budget" / "no_pool"）与选中的组合 id。
+## 由主控制器读进 RunMetrics——三个出怪闸门此前全静默，「被谁挡住」无从回答。
+var last_block := ""
+var last_combo := ""
 ## 出怪组合（C37）：按章节序号/轮次解锁模板，模板只改“出什么”，预算与安全出生仍然照旧。
 func combos_available(world: Node) -> Array:
 	var index: int = world.pressure_index()
@@ -68,8 +72,16 @@ func choose_kind(world: Node) -> String:
 	if world.director.act_elapsed < warmup_seconds(world):
 		var warm := pool.filter(func(kind): return float(COSTS.get(str(kind), 9.0)) <= 2.0)
 		pool = warm if not warm.is_empty() else ["crawler"]
+	var before_budget: int = pool.size()
 	pool = pool.filter(func(kind): return can_afford(world, str(kind)))
-	if pool.is_empty(): return ""
+	if pool.is_empty():
+		# 区分两种空池：预算买不起任何种类，还是池子本身就没有候选。
+		# 报告要能回答「是被钱挡住还是被数据挡住」，这两者是不同的修法。
+		last_block = "budget" if before_budget > 0 else "no_pool"
+		last_combo = ""
+		return ""
+	last_block = ""
+	last_combo = str(combo.get("id", ""))
 	return str(pool[world.rng.randi_range(0, pool.size() - 1)])
 func position_for(world: Node, radius: float) -> Vector2:
 	var best := Vector2.ZERO

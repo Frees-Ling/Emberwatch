@@ -178,12 +178,12 @@ func run_combat_action(action_id: String) -> String:
 		"boss":
 			# 章节没有声明守卫时，直接放一只通用 Boss 供查看（不接管章节结算）。
 			if world.director.is_chronicle() and str(world.chapter_mission.get("warden_kind", "none")) == "none":
-				world.spawn_enemy("boss", false, Vector2.INF)
+				world.spawn_enemy("boss", false, Vector2.INF, 1.0, "debug")
 			else:
 				world.spawn_boss()
 		"wave":
 			for i in range(6):
-				world.spawn_enemy("crawler" if i % 3 != 2 else "runner")
+				world.spawn_enemy("crawler" if i % 3 != 2 else "runner", false, Vector2.INF, 1.0, "debug")
 		"hazard": world.handle_event({"kind": "hazard", "count": 3, "text": "调试落焰"})
 		"blackout": world.handle_event({"kind": "blackout", "duration": 6.0, "text": "调试黑场"})
 		"supplies":

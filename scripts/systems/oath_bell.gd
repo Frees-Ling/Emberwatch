@@ -163,7 +163,7 @@ func _fail_toll(world: Node, target: Node2D) -> void:
 	for kind in adds:
 		if world.enemies.size() >= 64:
 			break
-		world.spawn_enemy(str(kind))
+		world.spawn_enemy(str(kind), false, Vector2.INF, 1.0, "bell")
 		spawned += 1
 	world.ui.toast("钟声落定：目标回复并召来 %d 个回声" % spawned)
 	last_event = "钟声未断（+%d 回声）" % spawned

@@ -125,7 +125,7 @@ func _emit(world_ref: Node) -> void:
 		var angle: float = world_ref.rng.randf_range(0.0, TAU)
 		var at: Vector2 = (position + Vector2.RIGHT.rotated(angle) * (radius + 40.0)).clamp(
 			world_ref.ARENA.position + Vector2.ONE * 30.0, world_ref.ARENA.end - Vector2.ONE * 30.0)
-		if world_ref.spawn_enemy(kind, false, at) != null:
+		if world_ref.spawn_enemy(kind, false, at, 1.0, "altar") != null:
 			spawned += 1
 	if spawned > 0:
 		emitted += spawned

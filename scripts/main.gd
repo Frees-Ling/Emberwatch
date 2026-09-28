@@ -51,7 +51,12 @@ const Keymap = preload("res://scripts/systems/keymap_text.gd")
 ## HUD 层只用于取"底部速查行的动作清单"，避免在 main 里再抄一份。
 const HudLayer = preload("res://scripts/ui/hud_layer.gd")
 const Recovery = preload("res://scripts/systems/recovery_budget.gd")
+const Metrics = preload("res://scripts/systems/run_metrics.gd")
 const MELEE_KINDS := ["crawler", "runner", "brute", "bomber", "boss"]
+## 全局硬安全上限。与「每幕软上限」（director.current().cap，26~42）不是一回事：
+## 软上限是设计参数，硬上限是性能/稳定护栏。频繁撞到硬上限是严重信号，
+## 不该被当成难度曲线的一部分。RunMetrics 把两者分开记。
+const HARD_ENEMY_CAP := 64
 const ALLY_HP := {"story": 84.0, "normal": 104.0, "nightmare": 140.0}
 # 版本号：v0.6.0（难度曲线 + 纵深玩法 + 教程体系 + 逐章关卡特色）。
 var version := "v0.6.0 · 长夜加压"
@@ -142,6 +147,8 @@ var rest_offers: Array = []
 ## 难度曲线与每幕恢复预算（v0.6.0）：定义在 data/difficulty.json，缺数据时全部回落到 1.0。
 var curve: CurveData
 var recovery: Recovery
+## 运行时度量：默认只在内存累加，不落盘（EMBERWATCH_METRICS=1 才开高粒度采样）。
+var metrics: Metrics
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -164,6 +171,7 @@ func _ready() -> void:
 	for issue in curve.validate():
 		push_warning("难度曲线校验：" + issue)
 	recovery = Recovery.new()
+	metrics = Metrics.new()
 	director = Director.new()
 	director.curve = curve
 	director.surge_warning.connect(on_surge_warning)
@@ -611,6 +619,11 @@ func start_run(mode: String = "story") -> void:
 	director.run_mode = mode_id()
 	director.difficulty = mode if director.MODES.has(mode) else "story"
 	recovery.setup(curve, director.difficulty)
+	# 新的一局：RunMetrics 完整重置，不读上一局。
+	metrics.reset()
+	metrics.difficulty = director.difficulty
+	metrics.character = character_id()
+	metrics.seed_value = int(rng.seed)
 	audio.set_difficulty(director.difficulty)
 	kills = 0
 	elapsed = 0
@@ -648,6 +661,7 @@ func begin_chapter(chapter_id: String) -> void:
 		chapter_missions[chapter_id] = chapter_mission.duplicate(true)
 	# 难度曲线需要"这一章在路线里的第几位"：由剧情图按 start 链解析，不依赖文件顺序。
 	director.story_position = story.position_of(chapter_id)
+	metrics.begin_chapter(chapter_id)
 	# set_mission 会进入第一幕并发出 act_started，场地主题与角色增益在那里装配。
 	# 这里不再重复 setup_map_theme：chapter_mission["map"] 是章节图上的节点坐标，不是主题 id。
 	director.set_mission(chapter_mission)
@@ -1016,6 +1030,9 @@ func restart_chapter() -> void:
 	if story.current == "" or not director.is_chronicle():
 		start_run(director.difficulty)
 		return
+	# 重燃本章：run 级累计**不重置**，只推进尝试序号——否则报告分不出
+	# 「一次通过」与「重打三次」。
+	metrics.begin_attempt()
 	begin_chapter(story.current)
 
 ## 章节战斗目标达成：先收经验、结算 on_clear，再播过场；抉择在过场之后。
@@ -1487,6 +1504,9 @@ func _physics_process(dt: float) -> void:
 func simulate(dt: float) -> void:
 	if state != "playing": return
 	elapsed += dt
+	# 人口采样固定 0.5 秒一次（不逐帧记录）。峰值始终记；时间序列只在
+	# EMBERWATCH_METRICS=1 时累积，且环形缓冲有上限。
+	metrics.sample(dt, self)
 	blackout = maxf(0.0, blackout - dt)
 	apply_map_to_player()
 	player.tick(dt, ARENA, Input.get_vector("move_left", "move_right", "move_up", "move_down"))
@@ -1495,9 +1515,23 @@ func simulate(dt: float) -> void:
 	items.tick(dt, self)
 	map_theme.tick(dt, self)
 	audio.footsteps(dt, player.velocity.length() > 5, player.dash_time > 0)
-	if director.tick(dt) and enemies.size() < int(director.current().cap):
-		var kind: String = spawner.choose_kind(self)
-		if kind != "": spawn_enemy(kind)
+	if director.tick(dt):
+		# 一次出怪机会 → 恰好一条终止记录（口径互斥，见 run_metrics.gd）。
+		# 三个闸门此前全是静默的，于是「被谁挡住」无从回答。
+		metrics.note_spawn_opportunity()
+		if enemies.size() >= int(director.current().cap):
+			metrics.note_spawn("director", Metrics.SPAWN_BLOCKED_SOFT_CAP)
+		else:
+			var kind: String = spawner.choose_kind(self)
+			if kind == "":
+				# choose_kind 会写明是预算买不起，还是池子本身为空。
+				metrics.note_spawn("director",
+					Metrics.SPAWN_BLOCKED_BUDGET if spawner.last_block == "budget"
+					else Metrics.SPAWN_NO_VALID_KIND)
+			elif spawn_enemy(kind, false, Vector2.INF, 1.0, "director") != null:
+				metrics.note_spawn("director", Metrics.SPAWN_SUCCESS, kind, spawner.last_combo)
+			# 返回 null 时，硬上限那条记录由 spawn_enemy **内部**写入，
+			# 这里不再补记——每次尝试只允许一条终止记录。
 	if state != "playing": return
 	grid.rebuild(enemies)
 	spawner.apply_elite_aura(self)
@@ -1601,6 +1635,7 @@ func enemy_focus(enemy: Node2D) -> Vector2:
 func can_begin_attack(actor: Node2D) -> bool:
 	# 誓言钟的唱钟窗口与被震退期间，目标不能起手（由誓言钟负责倒计时）。
 	if actor.channel > 0.0:
+		metrics.note_attack(Metrics.ATTACK_BLOCKED_OTHER)
 		return false
 	var count := 0
 	for enemy in enemies:
@@ -1609,7 +1644,13 @@ func can_begin_attack(actor: Node2D) -> bool:
 	# v0.5.0 的写法是 2 + director.index，而长夜纪事的 index 恒为 0，于是 21 章一律是 2。
 	# 这条上限本来是"不许无预警齐射"的公平护栏，但它顺手也把"后期更密集"关掉了；
 	# 现在护栏本身随进度放宽，既保留公平底线，又让后期真的更紧。
-	return count < curve.windup_cap(director.route_position(), director.difficulty)
+	#
+	# 注意：这是**攻击调度**约束，不是出怪约束。它单独记在 attack_* 里，
+	# 绝不出现在 spawn_blocked_* 中——两者回答的是不同问题：
+	# 「为什么场上的怪没继续增加」vs「为什么怪很多但攻击压力没上来」。
+	var admitted: bool = count < curve.windup_cap(director.route_position(), director.difficulty)
+	metrics.note_attack(Metrics.ATTACK_STARTED if admitted else Metrics.ATTACK_BLOCKED_CONCURRENCY)
+	return admitted
 
 ## 预警时长：按难度缩放并夹到公平线下限之上（见 difficulty_curve.windup_seconds）。
 func windup_seconds(base: float) -> float:
@@ -1622,8 +1663,14 @@ func on_surge_warning(warn_left: float) -> void:
 	ui.toast("灰潮涌上：%.1f 秒后场上压力上升" % maxf(0.0, warn_left))
 	audio.play_sfx("warning", -8, 0.3)
 
-func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = Vector2.INF, hp_scale: float = 1.0) -> Node2D:
-	if enemies.size() >= 64: return null
+## source 区分出怪来源：director / summoner / boss / altar / bell / story / debug。
+## **debug 来源不计入平衡统计**——否则固定种子报告会被调试工具污染。
+func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = Vector2.INF, hp_scale: float = 1.0, source: String = "director") -> Node2D:
+	if enemies.size() >= HARD_ENEMY_CAP:
+		# 全局硬上限是安全护栏，不是难度曲线的一部分：频繁撞到它说明设计或性能有问题。
+		if source != "debug":
+			metrics.note_spawn(source, Metrics.SPAWN_BLOCKED_HARD_CAP)
+		return null
 	if not ENEMY_SCRIPTS.has(kind): return null
 	var enemy: Node2D = ENEMY_SCRIPTS[kind].new()
 	var stats: Dictionary = data.enemies[kind].duplicate()
@@ -1646,7 +1693,7 @@ func spawn_elite() -> void:
 func spawn_wave(pool: Array, count: int, text: String) -> void:
 	if state != "playing": return
 	for i in range(count):
-		if enemies.size() >= 64: break
+		if enemies.size() >= HARD_ENEMY_CAP: break
 		var kind := str(pool[rng.randi_range(0, maxi(0, pool.size() - 1))]) if not pool.is_empty() else "crawler"
 		spawn_enemy(kind)
 	ui.toast(text)
@@ -1672,6 +1719,7 @@ func apply_act_environment() -> void:
 	setup_map_theme({"map": str(act.get("map", chapter_mission.get("map", "")))})
 	hazard_timer = HAZARD_FIRST
 	kit.set_act_modifier(act.get("kit", {}))
+	metrics.begin_act(director.act_index)
 	reset_act_field(act)
 	# 每幕恢复预算：进入新的一幕就按**当前**最大生命重算并回满。
 	# 放在这里而不是 begin_chapter，是因为 max_hp 会在幕间休整/升级后变高，
