@@ -10,3 +10,7 @@ __pycache__/
 docs/*.png.import
 
 *.original
+
+# Claude Code：.claude/settings.json 与 hooks 属团队共享，入库；
+# 个人本机覆盖（路径、临时放行）不入库。
+.claude/settings.local.json

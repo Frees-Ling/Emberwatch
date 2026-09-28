@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-isolation.py\"",
+            "statusMessage": "检查测试是否走隔离环境..."
+          }
+        ]
+      }
+    ]
+  }
+}
