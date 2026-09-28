@@ -25,6 +25,22 @@ var aim := Vector2.ZERO
 var warning_position := Vector2.ZERO
 var warning_radius := 0.0
 var warning_line := false
+## 预警语法（Telegraph Vocabulary）。
+##
+## 一个圆不能同时表达四种不同的威胁。渲染层按 kind 画出各自的图形，
+## 使「预警长什么样」与「接下来会发生什么」永远一致：
+##   "area"   真实落点——圆内会被结算（重卫砸圈、爆燃兽自爆、Boss 砸地）
+##   "ring"   自自身向四周发散的弹幕——圆内不一定受伤，圆外也不安全
+##   "summon" 自身施法、产物出现在**别处**（安全出生距离）——与落点无关
+##   "line"   沿用 warning_line 的射线预警（冲锋/扇形/光束）
+##
+## 为什么需要它：此前所有预警都画成实心红圈，于是召唤师把圈画在自己脚下却
+## 在竞技场边缘生成小怪、Boss 的环射画出一个并不代表受击区的圆——
+## 预警在说谎。§43：危险提示优先对比与清晰；一个不准确的圆比没有圆更糟。
+const KIND_AREA := "area"
+const KIND_RING := "ring"
+const KIND_SUMMON := "summon"
+var warning_kind := KIND_AREA
 
 ## 预警字段的生命周期：开始预警时写字段，解析/取消时必须调用 clear_warning()。
 ## 真实事故（玩家可见）：冲锋兵/咒师/哨戒在预警结束后只清了 warning_line，
@@ -34,14 +50,25 @@ func clear_warning() -> void:
 	warning_line = false
 	warning_radius = 0.0
 	warning_position = Vector2.ZERO
+	warning_kind = KIND_AREA
 
 ## 线状预警：冲锋/扇形/光束的锁线。
 func has_line_warning() -> bool:
 	return warning_line and warning_radius > 0.0
 
-## 区域预警：需要真实落点。落点必须在竞技场内，默认的 (0,0) 视为没有预警。
+## 区域预警：**只有真实落点**才画实心圆，且落点必须在竞技场内
+## （默认的 (0,0) 视为没有预警）。
 func has_area_warning() -> bool:
-	return (not warning_line) and warning_radius > 0.0 and warning_position != Vector2.ZERO
+	return ((not warning_line) and warning_kind == KIND_AREA
+		and warning_radius > 0.0 and warning_position != Vector2.ZERO)
+
+## 环射预警：从自身向四周发散，用环+放射刻度表达，不承诺受击区域。
+func has_ring_warning() -> bool:
+	return (not warning_line) and warning_kind == KIND_RING and warning_radius > 0.0
+
+## 召唤预警：自身施法，产物出现在别处，不承诺任何受击区域。
+func has_summon_warning() -> bool:
+	return (not warning_line) and warning_kind == KIND_SUMMON and warning_radius > 0.0
 
 func setup(enemy_kind: String, stats: Dictionary, texture: Texture2D, scale_factor: float, is_elite: bool = false) -> void:
 	kind = enemy_kind

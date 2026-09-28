@@ -15,6 +15,27 @@ func stage_for_ratio(ratio: float) -> int:
 		return 2
 	return 1
 
+
+## 本次 windup 结束后**实际**会执行的招式类型，供预警使用。
+##
+## 为什么单独抽一个函数：此前预警固定按 `pattern % 2` 判定，而结算是按
+## `stage` 再分 `pattern % 2` 或 `pattern % 3`，两套判据不一致。后果：
+##   · 第 3 阶段的 `% 2 == 0` 是**环射**，却给玩家位置画了**落点圈**；
+##   · 第 2 阶段的召唤（`% 3 == 2`）拿到一个与召唤无关的圈。
+## 预警在说谎——比没有预警更糟。现在两者共用这一个谓词，不可能再漂移。
+func next_attack_kind() -> String:
+	match stage:
+		3:
+			# 16 发环射 / 3 向扫射：都自自身发散。
+			return KIND_RING
+		2:
+			match pattern % 3:
+				0: return KIND_AREA    # explode(warning_position, warning_radius)
+				1: return KIND_RING    # 12 发环射
+				_: return KIND_SUMMON  # 生成 runner + crawler
+		_:
+			return KIND_AREA if pattern % 2 == 0 else KIND_RING
+
 ## 阶段切换：清场式环波（有预警）＋ 一次明确的文字与音效反馈。
 func enter_stage(world: Node, next_stage: int) -> void:
 	stage = next_stage
@@ -86,7 +107,22 @@ func tick(dt: float, world: Node) -> void:
 			phase = "windup"
 			# 阶段越高，预警越长（更凶但更可读），绝不做无预警即死。
 			begin_windup(world, (0.85 + 0.06 * stage) if enraged else (1.15 + 0.08 * stage))
-			warning_position = world.player.position if pattern % 2 == 0 else position
-			warning_radius = 125 if pattern % 2 == 0 else 85
+			# 预警类型必须与**实际会执行的那一招**一致，否则预警在说谎。
+			match next_attack_kind():
+				KIND_RING:
+					# 环射/扫射：自自身向四周发散。不承诺受击区域。
+					warning_kind = KIND_RING
+					warning_position = position
+					warning_radius = 150
+				KIND_SUMMON:
+					# 召唤：产物出现在别处，同样不承诺区域。
+					warning_kind = KIND_SUMMON
+					warning_position = position
+					warning_radius = 90
+				_:
+					# 砸地：这是真实落点，保留原有的落点与半径，圆与实际爆炸一致。
+					warning_kind = KIND_AREA
+					warning_position = world.player.position if pattern % 2 == 0 else position
+					warning_radius = 125 if pattern % 2 == 0 else 85
 	contact(world)
 	animate_tick(dt)

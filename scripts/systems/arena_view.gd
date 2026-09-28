@@ -41,8 +41,25 @@ func _draw() -> void:
 				for angle in [-0.44, 0.44]:
 					draw_line(enemy.position, enemy.position + enemy.aim.rotated(angle) * 300, Color("89cbed"), 2, true)
 		elif enemy.has_area_warning():
+			# 真实落点：实心圆 + 描边，承诺"圆内会被结算"。
 			draw_circle(enemy.warning_position, enemy.warning_radius, Color(1, 0.2, 0.3, 0.13))
 			draw_arc(enemy.warning_position, enemy.warning_radius, 0, TAU, 64, Color("f99388"), 3, true)
+		elif enemy.has_ring_warning():
+			# 环射：从自身向四周发散。**不画实心圆**——那会承诺一个不存在的受击区；
+			# 改用扩张环 + 放射刻度，表达"弹幕会朝各个方向出去"。
+			draw_arc(enemy.position, enemy.warning_radius * 0.55, 0, TAU, 48, Color(1, 0.45, 0.45, 0.5), 2, true)
+			draw_arc(enemy.position, enemy.warning_radius, 0, TAU, 48, Color(1, 0.3, 0.35, 0.3), 2, true)
+			for i in range(12):
+				var dir := Vector2.RIGHT.rotated(TAU * i / 12.0)
+				draw_line(enemy.position + dir * enemy.warning_radius,
+					enemy.position + dir * (enemy.warning_radius + 12), Color("ffc197"), 2, true)
+		elif enemy.has_summon_warning():
+			# 召唤：产物出现在别处，所以**不能画任何区域**。改为施法者自身的
+			# 上升刻度，读作"它在施法"，而不是"这里会受伤"。
+			for i in range(3):
+				var t := 0.35 + 0.3 * i
+				draw_arc(enemy.position, enemy.warning_radius * (1.0 - t * 0.5), 0, TAU, 24,
+					Color(0.45, 0.83, 0.69, 0.55 - 0.13 * i), 2, true)
 		if enemy.kind == "sentinel" and enemy.beam_flash > 0:
 			draw_line(enemy.position, enemy.position + enemy.aim * 500, Color("fff3b8"), 18, true)
 		if enemy.slow_time > 0:

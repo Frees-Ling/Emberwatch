@@ -23,6 +23,10 @@ func tick(dt: float, world: Node) -> void:
 		if attack_timer <= 0 and world.can_begin_attack(self):
 			phase = "windup"
 			begin_windup(world, 1.3)
+			# 召唤产物走 spawn_enemy 的**安全出生距离**（竞技场边缘），不会出现在
+			# 自己脚下。因此这里不能画落点圈——那会承诺一个并不存在的受击区，
+			# 玩家站到圈外以为安全，而小怪从别处来。
+			warning_kind = KIND_SUMMON
 			warning_position = position
 			warning_radius = 55
 			world.audio.play_sfx("warning", -10, 0.3)

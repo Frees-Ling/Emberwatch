@@ -99,9 +99,13 @@ func run() -> void:
 	var summoner = game.spawn_enemy("summoner", false, game.player.position + Vector2(260, 0))
 	summoner.attack_timer = 0
 	summoner.tick(0.01, game)
-	check(summoner.has_area_warning(), "祭司的召唤是区域预警")
+	# 召唤是**召唤预警**，不是落点圈：产物走 spawn_enemy 的安全出生距离
+	# （竞技场边缘），自己脚下不会结算任何伤害。旧断言用 has_area_warning()
+	# 作探针，把"圆内会受伤"这个错误承诺固化了下来。
+	check(summoner.has_summon_warning(), "祭司的召唤是召唤预警")
+	check(not summoner.has_area_warning(), "召唤不得伪装成落点圈——圈内不会受伤")
 	summoner.tick(1.4, game)
-	check(not summoner.has_area_warning() and summoner.warning_radius == 0.0, "祭司召唤后区域预警清空")
+	check(not summoner.has_summon_warning() and not summoner.has_area_warning() and summoner.warning_radius == 0.0, "祭司召唤后预警清空")
 	game.clear_combat()
 	var bomber = game.spawn_enemy("bomber", false, game.player.position + Vector2(60, 0))
 	bomber.tick(0.01, game)
@@ -122,6 +126,34 @@ func run() -> void:
 			break
 	check(resolved, "守卫完成一次攻击解析")
 	check(not boss.has_area_warning() and boss.warning_position == Vector2.ZERO, "守卫解析后不会留下区域预警")
+
+	# ---------------- 4b. Telegraph 词汇：预警类型必须与后续招式逐格一致 ----------------
+	# 回归：预警原按 pattern % 2 判定，结算却按 stage 再分 %2 / %3，两套判据不一致。
+	# 后果是第 3 阶段的环射拿到玩家位置上的**落点圈**（承诺一个不存在的受击区），
+	# 第 2 阶段的召唤也拿到与召唤无关的圈。预警在说谎，比没有预警更糟。
+	var expect := {
+		"1/0": "area", "1/1": "ring",
+		"2/0": "area", "2/1": "ring", "2/2": "summon",
+		"3/0": "ring", "3/1": "ring",
+	}
+	for key in expect:
+		var parts: PackedStringArray = key.split("/")
+		boss.stage = int(parts[0])
+		boss.pattern = int(parts[1])
+		var got: String = boss.next_attack_kind()
+		check(got == expect[key], "招式类型 %s 应为 %s（实际 %s）" % [key, expect[key], got])
+
+	# 端到端：真把 Boss 推到第 3 阶段，它给出的必须是环射预警而非落点圈。
+	game.clear_combat()
+	var boss3 = game.spawn_enemy("boss", false, Vector2(900, 500))
+	boss3.hp = boss3.max_hp * 0.2      # 低于 0.33 → 第 3 阶段
+	boss3.tick(0.01, game)             # 触发 enter_stage(3)，它会把 attack_timer 重置成 1.0
+	check(boss3.stage == 3, "Boss 进入第 3 阶段")
+	boss3.attack_timer = 0
+	boss3.tick(0.01, game)
+	check(boss3.has_ring_warning(), "第 3 阶段起手给出环射预警")
+	check(not boss3.has_area_warning(), "第 3 阶段没有砸地技，不得给出落点圈")
+	game.clear_combat()
 
 	# ---------------- 5. 残留数据也画不出来（渲染 + 炼狱方位提示） ----------------
 	game.director.difficulty = "nightmare"
