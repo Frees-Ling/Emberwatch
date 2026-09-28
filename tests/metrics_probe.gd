@@ -23,6 +23,8 @@ extends SceneTree
 ##     真实游玩里幕与幕之间也不是"场地瞬间清空"。
 ##   · 输入是脚本化的保守行为（朝最近敌人开火、不做走位决策）。它测的是
 ##     **机制是否接通**，不是手感，也不能冒充真人胜率。
+##   · **灯芯血量被钉住**（与玩家无敌同类）：防御幕的「能不能守住」本探针测不了。
+##     保留 hp>0 是为了不改变近战敌人的索敌目标，从而不改变其走位。
 const Isolate = preload("res://tests/isolate_guard.gd")
 
 const STAGES := [
@@ -70,6 +72,22 @@ func fast_forward() -> void:
 	game.resume()
 
 
+## 钉住灯芯血量。**与"玩家无敌"是同一类取舍**（见下），但它多解决一个具体问题。
+##
+## 事故：`mid` 章档（`lan_4_together`）只采到 1 幕，长期登记为"defend 幕不守灯"。
+## C15 查因发现**登记的位置是错的**：那一章的**章节级** `kind` 是 `defend`，
+## 于是 `setup_mission_actors()` 在**章节开局**就放下了灯芯（`弩位灯`，hp 130），
+## **与当前第几幕无关**——第 1、2 幕明明是 `purge`/`survive`，灯芯却一直在场上。
+## 被动机器人不守灯，灯芯被打掉 → 任务失败 → `lost`，采样在第 2 幕前就断了。
+##
+## 钉住 hp（而不是删掉灯芯）保留了它的**索敌作用**：近战敌人的目标判定是
+## `beacon.hp > 0` 时打灯芯，所以敌人的走位与真实游玩一致，只是不会把任务打输。
+## 代价明确：**防御幕的"能不能守住"本探针测不了**，与"测不了死亡率"同一条边界。
+func pin_beacon() -> void:
+	if is_instance_valid(game.beacon):
+		game.beacon.hp = maxf(game.beacon.hp, 100000.0)
+
+
 ## 跑一段并处理途中弹出的面板（不处理就永远停在非 playing 状态）。
 ##
 ## **探针让玩家无敌**（沿用 tests/warnings.gd 的做法）：机器人不会走位，噩梦档后期
@@ -85,6 +103,7 @@ func drive(steps: int) -> void:
 			game.resume()      # 兜底：其它面板态拉回战斗，避免整段停摆
 		if is_instance_valid(game.player):
 			game.player.invulnerable = 999.0
+		pin_beacon()
 		game.simulate(1.0 / 30.0)
 
 
@@ -114,6 +133,7 @@ func drive_act(cap: int) -> int:
 		if game.director.phase != "active": break
 		if is_instance_valid(game.player):
 			game.player.invulnerable = 999.0
+		pin_beacon()
 		game.simulate(1.0 / 30.0)
 		n += 1
 	return n
