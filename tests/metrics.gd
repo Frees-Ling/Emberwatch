@@ -152,7 +152,9 @@ func run() -> void:
 	# （实测某格 12184 次调用 / 1200 帧 ≈ 10 次/帧，而全屏才 27 只敌人）。
 	# 因此每个等待中的敌人只允许上报一次，拿到令牌时清零。
 	game.clear_combat_enemies()
-	var cap: int = game.curve.windup_cap(game.director.route_position(), game.director.difficulty)
+	# 走 director.windup_cap()（唯一入口），不自己重算——否则门槛一改，
+	# 这个套件就会用旧口径铺名额，测的东西和实现不是同一件事。
+	var cap: int = game.director.windup_cap()
 	var blockers: Array = []
 	for i in range(cap):
 		var b = game.spawn_enemy("brute", false, Vector2(220 + i * 40, 300))

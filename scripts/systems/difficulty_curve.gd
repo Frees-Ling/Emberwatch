@@ -134,13 +134,33 @@ func windup_seconds(base: float, difficulty: String) -> float:
 	var scaled: float = base * mode_value(difficulty, "warning")
 	return maxf(floor_seconds, scaled)
 
-## 同时蓄力上限：难度基数 + 每 3 章 +1，硬顶 4。
+## 同时蓄力上限（长夜纪事）：难度基数 + 每 3 章 +1，硬顶 4。
 func windup_cap(position: int, difficulty: String) -> int:
 	var fairness: Dictionary = data.get("fairness", {})
 	var hard := int(fairness.get("windup_cap_hard", 4))
 	var per := maxi(1, int(fairness.get("windup_bonus_per_positions", 3)))
 	var base := int(mode_value(difficulty, "windup_cap"))
 	return clampi(base + int((maxi(1, position) - 1) / per), 1, hard)
+
+## 同时蓄力上限（旧三幕 / 猎场 / 无尽）：`2 + 幕序号`，硬顶沿用同一条公平红线。
+##
+## **为什么不能套用 windup_cap()**：两者的"进度"口径不同。
+## 旧模式没有章节曲线，`route_position()` 对它们恒返回 1（避免与 `stage.scale`
+## 阶梯重复计账）——那个理由对 hp/damage/budget/spawn 都成立，
+## 但**对并发上限不成立**：它跟 `stage.scale` 没有关系，是纯粹的公平护栏。
+##
+## 事故（BAL-013）：v0.5.0 的写法是 `2 + director.index`，三幕正好 3 幕
+## （index 0/1/2），于是上限随幕从 **2 涨到 3、4**；C5 把它换成曲线时，
+## 这个阶梯被 `route_position() == 1` 一起抹平成了恒定值，模式内失去了加压。
+## 而 `route_position()` 的注释明写"不改既有手感"——即原意正是**保留**它。
+##
+## 基数是字面量 2 而不是按难度取值：旧模式的上限在 v0.5.0 本来就不随难度变，
+## 恢复原样是修回归，不是调难度。炼狱是否该再加 1 是另一个问题，
+## 那需要真人试玩判断，不在这里顺手改掉。
+func legacy_windup_cap(stage_index: int) -> int:
+	var fairness: Dictionary = data.get("fairness", {})
+	var hard := int(fairness.get("windup_cap_hard", 4))
+	return clampi(2 + maxi(0, stage_index), 1, hard)
 
 # ---------------------------------------------------------------- 恢复预算
 

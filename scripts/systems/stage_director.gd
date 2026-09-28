@@ -395,6 +395,15 @@ func warden_requested() -> bool:
 ## 而 `main.pressure_index()` 用的是 `story.order.find(id) % 7`——后者依赖"每条路线恰好 7 章且连续存放"，
 ## 一旦某条路线加到第 8 章就会静默错位。这里改成直接按路线的 start 链走一遍，
 ## 位置由剧情图自己决定，不再依赖文件顺序。
+## 并发蓄力上限的唯一入口。**进度口径与章节曲线不同**，所以不共用 route_position()：
+## 纪事按章节位置走曲线，旧三幕/猎场/无尽按**幕序号**走它们原有的阶梯（2/3/4）。
+## 分开的理由写在 difficulty_curve.legacy_windup_cap() 的注释里（事故 BAL-013）。
+func windup_cap() -> int:
+	if is_chronicle():
+		return curve.windup_cap(route_position(), difficulty)
+	return curve.legacy_windup_cap(index)
+
+
 func route_position() -> int:
 	if not is_chronicle():
 		# 旧三幕 / 猎场 / 无尽有自己的 stage.scale 阶梯（1.0 / 1.35 / 1.7），

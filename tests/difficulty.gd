@@ -112,6 +112,28 @@ func run() -> void:
 	check(cap_late <= int((curve_data.get("fairness", {}) as Dictionary).get("windup_cap_hard", 4)),
 		"同时蓄力上限不超过硬顶 %d（实际 %d）" % [int((curve_data.get("fairness", {}) as Dictionary).get("windup_cap_hard", 4)), cap_late])
 	check(curve.windup_cap(6, "nightmare") <= 4, "炼狱的同时蓄力上限也受硬顶约束")
+	check(curve.windup_cap(1, "nightmare") == 3, "炼狱第 1 章的并发上限基数是 3（实际 %d）" % curve.windup_cap(1, "nightmare"))
+
+	# ---- 旧三幕 / 猎场 / 无尽：上限按**幕序号**走 2/3/4，不套章节曲线。 ----
+	# 事故 BAL-013：`route_position()` 对旧模式恒返回 1（避免与 stage.scale 重复计账），
+	# 于是把 v0.5.0 的 `2 + director.index` 阶梯一起抹平成了恒定值。
+	# 下面三条把它钉住：阶梯存在、逐幕递增、且仍受同一条公平硬顶约束。
+	var hard_cap: int = int((curve_data.get("fairness", {}) as Dictionary).get("windup_cap_hard", 4))
+	check(curve.legacy_windup_cap(0) == 2, "旧模式第 1 幕的并发上限是 2（实际 %d）" % curve.legacy_windup_cap(0))
+	check(curve.legacy_windup_cap(1) == 3, "旧模式第 2 幕的并发上限是 3（实际 %d）" % curve.legacy_windup_cap(1))
+	check(curve.legacy_windup_cap(2) == 4, "旧模式第 3 幕的并发上限是 4（实际 %d）" % curve.legacy_windup_cap(2))
+	check(curve.legacy_windup_cap(3) == hard_cap,
+		"旧模式超过第 3 幕后被硬顶夹住（实际 %d，硬顶 %d）" % [curve.legacy_windup_cap(3), hard_cap])
+	check(curve.legacy_windup_cap(99) == hard_cap, "旧模式很靠后的幕仍受硬顶约束")
+	# 单调：不允许出现"后面的幕反而更松"。
+	for i in range(1, 8):
+		check(curve.legacy_windup_cap(i) >= curve.legacy_windup_cap(i - 1),
+			"旧模式并发上限随幕单调不减（第 %d 幕 %d < 第 %d 幕 %d）"
+			% [i + 1, curve.legacy_windup_cap(i), i, curve.legacy_windup_cap(i - 1)])
+	# 旧模式的上限**不随难度变**：v0.5.0 的 `2 + index` 里没有难度项，
+	# 恢复原样是修回归，不是调难度。炼狱是否该再加 1 需要真人试玩判断。
+	check(curve.legacy_windup_cap(2) == 4 and curve.legacy_windup_cap(2) != curve.windup_cap(1, "nightmare"),
+		"旧模式的上限与章节曲线是两条独立口径，不互相代入")
 
 	# ---------------------------------------------------------- 3 恢复预算语义
 	print("[difficulty] 3 恢复预算（反滚雪球）")
@@ -229,6 +251,38 @@ func run() -> void:
 	game.begin_stage(2)
 	check(is_equal_approx(game.director.curve_hp(), 1.0) and is_equal_approx(game.director.curve_damage(), 1.0),
 		"旧三幕不吃难度曲线（hp %.2f / damage %.2f）" % [game.director.curve_hp(), game.director.curve_damage()])
+
+	# ---- BAL-013 回归：并发蓄力上限**不该跟着**"不吃曲线"一起被抹平。 ----
+	# 它跟 stage.scale 无关，有自己按幕推进的阶梯。上面那条断言只覆盖了
+	# hp/damage 两个乘数——而事故恰恰发生在这条断言**没覆盖**的第三个数上：
+	# 三者都读 route_position()，前者该恒为 1，后者不该。
+	#
+	# 这是"接线"断言，不是纯函数断言：纯函数对了、接线错了，一样是回归。
+	game.begin_stage(0)
+	check(game.director.windup_cap() == 2, "旧三幕第 1 幕并发上限 2（实际 %d）" % game.director.windup_cap())
+	game.begin_stage(1)
+	check(game.director.windup_cap() == 3, "旧三幕第 2 幕并发上限 3（实际 %d）" % game.director.windup_cap())
+	game.begin_stage(2)
+	check(game.director.windup_cap() == 4, "旧三幕第 3 幕并发上限 4（实际 %d）" % game.director.windup_cap())
+	for mode_id in ["hunt", "endless"]:
+		game.selected_mode = game.data.mode_index(mode_id)
+		game.start_run("normal")
+		game.begin_stage(0)
+		var lm0: int = game.director.windup_cap()
+		game.begin_stage(1)
+		var lm1: int = game.director.windup_cap()
+		check(lm1 > lm0, "%s 的并发上限随幕放宽（%d → %d）" % [mode_id, lm0, lm1])
+		game.begin_stage(4)
+		check(game.director.windup_cap() <= 4,
+			"%s 的并发上限受硬顶约束（实际 %d）" % [mode_id, game.director.windup_cap()])
+	# 同一个入口回到纪事时必须走曲线那条口径——分流不能只有一半。
+	game.selected_mode = game.data.mode_index("chronicle")
+	game.start_run("normal")
+	game.begin_chapter("lan_1_gate")
+	fast_forward()
+	check(game.director.windup_cap()
+		== game.curve.windup_cap(game.director.route_position(), game.director.difficulty),
+		"纪事的并发上限仍走章节曲线（%d）" % game.director.windup_cap())
 
 	# ---------------------------------------------------------- 6 涌潮
 	print("[difficulty] 6 幕内涌潮")

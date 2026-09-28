@@ -1642,15 +1642,16 @@ func can_begin_attack(actor: Node2D) -> bool:
 	var count := 0
 	for enemy in enemies:
 		if enemy != actor and enemy.phase in ["windup", "charge"]: count += 1
-	# 同时蓄力上限走难度曲线：基数按难度，随章节每 3 章 +1，硬顶 4。
-	# v0.5.0 的写法是 2 + director.index，而长夜纪事的 index 恒为 0，于是 21 章一律是 2。
+	# 同时蓄力上限由 director.windup_cap() 给出——**两条进度口径分开走**：
+	# 长夜纪事按章节位置走难度曲线（基数按难度，每 3 章 +1，硬顶 4）；
+	# 旧三幕/猎场/无尽按幕序号走它们原有的 2/3/4 阶梯（事故 BAL-013 的修复）。
 	# 这条上限本来是"不许无预警齐射"的公平护栏，但它顺手也把"后期更密集"关掉了；
 	# 现在护栏本身随进度放宽，既保留公平底线，又让后期真的更紧。
 	#
 	# 注意：这是**攻击调度**约束，不是出怪约束。它单独记在 attack_* 里，
 	# 绝不出现在 spawn_blocked_* 中——两者回答的是不同问题：
 	# 「为什么场上的怪没继续增加」vs「为什么怪很多但攻击压力没上来」。
-	var admitted: bool = count < curve.windup_cap(director.route_position(), director.difficulty)
+	var admitted: bool = count < director.windup_cap()
 	if admitted:
 		actor.attack_gate_waited = false
 		# 这里**不**计起手：问许可 ≠ 真的起手。
