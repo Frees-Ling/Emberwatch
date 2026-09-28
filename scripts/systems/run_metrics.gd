@@ -75,7 +75,6 @@ var _sample_timer := 0.0
 const ATTACK_STARTED := "started"
 const ATTACK_BLOCKED_CONCURRENCY := "blocked_concurrency"
 const ATTACK_BLOCKED_OTHER := "blocked_other"
-var attack_attempts := 0
 var attack_started := 0
 var attack_blocked_concurrency := 0
 var attack_blocked_other := 0
@@ -106,7 +105,6 @@ func reset() -> void:
 	peak_windups = 0
 	samples.clear()
 	_sample_timer = 0.0
-	attack_attempts = 0
 	attack_started = 0
 	attack_blocked_concurrency = 0
 	attack_blocked_other = 0
@@ -152,15 +150,46 @@ func note_spawn(source: String, outcome: String, kind: String = "", combo: Strin
 		SPAWN_NO_VALID_KIND: spawn_no_valid_kind += 1
 
 
-## 敌人希望发动特殊攻击时调用（对应 can_begin_attack 的每次调用）。
+## 敌人希望发动特殊攻击时调用。
+##
+## **口径关键**：被挡住时不能每帧都记一次。敌人 `attack_timer <= 0` 却拿不到令牌时，
+## 下一帧会再调一次，一直空转到成功——按调用次数统计会把「98% 被挡」这种数字
+## 放大成假象（实测某格 12184 次调用 / 1200 帧 ≈ 10 次/帧，而全屏才 27 只敌人）。
+## 因此由调用方用 `waited` 标志去重：**每个等待中的敌人只记一次**，
+## 于是 `blocked_concurrency` 变成「当前有多少敌人在排队等令牌」的近似，而不是帧计数。
+##
 ## outcome 必须区分「被并发上限挡住」与「其它原因（如誓言钟唱钟窗口）」——
-## 只有前者才说明「攻击令牌已饱和」，那是判断"再加敌人还有没有用"的关键。
-func note_attack(outcome: String) -> void:
-	attack_attempts += 1
-	match outcome:
-		ATTACK_STARTED: attack_started += 1
-		ATTACK_BLOCKED_CONCURRENCY: attack_blocked_concurrency += 1
-		_: attack_blocked_other += 1
+## 只有前者才说明「攻击令牌已饱和」。
+## 起手：**必须**在 begin_windup() 里调用。
+##
+## 为什么不计在 can_begin_attack()：那是「问许可」的地方，调用方语义并不一致——
+## `bomber.gd:14` 在 110px 内**每帧**都问一次（没有 attack_timer 守卫），
+## 于是「起手数」被放大到物理上不可能的值（实测某格 33.5 次/秒，而位置 1 的
+## 并发上限只有 3、windup 时长 0.7~1.3 秒）。
+## begin_windup() 是全部蓄力型攻击的唯一咽喉（bomber/boss/caster/archer/brute/
+## charger/sentinel/summoner 都经过它），在那里计数与调用方无关。
+func note_attack_started() -> void:
+	attack_started += 1
+
+
+## 被挡：在 can_begin_attack() 里调用，**每个等待中的敌人只记一次**
+## （去重由调用方用 enemy.attack_gate_waited 保证）。
+func note_attack_blocked(reason: String) -> void:
+	if reason == ATTACK_BLOCKED_CONCURRENCY:
+		attack_blocked_concurrency += 1
+	else:
+		attack_blocked_other += 1
+
+
+## 尝试数由三部分**推导**，不单独累加——避免与起手/被挡的口径打架。
+func attack_attempts_total() -> int:
+	return attack_started + attack_blocked_concurrency + attack_blocked_other
+
+
+## 真正能回答「攻击压力够不够」的指标：**实际起手的次数 / 秒**。
+## attempts 会被空转放大，blocked 也同理；只有 started 是真实吞吐。
+func attack_rate(seconds: float) -> float:
+	return float(attack_started) / maxf(0.001, seconds)
 
 
 ## 人口采样。dt 由调用方给（不读时钟，便于固定种子复现）。
@@ -240,7 +269,7 @@ func snapshot(world: Node) -> Dictionary:
 			"peak_windups": peak_windups,
 		},
 		"attack": {
-			"attempts": attack_attempts,
+			"attempts": attack_attempts_total(),
 			"started": attack_started,
 			"blocked_concurrency": attack_blocked_concurrency,
 			"blocked_other": attack_blocked_other,

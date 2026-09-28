@@ -77,12 +77,14 @@ func run() -> void:
 	check(int(m.spawn_by_source.get("director", 0)) == 5, "按来源计数")
 
 	# ---------------- 2. 攻击闸门独立于出怪闸门 ----------------
-	m.note_attack(Metrics.ATTACK_STARTED)
-	m.note_attack(Metrics.ATTACK_BLOCKED_CONCURRENCY)
-	m.note_attack(Metrics.ATTACK_BLOCKED_OTHER)
-	check(m.attack_attempts == 3 and m.attack_started == 1, "攻击尝试与放行计数")
+	# 起手在 begin_windup() 计；被挡在 can_begin_attack() 计（去重后）。
+	m.note_attack_started()
+	m.note_attack_blocked(Metrics.ATTACK_BLOCKED_CONCURRENCY)
+	m.note_attack_blocked(Metrics.ATTACK_BLOCKED_OTHER)
+	check(m.attack_started == 1, "起手计数")
 	check(m.attack_blocked_concurrency == 1, "并发上限挡住的次数")
 	check(m.attack_blocked_other == 1, "其它攻击闸门（如唱钟窗口）单独计数")
+	check(m.attack_attempts_total() == 3, "尝试数由三部分推导，不单独累加")
 	check(m.spawn_attempts == 5, "**攻击计数不得污染出怪计数**")
 
 	# ---------------- 3. 分段与重燃语义 ----------------
@@ -95,7 +97,7 @@ func run() -> void:
 	m.begin_act(4)
 	check(m.act_index == 4, "幕分段")
 	m.reset()
-	check(m.spawn_attempts == 0 and m.attack_attempts == 0 and m.chapter_id == "", "新的一局完整重置")
+	check(m.spawn_attempts == 0 and m.attack_attempts_total() == 0 and m.chapter_id == "", "新的一局完整重置")
 	check(m.run_index == 1, "重置推进 run 序号（保留跨局可辨识）")
 	# RefCounted 由引用计数回收，不能 free()。
 
@@ -129,7 +131,8 @@ func run() -> void:
 		"机会数不少于尝试数（软上限挡住的没有进入决策流程）")
 	check(int(mm.spawn_by_source.get("director", 0)) == mm.spawn_attempts,
 		"本段全部来自导演出怪")
-	check(mm.attack_attempts > 0, "跑一段时间后确有攻击尝试")
+	check(mm.attack_started > 0, "跑一段时间后确有攻击真正起手")
+	check(mm.attack_attempts_total() >= mm.attack_started, "尝试数不少于起手数")
 
 	var snap: Dictionary = mm.snapshot(game)
 	check(snap.has("segment") and snap.has("spawn") and snap.has("population") and snap.has("attack"),
@@ -142,6 +145,36 @@ func run() -> void:
 	var before_attempts: int = mm.spawn_attempts
 	game.spawn_enemy("crawler", false, Vector2.INF, 1.0, "debug")
 	check(mm.spawn_attempts == before_attempts, "debug 出怪不进入平衡统计")
+
+	# ---------------- 5b. 攻击队列去重（口径正确性） ----------------
+	# 真实事故：被并发上限挡住的敌人 attack_timer 仍 <= 0，下一帧会再调一次，
+	# 一直空转到成功。按调用次数统计会得到「98% 被挡」这种被放大成假象的数字
+	# （实测某格 12184 次调用 / 1200 帧 ≈ 10 次/帧，而全屏才 27 只敌人）。
+	# 因此每个等待中的敌人只允许上报一次，拿到令牌时清零。
+	game.clear_combat_enemies()
+	var cap: int = game.curve.windup_cap(game.director.route_position(), game.director.difficulty)
+	var blockers: Array = []
+	for i in range(cap):
+		var b = game.spawn_enemy("brute", false, Vector2(220 + i * 40, 300))
+		if b != null:
+			b.phase = "windup"
+			blockers.append(b)
+	var waiter = game.spawn_enemy("brute", false, Vector2(640, 300))
+	check(blockers.size() == cap, "已铺满 %d 个同时蓄力名额" % cap)
+	var blocked0: int = mm.attack_blocked_concurrency
+	var started0: int = mm.attack_started
+	for i in range(10):
+		game.can_begin_attack(waiter)
+	check(mm.attack_blocked_concurrency - blocked0 == 1,
+		"被挡住的敌人在连续 10 次调用中只上报 1 次（实际 %d）" % (mm.attack_blocked_concurrency - blocked0))
+	check(mm.attack_started == started0, "被挡住时不计入起手")
+	# 让出一个名额：再次调用应放行，并清掉等待标志
+	blockers[0].phase = "approach"
+	check(game.can_begin_attack(waiter), "有令牌时放行")
+	check(mm.attack_started == started0,
+		"**问许可不计入起手**——起手只在 begin_windup() 里计，否则无冷却守卫的调用方会按帧放大")
+	check(mm.attack_blocked_concurrency - blocked0 == 1, "放行不额外增加被挡计数")
+	game.clear_combat_enemies()
 
 	# ---------------- 6. 采样有界、不写盘 ----------------
 	check(mm.samples.size() <= Metrics.SAMPLE_CAP, "时间序列有上限，不会无限增长")

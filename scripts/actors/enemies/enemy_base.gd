@@ -41,6 +41,9 @@ const KIND_AREA := "area"
 const KIND_RING := "ring"
 const KIND_SUMMON := "summon"
 var warning_kind := KIND_AREA
+## 攻击令牌等待标志（RunMetrics 用）：被并发上限挡住时置位，拿到令牌时清零。
+## 没有它，被挡住的敌人会每帧重复上报一次，把「排队人数」变成「帧计数」。
+var attack_gate_waited := false
 
 ## 预警字段的生命周期：开始预警时写字段，解析/取消时必须调用 clear_warning()。
 ## 真实事故（玩家可见）：冲锋兵/咒师/哨戒在预警结束后只清了 warning_line，
@@ -115,6 +118,10 @@ func begin_windup(world: Node, seconds: float) -> float:
 	if world != null and world.has_method("windup_seconds"):
 		value = world.windup_seconds(seconds)
 	windup = value
+	# 这里是全部蓄力型攻击的唯一咽喉，也是「起手次数」唯一可信的计数点。
+	# 计在 can_begin_attack() 会被无冷却守卫的调用方（bomber）按帧放大。
+	if world != null and world.metrics != null:
+		world.metrics.note_attack_started()
 	return value
 
 func _draw() -> void:

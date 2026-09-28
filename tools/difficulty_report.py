@@ -387,16 +387,46 @@ def build_act_section(act_rows: list) -> list:
 
     add("### 逐幕闸门占用（P95）与出怪结果")
     add("")
-    add("| 阶段 | 难度 | 幕 | Cap P95 | Budget P95 | 尝试 | 成功 | 软上限挡 | 预算挡 | 攻击尝试 | 并发挡 | 样本 |")
+    add("**「攻击/秒」是真正能回答「攻击压力够不够」的指标**：")
+    add("`started` 是真实吞吐，`attempts` 与`并发挡`会被空转放大——被挡住的敌人")
+    add("每帧都会再试一次，因此那两列是**排队人数**的近似，不是帧计数。")
+    add("")
+    add("| 阶段 | 难度 | 幕 | Cap P95 | Budget P95 | 出怪尝试 | 成功 | 软上限挡 | 预算挡 | **攻击/秒** | 排队挡 | 样本 |")
     add("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for r in act_rows:
         m = _act_means(r)
         sp, at = r.get("spawn", {}), r.get("attack", {})
-        add("| %s | %s | %d | %.2f | %.2f | %d | %d | %d | %d | %d | %d | %d |"
+        secs = float(r.get("seconds") or 40.0)
+        rate = float(at.get("started", 0)) / max(0.001, secs)
+        add("| %s | %s | %d | %.2f | %.2f | %d | %d | %d | %d | **%.1f** | %d | %d |"
             % (r["stage"], r["difficulty"], int(r["act"]) + 1, m[2], m[3],
                sp.get("attempts", 0), sp.get("success", 0),
                sp.get("blocked_soft_cap", 0), sp.get("blocked_budget", 0),
-               at.get("attempts", 0), at.get("blocked_concurrency", 0), m[4]))
+               rate, at.get("blocked_concurrency", 0), m[4]))
+    add("")
+
+    add("### 攻击吞吐（起手次数/秒）按幕")
+    add("")
+    add("| 阶段 | 难度 | " + " | ".join("幕%d" % (i + 1) for i in range(max_act)) + " | 首→末 |")
+    add("| --- | --- | " + " | ".join("---" for _ in range(max_act)) + " | --- |")
+    for stage in ["early", "mid", "late"]:
+        for difficulty in DIFFICULTIES:
+            rows = {int(r["act"]): r for r in act_rows
+                    if r["stage"] == stage and r["difficulty"] == difficulty}
+            if not rows:
+                continue
+            vals = []
+            for i in range(max_act):
+                if i not in rows:
+                    vals.append(None)
+                    continue
+                r = rows[i]
+                secs = float(r.get("seconds") or 40.0)
+                vals.append(float(r.get("attack", {}).get("started", 0)) / max(0.001, secs))
+            cells = ["%.1f" % v if v is not None else "—" for v in vals]
+            real = [v for v in vals if v is not None]
+            ratio = ("%.2f×" % (real[-1] / real[0])) if len(real) > 1 and real[0] > 0 else "—"
+            add("| %s | %s | %s | %s |" % (stage, difficulty, " | ".join(cells), ratio))
     add("")
     return lines
 

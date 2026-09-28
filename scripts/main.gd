@@ -1635,7 +1635,9 @@ func enemy_focus(enemy: Node2D) -> Vector2:
 func can_begin_attack(actor: Node2D) -> bool:
 	# 誓言钟的唱钟窗口与被震退期间，目标不能起手（由誓言钟负责倒计时）。
 	if actor.channel > 0.0:
-		metrics.note_attack(Metrics.ATTACK_BLOCKED_OTHER)
+		if not actor.attack_gate_waited:
+			actor.attack_gate_waited = true
+			metrics.note_attack_blocked(Metrics.ATTACK_BLOCKED_OTHER)
 		return false
 	var count := 0
 	for enemy in enemies:
@@ -1649,7 +1651,17 @@ func can_begin_attack(actor: Node2D) -> bool:
 	# 绝不出现在 spawn_blocked_* 中——两者回答的是不同问题：
 	# 「为什么场上的怪没继续增加」vs「为什么怪很多但攻击压力没上来」。
 	var admitted: bool = count < curve.windup_cap(director.route_position(), director.difficulty)
-	metrics.note_attack(Metrics.ATTACK_STARTED if admitted else Metrics.ATTACK_BLOCKED_CONCURRENCY)
+	if admitted:
+		actor.attack_gate_waited = false
+		# 这里**不**计起手：问许可 ≠ 真的起手。
+		# `bomber.gd:14` 在 110px 内每帧都问一次（没有 attack_timer 守卫），
+		# 计在这里会把吞吐放大到物理上不可能的值。真正的起手在
+		# EnemyBase.begin_windup() 里计数——那是全部蓄力型攻击的唯一咽喉。
+	else:
+		# 去重：等待中的敌人只上报一次，否则每帧一次会把「排队人数」变成「帧计数」。
+		if not actor.attack_gate_waited:
+			actor.attack_gate_waited = true
+			metrics.note_attack_blocked(Metrics.ATTACK_BLOCKED_CONCURRENCY)
 	return admitted
 
 ## 预警时长：按难度缩放并夹到公平线下限之上（见 difficulty_curve.windup_seconds）。

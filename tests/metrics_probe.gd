@@ -196,6 +196,7 @@ func run() -> void:
 					"stage": stage["stage"], "chapter": stage["id"],
 					"difficulty": difficulty, "act": cur, "act_total": act_total,
 					"seed": SEED,
+					"seconds": ACT_STEPS / 30.0,
 					"samples": game.metrics.samples,
 					"spawn": spawn_delta(sp_before, snap2["spawn"]),
 					"attack": spawn_delta(at_before, snap2["attack"]),
