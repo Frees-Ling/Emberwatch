@@ -11,8 +11,8 @@
 
 | 项 | 值 |
 |---|---|
-| 分支 | `feature/v0.6.0-difficulty-depth`（**本地 ahead 8，未推送**——见 BLOCKER-1） |
-| 最新提交 | `16b889a` docs: 回填 C13 哈希（**签名已验证；本地 ahead 8，尚未推送**，见 BLOCKER-1） |
+| 分支 | `feature/v0.6.0-difficulty-depth`（**本地 ahead 11，未推送**——见 BLOCKER-1） |
+| 最新提交 | `2abcaab` docs: 回填 C14 哈希（**签名已验证；本地 ahead 11，尚未推送**，见 BLOCKER-1） |
 | 工作区 | porcelain = 0 |
 | 公开基线 | v0.5.0 |
 | 开发中版本 | v0.6.0（**未发布**） |
