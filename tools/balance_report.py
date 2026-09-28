@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 enemies = json.loads((ROOT/'data/enemies.json').read_text())
 stages = json.loads((ROOT/'data/stages.json').read_text())
-lines = ['# 静态数值测算表', '', '运行 `python3 tools/balance_report.py` 更新。当前基础弹丸18伤害、间隔0.55秒，假设无护甲、全部命中、首次攻击在0秒；TTK未加飞行时间，不是试玩结果。', '', '| 幕 | 敌人 | 标准HP | 18伤害命中数 | 理想TTK(s) | 30伤害命中数 |', '| --- | --- | ---: | ---: | ---: | ---: |']
+lines = ['# 静态数值测算表', '', '运行 `python3 tools/balance_report.py` 更新。当前基础弹丸18伤害、间隔0.55秒，假设无护甲、不计暴击、全部命中、首次攻击在0秒；TTK未加飞行时间，不是试玩结果。', '', '| 幕 | 敌人 | 标准HP | 18伤害命中数 | 理想TTK(s) | 30伤害命中数 |', '| --- | --- | ---: | ---: | ---: | ---: |']
 for index, stage in enumerate(stages):
  for kind, stats in enemies.items():
   hp = stats['hp'] * stage['scale']

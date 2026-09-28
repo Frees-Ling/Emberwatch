@@ -7,5 +7,6 @@ builds/
 .DS_Store
 __pycache__/
 *.pyc
+docs/*.png.import
 
 *.original

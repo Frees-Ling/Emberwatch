@@ -15,6 +15,7 @@ const Grid = preload("res://scripts/systems/spatial_grid.gd")
 const Spawner = preload("res://scripts/systems/spawn_director.gd")
 const Inventory = preload("res://scripts/systems/run_inventory.gd")
 const Archive = preload("res://scripts/systems/story_archive.gd")
+const Achievements = preload("res://scripts/systems/achievement_system.gd")
 const Encounters = preload("res://scripts/systems/encounter_system.gd")
 const Vision = preload("res://scripts/systems/vision_system.gd")
 const ENEMY_SCRIPTS := {
@@ -31,6 +32,7 @@ const ENEMY_SCRIPTS := {
 var version := "v0.2.0 · 长夜与归人"
 var inventory: RefCounted
 var archive: RefCounted
+var achievements: RefCounted
 var encounters: RefCounted
 var selected_character := 0
 var selected_mode := 0
@@ -70,6 +72,8 @@ func _ready() -> void:
 	data = Data.new()
 	inventory = Inventory.new()
 	archive = Archive.new()
+	achievements = Achievements.new(data.achievements)
+	achievements.unlocked.connect(on_achievement_unlocked)
 	encounters = Encounters.new()
 	combat = Combat.new()
 	director = Director.new()
@@ -102,6 +106,7 @@ func _ready() -> void:
 	add_child(ui)
 	create_player()
 	show_menu()
+	show_update_notice()
 
 func setup_inputs() -> void:
 	var mapping := {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C]}
@@ -151,6 +156,22 @@ func show_menu() -> void:
 	ui.button("点亮灯塔 · 开始游戏", launch_run)
 	ui.button("设置与手记", show_settings)
 
+func show_update_notice() -> void:
+	var config := ConfigFile.new()
+	config.load("user://updates.cfg")
+	if config.get_value("updates", "last_seen", "") == data.release_notes.version: return
+	ui.display(data.release_notes.title, data.release_notes.summary)
+	for change in data.release_notes.changes:
+		ui.label("• " + str(change))
+	ui.button("了解更新 · 进入游戏", acknowledge_update)
+
+func acknowledge_update() -> void:
+	var config := ConfigFile.new()
+	config.set_value("updates", "last_seen", data.release_notes.version)
+	var error := config.save("user://updates.cfg")
+	if error != OK: push_warning("更新说明状态保存失败：%s" % error)
+	show_menu()
+
 func select_character(index: int) -> void:
 	selected_character = clampi(index, 0, data.characters.size() - 1)
 	show_menu()
@@ -179,6 +200,9 @@ func show_codex() -> void:
 	for kind in data.enemies:
 		lines += "%s：%s\n" % [data.enemies[kind].name, counters[kind]]
 	lines += "\n通关记录：%d · 无尽最远轮次：%d\n手记保存在本机，不提供永久数值强化。" % [archive.victories, archive.best_cycle]
+	lines += "\n\n成就 · 本机永久记录，不提供数值强化\n"
+	for achievement in data.achievements:
+		lines += "%s %s：%s（%d/%d）\n" % ["◆" if achievements.count(achievement.id) >= int(achievement.target) else "◇", achievement.name, achievement.description, achievements.count(achievement.id), achievement.target]
 	ui.display("归城档案", "人物旧事随战役推进解锁；敌人反制提示随时可查。")
 	ui.document(lines)
 	ui.button("返回设置", show_settings)
@@ -199,6 +223,8 @@ func show_settings() -> void:
 func show_credits() -> void:
 	ui.display("素材与引擎许可", "音频来源与许可、当前Godot引擎及依赖许可。")
 	var text := FileAccess.get_file_as_string("res://assets/licenses/audio-credits.txt")
+	text += "\n\nNoto Sans SC · Google / Noto contributors · SIL Open Font License 1.1\n"
+	text += FileAccess.get_file_as_string("res://assets/fonts/OFL-NotoSansSC.txt")
 	text += "\n\nGodot Engine\n" + Engine.get_license_text()
 	text += "\n\nDependencies\n" + JSON.stringify(Engine.get_copyright_info(), "\t")
 	text += "\n\nDependency licenses\n" + JSON.stringify(Engine.get_license_info(), "\t")
@@ -373,6 +399,7 @@ func spawn_boss() -> void:
 
 func on_enemy_died(enemy: Node2D) -> void:
 	inventory.on_kill(self, enemy)
+	achievements.record("enemy_killed", {"difficulty":director.difficulty, "mode":director.run_mode})
 	if director.run_mode == "hunt": enemy.xp_value *= 2
 	audio.play_sfx("kill", -9, 0.08)
 	kills += 1
@@ -391,6 +418,7 @@ func on_player_died(_actor: Node2D) -> void:
 	finish(false)
 
 func stage_cleared() -> void:
+	achievements.record("stage_cleared", {"difficulty":director.difficulty, "mode":director.run_mode})
 	archive.remember("%s:%s" % [data.characters[selected_character].id, director.current().id])
 	if director.run_mode == "endless" and director.index == data.stages.size() - 1:
 		director.cycle += 1
@@ -436,13 +464,13 @@ func choose_upgrade(index: int) -> void:
 
 func finish(won: bool) -> void:
 	state = "won" if won else "lost"
+	if won: achievements.record("run_won", {"difficulty":director.difficulty, "mode":director.run_mode})
 	archive.record(won, director.cycle + 1 if director.run_mode == "endless" else 0)
 	audio.play_music("ambient")
 	audio.play_sfx("victory" if won else "defeat", -3, 0.2)
 	var ending: String = director.current().outro.replace("岚", str(data.characters[selected_character].name).split(" · ")[0]) if won else "灯火暂熄。记住敌人的预警，重新组合祝福再试一次。"
 	if won:
 		ending += "\n\n" + data.characters[selected_character].ending
-		ending += "\n\n" + ("岚把余烬留给归来的巡灯队。" if choices.count("protect") >= 1 else "岚带着封城的真相，走向下一座灯塔。")
 	ui.display("长夜破晓" if won else "火种暂熄", ending)
 	ui.label("战斗 %d 秒 · 等级 %d · 击败 %d" % [elapsed, player.level, kills])
 	ui.button("重新守夜", start_run.bind(director.difficulty))
@@ -463,7 +491,7 @@ func _draw() -> void:
 		if ResourceLoader.exists(path):
 			draw_texture_rect(load(path), Rect2(point.x - point.z / 2, point.y - point.z / 2, point.z, point.z), false)
 	draw_rect(ARENA, Color("5b797c"), false, 2)
-	draw_string(ThemeDB.fallback_font, Vector2(48, 82), "EMBERWATCH / CAMPAIGN PREVIEW / F5 TO PLAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffcf86"))
+	draw_string(load("res://assets/fonts/NotoSansSC-VF.ttf"), Vector2(48, 82), "余烬守夜人 / 三幕预览 / F5 开始", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffcf86"))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not Engine.is_editor_hint():
@@ -480,6 +508,10 @@ func request_quit() -> void:
 	# 音频混音线程释放播放资源后再退出，避免同步退出残留资源。
 	await get_tree().create_timer(0.3).timeout
 	get_tree().quit()
+
+func on_achievement_unlocked(definition: Dictionary) -> void:
+	if is_instance_valid(effects):
+		effects.text(Vector2(520, 185), "成就：" + str(definition.name), Color("ffdf9f"))
 
 func show_relics() -> void:
 	state = "relic"

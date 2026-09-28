@@ -4,6 +4,7 @@ var hud: Label
 var panel: PanelContainer
 var box: VBoxContainer
 var xp_bar: ProgressBar
+var xp_caption: Label
 var scroll: ScrollContainer
 
 func setup(controller: Node) -> void:
@@ -12,10 +13,25 @@ func setup(controller: Node) -> void:
 	hud.position = Vector2(48, 22)
 	hud.add_theme_font_size_override("font_size", 17)
 	add_child(hud)
+	xp_caption = Label.new()
+	xp_caption.position = Vector2(48, 100)
+	xp_caption.add_theme_font_size_override("font_size", 14)
+	xp_caption.add_theme_color_override("font_color", Color("9de8dc"))
+	add_child(xp_caption)
 	xp_bar = ProgressBar.new()
-	xp_bar.position = Vector2(48, 113)
-	xp_bar.size = Vector2(1184, 8)
+	xp_bar.position = Vector2(126, 102)
+	xp_bar.size = Vector2(1106, 15)
 	xp_bar.show_percentage = false
+	var xp_track := StyleBoxFlat.new()
+	xp_track.bg_color = Color("0c1c26")
+	xp_track.border_color = Color("45666c")
+	xp_track.set_border_width_all(1)
+	xp_track.set_corner_radius_all(6)
+	var xp_fill := StyleBoxFlat.new()
+	xp_fill.bg_color = Color("69d6c5")
+	xp_fill.set_corner_radius_all(5)
+	xp_bar.add_theme_stylebox_override("background", xp_track)
+	xp_bar.add_theme_stylebox_override("fill", xp_fill)
 	add_child(xp_bar)
 	panel = PanelContainer.new()
 	panel.position = Vector2(330, 130)
@@ -81,14 +97,16 @@ func refresh() -> void:
 	var in_home: bool = world.state in ["menu", "camp", "dialogue", "codex", "settings", "credits"]
 	hud.visible = not in_home
 	xp_bar.visible = not in_home
+	xp_caption.visible = not in_home
 	var p = world.player
 	var skill_name: String = {"lan":"焚潮", "yin":"流星弩雨", "suo":"守誓震波"}[p.character_id]
 	var stage: Dictionary = world.director.current()
 	var objective := "击败本幕守卫" if world.director.boss_active else "时间 %d/%d 秒 · 击败 %d/%d" % [world.director.elapsed, stage.duration, world.director.kills, stage.kills]
-	hud.text = "%s  /  %s  /  %s\n生命 %d/%d   Lv.%d · %d/%d XP   击败 %d   冲刺 %s   E %s %s\n%s" % [stage.name, world.director.MODES[world.director.difficulty].name, world.version, p.hp, p.max_hp, p.level, p.xp, p.xp_needed(), world.kills, "就绪" if p.dash_cd <= 0 else "%.1fs" % p.dash_cd, skill_name, "就绪" if p.skill_cd <= 0 else "%.1fs" % p.skill_cd, objective]
+	hud.text = "%s  /  %s  /  %s\n生命 %d/%d   等级 %d · 经验 %d/%d   击败 %d   冲刺 %s   E %s %s\n%s" % [stage.name, world.director.MODES[world.director.difficulty].name, world.version, p.hp, p.max_hp, p.level, p.xp, p.xp_needed(), world.kills, "就绪" if p.dash_cd <= 0 else "%.1f秒" % p.dash_cd, skill_name, "就绪" if p.skill_cd <= 0 else "%.1f秒" % p.skill_cd, objective]
 	hud.text += "    Q药 %d · R护盾 %d · F炸弹 %d  /  灰币 %d  /  %s · Tab构筑" % [world.inventory.supplies.heal, world.inventory.supplies.barrier, world.inventory.supplies.bomb, world.inventory.gold, world.data.modes[world.selected_mode].name]
-	hud.text += "  C:%s" % {"straight":"直线", "wave":"波形", "return":"回旋"}[p.shot_pattern]
+	hud.text += "  C:%s" % {"straight":"直线", "wave":"波形", "return":"回旋", "split":"裂变"}[p.shot_pattern]
 	xp_bar.value = float(p.xp) / p.xp_needed() * 100
+	xp_caption.text = "成长进度"
 
 func slider(title: String, value: float, callback: Callable) -> void:
 	var row := HBoxContainer.new()

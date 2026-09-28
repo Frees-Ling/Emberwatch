@@ -6,6 +6,8 @@ var modes: Array
 var enemies: Dictionary
 var stages: Array
 var upgrades: Array
+var achievements: Array
+var release_notes: Dictionary
 func _init() -> void:
 	characters = read_json("res://data/characters.json")
 	relics = read_json("res://data/relics.json")
@@ -13,6 +15,8 @@ func _init() -> void:
 	enemies = read_json("res://data/enemies.json")
 	stages = read_json("res://data/stages.json")
 	upgrades = read_json("res://data/upgrades.json")
+	achievements = read_json("res://data/achievements.json")
+	release_notes = read_json("res://data/release_notes.json")
 func read_json(path: String) -> Variant:
 	var file := FileAccess.open(path, FileAccess.READ)
 	assert(file != null, "无法读取数据：" + path)

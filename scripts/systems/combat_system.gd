@@ -13,24 +13,27 @@ func fire(world: Node) -> void:
 	if world.director.difficulty != "story": direction = (world.aim_position() - world.player.position).normalized()
 	if direction == Vector2.ZERO: direction = world.player.facing
 	for i in range(world.player.shots):
-		add_projectile(world.player.position, direction.rotated((i - (world.player.shots - 1) / 2.0) * 0.14) * 560, world.player.damage * (1.75 if world.rng.randf() < world.player.crit_chance else 1.0), true, world.player.pierce, world.player.frost, shot_style(world, target))
+		var critical: bool = world.rng.randf() < world.player.crit_chance
+		var style := shot_style(world, target)
+		style.critical = critical
+		add_projectile(world.player.position, direction.rotated((i - (world.player.shots - 1) / 2.0) * 0.14) * 560, world.player.damage * (1.75 if critical else 1.0), true, world.player.pierce, world.player.frost, style)
 	world.audio.play_sfx("shot", -12, 0.08)
 	world.player.attack_pose = 0.12
 	world.effects.burst(world.player.position + direction * 18, Color("ffcf86"), 3)
 
 func add_projectile(p: Vector2, v: Vector2, damage: float, friendly: bool, pierce: int = 0, frost: bool = false, style: Dictionary = {}) -> void:
 	if projectiles.size() < MAX_PROJECTILES:
-		projectiles.append({"p": p, "v": v, "damage": damage, "friendly": friendly, "age":0.0, "guidance":style.get("guidance", "none"), "pattern":style.get("pattern", "straight"), "bounces":int(style.get("bounces", 0)), "target_id":int(style.get("target_id", 0)), "remaining":pierce + 1, "hit_ids":[], "frost":frost, "life": 1.8 if friendly else 4.0, "radius": 4.0 if friendly else 7.0})
+		projectiles.append({"p": p, "v": v, "damage": damage, "friendly": friendly, "age":0.0, "guidance":style.get("guidance", "none"), "pattern":style.get("pattern", "straight"), "bounces":int(style.get("bounces", 0)), "target_id":int(style.get("target_id", 0)), "remaining":pierce + 1, "hit_ids":[], "frost":frost, "critical":bool(style.get("critical", false)), "split_done":false, "life": 1.8 if friendly else 4.0, "radius": 4.0 if friendly else 7.0})
 
 func enemy_shot(_world: Node, p: Vector2, direction: Vector2, speed: float, damage: float) -> void:
 	_world.audio.play_sfx("enemy_shot", -10, 0.1)
 	add_projectile(p, direction * speed, damage, false)
 
-func hurt_enemy(world: Node, enemy: Node2D, amount: float) -> void:
+func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = false) -> void:
 	if enemy.take_damage(amount):
 		world.audio.play_sfx("hit", -12, 0.08)
-		world.effects.text(enemy.position - Vector2(0, enemy.radius), str(int(amount)), Color("ffdf9f"))
-		world.effects.burst(enemy.position, Color("efcf92"), 5)
+		world.effects.text(enemy.position - Vector2(0, enemy.radius), ("暴击 " if critical else "") + str(roundi(amount)), Color("ffdb73") if critical else Color("f4ead6"), 23 if critical else 17)
+		world.effects.burst(enemy.position, Color("ffdb73") if critical else Color("efcf92"), 10 if critical else 5)
 
 func hurt_player(world: Node, amount: float) -> void:
 	if world.player.take_damage(amount):
@@ -58,6 +61,11 @@ func tick(dt: float, world: Node) -> void:
 		bullet.age += dt
 		guide(bullet, dt, world)
 		bullet.p += bullet.v * dt
+		if bullet.friendly and bullet.pattern == "split" and bullet.age >= 0.45 and not bullet.split_done:
+			bullet.split_done = true
+			for angle in [-0.52, 0.52]:
+				add_projectile(bullet.p, bullet.v.rotated(angle) * 0.9, bullet.damage * 0.55, true, 0, bullet.frost, {"guidance":bullet.guidance, "target_id":bullet.target_id, "critical":bullet.critical})
+			world.effects.burst(bullet.p, Color("ffab77"), 5)
 		if bullet.pattern == "wave":
 			bullet.p += bullet.v.normalized().orthogonal() * cos(bullet.age * 10) * 240 * dt
 		if bullet.friendly and bullet.bounces > 0:
@@ -83,7 +91,7 @@ func tick(dt: float, world: Node) -> void:
 				if enemy.dead: continue
 				bullet.hit_ids.append(enemy.get_instance_id())
 				if bullet.frost: enemy.slow_time = maxf(enemy.slow_time, 1.5)
-				hurt_enemy(world, enemy, bullet.damage)
+				hurt_enemy(world, enemy, bullet.damage, bullet.critical)
 				if world.state != "playing": return
 				bullet.remaining -= 1
 				if bullet.remaining <= 0:

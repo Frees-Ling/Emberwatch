@@ -1,0 +1,47 @@
+[
+  {
+    "id": "first_blood",
+    "name": "首杀",
+    "description": "在任意难度下首次击败一个敌人。",
+    "event": "enemy_killed",
+    "target": 1,
+    "difficulty": "any",
+    "mode": "any"
+  },
+  {
+    "id": "hundred_kills",
+    "name": "百杀",
+    "description": "在任意难度下累计击败100个敌人。",
+    "event": "enemy_killed",
+    "target": 100,
+    "difficulty": "any",
+    "mode": "any"
+  },
+  {
+    "id": "campaign_victor",
+    "name": "战役胜利者",
+    "description": "在任意难度下完成战役模式。",
+    "event": "run_won",
+    "target": 1,
+    "difficulty": "any",
+    "mode": "campaign"
+  },
+  {
+    "id": "normal_victor",
+    "name": "复杂征服者",
+    "description": "在复杂难度下完成战役模式。",
+    "event": "run_won",
+    "target": 1,
+    "difficulty": "normal",
+    "mode": "campaign"
+  },
+  {
+    "id": "nightmare_victor",
+    "name": "炼狱征服者",
+    "description": "在炼狱难度下完成战役模式。",
+    "event": "run_won",
+    "target": 1,
+    "difficulty": "nightmare",
+    "mode": "campaign"
+  }
+]

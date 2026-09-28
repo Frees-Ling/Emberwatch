@@ -6,6 +6,7 @@
 - **SkyleTheFrench**：[Dark Place (loop)](https://opengameart.org/content/dark-place-loop)，CC0；菜单/剧情/幕间/结算氛围曲。
 - **Theodore Kerr (Wolfgang_)**：[8-Bit Battle Loop](https://opengameart.org/content/8-bit-battle-loop)，CC0；战役战斗循环。
 - **Godot Engine contributors**：引擎 [MIT与第三方许可证](https://godotengine.org/license/)，游戏内“设置 → 完整素材与引擎许可”可查当前运行引擎的完整许可证和依赖记录。
+- **Google / Noto contributors**：[Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc) 用于中英文统一显示，许可为 SIL Open Font License 1.1；随包提供 [OFL全文](assets/fonts/OFL-NotoSansSC.txt)。
 
 逐文件来源、原文件名、作者、许可和SHA-256见 [audio-manifest.json](assets/licenses/audio-manifest.json)。素材使用期间不要删除这些记录。
 

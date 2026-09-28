@@ -74,7 +74,7 @@ func xp_needed() -> int:
 
 func apply_upgrade(id: String) -> void:
 	match id:
-		"wave", "return":
+		"wave", "return", "split":
 			if not id in unlocked_patterns: unlocked_patterns.append(id)
 			shot_pattern = id
 		"ricochet": bounces = mini(2, bounces + 1)

@@ -1,6 +1,6 @@
 extends Node2D
 var world: Node
-var font: Font = ThemeDB.fallback_font
+var font: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 
 func sprite(key: String, p: Vector2, size: float, color: Color) -> void:
 	if world.textures.has(key):
@@ -71,8 +71,13 @@ func _draw() -> void:
 		sprite("gem", gem.p, 16, Color("64dfce"))
 	for bullet in world.combat.projectiles:
 		if bullet.friendly:
-			sprite("bullet", bullet.p, 15, Color("ffcf86"))
+			var color := Color("ffda72") if bullet.critical else (Color("ff9b73") if bullet.pattern == "split" else (Color("a9e9e4") if bullet.pattern == "wave" else (Color("c9a6f0") if bullet.pattern == "return" else Color("ffcf86"))))
+			draw_line(bullet.p - bullet.v.normalized() * 20, bullet.p, Color(color.r, color.g, color.b, 0.4), 7 if bullet.critical else 5, true)
+			draw_circle(bullet.p, 8 if bullet.critical else 6, Color(color.r, color.g, color.b, 0.18))
+			draw_circle(bullet.p, 4, color)
+			draw_circle(bullet.p, 1.5, Color.WHITE)
 		else:
+			draw_line(bullet.p - bullet.v.normalized() * 13, bullet.p, Color(0.95, 0.25, 0.45, 0.35), 4, true)
 			draw_circle(bullet.p, bullet.radius + 3, Color(1, 0.3, 0.5, 0.2))
 			draw_circle(bullet.p, bullet.radius, Color("e75d91"))
 			draw_circle(bullet.p, 3, Color("ffe3ed"))
@@ -83,7 +88,7 @@ func _draw() -> void:
 		draw_line(cursor - Vector2(0, 18), cursor + Vector2(0, 18), Color("a7d6ec"), 1, true)
 	if world.player.dash_time > 0:
 		draw_line(world.player.position - world.player.facing * 60, world.player.position, Color(1, 0.8, 0.4, 0.4), 14, true)
-	draw_string(font, Vector2(48, 770), "WASD / ARROWS  MOVE     SPACE  DASH     E  NOVA     Q/R/F  SUPPLIES     C  PATTERN     TAB  BUILD     ESC  PAUSE", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("91acae"))
+	draw_string(font, Vector2(48, 770), "WASD/方向键 移动    空格 冲刺    E 技能    Q/R/F 补给    C 弹型    Tab 构筑    Esc 暂停", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("91acae"))
 
 func draw_home() -> void:
 	var art_key := "home" if world.state == "menu" else "camp"

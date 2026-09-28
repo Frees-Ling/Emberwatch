@@ -1,14 +1,14 @@
 # Godot 从零制作到导出：余烬守夜人
 
-对应v0.1.0首个桌面Demo。原单脚本已迁移为模块化结构，当前API以本教程为准。研究专题见[文档入口](docs/README.md)。
+对应v0.2.0长夜与归人。原单脚本已迁移为模块化结构，当前API以本教程为准。研究专题见[文档入口](docs/README.md)。
 
 ## 1. 运行项目
 
 1. 打开Godot 4.7.2普通版，项目管理器点“导入”，选择本目录project.godot。
 2. 文件系统双击scenes/main.tscn，点击顶部“2D”看静态预览。
 3. 右上角▶或F5运行；Mac可能需Fn+F5。F6仅运行当前场景，F8停止。
-4. 标题选故事/标准/挑战，读剧情后点击“举灯前行”。
-5. WASD/方向键移动、自动攻击、空格冲刺、E焚潮、Esc暂停。升级按1/2/3或鼠标选。
+4. 首页下拉选择角色、玩法、简单/复杂/炼狱，点击“开始游戏”；剧情自动跟随关卡出现，读完或跳过后点“举灯前行”。
+5. WASD/方向键移动、自动发射、空格冲刺、E角色技能、Esc暂停；Q回复药/R护盾/F炸弹、C弹型、Tab构筑。简单追踪敌人；复杂与炼狱受鼠标持续引导，后者限制视野。升级按1/2/3或鼠标选。
 6. 每幕满足时间与击杀目标才出现守卫，击败后选幕间奖励。第三幕胜利，死亡重开。
 
 模板只用于打包，编辑器运行不用先装模板。顶部“游戏”标签未启动时空白，不代表2D场景缺失。
@@ -19,7 +19,7 @@
 
 主场景挂main.gd；运行时创建ArenaView（地板/预警）、Actors（按y排序的实体）、Effects（短效反馈）、GameUI（CanvasLayer界面）、Audio（声音）。角色具有各自脚本，不再由一个main.gd包揽全部逻辑。
 
-res://表示项目根目录；user://表示用户可写目录，音量保存在后者的audio.cfg。Godot生成.godot缓存不要手动编辑；.import与.gd.uid保持进源码。builds是构建输出，不进Git源码历史。
+res://表示项目根目录；user://表示用户可写目录，音量保存在后者的audio.cfg和story.cfg（人物手记/胜利/无尽轮次，不保存半局）。Godot生成.godot缓存不要手动编辑；.import与.gd.uid保持进源码。builds是构建输出，不进Git源码历史。
 
 ## 3. 最小GDScript知识
 
@@ -103,13 +103,13 @@ data/audio.json映射事件。AudioSystem拥有16音效播放器、2音乐播放
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/smoke.gd
 ~~~
 
-当前171项检查，240秒连续模拟。模拟给玩家无敌，只验证机制和生命周期；改画面需要看渲染，改声音需要听感评价，Windows包需要Windows实测。Godot有些解析失败仍返回0，所以构建脚本同时检查错误文本。
+当前171项基础＋74项扩展检查，另有退出检查；基础240秒模拟及三玩法各200秒压力模拟。模拟给玩家无敌，只验证机制和生命周期；改画面需要看渲染，改声音需要听感评价，Windows包需要Windows实测。Godot有些解析失败仍返回0，所以构建脚本同时检查错误文本。
 
 ## 10. 导出macOS的DMG
 
 1. 编辑器→管理导出模板，安装与Godot完全一致的4.7.2。本机已安装官方macOS/Windows模板及中文ICU数据；新电脑需重装。
 2. 项目→导出，选macOS。已配置bundle ID与版本、Universal 2和ARM64所需纹理选项。
-3. 点“导出项目”，保存builds/macos/Emberwatch-v0.1.0-macos.dmg，取消带调试导出。
+3. 点“导出项目”，保存builds/macos/Emberwatch-v0.2.0-macos.dmg，取消带调试导出。
 4. 打开DMG，将.app复制到Applications。启动确认中文、声音、输入和流程。
 5. 当前ad-hoc签名，未做Apple Developer ID签名或公证。公开下载可能被Gatekeeper拦截；正式分发需补证书、公证与staple，不把导出成功当成已公证。
 
@@ -119,9 +119,9 @@ DMG是包含.app的磁盘镜像，需macOS宿主生成。Universal 2包含Intel�
 
 1. 项目→导出，选Windows Desktop。
 2. 架构x86_64，Embed PCK已开启。
-3. 点“导出项目”，保存builds/windows/Emberwatch-v0.1.0-windows-x64.exe，取消调试导出。
+3. 点“导出项目”，保存builds/windows/Emberwatch-v0.2.0-windows-x64.exe，取消调试导出。
 4. 资源嵌在.exe，无需另配.pck。若关闭Embed PCK，应两文件一起分发。
-5. 在Windows电脑双击检查中文/音效/输入/三幕/退出。当前Mac只验证生成，不证明Windows运行。该包没有商业代码签名。
+5. 在Windows电脑双击检查中文/音效/输入/三玩法/退出。当前Mac只验证生成，不证明Windows运行。该包没有商业代码签名。
 
 不要选择“导出PCK/ZIP”替代独立程序；它只导出项目数据，没有运行引擎。
 
@@ -137,6 +137,8 @@ python3 tools/build.py --platform windows
 
 发布顺序：提交推送源码→从干净提交构建→核对manifest.commit→创建版本标签→创建Release→上传.dmg/.exe/校验/鸣谢→读取Release确认附件。修复用新标签，不悄悄移动旧标签。[详细导出流程](docs/engineering/导出与分发.md)
 
+从v0.2.0起，完成一到两个可试玩功能后先更新`data/release_notes.json`、`docs/releases/vX.Y.Z.md`和`tools/build.py`内VERSION；检查与提交通过后运行`python3 tools/release.py`，脚本自动重复验证、构建DMG/EXE、打标签并上传附件。若工作区未提交、版本不一致或同名Release已存在，会停止，避免覆盖历史版本。游戏下次启动时只显示新版本的更新说明一次。
+
 官方：[导出项目](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html)、[macOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)、[Windows](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html)。
 
 ## 13. 下一步怎么学、怎么开发
@@ -144,3 +146,14 @@ python3 tools/build.py --platform windows
 先读专题，每次只改一个机制，记录目标→实现→检查→试玩→提交。优先完整咒师与帧动画，再做一幕地图机制和三种构筑，再做声音风格、存档与目标平台验证。不要同时加入地图、武器、永久成长而无法定位失衡。
 
 第一天跑通并改数值，第二天增加一项实际生效的祝福，第三天试切动画，第四天阅读敌人状态机并加一种可反制攻击，第五天导出给朋友测试。已有完整循环不等于成品；研究假设与未完成项都在[项目文档](docs/README.md)中保留。
+
+
+## 14. 本轮新增内容怎么维护
+
+每轮先读[创意与迭代](创意与迭代.md)。角色开局与剧情在data/characters.json，玩法在modes.json，遗物在relics.json，难度与无尽倍率在StageDirector。弹丸制导在CombatSystem，库存/宝箱/补给在RunInventory，故事记录在StoryArchive，炼狱遮罩在VisionSystem。
+
+新增弹型先记录数据与状态，再接发射快照、逐步移动和扫掠碰撞；不要仅改显示名称。暂停时只保留界面刷新，不调用simulate。新遗物必须过滤无效/重复项并提供清理，新怪物必须先预警再结算。新增检查放tests/expansion.gd；一键构建会执行基础、退出与扩展检查。
+
+误还原本轮素材清单时运行`python3 tools/rebuild_asset_docs.py`，只恢复v0.2追加提示词和目录，不覆盖PNG。12张新增静态图已补齐，`python3 tools/export_image_jobs.py`现在应输出0个缺失静态任务；加`--include-animations`才包含仍待制作的48张可选动画。这个工具不生图；密钥不要写进项目或Git。
+
+项目文档可本机直接阅读：先用`brew install pandoc`安装转换器，再从根目录运行`python3 tools/serve_docs.py`，浏览器打开`http://127.0.0.1:8765/`，结束时按Ctrl+C。服务只监听127.0.0.1，不向局域网开放。

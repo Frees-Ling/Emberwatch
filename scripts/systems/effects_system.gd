@@ -1,4 +1,5 @@
 extends Node2D
+const TEXT_FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 var particles: Array[Dictionary] = []
 var rings: Array[Dictionary] = []
 var labels: Array[Dictionary] = []
@@ -13,9 +14,9 @@ func ring(p: Vector2, radius: float, color: Color) -> void:
 	if rings.size() < 32:
 		rings.append({"p": p, "r": radius, "life": 0.45, "color": color})
 
-func text(p: Vector2, value: String, color: Color) -> void:
+func text(p: Vector2, value: String, color: Color, size: int = 17) -> void:
 	if labels.size() < 60:
-		labels.append({"p": p, "value": value, "color": color, "life": 0.7})
+		labels.append({"p": p, "value": value, "color": color, "life": 0.8 if size > 17 else 0.7, "size": size})
 
 func tick(dt: float) -> void:
 	for i in range(particles.size() - 1, -1, -1):
@@ -54,4 +55,5 @@ func _draw() -> void:
 	for item in labels:
 		var c: Color = item.color
 		c.a = minf(1, item.life * 2)
-		draw_string(ThemeDB.fallback_font, item.p, item.value, HORIZONTAL_ALIGNMENT_CENTER, -1, 17, c)
+		draw_string(TEXT_FONT, item.p + Vector2(1.5, 2), item.value, HORIZONTAL_ALIGNMENT_CENTER, -1, item.size, Color(0.02, 0.03, 0.06, c.a))
+		draw_string(TEXT_FONT, item.p, item.value, HORIZONTAL_ALIGNMENT_CENTER, -1, item.size, c)

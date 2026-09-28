@@ -1,0 +1,125 @@
+{
+  "assets": [
+    {
+      "path": "assets/generated/home.png",
+      "sha256": "7c214591511027dc9738acea47bd783eff7c51e7a5f605f2ff1500676d4c07c2",
+      "width": 1586,
+      "height": 992,
+      "mode": "RGB",
+      "prompt": "图片素材提示词.md#home",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/player_yin.png",
+      "sha256": "1123d88d3b7ab789c916b11ff1615b1751d7a7e5cd4661ea8d9d2131eb953bf0",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#player_yin",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/player_suo.png",
+      "sha256": "16d4a5a67fb29a4178b71cf1e3bd28ac7b40edbc6b73e47547d79d01aa8e6193",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#player_suo",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/caster.png",
+      "sha256": "47c65aa0076b64d2bb66e4a59b9e06086d5484916b26a0e63eb420aa15568ae2",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#caster",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/archer.png",
+      "sha256": "41dd38d62001038620dcad2e21956711f84308d33dce83ec11004d1e800c7eb6",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#archer",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/bomber.png",
+      "sha256": "1f5562586fff824c45ec6b456b798538f10542a7a137b13de684d76183256788",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#bomber",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/summoner.png",
+      "sha256": "3add0097fa7a0fb7c93c46bb92060ff852578a1be25f4badc8abde11926d80b6",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#summoner",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/sentinel.png",
+      "sha256": "c548a602a9e570c9229a31cbc8b2cbe9e240363474e0f1a9f74f501db9918215",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#sentinel",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/chest.png",
+      "sha256": "f0ccbeae0eb0d32c9abdb0aaa7a2463fdf51d3676d0162528f1a5722499b99b8",
+      "width": 1374,
+      "height": 1145,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#chest",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/item_heal.png",
+      "sha256": "a1e6150411fecf992de28729dad3c7e2f5f911e981b0984bf70dfd4c02d915c7",
+      "width": 1247,
+      "height": 1261,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#item_heal",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/item_barrier.png",
+      "sha256": "2168d785aa330d93be923c7a76682609c104488a51abebd7245246db1734a004",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#item_barrier",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    },
+    {
+      "path": "assets/generated/item_bomb.png",
+      "sha256": "7606dd5e0752854cbda10462c478a938e08a4a62c1d3ff5a4e3393ea9dd6c088",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "prompt": "图片素材提示词.md#item_bomb",
+      "generator": "OpenAI built-in imagegen",
+      "generated_at": "2026-09-28"
+    }
+  ],
+  "note": "Original 8 base PNGs remain unchanged; dimensions are native generator outputs and Godot scales at runtime."
+}

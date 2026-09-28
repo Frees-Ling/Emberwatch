@@ -15,6 +15,16 @@ func run() -> void:
 	await process_frame
 	game.set_physics_process(false)
 	game.archive.persist = false
+	game.achievements.persist = false
+	var achievements = load("res://scripts/systems/achievement_system.gd").new(game.data.achievements, "user://test-achievements-not-written.cfg")
+	achievements.persist = false
+	check(achievements.record("enemy_killed", {"difficulty":"story", "mode":"campaign"}) == ["first_blood"], "first kill achievement unlocks once")
+	check(achievements.count("hundred_kills") == 1, "cumulative kill progress")
+	check(achievements.record("run_won", {"difficulty":"story", "mode":"campaign"}) == ["campaign_victor"], "campaign achievement filters difficulty")
+	check(achievements.count("normal_victor") == 0 and achievements.count("nightmare_victor") == 0, "higher difficulty achievements stay locked")
+	check(achievements.record("run_won", {"difficulty":"normal", "mode":"campaign"}).has("normal_victor"), "normal achievement")
+	check(achievements.record("run_won", {"difficulty":"nightmare", "mode":"campaign"}).has("nightmare_victor"), "nightmare achievement")
+	check(achievements.record("run_won", {"difficulty":"nightmare", "mode":"endless"}).is_empty(), "endless cannot duplicate campaign achievements")
 	game.simulate(2)
 	check(game.state == "menu" and game.elapsed == 0, "home simulation frozen")
 	game.select_character(1)
@@ -41,6 +51,14 @@ func run() -> void:
 	game.start_run()
 	game.resume()
 	check(game.player.dash_burst, "Lan dash fire")
+	game.player.apply_upgrade("split")
+	check("split" in game.player.unlocked_patterns, "split pattern unlock")
+	game.combat.add_projectile(Vector2(400, 400), Vector2(560, 0), 10, true, 0, false, {"pattern":"split"})
+	game.combat.tick(0.46, game)
+	check(game.combat.projectiles.size() == 3, "split shot creates two child projectiles")
+	check(game.combat.projectiles[1].damage == 5.5 and game.combat.projectiles[2].damage == 5.5, "split damage coefficient")
+	check(game.combat.projectiles[1].pattern == "straight" and game.combat.projectiles[2].pattern == "straight", "children cannot split again")
+	game.combat.projectiles.clear()
 	# 穿透的排序、总命中数量与跨帧去重。
 	game.clear_combat()
 	var far = game.spawn_enemy("crawler", false, Vector2(650, 400))

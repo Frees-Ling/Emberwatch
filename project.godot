@@ -8,6 +8,8 @@ config/icon="res://icon.svg"
 window/size/viewport_width=1280
 window/size/viewport_height=800
 window/stretch/mode="canvas_items"
+[gui]
+theme/custom_font="res://assets/fonts/NotoSansSC-VF.ttf"
 [rendering]
 renderer/rendering_method="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

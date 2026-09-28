@@ -1,0 +1,36 @@
+{
+  "modelUsage": {
+    "deepseek-v4-flash[1M]": {
+      "inputTokens": 942,
+      "outputTokens": 302,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.01226,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 32000,
+      "thinkingTokens": 0,
+      "canonicalModel": "deepseek-v4-flash[1m]",
+      "provider": "firstParty",
+      "costBasis": "unknown"
+    },
+    "deepseek-v4-flash[1m]": {
+      "inputTokens": 1288,
+      "outputTokens": 8454,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.21778999999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 32000,
+      "thinkingTokens": 0,
+      "canonicalModel": "deepseek-v4-flash[1m]",
+      "provider": "firstParty",
+      "costBasis": "unknown"
+    }
+  },
+  "duration_ms": 45584,
+  "is_error": false,
+  "num_turns": 1,
+  "stop_reason": "end_turn"
+}
