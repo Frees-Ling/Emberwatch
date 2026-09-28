@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """从源码验证并导出；失败不继续；构建日志/校验记录留在 builds/。
 
-流程（v0.4.0 起）：
+流程（合并后的最终版）：
+  0. Git 元数据先校验（任何构建动作之前）：git 不可用或返回非零立即失败，
+     绝不把来源写成 'uncommitted' 或 dirty=false 之类的假信息。
   1. 导入资源（只动本工作树的 .godot 缓存）
   2. 机制测试：**只**通过 tools/test_isolated.py 在沙盒里跑一次
-     （临时项目副本 + 独立 user://；绝不从真实项目路径直接跑 tests/*.gd）
+     （临时项目副本 + 独立 user://；包含主线 hotfix 的 tests/runtime_freeze.gd）
   3. 导出 macOS / Windows 产物到 builds/，写 manifest.json 与 SHA256SUMS.txt
 
-发布阻断修复记录（验收退回）：
-  - 旧版本在第 2 步之后又从真实路径直接运行 smoke/quit_smoke/expansion/story/achievements：
-    这些脚本现在带 tests/isolate_guard.gd，非隔离环境会直接失败；更糟的是可能写脏真实存档。
-    现在测试只走隔离运行器，且只跑一次。
-  - Git 元数据：git rev-parse / git status 返回非零时**构建前就失败**，
-    不再把它们失败的结果写成 manifest 里的 'uncommitted' 或 dirty=false（主线 hotfix 同类问题）。
-  - 只要导出、不要测试：`python3 tools/build.py --export-only`（等价 --skip-tests）。
+合并要点（两侧要求都保留）：
+  - 主线 hotfix：Git 元数据失败即停，防止 manifest 记录假 commit/dirty（6b1d595）。
+  - v0.4.0：不再从真实项目路径直接运行 tests/*.gd（那些脚本带 tests/isolate_guard.gd，
+    非隔离环境会直接失败，而且可能污染真实存档）；测试只在隔离运行器里跑一次；
+    新增 --export-only / --skip-tests 满足“只要 DMG/EXE”的需求。
 
 用法：
   python3 tools/build.py                      # 导入 → 隔离测试 → macOS + Windows 导出
   python3 tools/build.py --platform macos     # 只导出 macOS
-  python3 tools/build.py --export-only        # 跳过测试，只导入 + 导出（用户要求的直接导出）
-  python3 tools/build.py --platform none      # 只导入（可用 --export-only 组合来验证脚本本身）
+  python3 tools/build.py --export-only        # 跳过测试，只导入 + 导出
+  python3 tools/build.py --platform none      # 只导入（可配合 --export-only 验证脚本本身）
 
 环境变量：
   EMBERWATCH_GODOT  Godot 可执行文件路径
@@ -77,8 +77,22 @@ def find_git() -> str:
             return path
     sys.exit('找不到可用的 git：设置 EMBERWATCH_GIT（Apple 自带 git 需要先接受 Xcode 许可）')
 
-godot = find_godot()
+def git_meta(*arguments) -> str:
+    """取 Git 元数据；非零返回立即终止构建（不写假 commit/dirty）。"""
+    result = subprocess.run([git, *arguments], cwd=ROOT, text=True, capture_output=True)
+    if result.returncode != 0:
+        sys.exit(f"git {' '.join(arguments)} 失败（返回 {result.returncode}）：构建记录无法标注真实 commit/dirty，停止构建。\n{result.stderr.strip()}")
+    return result.stdout.strip()
+
 git = find_git()
+# 版本来源必须在任何构建动作之前确定。
+revision = git_meta('rev-parse', 'HEAD')
+if not re.fullmatch(r'[0-9a-fA-F]{40}', revision):
+    sys.exit('git rev-parse HEAD 返回了非提交哈希：' + revision)
+dirty = bool(git_meta('status', '--porcelain'))
+print(f'git 元数据 OK：commit {revision[:10]}，工作区{"有未提交改动" if dirty else "干净"}')
+
+godot = find_godot()
 out = ROOT / 'builds'
 out.mkdir(exist_ok=True)
 
@@ -103,25 +117,12 @@ run('import', [godot, '--headless', '--path', str(ROOT), '--editor', '--import',
 if args.export_only:
     print('跳过测试（--export-only）：不运行任何 tests/*.gd')
 else:
-    print('机制测试：tools/test_isolated.py（临时项目副本 + 独立 user://）')
+    print('机制测试：tools/test_isolated.py（临时项目副本 + 独立 user://，含 runtime_freeze）')
     run('isolated-tests', [sys.executable, str(ROOT / 'tools/test_isolated.py')])
     if 'RESULT: PASS' not in (out / 'isolated-tests.log').read_text():
         sys.exit('隔离测试没有返回 RESULT: PASS，请查看 builds/isolated-tests.log')
 
-# ---------------- 3. Git 元数据（构建前校验，禁止写假信息） ----------------
-revision = subprocess.run([git, 'rev-parse', 'HEAD'], cwd=ROOT, text=True, capture_output=True)
-if revision.returncode != 0:
-    sys.exit('git rev-parse HEAD 失败，构建中止（不写 uncommitted 之类的假信息）：' + revision.stderr.strip())
-commit = revision.stdout.strip()
-if not re.fullmatch(r'[0-9a-fA-F]{40}', commit):
-    sys.exit('git rev-parse HEAD 返回了非提交哈希：' + commit)
-status = subprocess.run([git, 'status', '--porcelain'], cwd=ROOT, text=True, capture_output=True)
-if status.returncode != 0:
-    sys.exit('git status 失败，构建中止（不写 dirty=false 之类的假信息）：' + status.stderr.strip())
-dirty = bool(status.stdout.strip())
-print(f'git 元数据 OK：commit {commit[:10]}，工作区{"有未提交改动" if dirty else "干净"}')
-
-# ---------------- 4. 导出 ----------------
+# ---------------- 3. 导出 ----------------
 files = []
 for platform, preset, suffix in [('macos', 'macOS', 'dmg'), ('windows', 'Windows Desktop', 'exe')]:
     if args.platform not in ['all', platform]:
@@ -134,16 +135,16 @@ for platform, preset, suffix in [('macos', 'macOS', 'dmg'), ('windows', 'Windows
         sys.exit('导出文件缺失/异常')
     files.append(artifact)
 
-# ---------------- 5. 记录 ----------------
+# ---------------- 4. 记录 ----------------
 manifest = {
     'version': VERSION,
-    'commit': commit,
+    'commit': revision,
     'dirty': dirty,
     'godot': subprocess.check_output([godot, '--version'], text=True).strip(),
     'macos_signing': 'ad-hoc; not notarized',
     'windows_signing': 'unsigned',
     'windows_runtime_test': 'not performed on macOS',
-    'tests': 'skipped (--export-only)' if args.export_only else 'tools/test_isolated.py (sandboxed)',
+    'tests': 'skipped (--export-only)' if args.export_only else 'tools/test_isolated.py (sandboxed, incl. runtime_freeze)',
     'assets': []
 }
 checksum = []

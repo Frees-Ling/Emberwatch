@@ -18,6 +18,8 @@ func run() -> void:
 	await process_frame
 	game.set_physics_process(false)
 	game.archive.persist = false
+	# 测试不得写真实成就档：此前 smoke 会推进本机 achievements.cfg（如精英击杀计数）。
+	game.achievements.persist = false
 	check(game.state == "menu", "title")
 	check(game.data.mode_index("chronicle") == 0 and game.data.mode_index("campaign") == 1, "长夜纪事为默认入口且旧模式保留")
 	check(game.story.order.size() == 21 and game.story.validate().is_empty(), "章节图随游戏加载并通过校验")

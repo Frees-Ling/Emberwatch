@@ -25,6 +25,27 @@
 - 自动检查合计 709 项（176 基础 + 111 扩展 + 136 长夜纪事 + 286 成就），本地构建 macOS DMG 与 Windows EXE 并通过包内容抽查。
 - 未完成：真人试玩与平衡、章节专属地形、对话回看、界面缩放与手柄、Windows 实机、公证与签名。
 
+### v0.3.0 桌面热修 · 运行时冻结（2026-09-28，hotfix/v0.3.0-runtime，未发布）
+
+- 修复玩家真实日志中的脚本错误：`SCRIPT ERROR: Invalid access to property or key 'animation' on a base object of type 'Node2D' (beacon.gd)`，
+  出处 `_physics_process (res://scripts/main.gd:738)`。守灯章节在章节卡/剧情/暂停/升级/结算等非战斗帧遍历 `actors` 时直接读取 `actor.animation`；
+  灯芯不是 ActorBase，每帧抛错并中断 `_physics_process`——灯芯之后的节点不再冻结，HUD 与视野刷新也被跳过。
+- 修复（最小改动）：`actors` 遍历改为 `is ActorBase` 类型判断（AGENTS.md 明文规则：禁止属性探测），
+  由 `ActorBase.set_animation_frozen(bool)` 提供显式冻结/还原接口；回到战斗帧时动画播放速度还原。
+- 新增 `tests/runtime_freeze.gd`：真实 SceneTree 物理帧覆盖守灯章节卡、剧情对话、暂停、升级、换章（结算→抉择→下一章）、死亡重开，58 项检查；
+  同一测试在原始循环上复现 25 条 SCRIPT ERROR 与 3 项“灯芯之后不冻结”行为失败，修复后输出 0 SCRIPT ERROR / 0 ERROR。
+- 自动检查合计 767 项（176 基础 + 111 扩展 + 136 长夜纪事 + 286 成就 + 58 运行时冻结，另含退出检查）；
+  测试全程不写真实 `story.cfg` / `achievements.cfg` / `audio.cfg` / `updates.cfg`（前后 SHA-256 一致），并修掉 smoke 曾推进真实成就档的测试污染。见 `docs/qa/测试与试玩.md`。
+- `tools/build.py` 构建记录修正：git 元数据读取失败（例如 /usr/bin/git 因未接受 Xcode 许可返回非零）时明确停止，
+  不再写 `commit="uncommitted"`；`dirty` 只在 `git status` 成功后判定。
+- 验收重导出（commit `6b1d595cc1c528eb5ddebb3815ebd6290f7edddc`，`PATH=/opt/homebrew/bin:$PATH python3 tools/build.py`）：
+  import、六套测试与 DMG/EXE 导出全部成功，`manifest.commit` 与该 SHA 一致、`dirty=false`，构建来源首次可信。
+  桌面副本：`余烬守夜人-v0.3.0-修复版-macOS.dmg`（101,044,550 B，SHA-256 `85cbd0a0…d97a8fa`）与
+  `余烬守夜人-v0.3.0-修复版-Windows-x64.exe`（142,713,256 B，SHA-256 `44a5a7fa…8d8374b`）。
+- 包验证与限制：`hdiutil verify` 通过；DMG 挂载后包内 macOS 可执行文件启动 exit 0、无 SCRIPT ERROR；EXE 确认为 PE32+ x86-64 GUI。
+  `--quit-after` 强制退出的 4 ObjectDB leaked WARNING / 2 resources still in use ERROR 在旧包上同样复现，属强制退出清理诊断（正常退出 quit_smoke 为 0 ERROR）。
+  未做 Windows 实机运行与完整交互试玩，macOS 未公证，旧 v0.3.0 GitHub 草稿与本热修产物均**未公开**，也未创建新版本或标签。
+
 ## v0.2.1 · 余光
 
 - 炼狱窄视野新增视野外预警方位提示：只在敌人进入蓄力/冲锋且超出可见范围时，于视野边界显示指向标记。

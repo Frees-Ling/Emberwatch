@@ -25,7 +25,7 @@ import tempfile
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-DEFAULT_SUITES = ["smoke", "expansion", "story", "achievements", "runtime", "debug", "field", "warnings", "v040", "quit_smoke"]
+DEFAULT_SUITES = ["smoke", "expansion", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040", "quit_smoke"]
 CAPTURE_SUITES = ["capture", "shots"]
 COPY_DIRS = ["scripts", "scenes", "data", "shaders", "assets", "tests"]
 COPY_FILES = ["project.godot", "icon.svg", "icon.svg.import", "export_presets.cfg"]

@@ -4,7 +4,7 @@ extends Node2D
 ## v0.3 起同时驱动两类关卡：旧三幕/猎场/无尽（data/stages.json）与长夜纪事章节图（data/story*.json）。
 const ARENA := Rect2(48, 126, 1184, 604)
 const Data = preload("res://scripts/systems/game_data.gd")
-const Actor = preload("res://scripts/actors/actor_base.gd")
+const ActorBase = preload("res://scripts/actors/actor_base.gd")
 const Player = preload("res://scripts/actors/player.gd")
 const Ally = preload("res://scripts/actors/ally.gd")
 const Beacon = preload("res://scripts/systems/beacon.gd")
@@ -972,12 +972,15 @@ func use_skill() -> bool:
 func _physics_process(dt: float) -> void:
 	if Engine.is_editor_hint(): return
 	if state == "playing": simulate(dt)
-	# 冻结/恢复所有 ActorBase 的静态图动作；场地对象（灯芯、次灯、誓言钟）不是 ActorBase，
-	# 必须用类型判断而不是属性探测：v0.3.0 的 `actor.animation` 写法在守灯章节的
-	# 暂停/剧情状态每帧抛 SCRIPT ERROR，并让本函数提前返回（HUD/视野/重绘全部停摆）。
+	# actors 混装 ActorBase 与场地对象（灯芯/次灯/誓言钟/守卫引用）：遍历必须做类型判断，禁止属性探测。
+	# 非模拟帧冻结 ActorBase 动画，恢复模拟时还原播放速度；场地对象没有动画接口，不受影响。
+	# 背景：v0.3.0 的 `actor.animation` 属性探测在守灯章节每帧抛 SCRIPT ERROR，并让本函数提前返回
+	# （HUD/视野/重绘全部停摆）。修复走 ActorBase 的显式接口，v0.4 起由 tests/runtime.gd 与
+	# tests/runtime_freeze.gd 双重回归。
+	var animation_frozen := state != "playing"
 	for actor in actors.get_children():
-		if actor is Actor:
-			actor.set_animation_frozen(state != "playing")
+		if actor is ActorBase:
+			actor.set_animation_frozen(animation_frozen)
 	ui.refresh()
 	vision.refresh(self)
 	view.queue_redraw()
