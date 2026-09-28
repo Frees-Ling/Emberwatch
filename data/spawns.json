@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "summary": "出怪组合：按章节序号/轮次解锁；每个组合只改“出什么、怎么协同”，预算与安全出生仍然由 SpawnDirector 控制。",
+  "elite_aura": {
+    "radius": 190.0,
+    "speed": 1.12,
+    "damage": 1.08
+  },
+  "combos": [
+    {
+      "id": "basic",
+      "from_index": 0,
+      "weight": 3,
+      "pool": [
+        "crawler",
+        "crawler",
+        "runner"
+      ],
+      "note": "基础灰潮"
+    },
+    {
+      "id": "pincer",
+      "from_index": 1,
+      "weight": 2,
+      "pool": [
+        "runner",
+        "runner",
+        "crawler"
+      ],
+      "note": "两翼包抄：冲锋兵成对"
+    },
+    {
+      "id": "ranged_line",
+      "from_index": 2,
+      "weight": 2,
+      "pool": [
+        "archer",
+        "caster",
+        "crawler"
+      ],
+      "note": "远程排射：先出线状预警"
+    },
+    {
+      "id": "siege",
+      "from_index": 3,
+      "weight": 2,
+      "pool": [
+        "bomber",
+        "brute",
+        "crawler"
+      ],
+      "note": "攻坚：自爆逼位、重卫砸圈"
+    },
+    {
+      "id": "support",
+      "from_index": 4,
+      "weight": 2,
+      "pool": [
+        "summoner",
+        "sentinel",
+        "runner"
+      ],
+      "note": "支援协同：召唤与光束交替"
+    },
+    {
+      "id": "tide",
+      "from_index": 5,
+      "weight": 3,
+      "pool": [
+        "crawler",
+        "crawler",
+        "crawler",
+        "runner",
+        "bomber"
+      ],
+      "note": "灰潮压上：数量优先"
+    },
+    {
+      "id": "storm",
+      "from_index": 6,
+      "weight": 2,
+      "pool": [
+        "archer",
+        "caster",
+        "sentinel",
+        "summoner"
+      ],
+      "note": "弹幕风暴：多种预警混合"
+    }
+  ],
+  "patience": {
+    "max_concurrent_windups": 2,
+    "nightmare_extra": 1,
+    "note": "同时蓄力上限，避免无预警齐射"
+  }
+}

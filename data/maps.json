@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "summary": "地图主题只改变走位方式、周期事件与出怪组合，不引入墙体与寻路；每个机制都必须有可读预警。",
+  "maps": [
+    {
+      "id": "plain",
+      "name": "灰石广场",
+      "description": "标准战场：无额外场地机制，作为手感基准。",
+      "tint": "ffffff",
+      "mechanic": "none",
+      "params": {}
+    },
+    {
+      "id": "frostfield",
+      "name": "霜原滑地",
+      "description": "地面结霜：起步与刹车都要滑行一段，走位靠提前量；敌人在冰上同样打滑。",
+      "tint": "dff0ff",
+      "mechanic": "ice",
+      "params": {
+        "player_accel": 5.2,
+        "player_friction": 1.9,
+        "enemy_friction": 2.4
+      }
+    },
+    {
+      "id": "mire",
+      "name": "灰潮浅沼",
+      "description": "周期涨落的灰潮：预警圈内移动变慢，潮退后恢复；圈会先亮边再涨潮。",
+      "tint": "e9e3c9",
+      "mechanic": "mire",
+      "params": {
+        "interval": 7.0,
+        "grow": 2.4,
+        "radius": 165.0,
+        "slow": 0.55,
+        "zones": 3
+      }
+    },
+    {
+      "id": "wind",
+      "name": "钟楼风道",
+      "description": "钟楼风道周期性灌风：预警箭头出现后全场被推向一侧，双方都受影响。",
+      "tint": "cfe6ff",
+      "mechanic": "wind",
+      "params": {
+        "interval": 8.0,
+        "warn": 1.6,
+        "blow": 2.6,
+        "strength": 120.0
+      }
+    }
+  ]
+}

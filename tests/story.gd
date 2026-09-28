@@ -5,7 +5,10 @@ var game
 var checks := 0
 var failures := 0
 
+const Isolate = preload("res://tests/isolate_guard.gd")
 func _initialize() -> void:
+	if not Isolate.require_sandbox("story"):
+		return
 	call_deferred("run")
 
 func step(label: String) -> void:
@@ -298,9 +301,12 @@ func run() -> void:
 	check(game.director.boss_active and game.enemies.any(func(actor): return actor.kind == "boss"), "旧战役守卫触发方式未变")
 	game.quit_flow()
 	print(("PASS" if failures == 0 else "FAIL") + ": %d story checks" % checks)
+	# 与游戏退出路径一致：先停音频再释放场景，避免 Ogg 播放资源在退出时残留。
+	game.audio.shutdown()
+	game.audio.queue_free()
 	game.queue_free()
 	await process_frame
-	await create_timer(0.2).timeout
+	await create_timer(0.3).timeout
 	quit(0 if failures == 0 else 1)
 
 func count_buttons(node: Node) -> int:

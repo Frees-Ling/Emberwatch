@@ -2,7 +2,10 @@ extends SceneTree
 var game
 var checks := 0
 var failures := 0
+const Isolate = preload("res://tests/isolate_guard.gd")
 func _initialize() -> void:
+	if not Isolate.require_sandbox("smoke"):
+		return
 	call_deferred("run")
 func check(condition: bool, message: String) -> void:
 	checks += 1
@@ -109,8 +112,15 @@ func run() -> void:
 	boss.pattern = 1
 	boss.attack_timer = 0
 	boss.tick(0.01, game)
-	boss.tick(1, game)
-	check(boss.enraged and game.combat.projectiles.size() == 12, "boss enraged radial pattern")
+	# v0.4.0：Boss 改为分阶段，阶段切换会给一次可读停顿，然后才进入新招式。
+	check(boss.stage == 2 and boss.phase == "approach", "boss switches to stage 2 without instant damage")
+	check(game.combat.projectiles.is_empty(), "stage change pause produces no unavoidable hit")
+	# 阶段内的招式顺序由 stage 决定（2 阶段是 砸圈→环射→召唤），这里直接验证环射那一招。
+	boss.pattern = 1
+	boss.attack_timer = 0
+	boss.tick(1.1, game)
+	boss.tick(1.1, game)
+	check(boss.enraged and boss.stage == 2 and game.combat.projectiles.size() == 12, "stage 2 enraged radial pattern")
 	game.clear_combat()
 	var victim = game.spawn_enemy("crawler", false, game.player.position + Vector2(50, 0))
 	check(game.use_skill() and victim.dead, "active nova damage")
@@ -182,6 +192,9 @@ func run() -> void:
 	print(("PASS" if failures == 0 else "FAIL") + ": %d checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak" % checks)
 	if failures == 0 and "--capture" in OS.get_cmdline_user_args():
 		await capture()
+	# 与游戏退出路径一致：先停音频再释放场景，避免 Ogg 播放资源在退出时残留。
+	game.audio.shutdown()
+	game.audio.queue_free()
 	game.queue_free()
 	await process_frame
 	await create_timer(0.3).timeout

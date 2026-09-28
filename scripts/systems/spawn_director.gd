@@ -1,9 +1,56 @@
 extends RefCounted
 ## 受威胁预算、数量和安全距离共同约束的随机刷新。
 const COSTS := {"crawler":1.0, "runner":1.7, "brute":3.0, "caster":2.5, "boss":8.0, "archer":2.5, "bomber":2.0, "summoner":4.0, "sentinel":3.5}
+## 出怪组合（C37）：按章节序号/轮次解锁模板，模板只改“出什么”，预算与安全出生仍然照旧。
+func combos_available(world: Node) -> Array:
+	var index: int = world.pressure_index()
+	var result: Array = []
+	for combo in world.data.spawns.get("combos", []):
+		if int(combo.get("from_index", 0)) <= index:
+			result.append(combo)
+	return result
+
+func pick_combo(world: Node) -> Dictionary:
+	var pool := combos_available(world)
+	if pool.is_empty():
+		return {}
+	var total: int = 0
+	for combo in pool:
+		total += maxi(1, int(combo.get("weight", 1)))
+	var roll: int = world.rng.randi_range(1, total)
+	for combo in pool:
+		roll -= maxi(1, int(combo.get("weight", 1)))
+		if roll <= 0:
+			return combo
+	return pool[pool.size() - 1]
+
+## 精英协同（C37）：精英给附近敌人小幅加速/增伤，逼迫玩家先处理精英，而不是无脑绕圈。
+func apply_elite_aura(world: Node) -> void:
+	var aura: Dictionary = world.data.spawns.get("elite_aura", {})
+	if aura.is_empty():
+		return
+	var radius: float = float(aura.get("radius", 190.0))
+	for enemy in world.enemies:
+		enemy.aura_speed = 1.0
+		enemy.aura_damage = 1.0
+	for elite in world.enemies:
+		if elite.dead or not elite.elite:
+			continue
+		for enemy in world.enemies:
+			if enemy == elite or enemy.dead:
+				continue
+			if enemy.position.distance_to(elite.position) <= radius:
+				enemy.aura_speed = maxf(enemy.aura_speed, float(aura.get("speed", 1.12)))
+				enemy.aura_damage = maxf(enemy.aura_damage, float(aura.get("damage", 1.08)))
+
 func choose_kind(world: Node) -> String:
 	var stage: Dictionary = world.director.current()
 	var pool: Array = stage.pool.duplicate()
+	# 组合模板给池子加权：同一章节后期会出现更成体系的敌人搭配。
+	var combo: Dictionary = pick_combo(world)
+	if not combo.is_empty():
+		pool = (combo.get("pool", pool) as Array).duplicate()
+		pool = pool.filter(func(kind): return str(kind) in stage.pool)
 	# 每幕前 10 秒先让玩家认识基础敌人，再混合高级行为。
 	if world.director.elapsed < 10:
 		pool = ["crawler", "crawler", "runner"]

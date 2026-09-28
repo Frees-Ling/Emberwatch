@@ -292,6 +292,30 @@
       "label": "回响 · 闸门曾经打开",
       "desc": "上一条线里，积压的灰潮被放走过一次。",
       "persist": true
+    },
+    "lan_lamps_kept": {
+      "label": "灯链没断",
+      "desc": "钟楼下两盏次灯都亮着撑过了这一夜。"
+    },
+    "lan_oaths_broken": {
+      "label": "誓言破尽",
+      "desc": "断光哨兵的钟声被逐层打断，它没能守住自己的誓言。"
+    },
+    "yin_lamps_kept": {
+      "label": "钟壁两灯俱在",
+      "desc": "守绳的这一夜，两盏次灯都没有被灰潮吹熄。"
+    },
+    "yin_oaths_broken": {
+      "label": "旧影失誓",
+      "desc": "旧影执灯者的誓言被全部打断。"
+    },
+    "suo_lamps_kept": {
+      "label": "吊索灯不灭",
+      "desc": "城门吊索旁的两盏次灯始终亮着。"
+    },
+    "suo_oaths_broken": {
+      "label": "旧我无誓",
+      "desc": "旧我的四层誓言被全部打断，记忆终于能说完。"
     }
   },
   "relations": {

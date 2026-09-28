@@ -7,6 +7,7 @@ const Dialogue = preload("res://scripts/ui/dialogue_layer.gd")
 const Transition = preload("res://scripts/ui/transition_layer.gd")
 const ChapterMap = preload("res://scripts/ui/chapter_map.gd")
 const AchievementPage = preload("res://scripts/ui/achievement_page.gd")
+const DebugSidebar = preload("res://scripts/ui/debug_sidebar.gd")
 
 var world: Node
 var hud: Control
@@ -18,6 +19,8 @@ var dialogue_layer: Control
 var transition_layer: Control
 var map_layer: Control
 var achievement_layer: Control
+var debug_layer: Control
+var debug_banner_row: HBoxContainer
 var toast_panel: Control
 var toast_label: Label
 var toast_timer := 0.0
@@ -71,6 +74,20 @@ func setup(controller: Node) -> void:
 	var root_box := VBoxContainer.new()
 	root_box.add_theme_constant_override("separation", 8)
 	panel.add_child(root_box)
+	# 调试横幅挂在 root_box 上：clear_box() 只清 box/footer，因此它不会被面板刷新误删。
+	debug_banner_row = HBoxContainer.new()
+	debug_banner_row.add_theme_constant_override("separation", 8)
+	var banner_strip := ColorRect.new()
+	banner_strip.color = Color("b3323f")
+	banner_strip.custom_minimum_size = Vector2(6, 24)
+	debug_banner_row.add_child(banner_strip)
+	var banner_label := Label.new()
+	banner_label.text = "调试会话 · 沙盒存档，不写真实档案与成就（F12 打开侧边栏）"
+	banner_label.add_theme_font_size_override("font_size", 15)
+	banner_label.add_theme_color_override("font_color", Color("ff9b8d"))
+	debug_banner_row.add_child(banner_label)
+	debug_banner_row.visible = false
+	root_box.add_child(debug_banner_row)
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -98,6 +115,9 @@ func setup(controller: Node) -> void:
 	achievement_layer = AchievementPage.new()
 	achievement_layer.setup(controller)
 	add_child(achievement_layer)
+	debug_layer = DebugSidebar.new()
+	debug_layer.setup(controller)
+	add_child(debug_layer)
 
 # ---------------------------------------------------------------- 面板零件
 
@@ -109,6 +129,7 @@ func clear_box() -> void:
 
 func display(title: String, detail: String) -> void:
 	clear_box()
+	refresh_debug_banner()
 	panel.position = Vector2(330, 120)
 	panel.custom_minimum_size = Vector2(620, 580)
 	panel.size = Vector2(620, 580)
@@ -356,6 +377,34 @@ func hide_achievements() -> void:
 
 func achievements_open() -> bool:
 	return achievement_layer.visible
+
+# ---------------------------------------------------------------- 调试侧边栏与硬清理
+
+func show_debug() -> void:
+	debug_layer.open()
+
+func hide_debug() -> void:
+	debug_layer.close_sidebar()
+
+func debug_open() -> bool:
+	return debug_layer.visible
+
+## 调试跳转前的统一清理：终止章节卡、对话、面板、章节图与成就页，不给它们触发回调的机会。
+func cancel_transient() -> void:
+	transition_layer.cancel()
+	dialogue_layer.cancel()
+	if is_instance_valid(map_layer): map_layer.hide()
+	if is_instance_valid(achievement_layer): achievement_layer.hide()
+	if is_instance_valid(debug_layer) and debug_layer.visible: debug_layer.close_sidebar()
+	panel.hide()
+	clear_box()
+
+## 调试会话提示条：所有玩法面板（标题/暂停/失败/结局）在调试会话里都会看到这条红字。
+## 控件在 setup 时创建一次，这里只切换可见性，避免被面板刷新回收。
+func refresh_debug_banner() -> void:
+	if not is_instance_valid(debug_banner_row):
+		return
+	debug_banner_row.visible = is_instance_valid(world) and world.debug != null and world.debug.session_active
 
 func map_open() -> bool:
 	return map_layer.visible

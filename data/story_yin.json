@@ -96,7 +96,8 @@
             {
               "battle": {
                 "enemy_hp": 0.94,
-                "note": "名单在手 / 识得弱点"
+                "note": "名单记着灯位 / 点灯 +25%",
+                "lamp_charge": 0.8
               }
             }
           ]
@@ -113,7 +114,8 @@
             {
               "battle": {
                 "enemy_damage": 1.08,
-                "note": "名单离身 / 判断变慢"
+                "note": "名单离身 / 点灯 -17%",
+                "lamp_charge": 1.2
               }
             }
           ]
@@ -171,7 +173,29 @@
           520,
           440
         ]
-      }
+      },
+      "lamps": [
+        {
+          "name": "钟壁次灯（西）",
+          "position": [
+            335,
+            440
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        },
+        {
+          "name": "钟壁次灯（东）",
+          "position": [
+            705,
+            440
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        }
+      ]
     },
     "events": [
       {
@@ -194,6 +218,14 @@
     "on_clear": [
       {
         "flag": "yin_rope_held"
+      },
+      {
+        "if": {
+          "facts": {
+            "lamps_all_lit": true
+          }
+        },
+        "flag": "yin_lamps_kept"
       }
     ],
     "outcome": "绳索扣重新绷紧，钟楼把力传回城门。灰影退开半步，像在等一句解释。",
@@ -224,7 +256,8 @@
             {
               "battle": {
                 "extra_elite": 1,
-                "note": "来讨说法的守夜人"
+                "note": "承认剪绳后心里轻 / 打断更省力",
+                "bell_break": 0.9
               }
             }
           ]
@@ -246,7 +279,8 @@
                 "pool_add": [
                   "caster"
                 ],
-                "note": "无人支援 / 咒师渗入"
+                "note": "钟声追着旧账 / 更急",
+                "bell_interval": 0.9
               }
             }
           ]
@@ -306,11 +340,35 @@
         "elite": true,
         "hp_scale": 2.3,
         "name": "旧影执灯者"
+      },
+      "bell": {
+        "name": "旧影誓钟",
+        "interval": 9.5,
+        "first": 4.0,
+        "windup": 2.6,
+        "break_fraction": 0.12,
+        "oaths": 3,
+        "adds": [
+          "crawler",
+          "crawler"
+        ],
+        "position": [
+          640,
+          330
+        ]
       }
     },
     "on_clear": [
       {
         "flag": "yin_shadow_down"
+      },
+      {
+        "if": {
+          "facts": {
+            "oaths_all_broken": true
+          }
+        },
+        "flag": "yin_oaths_broken"
       }
     ],
     "outcome": "旧影碎开，灰岩里传出很多声音，都在念同一个名字：朔。",
@@ -499,7 +557,8 @@
             {
               "battle": {
                 "enemy_hp": 0.95,
-                "note": "名单化为灯芯 / 敌人脆弱"
+                "note": "名单织进灯芯 / 次灯 +1",
+                "lamp_add": 1
               }
             }
           ]
@@ -521,7 +580,8 @@
             {
               "battle": {
                 "ally": "suo",
-                "note": "朔随行"
+                "note": "朔替你抄灯位 / 点灯 +18%",
+                "lamp_charge": 0.85
               }
             }
           ]
@@ -630,7 +690,8 @@
             {
               "battle": {
                 "enemy_hp": 0.95,
-                "note": "名单化为灯芯 / 敌人脆弱"
+                "note": "名单织进灯芯 / 次灯 +1",
+                "lamp_add": 1
               }
             }
           ]
@@ -650,7 +711,8 @@
               },
               "battle": {
                 "ally": "suo",
-                "note": "朔随行"
+                "note": "朔替你抄灯位 / 点灯 +18%",
+                "lamp_charge": 0.85
               }
             }
           ]
@@ -711,7 +773,29 @@
           640,
           430
         ]
-      }
+      },
+      "lamps": [
+        {
+          "name": "刻名次灯（西）",
+          "position": [
+            455,
+            430
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        },
+        {
+          "name": "刻名次灯（东）",
+          "position": [
+            825,
+            430
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        }
+      ]
     },
     "events": [
       {

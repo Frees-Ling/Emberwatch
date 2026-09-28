@@ -25,15 +25,31 @@ var dash_cd := 0.0
 var dash_time := 0.0
 var skill_cd := 0.0
 var skill_interval := 8.0
+## 角色专属升级写入：技能强度系数与“每 2 灯愿额外护盾层数”。
+var skill_power := 0.0
+var shield_per_vow := 0
 var facing := Vector2.RIGHT
 var shot_timer := 0.0
 var aura_timer := 0.0
+## 场地与受伤带来的移动修正（v0.4.0 C36/C39）：
+## speed_multiplier 由地图主题（灰潮圈）给出；slow_time 是受伤后的短时减速；
+## external_push 是风道推力；inertia 打开后移动有加速/摩擦（霜原滑地）。
+var speed_multiplier := 1.0
+var slow_time := 0.0
+var slow_factor := 0.62
+var slow_duration := 1.1
+var external_push := Vector2.ZERO
+var inertia := false
+var inertia_accel := 5.2
+var inertia_friction := 1.9
+var move_velocity := Vector2.ZERO
 
 func setup(texture: Texture2D, profile: Dictionary = {}) -> void:
 	kind = "player" if profile.get("id", "lan") == "lan" else "player_" + str(profile.id)
 	configure({"hp": 110, "speed": 220, "radius": 17}, texture, Color("efcf92"))
 
 func tick(dt: float, arena: Rect2, direction: Vector2) -> void:
+	slow_time = maxf(0.0, slow_time - dt)
 	invulnerable = maxf(0, invulnerable - dt)
 	dash_cd = maxf(0, dash_cd - dt)
 	orbit_timer -= dt
@@ -43,7 +59,19 @@ func tick(dt: float, arena: Rect2, direction: Vector2) -> void:
 	aura_timer -= dt
 	if direction != Vector2.ZERO:
 		facing = direction.normalized()
-	velocity = facing * 760 if dash_time > 0 else direction.normalized() * speed
+	var move_speed := speed * speed_multiplier * (slow_factor if slow_time > 0.0 else 1.0)
+	var desired := direction.normalized() * move_speed
+	if dash_time > 0:
+		move_velocity = facing * 760
+	elif inertia:
+		# 霜原：先加速到目标速度，松手后滑行；冲刺仍然瞬间结算，保证逃生手段不受影响。
+		if direction == Vector2.ZERO:
+			move_velocity = move_velocity.lerp(Vector2.ZERO, clampf(inertia_friction * dt, 0.0, 1.0))
+		else:
+			move_velocity = move_velocity.lerp(desired, clampf(inertia_accel * dt, 0.0, 1.0))
+	else:
+		move_velocity = desired
+	velocity = move_velocity + external_push
 	position += velocity * dt
 	position = position.clamp(arena.position + Vector2.ONE * 20, arena.end - Vector2.ONE * 20)
 	animate_tick(dt)
@@ -66,7 +94,9 @@ func take_damage(amount: float) -> bool:
 		return false
 	var accepted := super.take_damage(maxf(1, amount - armor))
 	if accepted:
-		invulnerable = 0.8
+		invulnerable = 0.9
+		# 受伤短时减速：制造压力，但减速幅度与时长都保证还能走出下一次预警（见 tests/v040.gd）。
+		slow_time = slow_duration
 	return accepted
 
 func xp_needed() -> int:

@@ -9,7 +9,7 @@ func tick(dt: float, world: Node) -> void:
 		if windup <= 0:
 			fire_volley(world)
 			phase = "approach"
-			warning_line = false
+			clear_warning()
 			attack_timer = 2.7
 	else:
 		velocity = Vector2.ZERO

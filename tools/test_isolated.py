@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""在隔离沙盒里跑自动检查：临时项目副本 + 独立 user://，绝不触碰真实用户档案。
+
+为什么需要它（真实事故记录）：
+  两个工作树共用同一个 user://（~/Library/Application Support/Godot/app_userdata/余烬守夜人 · Emberwatch），
+  测试脚本一旦写档案就会污染开发者真实进度。仅靠“测试开始时 persist=false”不够：
+  main._ready() 在测试代码之前就运行过，且测试可能忘记设置。
+  因此这里把整个项目复制到私有临时目录，并把 user:// 指向 sandbox 目录（跑完删除）。
+
+用法：
+  python3 tools/test_isolated.py                    # 全部套件
+  python3 tools/test_isolated.py --suites smoke,field
+  python3 tools/test_isolated.py --capture          # 额外运行截图并回写 docs/*.png
+  python3 tools/test_isolated.py --keep             # 保留临时目录，便于排查
+"""
+import argparse
+import hashlib
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DEFAULT_SUITES = ["smoke", "expansion", "story", "achievements", "runtime", "debug", "field", "warnings", "v040", "quit_smoke"]
+CAPTURE_SUITES = ["capture", "shots"]
+COPY_DIRS = ["scripts", "scenes", "data", "shaders", "assets", "tests"]
+COPY_FILES = ["project.godot", "icon.svg", "icon.svg.import", "export_presets.cfg"]
+REAL_USER_DIR = pathlib.Path.home() / "Library/Application Support/Godot/app_userdata/余烬守夜人 · Emberwatch"
+REAL_FILES = ["story.cfg", "achievements.cfg", "audio.cfg", "updates.cfg"]
+
+def find_godot() -> str:
+    configured = os.environ.get("EMBERWATCH_GODOT")
+    if configured:
+        return configured
+    for name in ["godot", "godot4"]:
+        found = shutil.which(name)
+        if found:
+            return found
+    mac = "/Applications/Godot.app/Contents/MacOS/Godot"
+    if pathlib.Path(mac).exists():
+        return mac
+    sys.exit("找不到 Godot：设置 EMBERWATCH_GODOT")
+
+def hash_real_user_data() -> dict:
+    result = {}
+    for name in REAL_FILES:
+        path = REAL_USER_DIR / name
+        result[name] = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else "missing"
+    backup_dir = REAL_USER_DIR / "debug-backup"
+    if backup_dir.exists():
+        for entry in sorted(backup_dir.iterdir()):
+            if entry.is_file():
+                result[f"debug-backup/{entry.name}"] = hashlib.sha256(entry.read_bytes()).hexdigest()
+    return result
+
+def build_sandbox() -> tuple:
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    sandbox_name = f"EmberwatchSandbox-{stamp}-{os.getpid()}"
+    project = pathlib.Path(tempfile.mkdtemp(prefix="emberwatch-test-"))
+    os.chmod(project, 0o700)
+    for folder in COPY_DIRS:
+        shutil.copytree(ROOT / folder, project / folder, symlinks=False,
+                        ignore=shutil.ignore_patterns("*.uid", ".godot", "__pycache__"))
+    for name in COPY_FILES:
+        source = ROOT / name
+        if source.exists():
+            shutil.copy2(source, project / name)
+    (project / "docs").mkdir(exist_ok=True)
+    text = (ROOT / "project.godot").read_text()
+    text = text.replace('config/name="余烬守夜人 · Emberwatch"',
+                        'config/name="EmberwatchTestSandbox"\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="%s"' % sandbox_name)
+    (project / "project.godot").write_text(text)
+    return project, sandbox_name
+
+def run_suite(godot: str, project: pathlib.Path, suite: str) -> dict:
+    script = f"tests/{suite}.gd"
+    if not (project / script).exists():
+        return {"suite": suite, "skipped": True}
+    started = time.time()
+    # 截图需要真实渲染：--headless 的 dummy 渲染器不会发出 frame_post_draw，会让 snapshot() 永久等待。
+    command = [godot, "--path", str(project), "--script", script]
+    if suite not in ("capture",):
+        command.insert(1, "--headless")
+    result = subprocess.run(command,
+                            cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
+    output = result.stdout
+    script_errors = len(re.findall(r"SCRIPT ERROR", output))
+    errors = len(re.findall(r"^ERROR", output, re.M))
+    passes = re.findall(r"PASS: (.+)", output)
+    return {
+        "suite": suite,
+        "exit": result.returncode,
+        "script_errors": script_errors,
+        "errors": errors,
+        "pass_line": passes[-1] if passes else "",
+        "output": output,
+        "seconds": round(time.time() - started, 1)
+    }
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--suites", default="")
+    parser.add_argument("--capture", action="store_true", help="额外运行截图并回写 docs/*.png")
+    parser.add_argument("--keep", action="store_true")
+    args = parser.parse_args()
+
+    godot = find_godot()
+    suites = [s for s in (args.suites.split(",") if args.suites else DEFAULT_SUITES) if s]
+    if args.capture:
+        suites += CAPTURE_SUITES
+    before = hash_real_user_data()
+    project, sandbox_name = build_sandbox()
+    sandbox_dir = pathlib.Path.home() / "Library/Application Support" / sandbox_name
+    print(f"[isolate] 项目副本：{project}")
+    print(f"[isolate] 沙盒 user://：{sandbox_dir}")
+    failures = []
+    try:
+        import_result = subprocess.run([godot, "--headless", "--path", str(project), "--editor", "--import", "--quit"],
+                                       cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+        if "ERROR" in import_result.stdout:
+            # 首次导入会因为字体尚未导入而报错，再跑一次即可（与 tools/build.py 的导入步骤一致）。
+            import_result = subprocess.run([godot, "--headless", "--path", str(project), "--editor", "--import", "--quit"],
+                                           cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+        import_errors = len(re.findall(r"^ERROR", import_result.stdout, re.M))
+        print(f"[import] 二次导入错误行：{import_errors}")
+        if import_errors:
+            failures.append("import")
+            print(import_result.stdout[-2000:])
+        for suite in suites:
+            report = run_suite(godot, project, suite)
+            if report.get("skipped"):
+                print(f"[{suite}] 跳过（副本里没有这个脚本）")
+                continue
+            ok = (report["exit"] == 0 and report["script_errors"] == 0 and report["errors"] == 0 and report["pass_line"])
+            print(f"[{suite}] {'OK ' if ok else 'FAIL'} exit={report['exit']} script_errors={report['script_errors']} "
+                  f"errors={report['errors']} {report['seconds']}s | {report['pass_line']}")
+            if not ok:
+                failures.append(suite)
+                tail = "\n".join(report["output"].splitlines()[-25:])
+                print(f"---- {suite} 输出尾部 ----\n{tail}\n-------------------------")
+        if args.capture and not failures:
+            for name in ["lamp-chain-v0.3.1.png", "oath-bell-v0.3.1.png", "ally-guard-v0.3.1.png",
+                         "debug-sidebar-v0.3.1.png", "debug-reset-v0.3.1.png",
+                         "home-v0.3.png", "dialogue-v0.3.png", "battle-hud-v0.3.png", "defend-v0.3.png",
+                         "choice-v0.3.png", "chapter-map-v0.3.png", "ending-v0.3.png",
+                         "achievements-v0.3.png", "achievements-ending-v0.3.png", "achievements-spoiler-v0.3.png",
+                         "chapter-card-v0.3.png"]:
+                produced = project / "docs" / name
+                if produced.exists():
+                    shutil.copy2(produced, ROOT / "docs" / name)
+                    print(f"[capture] 回写 docs/{name}")
+    finally:
+        after = hash_real_user_data()
+        if before == after:
+            print("[isolate] 真实 user:// 哈希前后一致：未被触碰")
+        else:
+            print("[isolate] 真实 user:// 发生变化！")
+            for key in sorted(set(before) | set(after)):
+                if before.get(key) != after.get(key):
+                    print(f"   {key}: {before.get(key)} -> {after.get(key)}")
+            failures.append("real-user-data-changed")
+        if args.keep:
+            print(f"[isolate] 保留临时目录：{project}（删除请手动 rm -rf）")
+        else:
+            shutil.rmtree(project, ignore_errors=True)
+            shutil.rmtree(sandbox_dir, ignore_errors=True)
+    print("RESULT:", "PASS" if not failures else "FAIL " + ",".join(failures))
+    return 0 if not failures else 1
+
+if __name__ == "__main__":
+    sys.exit(main())

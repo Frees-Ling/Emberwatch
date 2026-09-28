@@ -1,6 +1,9 @@
 extends SceneTree
 
+const Isolate = preload("res://tests/isolate_guard.gd")
 func _initialize() -> void:
+	if not Isolate.require_sandbox("quit_smoke"):
+		return
 	call_deferred("run")
 
 func run() -> void:

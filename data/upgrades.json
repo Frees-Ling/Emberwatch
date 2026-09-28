@@ -2,81 +2,181 @@
   {
     "id": "damage",
     "name": "灼热弹芯",
-    "description": "弹丸伤害 +6"
+    "description": "弹丸伤害 +6",
+    "effects": {
+      "damage": 6
+    }
   },
   {
     "id": "rate",
     "name": "急速装填",
-    "description": "攻击间隔 ×0.85，最低 0.15 秒"
+    "description": "攻击间隔 ×0.85，最低 0.15 秒",
+    "effects": {
+      "interval_mult": 0.85
+    }
   },
   {
     "id": "speed",
     "name": "疾风步履",
-    "description": "移动速度 +20，最高 340"
+    "description": "移动速度 +20，最高 340",
+    "effects": {
+      "speed": 20
+    }
   },
   {
     "id": "shots",
     "name": "余烬分裂",
-    "description": "额外一枚弹丸，最多 5 枚"
+    "description": "额外一枚弹丸，最多 5 枚",
+    "effects": {
+      "shots": 1
+    }
   },
   {
     "id": "magnet",
     "name": "磁力护符",
-    "description": "吸取范围 +40，最高 300"
+    "description": "吸取范围 +40，最高 300",
+    "effects": {
+      "magnet": 40
+    }
   },
   {
     "id": "health",
     "name": "生命火种",
-    "description": "生命上限 +20，回复 35"
+    "description": "生命上限 +20，回复 35",
+    "effects": {
+      "max_hp": 20,
+      "heal": 35
+    }
   },
   {
     "id": "aura",
     "name": "环火仪式",
-    "description": "火环等级 +1，最多 5 级"
+    "description": "火环等级 +1，最多 5 级",
+    "effects": {
+      "aura": 1
+    }
   },
   {
     "id": "skill",
     "name": "焚潮秘术",
-    "description": "主动技能冷却 -1 秒，最低 4 秒"
+    "description": "主动技能冷却 -1 秒，最低 4 秒",
+    "effects": {
+      "skill_interval": -1.0
+    }
   },
   {
     "id": "crit",
     "name": "锐焰印记",
-    "description": "暴击率+10%，上限60%；暴击伤害×1.75"
+    "description": "暴击率+10%，上限60%；暴击伤害×1.75",
+    "effects": {
+      "crit": 0.1
+    }
   },
   {
     "id": "pierce",
     "name": "贯穿符文",
-    "description": "弹丸额外穿透1个目标，上限4"
+    "description": "弹丸额外穿透1个目标，上限4",
+    "effects": {
+      "pierce": 1
+    }
   },
   {
     "id": "barrier",
     "name": "灰烬护甲",
-    "description": "护甲+2，最高8（受到伤害至少1）"
+    "description": "护甲+2，最高8（受到伤害至少1）",
+    "effects": {
+      "armor": 2
+    }
   },
   {
     "id": "dash",
     "name": "疾行誓约",
-    "description": "冲刺冷却-0.3秒，最低1秒"
+    "description": "冲刺冷却-0.3秒，最低1秒",
+    "effects": {
+      "dash_interval": -0.3
+    }
   },
   {
     "id": "wave",
     "name": "潮汐弹纹",
-    "description": "解锁波形弹道；C切换已解锁弹型"
+    "description": "解锁波形弹道；C切换已解锁弹型",
+    "effects": {}
   },
   {
     "id": "return",
     "name": "归火回旋",
-    "description": "解锁回旋弹道，0.65秒后返回自身；C切换"
+    "description": "解锁回旋弹道，0.65秒后返回自身；C切换",
+    "effects": {}
   },
   {
     "id": "split",
     "name": "裂变弹型",
-    "description": "解锁裂变弹型：发射后0.45秒，子弹裂变为左右两枚各造成55%原伤害的子弹，裂变子弹不再裂变。"
+    "description": "解锁裂变弹型：发射后0.45秒，子弹裂变为左右两枚各造成55%原伤害的子弹，裂变子弹不再裂变。",
+    "effects": {}
   },
   {
     "id": "ricochet",
     "name": "折返弹壳",
-    "description": "弹丸可在边界反弹一次，上限2次"
+    "description": "弹丸可在边界反弹一次，上限2次",
+    "effects": {
+      "bounces": 1
+    }
+  },
+  {
+    "id": "kit_lan_heat",
+    "name": "炉心余温",
+    "description": "余温上限 +25，脱战衰减更慢",
+    "for": "lan",
+    "effects": {
+      "resource_max": 25,
+      "kit_decay": -1.0
+    }
+  },
+  {
+    "id": "kit_lan_burst",
+    "name": "爆燃导口",
+    "description": "焚潮伤害系数 +25%（余温每点 +0.25）",
+    "for": "lan",
+    "effects": {
+      "skill_power": 0.25
+    }
+  },
+  {
+    "id": "kit_yin_mark",
+    "name": "刻痕弩机",
+    "description": "标印增伤 +8%，弩势上限 +1",
+    "for": "yin",
+    "effects": {
+      "mark_bonus": 0.08,
+      "resource_max": 1
+    }
+  },
+  {
+    "id": "kit_yin_long",
+    "name": "远目镜",
+    "description": "远距判定距离 -60（更容易积攒弩势）",
+    "for": "yin",
+    "effects": {
+      "long_range": -60.0
+    }
+  },
+  {
+    "id": "kit_suo_vow",
+    "name": "灯愿刻文",
+    "description": "灯愿上限 +1，站稳积攒更快",
+    "for": "suo",
+    "effects": {
+      "resource_max": 1,
+      "gain_interval": -0.5
+    }
+  },
+  {
+    "id": "kit_suo_shield",
+    "name": "守誓护罩",
+    "description": "震波护盾：每消耗 2 灯愿额外 +1 层护盾",
+    "for": "suo",
+    "effects": {
+      "shield_per_vow": 1
+    }
   }
 ]

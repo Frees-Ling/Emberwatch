@@ -643,6 +643,137 @@
       "requires_count": {
         "count": 30
       }
+    },
+    {
+      "id": "lamp_chain_kept",
+      "name": "灯链不断",
+      "description": "在任意守灯章节结束时让所有次灯都亮着。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "chapter_cleared",
+      "target": 1,
+      "context": {
+        "lamps_all_lit": true
+      }
+    },
+    {
+      "id": "oath_broken_all",
+      "name": "钟声不落",
+      "description": "在一场决斗里打断全部誓言，再击败目标。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "chapter_cleared",
+      "target": 1,
+      "context": {
+        "oaths_all_broken": true
+      }
+    },
+    {
+      "id": "ally_guard_duty",
+      "name": "灯下有人",
+      "description": "用同伴守护指令让同行者守在灯芯或次灯旁，并完成这一章。",
+      "category": "explore",
+      "kind": "counter",
+      "event": "chapter_cleared",
+      "target": 1,
+      "context": {
+        "ally_guard_used": true
+      }
+    },
+    {
+      "id": "item_ice_sweep",
+      "name": "一圈寒光",
+      "description": "用寒冰剑一次清掉至少 5 发敌方弹丸。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "item_used",
+      "target": 1,
+      "context": {
+        "item_id": "ice_sword"
+      },
+      "min_context": {
+        "cleared": 5
+      }
+    },
+    {
+      "id": "item_bomb_early",
+      "name": "提前引爆",
+      "description": "在引信走完前主动引爆延时炸弹。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "item_used",
+      "target": 1,
+      "context": {
+        "item_id": "delayed_bomb",
+        "early": true
+      }
+    },
+    {
+      "id": "map_three_themes",
+      "name": "三地守夜",
+      "description": "在霜原滑地、灰潮浅沼、钟楼风道三种地图各完成一章。",
+      "category": "explore",
+      "kind": "set",
+      "event": "chapter_cleared",
+      "distinct_field": "map_id",
+      "target": 3
+    },
+    {
+      "id": "boss_third_stage",
+      "name": "第三阶段",
+      "description": "把一名守卫逼进第三阶段攻击。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "boss_stage",
+      "target": 1,
+      "context": {
+        "stage": 3
+      }
+    },
+    {
+      "id": "kit_heat_spent",
+      "name": "余温烧尽",
+      "description": "一次性消耗 100 点余温释放焚潮。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "kit_spent",
+      "target": 1,
+      "context": {
+        "kit": "heat"
+      },
+      "min_context": {
+        "spent": 100
+      }
+    },
+    {
+      "id": "kit_mark_spent",
+      "name": "弩势尽出",
+      "description": "一次性消耗 5 层弩势释放流星弩雨。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "kit_spent",
+      "target": 1,
+      "context": {
+        "kit": "mark"
+      },
+      "min_context": {
+        "spent": 5
+      }
+    },
+    {
+      "id": "kit_vow_spent",
+      "name": "灯愿已许",
+      "description": "一次性消耗 4 层灯愿释放守誓震波。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "kit_spent",
+      "target": 1,
+      "context": {
+        "kit": "vow"
+      },
+      "min_context": {
+        "spent": 4
+      }
     }
   ]
 }

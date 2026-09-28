@@ -8,7 +8,7 @@ func tick(dt: float, world: Node) -> void:
 		if windup <= 0:
 			world.combat.explode(world, warning_position, warning_radius, contact_damage, false)
 			phase = "approach"
-			warning_radius = 0
+			clear_warning()
 			attack_timer = 2.5
 	else:
 		move_to(world.player.position, speed, dt)

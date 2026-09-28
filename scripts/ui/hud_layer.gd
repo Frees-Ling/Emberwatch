@@ -19,6 +19,9 @@ var xp_fill: ColorRect
 var supply_label: Label
 var cooldown_label: Label
 var hint_label: Label
+var field_label: Label
+var kit_label: Label
+var item_label: Label
 var visible_chapter := ""
 
 func setup(controller: Node) -> void:
@@ -43,6 +46,9 @@ func setup(controller: Node) -> void:
 	xp_fill = make_rect(Vector2(902, 42), Vector2(328, 12), Color("69d6c5"))
 	supply_label = make_label(Vector2(48, 742), 16, Color("cfe0d6"))
 	cooldown_label = make_label(Vector2(760, 742), 16, Color("ffd79a"), HORIZONTAL_ALIGNMENT_RIGHT, 472)
+	field_label = make_label(Vector2(360, 86), 14, Color("ffdf9f"), HORIZONTAL_ALIGNMENT_CENTER, 560)
+	kit_label = make_label(Vector2(900, 64), 15, Color("ffd79a"))
+	item_label = make_label(Vector2(48, 718), 15, Color("cfe6ff"))
 	hint_label = make_label(Vector2(48, 768), 15, Color("8fa9ad"))
 
 func make_label(at: Vector2, size: int, color: Color, align: int = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0) -> Label:
@@ -84,6 +90,9 @@ func refresh() -> void:
 	hp_fill.size.x = 316.0 * ratio
 	hp_fill.color = Color("d96a72") if ratio > 0.35 else Color("ff8b6f")
 	status_label.text = "%s · %s · %s" % [world.director.MODES[world.director.difficulty].name, world.mode_name(), world.version]
+	if is_instance_valid(world.debug) and world.debug.session_active:
+		# 调试会话必须在画面上随时可见：这是沙盒进度，不会被当成真实进度。
+		status_label.text += " · 调试会话（沙盒）"
 	var stage: Dictionary = world.director.current()
 	title_label.text = str(stage.get("name", ""))
 	if visible_chapter != title_label.text:
@@ -95,10 +104,23 @@ func refresh() -> void:
 	var note: String = world.objective_note()
 	changes_label.text = note
 	changes_label.visible = note != ""
+	# 场地机制与同伴指令：一行里同时给出灯链/誓言钟状态和同伴当前在做什么。
+	var field: String = world.field_status_text()
+	var order_text: String = world.ally_order_text()
+	if order_text != "":
+		field = (field + "　·　" if field != "" else "") + order_text
+	field_label.text = field
+	field_label.visible = field != ""
 	xp_label.text = "Lv.%d · 经验 %d/%d · 击败 %d" % [player.level, player.xp, player.xp_needed(), world.kills]
 	xp_fill.size.x = 328.0 * clampf(float(player.xp) / maxf(1.0, float(player.xp_needed())), 0.0, 1.0)
+	# 角色资源（余温/弩势/灯愿）单独一行，方便一眼看到积攒进度。
+	kit_label.text = world.kit_text()
+	# 道具行：名称 + 冷却/引信；没有道具时隐藏，避免占位。
+	var item_text: String = world.items.status_text()
+	item_label.text = item_text
+	item_label.visible = item_text != ""
 	supply_label.text = "Q 回复药 ×%d   R 护盾符 ×%d   F 爆燃瓶 ×%d   ·   灰币 %d   遗物 %d/6" % [world.inventory.supplies.heal, world.inventory.supplies.barrier, world.inventory.supplies.bomb, world.inventory.gold, world.inventory.relics.size()]
 	var skill_name: String = {"lan": "焚潮", "yin": "流星弩雨", "suo": "守誓震波"}.get(player.character_id, "技能")
 	var pattern: String = {"straight": "直线", "wave": "波形", "return": "回旋", "split": "裂变"}.get(player.shot_pattern, player.shot_pattern)
 	cooldown_label.text = "冲刺 %s   ·   E %s %s   ·   C %s" % ["就绪" if player.dash_cd <= 0 else "%.1fs" % player.dash_cd, skill_name, "就绪" if player.skill_cd <= 0 else "%.1fs" % player.skill_cd, pattern]
-	hint_label.text = "WASD/方向键 移动    空格 冲刺    E 技能    Q/R/F 补给    C 弹型    Tab 构筑与因果账本    Esc 暂停"
+	hint_label.text = "WASD 移动  空格 冲刺  E 技能  Z/X 道具  Q/R/F 补给  C 弹型  G 同伴指令  Tab 角色状态  M 章节图  Esc 暂停  F12 调试"

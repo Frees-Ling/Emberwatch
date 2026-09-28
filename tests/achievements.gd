@@ -5,7 +5,10 @@ var game
 var checks := 0
 var failures := 0
 
+const Isolate = preload("res://tests/isolate_guard.gd")
 func _initialize() -> void:
+	if not Isolate.require_sandbox("achievements"):
+		return
 	call_deferred("run")
 
 func check(condition: bool, message: String) -> void:
@@ -371,9 +374,12 @@ func run() -> void:
 	DirAccess.remove_absolute(save_path)
 	check(game.achievements.definitions.size() >= 50, "成就总量：" + str(game.achievements.definitions.size()))
 	print(("PASS" if failures == 0 else "FAIL") + ": %d achievement checks" % checks)
+	# 与游戏退出路径一致：先停音频再释放场景，避免 Ogg 播放资源在退出时残留。
+	game.audio.shutdown()
+	game.audio.queue_free()
 	game.queue_free()
 	await process_frame
-	await create_timer(0.2).timeout
+	await create_timer(0.3).timeout
 	quit(0 if failures == 0 else 1)
 
 func key_event(code: int) -> InputEventKey:

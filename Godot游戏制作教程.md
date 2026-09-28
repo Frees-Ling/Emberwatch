@@ -128,9 +128,16 @@ DMG是包含.app的磁盘镜像，需macOS宿主生成。Universal 2包含Intel�
 ## 12. 一键构建和GitHub发布
 
 ~~~sh
-python3 tools/build.py
-python3 tools/build.py --platform macos
-python3 tools/build.py --platform windows
+python3 tools/build.py                      # 导入 → 隔离测试（沙盒）→ macOS + Windows 导出
+python3 tools/build.py --platform macos     # 只导出 macOS
+python3 tools/build.py --export-only        # 只导入 + 导出，跳过所有测试（用户只要 DMG/EXE 时用它）
+python3 tools/build.py --platform none      # 只导入不导出，用来验证脚本本身
+python3 tools/build.py --help               # 查看全部选项
+
+# 测试只能走隔离运行器：临时项目副本 + 独立 user://，绝不写真实存档。
+# 旧写法（从真实项目路径直接跑 tests/*.gd）会被 tests/isolate_guard.gd 拒绝，并且可能污染真实进度。
+python3 tools/test_isolated.py               # 10 套件
+python3 tools/test_isolated.py --suites v040 # 只跑指定套件
 ~~~
 
 先导入与检查，再导出；日志、manifest.json、SHA256SUMS.txt在builds。自定义Godot路径用环境变量EMBERWATCH_GODOT。
@@ -241,8 +248,10 @@ root.get_texture().get_image().save_png("res://docs/xxx.png")
 
 ### 6. 自动化流水线
 
-`tools/build.py` 现在是：导入 → 基础检查 → 退出检查 → 扩展检查 → **长夜纪事检查** → 导出 macOS/Windows，
-任一环节出现 `ERROR:` 或缺少 `PASS:` 都会中止。发布脚本 `tools/release.py` 会校验版本号、工作区干净、
+`tools/build.py` 现在是：导入 → **隔离测试一次**（`tools/test_isolated.py`，10 套件；`--export-only` 可跳过）
+→ 校验 Git 元数据（`git rev-parse`/`git status` 非零直接中止，不写假信息）→ 导出 macOS/Windows，
+任一环节出现 `ERROR:` 或缺少 `PASS:`/`RESULT: PASS` 都会中止；它**不会**再从真实路径直接运行 `tests/*.gd`。
+发布脚本 `tools/release.py` 会校验版本号、工作区干净、
 标签未占用、产物数量为 2 再上传，避免“构建成功但内容不对”。
 
 ### 7. 数据驱动的成就与“防刷”约定
@@ -272,3 +281,14 @@ achieve("chapter_cleared", chapter_facts())   # 含 chapter_id/route/objective/b
    这样以后把“计数型”改成“集合型”、或追加新成就，都不会让玩家已经拿到的成就消失。
 2. **判定只看真实事件**：`chapter_cleared` 只在战斗状态结算、死亡重开不写完成、跳过过场不产生事件；
    剧透项在未解锁时只显示提示语。这些都能用无窗口测试直接验证（本仓库见 `tests/achievements.gd`）。
+
+## v0.4.0：按键、测试隔离与调试侧边栏
+
+- **新增按键**：Z/X 主动道具，Tab 角色状态与因果账本，G 同伴指令，F12（或 F10）调试侧边栏。
+- **测试必须隔离**：`python3 tools/test_isolated.py` 会复制项目到私有临时目录，
+  并把 `user://` 指向 `EmberwatchSandbox-*`（通过 `application/config/use_custom_user_dir`），
+  跑完删除；`tests/isolate_guard.gd` 让任何非隔离运行的测试直接退出，避免写坏真实存档。
+- **调试侧边栏**：跳转全部章节/结局/旧模式/战斗状态，带沙盒存档与“按路径回放”；三级重置，
+  真实进度重置必须二次确认并先备份到 `user://debug-backup/`。
+- **导出**：`export_presets.cfg` 已指向 `Emberwatch-v0.4.0-macos.dmg` 与 `Emberwatch-v0.4.0-windows-x64.exe`；
+  `python3 tools/build.py` 会先跑隔离测试再导出。

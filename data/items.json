@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "summary": "主动道具池：两个槽位（Z/X），冷却制；参数全部数据化，缺图回退程序绘制。",
+  "slot_keys": [
+    "item_1",
+    "item_2"
+  ],
+  "items": [
+    {
+      "id": "ice_sword",
+      "name": "寒冰剑",
+      "description": "原地旋转一圈：清除半径内敌方弹丸，对范围内敌人造成伤害并冰缓。",
+      "detail": "旋转 0.55 秒；清弹半径 118；伤害 42；冰缓 2.2 秒；冷却 7 秒。",
+      "cooldown": 7.0,
+      "start_owned": true,
+      "icon": "res://assets/generated/items/ice_sword.png",
+      "kind": "spin",
+      "radius": 118.0,
+      "duration": 0.55,
+      "damage": 42.0,
+      "slow": 2.2,
+      "price": 0
+    },
+    {
+      "id": "delayed_bomb",
+      "name": "延时炸弹",
+      "description": "向落点投掷炸弹：倒计时结束后爆炸；同一键再按可提前引爆。",
+      "detail": "飞行 0.35 秒；倒计时 1.6 秒；爆炸半径 132；伤害 78；冷却 9 秒。",
+      "cooldown": 9.0,
+      "start_owned": true,
+      "icon": "res://assets/generated/items/delayed_bomb.png",
+      "kind": "bomb",
+      "radius": 132.0,
+      "fuse": 1.6,
+      "flight": 0.35,
+      "damage": 78.0,
+      "price": 0
+    },
+    {
+      "id": "ward_flare",
+      "name": "守夜灯标",
+      "description": "在脚下钉一枚灯标：灯区内的敌人持续迟缓，并照亮周围。",
+      "detail": "持续 6 秒；灯区 120；迟缓刷新 0.3 秒；冷却 11 秒。",
+      "cooldown": 11.0,
+      "start_owned": false,
+      "icon": "",
+      "kind": "flare",
+      "radius": 120.0,
+      "duration": 6.0,
+      "price": 30
+    },
+    {
+      "id": "shock_lantern",
+      "name": "震灯",
+      "description": "提灯短促震荡：以自身为中心击退式范围伤害，并对近距离敌人附加眩晕式减速。",
+      "detail": "半径 150；伤害 55；减速 1.6 秒；冷却 6 秒。",
+      "cooldown": 6.0,
+      "start_owned": false,
+      "icon": "",
+      "kind": "shock",
+      "radius": 150.0,
+      "damage": 55.0,
+      "slow": 1.6,
+      "price": 30
+    }
+  ]
+}

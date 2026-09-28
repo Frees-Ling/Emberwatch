@@ -3,7 +3,10 @@ extends SceneTree
 ## 只驱动公开接口，不修改数据；固定构图，不作为随机试玩证据。
 var game
 
+const Isolate = preload("res://tests/isolate_guard.gd")
 func _initialize() -> void:
+	if not Isolate.require_sandbox("capture"):
+		return
 	call_deferred("run")
 
 func snapshot(path: String) -> void:
@@ -121,8 +124,94 @@ func run() -> void:
 			break
 	game.show_ending(final_ending)
 	await snapshot("res://docs/ending-v0.3.png")
+	await capture_v031()
 	print("PASS: captured v0.3 interface screenshots")
 	game.queue_free()
 	await process_frame
 	await create_timer(0.2).timeout
 	quit(0)
+
+## v0.3.1 新增画面：灯链、誓言钟、同伴守护、调试侧边栏。
+## 固定构图（脚本驱动），用于人工查看层次与中文可读性，不是随机试玩证据。
+func capture_v031() -> void:
+	# 8. 灯链：一盏亮着一盏充能中，亮灯被灰潮按住在吹熄
+	return_to_chronicle("lan_2_tower")
+	game.player.invulnerable = 100
+	var lamps: Array = game.lamp_chain.nodes()
+	lamps[0].charge_tick(9.0, true)
+	lamps[1].charge_tick(1.0, true)
+	lamps[0].snuff = 0.45
+	for i in range(3):
+		game.spawn_enemy("crawler", false, lamps[0].position + Vector2(-40 + i * 32, 26))
+	game.spawn_enemy("brute", false, lamps[1].position + Vector2(0, 70))
+	var scout = game.spawn_enemy("archer", false, Vector2(1010, 250))
+	scout.attack_timer = 0
+	scout.tick(0.01, game)
+	game.spawn_enemy("crawler", false, Vector2(300, 620))
+	game.player.position = Vector2(560, 560)
+	game.ui.toast("次灯被灰潮按住：杀掉落单的敌人")
+	await snapshot("res://docs/lamp-chain-v0.3.1.png")
+	# 9. 誓言钟：敲钟窗口打开，目标唱钟，HUD 显示打断进度
+	return_to_chronicle("lan_3_yin")
+	game.player.invulnerable = 100
+	game.player.position = Vector2(600, 560)
+	game.oath_bell.phase = "tolling"
+	game.oath_bell.timer = 1.6
+	game.oath_bell.break_progress = game.oath_bell.break_needed * 0.45
+	game.duel_target.channel = 1.6
+	game.duel_target.position = Vector2(600, 380)
+	game.spawn_enemy("crawler", false, Vector2(340, 300))
+	await snapshot("res://docs/oath-bell-v0.3.1.png")
+	# 10. 同伴守护指令：同伴守在主灯旁，HUD 显示指令状态
+	return_to_chronicle("lan_4_together")
+	game.player.invulnerable = 100
+	game.ally_order = "follow"
+	game.toggle_ally_order()
+	for i in range(30):
+		game.simulate(1.0 / 30.0)
+	game.player.position = Vector2(980, 620)
+	game.spawn_enemy("runner", false, Vector2(760, 300))
+	game.spawn_enemy("crawler", false, Vector2(700, 520))
+	await snapshot("res://docs/ally-guard-v0.3.1.png")
+	# 11. 调试侧边栏：搜索与筛选、跳转与重置入口、沙盒说明
+	game.open_debug_overlay()
+	game.ui.debug_layer.search.text = "灯"
+	game.ui.debug_layer.apply_filter()
+	await snapshot("res://docs/debug-sidebar-v0.3.1.png")
+	game.ui.debug_layer.search.text = ""
+	game.ui.debug_layer.select_category("save")
+	await snapshot("res://docs/debug-reset-v0.3.1.png")
+	game.ui.debug_layer.close_sidebar()
+	# 12. 预警生命周期：解析后的敌人不允许在左上角留下幽灵红圈
+	game.state = "playing"
+	game.director.difficulty = "normal"
+	game.clear_combat()
+	game.player.invulnerable = 100
+	game.player.position = Vector2(880, 560)
+	var charger = game.spawn_enemy("runner", false, Vector2(900, 380))
+	charger.phase = "charge"
+	charger.windup = 0.5
+	charger.aim = Vector2.DOWN
+	var caster = game.spawn_enemy("caster", false, Vector2(1050, 620))
+	caster.phase = "approach"
+	var sentinel = game.spawn_enemy("sentinel", false, Vector2(700, 660))
+	sentinel.phase = "approach"
+	var brute = game.spawn_enemy("brute", false, Vector2(560, 300))
+	brute.phase = "windup"
+	brute.windup = 0.7
+	brute.warning_position = brute.position
+	brute.warning_radius = 90
+	await snapshot("res://docs/warning-lifecycle-v0.3.1.png")
+
+## 切到长夜纪事的指定章节并直接进入战斗（截图专用）。
+func return_to_chronicle(chapter_id: String) -> void:
+	game.selected_mode = game.data.mode_index("chronicle")
+	game.selected_character = 0 if chapter_id.begins_with("lan") else (1 if chapter_id.begins_with("yin") else 2)
+	game.start_run("normal")
+	game.ui.skip_transition()
+	game.ui.skip_dialogue()
+	game.resume()
+	game.begin_chapter(chapter_id)
+	game.ui.skip_transition()
+	game.ui.skip_dialogue()
+	game.resume()

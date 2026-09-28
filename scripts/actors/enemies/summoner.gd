@@ -13,7 +13,7 @@ func tick(dt: float, world: Node) -> void:
 				world.spawn_enemy("crawler")
 			world.effects.ring(position, 55, Color("73d4af"))
 			phase = "approach"
-			warning_radius = 0
+			clear_warning()
 			attack_timer = 6
 	else:
 		var distance := position.distance_to(world.player.position)

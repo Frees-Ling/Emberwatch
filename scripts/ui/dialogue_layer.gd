@@ -149,6 +149,15 @@ func skip_all() -> void:
 	shown = full_text.length()
 	finish()
 
+## 调试跳转前的硬取消：丢弃回调，避免旧章节的对白结束后把流程推进下去。
+func cancel() -> void:
+	playing = false
+	on_done = Callable()
+	lines = []
+	index = 0
+	body.text = ""
+	hide()
+
 func finish() -> void:
 	playing = false
 	hide()

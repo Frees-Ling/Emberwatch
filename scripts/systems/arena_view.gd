@@ -25,19 +25,21 @@ func _draw() -> void:
 				draw_texture_rect_region(texture, Rect2(x, y, width, height), Rect2(0, 0, texture.get_width() * width / 256, texture.get_height() * height / 256), tint * Color(0.7, 0.7, 0.7))
 	else:
 		draw_rect(world.ARENA, Color("17252b"))
+	draw_map_theme()
 	draw_rect(world.ARENA, Color("5b797c"), false, 2)
 	for i in range(3):
 		var p := Vector2(180 + i * 460, 145)
 		draw_circle(p, 7, Color("ffcf86"))
 		draw_arc(p, 20, 0, TAU, 24, Color(1, 0.7, 0.3, 0.3), 2)
 	for enemy in world.enemies:
-		if enemy.warning_line:
+		# 只画“生命周期内”的预警：残余的 warning_radius 不能再变成幽灵红圈。
+		if enemy.has_line_warning():
 			draw_line(enemy.position, enemy.position + enemy.aim * enemy.warning_radius, Color(1, 0.3, 0.35, 0.45), 14, true)
 			draw_line(enemy.position, enemy.position + enemy.aim * enemy.warning_radius, Color("ffc197"), 2, true)
 			if enemy.kind == "archer":
 				for angle in [-0.44, 0.44]:
 					draw_line(enemy.position, enemy.position + enemy.aim.rotated(angle) * 300, Color("89cbed"), 2, true)
-		elif enemy.warning_radius > 0:
+		elif enemy.has_area_warning():
 			draw_circle(enemy.warning_position, enemy.warning_radius, Color(1, 0.2, 0.3, 0.13))
 			draw_arc(enemy.warning_position, enemy.warning_radius, 0, TAU, 64, Color("f99388"), 3, true)
 		if enemy.kind == "sentinel" and enemy.beam_flash > 0:
@@ -48,6 +50,29 @@ func _draw() -> void:
 		draw_circle(hazard.p, hazard.radius, Color(0.8, 0.15, 0.3, 0.2))
 		draw_arc(hazard.p, hazard.radius, 0, TAU, 40, Color("ff779d"), 3, true)
 		draw_string(font, hazard.p - Vector2(24, 0), "落焰", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffbbc8"))
+	for bomb in world.items.pending:
+		var at: Vector2 = bomb.get("p", bomb.to)
+		# 落点倒计时：实心圈随时间收紧 + 秒数，投掷物与爆炸范围都一眼可辨。
+		var fuse_ratio: float = clampf(float(bomb.fuse) / maxf(0.05, float(bomb.get("fuse_total", 1.6))), 0.0, 1.0)
+		draw_circle(bomb.to, 18 + 52 * (1.0 - fuse_ratio), Color(1.0, 0.6, 0.32, 0.10))
+		draw_arc(bomb.to, float(bomb.radius), 0, TAU, 48, Color(1.0, 0.62, 0.35, 0.22), 2, true)
+		draw_arc(bomb.to, 30 + 20 * fuse_ratio, -PI / 2, -PI / 2 + TAU * fuse_ratio, 32, Color("ff9b52"), 3, true)
+		draw_string(font, bomb.to + Vector2(-14, -34), "%.1fs" % maxf(0.0, float(bomb.fuse)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffd6a8"))
+		if world.textures.has("item_delayed_bomb"):
+			sprite("item_delayed_bomb", at, 30, Color.WHITE)
+		else:
+			# 缺图回退：程序绘制的雷体与火星。
+			draw_circle(at, 9, Color("3a3f46"))
+			draw_circle(at, 5, Color("ff9b52"))
+	for active in world.items.actives:
+		if str(active.kind) == "spin":
+			var progress: float = clampf(1.0 - float(active.left) / maxf(0.01, float(active.total)), 0.0, 1.0)
+			draw_arc(active.p, float(active.radius), -PI / 2, -PI / 2 + TAU * progress, 64, Color(0.62, 0.9, 1.0, 0.85), 6, true)
+			draw_circle(active.p, float(active.radius), Color(0.6, 0.9, 1.0, 0.10))
+		elif str(active.kind) == "flare":
+			draw_circle(active.p, float(active.radius), Color(1.0, 0.86, 0.55, 0.08))
+			draw_arc(active.p, float(active.radius), 0, TAU, 48, Color(1.0, 0.84, 0.5, 0.4), 2, true)
+			draw_circle(active.p, 8, Color("ffdf9f"))
 	for pickup in world.inventory.pickups:
 		var p: Vector2 = pickup.p
 		if pickup.kind == "chest" and world.textures.has("chest"):
@@ -70,12 +95,15 @@ func _draw() -> void:
 	for gem in world.gems:
 		sprite("gem", gem.p, 16, Color("64dfce"))
 	for bullet in world.combat.projectiles:
+		var remaining: float = clampf(float(bullet.get("life", 1.0)) / maxf(0.05, float(bullet.get("life_total", 1.0))), 0.0, 1.0)
 		if bullet.friendly:
 			var color := Color("ffda72") if bullet.critical else (Color("ff9b73") if bullet.pattern == "split" else (Color("a9e9e4") if bullet.pattern == "wave" else (Color("c9a6f0") if bullet.pattern == "return" else Color("ffcf86"))))
-			draw_line(bullet.p - bullet.v.normalized() * 20, bullet.p, Color(color.r, color.g, color.b, 0.4), 7 if bullet.critical else 5, true)
-			draw_circle(bullet.p, 8 if bullet.critical else 6, Color(color.r, color.g, color.b, 0.18))
-			draw_circle(bullet.p, 4, color)
-			draw_circle(bullet.p, 1.5, Color.WHITE)
+			# 剩余寿命越短越淡：让“弹丸会过期”这件事在画面上看得见。
+			var fade: float = clampf(0.35 + 0.65 * remaining, 0.0, 1.0)
+			draw_line(bullet.p - bullet.v.normalized() * 20, bullet.p, Color(color.r, color.g, color.b, 0.4 * fade), 7 if bullet.critical else 5, true)
+			draw_circle(bullet.p, 8 if bullet.critical else 6, Color(color.r, color.g, color.b, 0.18 * fade))
+			draw_circle(bullet.p, 4, Color(color.r, color.g, color.b, fade))
+			draw_circle(bullet.p, 1.5, Color(1, 1, 1, fade))
 		else:
 			draw_line(bullet.p - bullet.v.normalized() * 13, bullet.p, Color(0.95, 0.25, 0.45, 0.35), 4, true)
 			draw_circle(bullet.p, bullet.radius + 3, Color(1, 0.3, 0.5, 0.2))
@@ -89,6 +117,37 @@ func _draw() -> void:
 	if world.player.dash_time > 0:
 		draw_line(world.player.position - world.player.facing * 60, world.player.position, Color(1, 0.8, 0.4, 0.4), 14, true)
 	# 底部按键提示由战斗HUD统一绘制，避免与世界层文字重叠。
+
+## 地图主题的地面与预警：冰面反光、灰潮圈（先预警后生效）、风道箭头。
+func draw_map_theme() -> void:
+	var theme = world.map_theme
+	if not theme.active():
+		return
+	match theme.mechanic:
+		"ice":
+			for i in range(14):
+				var y := 150.0 + i * 41.0
+				draw_line(Vector2(60, y), Vector2(180 + (i % 5) * 190, y), Color(0.75, 0.9, 1.0, 0.07), 2, true)
+			draw_rect(world.ARENA, Color(0.75, 0.9, 1.0, 0.05))
+		"mire":
+			for zone in theme.zones:
+				var warning: bool = theme.phase == "warn"
+				var color := Color(0.85, 0.8, 0.45, 0.16) if warning else Color(0.55, 0.6, 0.35, 0.22)
+				draw_circle(zone.p, float(zone.radius), color)
+				draw_arc(zone.p, float(zone.radius), 0, TAU, 48, Color(0.95, 0.9, 0.5, 0.5 if warning else 0.7), 3, true)
+				if warning:
+					draw_string(font, zone.p + Vector2(-52, 6), "灰潮将涨", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("f4e9a8"))
+		"wind":
+			if theme.phase == "warn" or theme.phase == "active":
+				var dir: Vector2 = theme.wind_dir
+				var strength := 1.0 if theme.phase == "active" else 0.5
+				for i in range(5):
+					var base := Vector2(200 + i * 220, 200 + (i % 3) * 160)
+					var arrow := base + dir * 70 * strength
+					draw_line(base, arrow, Color(0.72, 0.88, 1.0, 0.45), 3, true)
+					var side: Vector2 = dir.orthogonal() * 10
+					draw_colored_polygon(PackedVector2Array([arrow + dir * 12, arrow + side, arrow - side]), Color(0.72, 0.88, 1.0, 0.5))
+				draw_string(font, Vector2(520, 170), "风道来袭：箭头方向即推力方向", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("cfe6ff"))
 
 func draw_home() -> void:
 	var art_key := "home" if world.state == "menu" else "camp"

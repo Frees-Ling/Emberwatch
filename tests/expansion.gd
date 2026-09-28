@@ -2,7 +2,10 @@ extends SceneTree
 var game
 var checks := 0
 var failures := 0
+const Isolate = preload("res://tests/isolate_guard.gd")
 func _initialize() -> void:
+	if not Isolate.require_sandbox("expansion"):
+		return
 	call_deferred("run")
 func check(condition: bool, message: String) -> void:
 	checks += 1
@@ -388,6 +391,9 @@ func run() -> void:
 		check(game.archive.memories.size() <= 96 and game.archive.echoes.size() <= 24, "archive containers are bounded")
 	print(("PASS" if failures == 0 else "FAIL") + ": %d expansion checks" % checks)
 	if failures == 0 and "--capture" in OS.get_cmdline_user_args(): await capture()
+	# 与游戏退出路径一致：先停音频再释放场景，避免 Ogg 播放资源在退出时残留。
+	game.audio.shutdown()
+	game.audio.queue_free()
 	game.queue_free()
 	await process_frame
 	await create_timer(0.3).timeout

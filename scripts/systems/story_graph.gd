@@ -16,9 +16,13 @@ const MAX_DEPTH := 24
 const MAX_ISSUES := 64
 const MAX_PENDING_ACHIEVEMENTS := 32
 const KINDS := ["survive", "purge", "defend", "duel"]
+## 与 main.gd 的竞技场常量保持一致（只用于数据校验；tests/field.gd 会断言两处相等）。
+const ARENA := Rect2(48, 126, 1184, 604)
+const MAX_LAMPS := 4
 const ALLY_IDS := ["mi", "lan", "yin", "suo"]
 const BATTLE_KEYS := ["pool_add", "pool_remove", "enemy_hp", "enemy_damage", "extra_elite",
-	"ally", "hazard", "kills_delta", "duration_delta", "beacon_hp_delta", "warden", "note"]
+	"ally", "hazard", "kills_delta", "duration_delta", "beacon_hp_delta", "warden", "note",
+	"lamp_charge", "lamp_add", "snuff_time", "bell_interval", "bell_break", "oath_add"]
 const REWARD_KEYS := ["hp", "max_hp", "damage", "gold", "speed", "armor"]
 
 var meta: Dictionary = {}
@@ -474,6 +478,10 @@ func mission_for(id: String) -> Dictionary:
 		"beacon_hp": float(beacon.get("hp", 120.0)),
 		"beacon_position": Vector2(float(position[0]), float(position[1])),
 		"target": objective.get("target", {}),
+		"lamps": _parse_lamps(objective),
+		"lamp_charge": float(objective.get("lamp_charge", 1.0)),
+		"snuff_time": float(objective.get("snuff_time", 1.0)),
+		"bell": _parse_bell(objective),
 		"ally": str(objective.get("ally", "")),
 		"hazard": str(objective.get("hazard", entry.get("hazard", "none"))),
 		"events": (entry.get("events", []) as Array).duplicate(true),
@@ -487,6 +495,39 @@ func mission_for(id: String) -> Dictionary:
 	if kind == "defend" and mission.beacon_hp <= 0:
 		mission.beacon_hp = 120.0
 	return mission
+
+## 次灯数据：位置、半径、点灯时间与灯区半径都来自章节数据；缺省值只用于容错。
+func _parse_lamps(objective: Dictionary) -> Array:
+	var result: Array = []
+	for entry in objective.get("lamps", []):
+		if not entry is Dictionary:
+			continue
+		var position: Array = entry.get("position", [640, 430])
+		result.append({
+			"name": str(entry.get("name", "次灯")),
+			"position": Vector2(float(position[0]), float(position[1])),
+			"radius": float(entry.get("radius", 96.0)),
+			"halo": float(entry.get("halo", 0.0)),
+			"charge": float(entry.get("charge", 2.4))
+		})
+	return result
+
+## 誓言钟数据：只识别声明过的字段，未知字段忽略（由 validate 报出）。
+func _parse_bell(objective: Dictionary) -> Dictionary:
+	var entry: Dictionary = objective.get("bell", {})
+	if entry.is_empty():
+		return {}
+	var position: Array = entry.get("position", [640, 330])
+	return {
+		"name": str(entry.get("name", "誓言钟")),
+		"position": Vector2(float(position[0]), float(position[1])),
+		"interval": float(entry.get("interval", 9.5)),
+		"first": float(entry.get("first", 4.0)),
+		"windup": float(entry.get("windup", 2.4)),
+		"break_fraction": float(entry.get("break_fraction", 0.12)),
+		"oaths": int(entry.get("oaths", 3)),
+		"adds": (entry.get("adds", ["crawler", "crawler"]) as Array).duplicate()
+	}
 
 func _merge_objective(objective: Dictionary, patch: Dictionary, changes: Array) -> void:
 	if patch.has("pool_add"):
@@ -536,6 +577,40 @@ func _merge_objective(objective: Dictionary, patch: Dictionary, changes: Array) 
 		warden["kind"] = str(patch.warden)
 		objective["warden"] = warden
 		changes.append("守卫：" + enemy_label(str(patch.warden)))
+	if patch.has("lamp_charge") and not is_equal_approx(float(patch.lamp_charge), 1.0):
+		objective["lamp_charge"] = float(objective.get("lamp_charge", 1.0)) * float(patch.lamp_charge)
+		changes.append("点灯速度 %+d%%" % roundi((float(patch.lamp_charge) - 1.0) * 100))
+	if patch.has("snuff_time") and not is_equal_approx(float(patch.snuff_time), 1.0):
+		objective["snuff_time"] = float(objective.get("snuff_time", 1.0)) * float(patch.snuff_time)
+		changes.append("次灯被吹熄速度 %+d%%" % roundi((float(patch.snuff_time) - 1.0) * 100))
+	if patch.has("lamp_add") and int(patch.lamp_add) != 0:
+		var lamps: Array = objective.get("lamps", [])
+		for i in range(maxi(0, int(patch.lamp_add))):
+			var extra: Dictionary = objective.get("lamp_extra", {})
+			var spot: Array = extra.get("position", [])
+			if spot.size() < 2:
+				# 没有声明备用位置时，把第一盏灯按主灯镜像，保证灯仍落在战场上。
+				var beacon_pos: Array = (objective.get("beacon", {}) as Dictionary).get("position", [640, 430])
+				var base: Array = (lamps[0] as Dictionary).get("position", [640, 520]) if not lamps.is_empty() else [640, 520]
+				spot = [float(beacon_pos[0]) * 2.0 - float(base[0]), float(beacon_pos[1]) * 2.0 - float(base[1])]
+			lamps.append({"name": str(extra.get("name", "备用次灯")), "position": spot, "radius": float(extra.get("radius", 96.0)), "charge": float(extra.get("charge", 2.4))})
+			changes.append("增加一盏次灯")
+		objective["lamps"] = lamps
+	if patch.has("bell_interval") and not is_equal_approx(float(patch.bell_interval), 1.0):
+		var bell: Dictionary = objective.get("bell", {})
+		bell["interval"] = maxf(3.0, float(bell.get("interval", 9.5)) * float(patch.bell_interval))
+		objective["bell"] = bell
+		changes.append("钟声间隔 %+d%%" % roundi((float(patch.bell_interval) - 1.0) * 100))
+	if patch.has("bell_break") and not is_equal_approx(float(patch.bell_break), 1.0):
+		var bell2: Dictionary = objective.get("bell", {})
+		bell2["break_fraction"] = clampf(float(bell2.get("break_fraction", 0.12)) * float(patch.bell_break), 0.02, 0.6)
+		objective["bell"] = bell2
+		changes.append("打断钟声所需伤害 %+d%%" % roundi((float(patch.bell_break) - 1.0) * 100))
+	if patch.has("oath_add") and int(patch.oath_add) != 0:
+		var bell3: Dictionary = objective.get("bell", {})
+		bell3["oaths"] = clampi(int(bell3.get("oaths", 3)) + int(patch.oath_add), 1, 6)
+		objective["bell"] = bell3
+		changes.append("誓言 +%d" % int(patch.oath_add))
 	if patch.has("note"):
 		for note in patch.note:
 			if not str(note) in changes:
@@ -582,6 +657,12 @@ func validate() -> Array[String]:
 			issues.append("章节 %s 的决斗目标缺失或未知" % id)
 		if str(objective.get("ally", "")) != "" and not str(objective.ally) in ALLY_IDS:
 			issues.append("章节 %s 的同行者未知：%s" % [id, objective.ally])
+		if (objective.get("lamps", []) as Array).size() > MAX_LAMPS:
+			issues.append("章节 %s 的次灯数量超过上限 %d" % [id, MAX_LAMPS])
+		for lamp in objective.get("lamps", []):
+			_validate_lamp(lamp, id, issues)
+		if objective.has("bell"):
+			_validate_bell(objective.bell, id, issues, _enemy_known)
 		if not str(entry.get("hazard", "none")) in ["none", "ashfall"]:
 			issues.append("章节 %s 的场地事件未知：%s" % [id, entry.hazard])
 		_validate_effects(entry.get("on_clear", []), "章节 %s 的 on_clear" % id, issues)
@@ -777,6 +858,43 @@ func _enemy_known(kind: String) -> bool:
 	if enemy_names.is_empty():
 		return true
 	return enemy_names.has(kind)
+
+## 次灯与誓言钟的数值边界：位置必须在竞技场内，参数要在可玩范围内。
+func _validate_lamp(lamp: Variant, chapter_id: String, issues: Array[String]) -> void:
+	if not lamp is Dictionary:
+		issues.append("章节 %s 的次灯数据不是字典" % chapter_id)
+		return
+	var spot: Array = lamp.get("position", [])
+	if spot.size() < 2 or not ARENA.has_point(Vector2(float(spot[0]), float(spot[1]))):
+		issues.append("章节 %s 的次灯位置不在竞技场内：%s" % [chapter_id, str(spot)])
+	var radius := float(lamp.get("radius", 96.0))
+	if radius < 30.0 or radius > 220.0:
+		issues.append("章节 %s 的次灯半径越界：%s" % [chapter_id, str(radius)])
+	var charge := float(lamp.get("charge", 2.4))
+	if charge < 0.5 or charge > 10.0:
+		issues.append("章节 %s 的点灯时间越界：%s" % [chapter_id, str(charge)])
+func _validate_bell(bell: Variant, chapter_id: String, issues: Array[String], known: Callable) -> void:
+	if not bell is Dictionary:
+		issues.append("章节 %s 的誓言钟数据不是字典" % chapter_id)
+		return
+	var spot: Array = bell.get("position", [640, 330])
+	if spot.size() < 2 or not ARENA.has_point(Vector2(float(spot[0]), float(spot[1]))):
+		issues.append("章节 %s 的钟位置不在竞技场内：%s" % [chapter_id, str(spot)])
+	var interval := float(bell.get("interval", 9.5))
+	if interval < 3.0 or interval > 30.0:
+		issues.append("章节 %s 的钟声间隔越界：%s" % [chapter_id, str(interval)])
+	var windup := float(bell.get("windup", 2.4))
+	if windup < 0.8 or windup > 6.0:
+		issues.append("章节 %s 的钟声窗口越界：%s" % [chapter_id, str(windup)])
+	var fraction := float(bell.get("break_fraction", 0.12))
+	if fraction < 0.02 or fraction > 0.6:
+		issues.append("章节 %s 的打断比例越界：%s" % [chapter_id, str(fraction)])
+	var oaths := int(bell.get("oaths", 3))
+	if oaths < 1 or oaths > 6:
+		issues.append("章节 %s 的誓言数越界：%s" % [chapter_id, str(oaths)])
+	for kind in bell.get("adds", []):
+		if not known.call(str(kind)):
+			issues.append("章节 %s 的回声含未知敌人：%s" % [chapter_id, kind])
 
 func _validate_effects(effects: Array, where: String, issues: Array[String], variants: bool = false) -> void:
 	for entry in effects:

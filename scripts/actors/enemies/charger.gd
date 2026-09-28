@@ -19,7 +19,8 @@ func tick(dt: float, world: Node) -> void:
 			if windup <= 0:
 				phase = "charge"
 				windup = 0.65
-				warning_line = false
+				# 锁线结束即进入真实位移，预警字段必须整体清空（否则留下半径会画成幽灵红圈）。
+				clear_warning()
 		"charge":
 			velocity = aim * 385
 			position += velocity * dt

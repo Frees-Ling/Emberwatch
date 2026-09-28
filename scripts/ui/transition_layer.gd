@@ -81,6 +81,14 @@ func play_card(title: String, detail: String, on_done: Callable) -> void:
 		hide_all()
 		_fire())
 
+## 调试跳转前的“硬取消”：不触发回调，只把转场收干净。
+## 与 finish_now() 的区别是绝不能调用 pending 回调，否则会继续跑到旧的章节流程里。
+func cancel() -> void:
+	if tween and tween.is_valid():
+		tween.kill()
+	pending = Callable()
+	hide_all()
+
 ## 短暂黑幕，用于切章与死亡重开。
 ## 玩家按键/点击即可跳过章节卡；测试与“跳过剧情”走同一条路径。
 func finish_now() -> void:

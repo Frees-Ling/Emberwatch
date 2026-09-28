@@ -294,6 +294,11 @@ func _context_matches(definition: Dictionary, context: Dictionary) -> bool:
 			if not actual is bool or not expected is bool or actual != expected:
 				return false
 			continue
+		# JSON 里的数字一律是 float，而事件上下文可能是 int：必须按数值比较。
+		if (actual is int or actual is float) and (expected is int or expected is float):
+			if not is_equal_approx(float(actual), float(expected)):
+				return false
+			continue
 		if str(actual) != str(expected):
 			return false
 	for key in definition.get("min_context", {}):

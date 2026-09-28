@@ -93,6 +93,12 @@
               "reward": {
                 "damage": 6
               }
+            },
+            {
+              "battle": {
+                "lamp_charge": 0.85,
+                "note": "断矛当灯杆 / 点灯 +18%"
+              }
             }
           ]
         },
@@ -109,6 +115,12 @@
               "reward": {
                 "max_hp": 15,
                 "hp": 30
+              }
+            },
+            {
+              "battle": {
+                "lamp_add": 1,
+                "note": "先找灯芯 / 次灯 +1"
               }
             }
           ]
@@ -167,7 +179,29 @@
           440
         ]
       },
-      "ally": "lan"
+      "ally": "lan",
+      "lamps": [
+        {
+          "name": "吊索次灯（西）",
+          "position": [
+            335,
+            440
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        },
+        {
+          "name": "吊索次灯（东）",
+          "position": [
+            705,
+            440
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        }
+      ]
     },
     "events": [
       {
@@ -190,6 +224,14 @@
     "on_clear": [
       {
         "flag": "suo_gate_held"
+      },
+      {
+        "if": {
+          "facts": {
+            "lamps_all_lit": true
+          }
+        },
+        "flag": "suo_lamps_kept"
       }
     ],
     "outcome": "吊索撑住了。岚把断链收回腰间，看了朔很久。",
@@ -219,6 +261,12 @@
               "relation": {
                 "lan": 2
               }
+            },
+            {
+              "battle": {
+                "bell_break": 0.85,
+                "note": "岚替你算钟点 / 打断更省力"
+              }
             }
           ]
         },
@@ -237,7 +285,8 @@
               },
               "battle": {
                 "enemy_damage": 1.08,
-                "note": "独守 / 无人分担"
+                "note": "独守时更急 / 钟声更快",
+                "bell_interval": 0.9
               }
             }
           ]
@@ -305,7 +354,29 @@
           430
         ]
       },
-      "ally": "lan"
+      "ally": "lan",
+      "lamps": [
+        {
+          "name": "同行次灯（西）",
+          "position": [
+            575,
+            430
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        },
+        {
+          "name": "同行次灯（东）",
+          "position": [
+            945,
+            430
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        }
+      ]
     },
     "events": [
       {
@@ -373,6 +444,12 @@
           "effects": [
             {
               "flag": "suo_memory_taken"
+            },
+            {
+              "battle": {
+                "bell_break": 0.9,
+                "note": "取回记忆，知道旧我的节奏 / 打断更省力"
+              }
             }
           ]
         },
@@ -388,7 +465,8 @@
             {
               "battle": {
                 "enemy_hp": 0.95,
-                "note": "不带旧账上路"
+                "note": "拒绝取回记忆 / 誓言 -1",
+                "oath_add": -1
               }
             }
           ]
@@ -485,6 +563,12 @@
           "effects": [
             {
               "flag": "suo_memory_taken"
+            },
+            {
+              "battle": {
+                "bell_break": 0.9,
+                "note": "取回记忆，知道旧我的节奏 / 打断更省力"
+              }
             }
           ]
         },
@@ -500,7 +584,8 @@
             {
               "battle": {
                 "enemy_hp": 0.95,
-                "note": "不带旧账上路"
+                "note": "拒绝取回记忆 / 誓言 -1",
+                "oath_add": -1
               }
             }
           ]
@@ -562,6 +647,22 @@
       "warden": {
         "kind": "none",
         "name": ""
+      },
+      "bell": {
+        "name": "旧我誓钟",
+        "interval": 10.0,
+        "first": 4.5,
+        "windup": 2.6,
+        "break_fraction": 0.11,
+        "oaths": 4,
+        "adds": [
+          "crawler",
+          "runner"
+        ],
+        "position": [
+          640,
+          330
+        ]
       }
     },
     "hazard": "ashfall",
@@ -585,6 +686,14 @@
     "on_clear": [
       {
         "flag": "suo_ash_listened"
+      },
+      {
+        "if": {
+          "facts": {
+            "oaths_all_broken": true
+          }
+        },
+        "flag": "suo_oaths_broken"
       }
     ],
     "outcome": "旧我碎开，灰岩安静下来。朔第一次听清了那些声音的最后一句话：把灯带出去。",

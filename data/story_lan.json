@@ -105,7 +105,8 @@
               "battle": {
                 "ally": "mi",
                 "enemy_damage": 1.08,
-                "note": "弥随行 / 负重受伤 +8%"
+                "note": "背着弥点灯更慢 / 点灯 -20%",
+                "lamp_charge": 1.25
               }
             }
           ]
@@ -122,7 +123,8 @@
             {
               "battle": {
                 "enemy_hp": 0.92,
-                "note": "外城灯阵压制 / 无同行者"
+                "note": "弥先修好外城灯位 / 点灯 +33%",
+                "lamp_charge": 0.75
               }
             }
           ]
@@ -180,7 +182,29 @@
           640,
           430
         ]
-      }
+      },
+      "lamps": [
+        {
+          "name": "钟楼次灯（西）",
+          "position": [
+            455,
+            430
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        },
+        {
+          "name": "钟楼次灯（东）",
+          "position": [
+            825,
+            430
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        }
+      ]
     },
     "events": [
       {
@@ -203,6 +227,14 @@
     "on_clear": [
       {
         "flag": "lan_bell_lit"
+      },
+      {
+        "if": {
+          "facts": {
+            "lamps_all_lit": true
+          }
+        },
+        "flag": "lan_lamps_kept"
       }
     ],
     "outcome": "钟芯重新咬合，钟声传了很远。外城的灯一盏盏亮起来，像有人终于应了一声。",
@@ -235,7 +267,8 @@
             {
               "battle": {
                 "extra_elite": 1,
-                "note": "投奔与阻拦同时到来 / 额外精英"
+                "note": "灰潮被惊动 / 次灯更容易被吹熄",
+                "snuff_time": 1.2
               }
             },
             {
@@ -259,7 +292,8 @@
                 "pool_add": [
                   "summoner"
                 ],
-                "note": "消息引来唤灰祭司"
+                "note": "暗留一盏备用灯 / 次灯 +1",
+                "lamp_add": 1
               }
             }
           ]
@@ -315,11 +349,35 @@
         "elite": true,
         "hp_scale": 2.2,
         "name": "断光哨兵"
+      },
+      "bell": {
+        "name": "断光誓钟",
+        "interval": 9.0,
+        "first": 4.0,
+        "windup": 2.4,
+        "break_fraction": 0.12,
+        "oaths": 3,
+        "adds": [
+          "crawler",
+          "crawler"
+        ],
+        "position": [
+          640,
+          330
+        ]
       }
     },
     "on_clear": [
       {
         "flag": "lan_sentinel_down"
+      },
+      {
+        "if": {
+          "facts": {
+            "oaths_all_broken": true
+          }
+        },
+        "flag": "lan_oaths_broken"
       }
     ],
     "outcome": "断光哨兵倒下时，它的镜面对准了钟楼外墙——上面刻着一排被划掉的名字。",
@@ -349,6 +407,12 @@
               "relation": {
                 "yin": 2
               }
+            },
+            {
+              "battle": {
+                "bell_break": 0.85,
+                "note": "砚的弩压住钟声 / 打断更省力"
+              }
             }
           ]
         },
@@ -367,7 +431,8 @@
               },
               "battle": {
                 "hazard": "ashfall",
-                "note": "独行 / 场地落焰"
+                "note": "无人压阵 / 钟声更急",
+                "bell_interval": 0.85
               }
             }
           ]
@@ -435,7 +500,29 @@
           430
         ]
       },
-      "ally": "yin"
+      "ally": "yin",
+      "lamps": [
+        {
+          "name": "弩位次灯（西）",
+          "position": [
+            695,
+            430
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        },
+        {
+          "name": "弩位次灯（东）",
+          "position": [
+            1065,
+            430
+          ],
+          "radius": 96,
+          "halo": 150,
+          "charge": 2.4
+        }
+      ]
     },
     "events": [
       {
@@ -513,7 +600,8 @@
             {
               "battle": {
                 "enemy_hp": 1.06,
-                "note": "保留记忆 / 灯芯偏弱"
+                "note": "弥的记忆留在钟里 / 誓言 +1",
+                "oath_add": 1
               }
             }
           ]
@@ -536,7 +624,8 @@
             {
               "battle": {
                 "enemy_hp": 0.94,
-                "note": "记忆化作火药 / 敌人脆弱"
+                "note": "记忆化作火药 / 打断更省力",
+                "bell_break": 0.85
               }
             }
           ]
@@ -731,6 +820,22 @@
       "warden": {
         "kind": "none",
         "name": ""
+      },
+      "bell": {
+        "name": "闸门誓钟",
+        "interval": 8.5,
+        "first": 4.0,
+        "windup": 2.4,
+        "break_fraction": 0.14,
+        "oaths": 3,
+        "adds": [
+          "runner",
+          "crawler"
+        ],
+        "position": [
+          640,
+          330
+        ]
       }
     },
     "hazard": "ashfall",

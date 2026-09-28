@@ -60,6 +60,14 @@ func take_damage(amount: float) -> bool:
 		died.emit(self)
 	return true
 
+## 统一冻结/恢复静态图动作。非战斗状态（菜单/剧情/暂停/升级/结算）由主控制器调用。
+## 存在的理由（v0.3.0 缺陷）：主控制器此前直接读 `actor.animation` 来做冻结，
+## 而守灯灯芯等场地对象是普通 Node2D、没有该属性，暂停/剧情时每帧抛 SCRIPT ERROR。
+## 因此冻结必须走这个显式接口，任何非 ActorBase 的 actors 子节点都不会被误访问。
+func set_animation_frozen(frozen: bool) -> void:
+	if animation:
+		animation.speed_scale = 0.0 if frozen else 1.0
+
 func animate_tick(dt: float) -> void:
 	anim_time += dt
 	hit_flash = maxf(0, hit_flash - dt)

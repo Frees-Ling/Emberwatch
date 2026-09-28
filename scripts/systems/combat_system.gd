@@ -23,14 +23,27 @@ func fire(world: Node) -> void:
 
 func add_projectile(p: Vector2, v: Vector2, damage: float, friendly: bool, pierce: int = 0, frost: bool = false, style: Dictionary = {}) -> void:
 	if projectiles.size() < MAX_PROJECTILES:
-		projectiles.append({"p": p, "v": v, "damage": damage, "friendly": friendly, "age":0.0, "guidance":style.get("guidance", "none"), "pattern":style.get("pattern", "straight"), "bounces":int(style.get("bounces", 0)), "target_id":int(style.get("target_id", 0)), "remaining":pierce + 1, "hit_ids":[], "frost":frost, "critical":bool(style.get("critical", false)), "split_done":false, "life": 1.8 if friendly else 4.0, "radius": 4.0 if friendly else 7.0})
+		# 弹丸寿命（C40）：默认友方 1.8 秒 / 敌方 4.0 秒；样式与道具可以覆盖。
+		# life_total 用来画“临近过期”的淡出，因此必须与 life 同时写入。
+		var life := float(style.get("life", 1.8 if friendly else 4.0))
+		projectiles.append({"p": p, "v": v, "damage": damage, "friendly": friendly, "age":0.0, "guidance":style.get("guidance", "none"), "pattern":style.get("pattern", "straight"), "bounces":int(style.get("bounces", 0)), "target_id":int(style.get("target_id", 0)), "remaining":pierce + 1, "hit_ids":[], "frost":frost, "critical":bool(style.get("critical", false)), "split_done":false, "life": life, "life_total": maxf(0.05, life), "radius": 4.0 if friendly else 7.0})
 
 func enemy_shot(_world: Node, p: Vector2, direction: Vector2, speed: float, damage: float) -> void:
 	_world.audio.play_sfx("enemy_shot", -10, 0.1)
 	add_projectile(p, direction * speed, damage, false)
 
 func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = false) -> void:
+	# 被誓言钟震退的目标在短窗口内承受更高伤害（打断的奖励，不是对玩家的惩罚）。
+	if enemy.stagger > 0.0:
+		amount *= 1.25
+	# 角色循环：砚对被标印的目标造成额外伤害（其它角色为 1.0）。
+	var kit = world.kit
+	var multiplier: float = kit.damage_multiplier(enemy) if is_instance_valid(enemy) else 1.0
+	amount *= multiplier
+	var distance: float = world.player.position.distance_to(enemy.position) if is_instance_valid(world.player) else 0.0
 	if enemy.take_damage(amount):
+		if is_instance_valid(kit):
+			kit.on_hit(world, enemy, distance)
 		world.audio.play_sfx("hit", -12, 0.08)
 		world.effects.text(enemy.position - Vector2(0, enemy.radius), ("暴击 " if critical else "") + str(roundi(amount)), Color("ffdb73") if critical else Color("f4ead6"), 23 if critical else 17)
 		world.effects.burst(enemy.position, Color("ffdb73") if critical else Color("efcf92"), 10 if critical else 5)
@@ -51,6 +64,9 @@ func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bo
 	if not friendly: world.audio.play_sfx("skill", -9, 0.2, 0.65)
 	world.effects.ring(p, radius, Color("ffcf86") if friendly else Color("ef6b77"))
 	world.effects.burst(p, Color("ffcf86") if friendly else Color("ef6b77"), 16)
+	# 预警攻击（敌方范围/落焰）落在灯区会立刻打灭次灯：守灯必须管住重击的位置。
+	if not friendly and is_instance_valid(world.lamp_chain):
+		world.lamp_chain.extinguish_in(p, radius)
 	if friendly:
 		for enemy in world.enemies.duplicate():
 			if not enemy.dead and enemy.position.distance_to(p) < radius + enemy.radius:
@@ -131,12 +147,16 @@ static func swept_circle_time(start: Vector2, end: Vector2, center: Vector2, rad
 
 func enemy_beam(world: Node, start: Vector2, end: Vector2, radius: float, damage: float) -> void:
 	world.audio.play_sfx("enemy_shot", -6, 0.1)
+	if is_instance_valid(world.lamp_chain):
+		world.lamp_chain.extinguish_on_beam(start, end, radius)
 	if swept_circle_time(start, end, world.player.position, world.player.radius + radius) >= 0:
 		hurt_player(world, damage)
 	elif world.has_ally() and swept_circle_time(start, end, world.ally.position, world.ally.radius + radius) >= 0:
 		hurt_ally(world, damage)
 
-func cast_skill(world: Node) -> void:
+## 主动技能：`spent` 是本次消耗的角色资源（岚余温/砚弩势/朔灯愿）。
+## 0 资源也能释放（最小效果），资源越多效果越强——这让“积攒→消耗”的循环有手感差异。
+func cast_skill(world: Node, spent: float = 0.0) -> void:
 	var p = world.player
 	match p.character_id:
 		"yin":
@@ -146,15 +166,29 @@ func cast_skill(world: Node) -> void:
 				if not enemy.dead and (nearest == null or p.position.distance_squared_to(enemy.position) < p.position.distance_squared_to(nearest.position)):
 					nearest = enemy
 			if nearest: direction = (nearest.position - p.position).normalized()
-			for i in range(7):
-				add_projectile(p.position, direction.rotated((i - 3) * 0.12) * 650, p.damage * 2.0 + 20, true, 4, p.frost, shot_style(world, nearest))
-			world.effects.ring(p.position, 55, Color("89cbed"))
+			# 弩势每层追加一支穿透弩矢，并让箭雨更密。
+			var bolts: int = 7 + int(spent)
+			var damage: float = (p.damage * 2.0 + 20 + spent * 3.0) * (1.0 + p.skill_power)
+			for i in range(bolts):
+				var spread := (i - (bolts - 1) / 2.0) * (0.14 - minf(0.06, spent * 0.012))
+				add_projectile(p.position, direction.rotated(spread) * 650, damage, true, 4, p.frost, shot_style(world, nearest))
+			world.effects.ring(p.position, 55 + spent * 6, Color("89cbed"))
 		"suo":
-			p.shield_charges = 1
+			# 灯愿：每两层多一层护盾，并扩大震波与冰缓时间（守位换生存）。
+			p.shield_charges = 1 + int(spent / 2.0) * (1 + p.shield_per_vow)
+			var wave: float = 190.0 + spent * 26.0
 			for enemy in world.enemies:
-				if enemy.position.distance_to(p.position) < 190 + enemy.radius: enemy.slow_time = maxf(enemy.slow_time, 2.5)
-			explode(world, p.position, 190, p.damage * 2.0 + 20, true)
-		_: explode(world, p.position, 160, p.damage * 2.5 + 20, true)
+				if enemy.position.distance_to(p.position) < wave + enemy.radius:
+					enemy.slow_time = maxf(enemy.slow_time, 2.5 + spent * 0.3)
+			explode(world, p.position, wave, p.damage * 2.0 + 20 + spent * 6.0, true)
+		_:
+			# 岚·余温：半径与伤害随余温提升，并把余温点燃成持续火环（复用已有的火环机制）。
+			var heat_radius: float = 160.0 + spent * 1.1
+			explode(world, p.position, heat_radius, (p.damage * 2.5 + 20 + spent * 0.9) * (1.0 + p.skill_power), true)
+			if spent >= 20.0:
+				p.aura = mini(5, maxi(p.aura, int(spent / 25.0)))
+				p.aura_timer = 0.0
+				world.effects.ring(p.position, heat_radius * 0.8, Color("ff9b52"))
 
 func shot_style(world: Node, target: Node2D = null) -> Dictionary:
 	return {"guidance":"enemy" if world.director.difficulty == "story" else "mouse", "target_id":target.get_instance_id() if target else 0, "pattern":world.player.shot_pattern, "bounces":world.player.bounces}

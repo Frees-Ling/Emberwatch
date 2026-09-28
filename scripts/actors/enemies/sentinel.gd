@@ -12,7 +12,7 @@ func tick(dt: float, world: Node) -> void:
 			world.combat.enemy_beam(world, position, position + aim * 500, 10, contact_damage)
 			beam_flash = 0.25
 			phase = "approach"
-			warning_line = false
+			clear_warning()
 			attack_timer = 3.6
 	else:
 		move_to(world.player.position, speed, dt)
