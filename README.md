@@ -1,6 +1,6 @@
 # 余烬守夜人 · Emberwatch
 
-原创 Godot 4.7.2 二维俯视角肉鸽。**v0.2.1 余光**（本地构建与自动检查已通过，发布核验状态见[发布与验收记录](docs/release-v0.2.1.md)）；上一版v0.2.0 [长夜与归人](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.2.0)仍是线上预发布，v0.1.0首个桌面Demo保留在Releases。
+原创 Godot 4.7.2 二维俯视角肉鸽。**v0.2.1 余光**已作为 [GitHub预发布](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.2.1)上线，附件核验见[发布与验收记录](docs/release-v0.2.1.md)；上一版v0.2.0 [长夜与归人](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.2.0)与v0.1.0首个桌面Demo均保留在Releases。
 
 ## 运行
 

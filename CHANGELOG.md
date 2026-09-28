@@ -10,7 +10,7 @@
 - 扩展检查新增28项（74→102项），覆盖方位合并与上限、难度/暂停门控、低生命阈值、层级顺序与冻结状态。
 - 本版新增画面：docs/threat-hint-v0.2.1.png、docs/low-health-v0.2.1.png（固定构图，非随机试玩证据）。
 
-尚未完成：真人平衡与公平性试玩、逐帧美术动画、三幕独立地形、音频听感评审、Windows与Intel Mac实机运行、Apple公证与Windows签名。发布状态与附件核验见[发布与验收记录](docs/release-v0.2.1.md)。
+此版本已于2026-09-28以独立v0.2.1标签发布为[GitHub预发布](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.2.1)；附件与校验值见[发布与验收记录](docs/release-v0.2.1.md)。尚未完成：真人平衡与公平性试玩、逐帧美术动画、三幕独立地形、音频听感评审、Windows与Intel Mac实机运行、Apple公证与Windows签名。
 
 ## v0.2.0 · 长夜与归人
 

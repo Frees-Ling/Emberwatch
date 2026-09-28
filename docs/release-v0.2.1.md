@@ -1,8 +1,8 @@
-# v0.2.1 本地构建与验收记录（发布待复核）
+# v0.2.1 构建、发布与验收记录
 
 日期：2026-09-28。版本：v0.2.1 余光。Godot 4.7.2.stable.official.ed1daf0bf（macOS Apple M4，Compatibility 渲染器）。
 
-本记录只描述**本机、未提交工作区**上完成的构建与检查。GitHub 预发布（标签、附件、校验）尚未创建；该步骤由复核者提交后运行 `python3 tools/release.py` 完成。因此下表的 SHA-256 是本地验证产物，不是最终发布附件的哈希。
+本版已从干净提交 `97bf65c5da6c35790c59dabf53684eefd0876752` 构建，并作为 [GitHub v0.2.1 预发布](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.2.1)发布。标签指向该提交，`builds/manifest.json`记录`dirty=false`；四个附件的名称、大小与GitHub返回的SHA-256均已核对。
 
 ## 自动与静态验收
 
@@ -15,20 +15,19 @@
 - Windows文件识别为`PE32+ executable (GUI) x86-64`。没有在Windows电脑上运行，因此不宣称实机启动、音频或中文渲染已验证。
 - 素材哈希：本版未修改`assets/`下任何图片或音频，用户原图保持不变；`docs/*.png.import`按`.gitignore`约定不提交。
 
-## 本地验证产物
+## 最终发布附件
 
-| 文件 | 大小 | SHA-256（未提交工作区构建） |
+| 文件 | 大小 | SHA-256（GitHub附件与本地一致） |
 | --- | ---: | --- |
-| `Emberwatch-v0.2.1-macos.dmg` | 100,923,783 B | `ee3578b371f9d06f27815c83676c1fc8b19c4642012447724e80523674bf323e` |
-| `Emberwatch-v0.2.1-windows-x64.exe` | 142,504,984 B | `0bd5cfdc1a910e7dd66c81c55d850eaa6aea852c4a869741864254c98b45d7ba` |
+| `Emberwatch-v0.2.1-macos.dmg` | 100,924,188 B | `893b831d01688e8aca4c84a42a6090ca2d99d6197b6ca192a521c2ad9e909b1f` |
+| `Emberwatch-v0.2.1-windows-x64.exe` | 142,505,688 B | `447f7ee08a59078306e7c3276b082d9369a8e4c238689bd91fda161eb1de793a` |
+| `SHA256SUMS.txt` | 194 B | `57b81bed99e6c890df8cab3901ae0ada7c8176a0da16da7502abb9b7b94ab3e0` |
+| `manifest.json` | 630 B | `bb4cfbdf64f242f5d8a0620b5b4445150a20bc14255c42eb5b4781397f41a640` |
 
-构建清单`builds/manifest.json`在本轮记录`dirty=true`（工作区含未提交改动），提交后必须重新构建，改用干净提交产出的`manifest.json`与`SHA256SUMS.txt`。`tools/release.py`会强制核对`dirty=false`且`manifest.commit`等于HEAD，因此不会把带脏标记的产物发出去。
+正式发布前，未提交工作区的本地验证包曾记录`dirty=true`，仅用于测试；发布脚本重新构建并核对`dirty=false`、`manifest.commit`等于标签提交。最终DMG再次通过`hdiutil verify`，Windows EXE确认为x86-64 PE32+文件。
 
-## 复核者需要确认的点
+## 发布后仍需试玩的点
 
-1. 提交本版改动（源码、数据、测试、文档、新增PNG与其`.gd.uid`/`.shader.uid`）；`docs/*.png.import`按忽略规则不要强行加入。
-2. 从干净提交运行`python3 tools/release.py`：脚本会重跑导入与三套检查、重新导出两个平台、创建标签`v0.2.1`并上传4个附件；旧标签`v0.1.0`、`v0.2.0`不移动。
-3. 上传后用`gh release view v0.2.1`核对附件名称、大小与digest，并确认标签指向本次提交；本文件应追加“已发布”结论与最终哈希。
-4. 建议人工在DMG或编辑器里跑一局炼狱：观察视野外预警方位提示是否偏多或偏少、低生命边缘反馈在长期游戏里是否疲劳；自动检查只验证机制，不代表手感与公平性。
+建议人工在DMG或编辑器里跑一局炼狱：观察视野外预警方位提示是否偏多或偏少、低生命边缘反馈在长期游戏里是否疲劳；自动检查只验证机制，不代表手感与公平性。
 
 macOS为ad-hoc签名、未公证；Windows未签名。真人平衡、逐帧动画、三幕独立地形、音频听感与Windows/Intel Mac实机验证仍列为后续验收项。
