@@ -11,8 +11,8 @@
 
 | 项 | 值 |
 |---|---|
-| 分支 | `feature/v0.6.0-difficulty-depth`（**本地 ahead 5，未推送**——见 BLOCKER-1） |
-| 最新提交 | `1200be6` feat(art): 动态受光层（**签名已验证；本地 ahead 5，尚未推送**，见 BLOCKER-1） |
+| 分支 | `feature/v0.6.0-difficulty-depth`（**本地 ahead 6，未推送**——见 BLOCKER-1） |
+| 最新提交 | `02faf11` fix(tests): 修复 BAL-016（**签名已验证；本地 ahead 6，尚未推送**，见 BLOCKER-1） |
 | 工作区 | porcelain = 0 |
 | 公开基线 | v0.5.0 |
 | 开发中版本 | v0.6.0（**未发布**） |
@@ -34,7 +34,7 @@
 | 10 | **C10** 四座 150–400px 地标（VF-05）；截图抓到「暗地标吞掉近黑敌人」并改为两调式；新增逐主题截图套件；`art_ground` 56→331 checks；修掉回写噪声 | `403b15e`（**已提交未推送**） |
 | 11 | **C11** 修 **BAL-013**：旧模式并发上限被 `route_position()==1` 静默抹平；两条进度口径分开 + 唯一入口；`difficulty` 248→270 checks，含接线断言与反证 | `45f93ab` |
 | 12 | **C12** **VF-01** 动态受光层：提灯/爆炸在地面留痕；径向渐变（无边缘）避开 §1.6 危险圈语汇；`art_ground` 345 checks + 反证；截图抓到「冻结场景下重绘从不触发」 | `1200be6` |
-| 13 | **C13** 修 **BAL-016**：三个套件固定种子是空操作；种子改为 `start_run()` 参数；`difficulty` 270→273 checks 含确定性断言与反证 | 本轮 |
+| 13 | **C13** 修 **BAL-016**：三个套件固定种子是空操作；种子改为 `start_run()` 参数；`difficulty` 270→273 checks 含确定性断言与反证 | `02faf11` |
 
 ### 难度约束的完整图景（C6 → C7 → C8 三轮收敛）
 
@@ -182,7 +182,7 @@ GitHub 的认证不接受这把磁盘钥（`Permission denied (publickey)`）。
   1. 解锁 1Password / 重启其 SSH agent，然后 `git push origin feature/v0.6.0-difficulty-depth`
   2. 或告知我 GitHub 该用哪把钥（或把 `~/.ssh/config` 里 github.com 的 IdentityFile 补全），我再推
 - **当前影响**：C10 起的提交都在本地且**已签名**，只差推送；其余开发不受阻。
-  远端因此**落后 5 个提交**——若在推送前有别的会话/机器动过这条分支，需要先对齐。
+  远端因此**落后 6 个提交**——若在推送前有别的会话/机器动过这条分支，需要先对齐。
 
 无其它阻塞。Apple 公证凭据 / Windows 签名证书 / 商店账号状态**未评估**——需要时登记为
 `EXTERNAL BLOCKER`，不阻塞其余工作。
