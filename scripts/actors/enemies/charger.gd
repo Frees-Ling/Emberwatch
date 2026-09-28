@@ -8,7 +8,7 @@ func tick(dt: float, world: Node) -> void:
 			if attack_timer <= 0 and world.can_begin_attack(self) and position.distance_to(world.player.position) < 360:
 				world.audio.play_sfx("warning", -10, 0.25, 0.85)
 				phase = "windup"
-				windup = 0.7
+				begin_windup(world, 0.7)
 				aim = (world.player.position - position).normalized()
 				warning_line = true
 				warning_radius = 250

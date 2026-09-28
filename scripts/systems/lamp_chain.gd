@@ -24,6 +24,9 @@ var relit_total := 0
 var snuff_time := 3.2
 var charge_mult := 1.0
 var last_event := ""
+## 灯链共鸣（v0.6.0）：全部次灯亮着时由主控制器把灯区放大。
+## 灯链本身不判断共鸣，避免场地对象反向依赖主控制器的状态。
+var halo_multiplier := 1.0
 
 func setup(mission: Dictionary) -> void:
 	lamps.clear()
@@ -119,7 +122,7 @@ func _snuff_lamp(lamp: Node2D, dt: float, world: Node) -> void:
 func _apply_halo(lamp: Node2D, world: Node) -> void:
 	if not lamp.is_lit():
 		return
-	var halo: float = lamp.halo
+	var halo: float = lamp.halo * halo_multiplier
 	for enemy in world.enemies:
 		if enemy.dead or not str(enemy.kind) in MELEE:
 			continue
@@ -177,7 +180,7 @@ func status_text() -> String:
 		worst = maxf(worst, lamp.snuff)
 	var text := "次灯 %d/%d 亮" % [lit_count(), lamps.size()]
 	if worst > 0.01:
-		text += " · 吹熄 %d%%" % roundi(worst * 100)
+		text += " 熄%d%%" % roundi(worst * 100)
 	return text
 
 ## 章节结算事实：供 on_clear 的条件旗标使用。

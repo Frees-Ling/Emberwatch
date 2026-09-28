@@ -2,7 +2,32 @@ extends Control
 ## 战斗HUD：分区显示生命、目标、成长、补给与冷却。全部用 Control + 文本绘制，
 ## 不把中文烘焙进图片；缺任何美术资源都能显示。减少粒子时不闪烁。
 const FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+const Keymap = preload("res://scripts/systems/keymap_text.gd")
+## 底部速查行的动作清单。键位文本运行时从 InputMap 取，不写死字面量（见 keymap_text.gd）。
+const HINT_ACTIONS := [
+	{"action": "move_left", "label": "移动"},
+	{"action": "dash", "label": "冲刺"},
+	{"action": "skill", "label": "技能"},
+	{"action": "item_1", "label": "道具"},
+	{"action": "item_2", "label": "道具"},
+	{"action": "heal", "label": "回复药"},
+	{"action": "barrier", "label": "护盾符"},
+	{"action": "bomb", "label": "爆燃瓶"},
+	{"action": "pattern", "label": "弹型"},
+	{"action": "ally_order", "label": "同伴"},
+	{"action": "briefing", "label": "本章说明"},
+	{"action": "help", "label": "教程"},
+	{"action": "build", "label": "状态"},
+	{"action": "chapter_map", "label": "章节图"},
+	{"action": "pause", "label": "暂停"},
+]
 const TOP_HEIGHT := 116.0
+## 顶部横幅的三栏几何：左栏 48..368，中栏 380..900，右栏 912..1232。
+## 写成常量而不是散在各处，是因为 tests/dialogue_ui.gd 要断言"任意两栏不相交"。
+const LEFT_COLUMN_W := 300.0
+const CENTER_X := 380.0
+const CENTER_W := 520.0
+const RIGHT_COLUMN_W := 320.0
 var world: Node
 var top_bar: ColorRect
 var name_label: Label
@@ -38,17 +63,27 @@ func setup(controller: Node) -> void:
 	hp_label = make_label(Vector2(48, 46), 17, Color("f2e7d6"))
 	hp_track = make_rect(Vector2(48, 72), Vector2(320, 16), Color("241a20", 0.9))
 	hp_fill = make_rect(Vector2(50, 74), Vector2(316, 12), Color("d96a72"))
-	status_label = make_label(Vector2(48, 92), 14, Color("9ab4b8"))
-	title_label = make_label(Vector2(360, 10), 22, Color("ffcf86"), HORIZONTAL_ALIGNMENT_CENTER, 560)
-	objective_label = make_label(Vector2(360, 40), 16, Color("dfeaf0"), HORIZONTAL_ALIGNMENT_CENTER, 560)
-	changes_label = make_label(Vector2(360, 64), 14, Color("b7d8c6"), HORIZONTAL_ALIGNMENT_CENTER, 560)
+	status_label = make_label(Vector2(48, 92), 14, Color("9ab4b8"), HORIZONTAL_ALIGNMENT_LEFT, LEFT_COLUMN_W)
+	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# 顶部横幅分三栏：左（角色/生命/难度）、中（章节·幕·目标·场地）、右（经验/资源）。
+	# 每一栏都给死宽度并配省略号：**定宽居中的 Label 在文本超长时是两侧同时溢出**，
+	# 会直接压到相邻栏上（v0.6.0 加了涌潮/恢复/祭坛/护佑四类场地状态之后实测截图抓到过）。
+	# 宁可少显示几个字，也不能让两栏文字叠在一起。
+	title_label = make_label(Vector2(CENTER_X, 10), 22, Color("ffcf86"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
+	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	objective_label = make_label(Vector2(CENTER_X, 40), 16, Color("dfeaf0"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
+	objective_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	changes_label = make_label(Vector2(CENTER_X, 64), 14, Color("b7d8c6"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
+	changes_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	xp_label = make_label(Vector2(900, 14), 17, Color("cfe8e2"))
 	xp_track = make_rect(Vector2(900, 40), Vector2(332, 16), Color("12262c", 0.9))
 	xp_fill = make_rect(Vector2(902, 42), Vector2(328, 12), Color("69d6c5"))
 	supply_label = make_label(Vector2(48, 742), 16, Color("cfe0d6"))
 	cooldown_label = make_label(Vector2(760, 742), 16, Color("ffd79a"), HORIZONTAL_ALIGNMENT_RIGHT, 472)
-	field_label = make_label(Vector2(360, 86), 14, Color("ffdf9f"), HORIZONTAL_ALIGNMENT_CENTER, 560)
-	kit_label = make_label(Vector2(900, 64), 15, Color("ffd79a"))
+	field_label = make_label(Vector2(CENTER_X, 88), 14, Color("ffdf9f"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
+	field_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	kit_label = make_label(Vector2(900, 64), 15, Color("ffd79a"), HORIZONTAL_ALIGNMENT_LEFT, RIGHT_COLUMN_W)
+	kit_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	item_label = make_label(Vector2(48, 712), 15, Color("cfe6ff"))
 	# 本章机制摘要：常驻一行，放在道具行（718）之上，不遮挡任何既有信息。
 	# 底部四行（机制 / 道具 / 补给 / 按键提示）之间的间距必须大于字号本身，
@@ -117,28 +152,36 @@ func refresh() -> void:
 	var combined := act_line
 	if note != "":
 		combined = (combined + "　·　" if combined != "" else "") + note
+	var act_note: String = world.kit_act_note()
+	if act_note != "":
+		combined = (combined + "　·　" if combined != "" else "") + act_note
 	changes_label.text = combined
 	changes_label.visible = combined != ""
-	# 场地机制与同伴指令：一行里同时给出灯链/誓言钟状态和同伴当前在做什么。
+	# 场地机制与同伴指令：main 侧已经按紧急程度排好序并截断到 3 段。
 	var field: String = world.field_status_text()
-	var order_text: String = world.ally_order_text()
-	if order_text != "":
-		field = (field + "　·　" if field != "" else "") + order_text
 	field_label.text = field
 	field_label.visible = field != ""
 	xp_label.text = "Lv.%d · 经验 %d/%d · 击败 %d" % [player.level, player.xp, player.xp_needed(), world.kills]
 	xp_fill.size.x = 328.0 * clampf(float(player.xp) / maxf(1.0, float(player.xp_needed())), 0.0, 1.0)
 	# 角色资源（余温/弩势/灯愿）单独一行，方便一眼看到积攒进度。
-	kit_label.text = world.kit_text()
+	# 本幕的资源增益说明（"余温积攒更快…"）属于"这一幕改了什么"，挂在第三行而不是资源行，
+	# 否则资源行会被撑到屏幕外（v0.6.0 实测截图抓到过）。
+	kit_label.text = world.kit_resource_text()
 	# 道具行：名称 + 冷却/引信；没有道具时隐藏，避免占位。
 	var item_text: String = world.items.status_text()
 	item_label.text = item_text
 	item_label.visible = item_text != ""
-	supply_label.text = "Q 回复药 ×%d   R 护盾符 ×%d   F 爆燃瓶 ×%d   ·   灰币 %d   遗物 %d/6" % [world.inventory.supplies.heal, world.inventory.supplies.barrier, world.inventory.supplies.bomb, world.inventory.gold, world.inventory.relics.size()]
+	# 补给行里的键位同样来自 InputMap：这一行是最显眼的一处，写死最容易和实际不符。
+	supply_label.text = "%s 回复药 ×%d   %s 护盾符 ×%d   %s 爆燃瓶 ×%d   ·   灰币 %d   遗物 %d/6" % [
+		Keymap.label_for("heal"), world.inventory.supplies.heal,
+		Keymap.label_for("barrier"), world.inventory.supplies.barrier,
+		Keymap.label_for("bomb"), world.inventory.supplies.bomb,
+		world.inventory.gold, world.inventory.relics.size()]
 	var skill_name: String = {"lan": "焚潮", "yin": "流星弩雨", "suo": "守誓震波"}.get(player.character_id, "技能")
 	var pattern: String = {"straight": "直线", "wave": "波形", "return": "回旋", "split": "裂变"}.get(player.shot_pattern, player.shot_pattern)
 	cooldown_label.text = "冲刺 %s   ·   E %s %s   ·   C %s" % ["就绪" if player.dash_cd <= 0 else "%.1fs" % player.dash_cd, skill_name, "就绪" if player.skill_cd <= 0 else "%.1fs" % player.skill_cd, pattern]
 	var mechanic: String = world.mechanic_line()
 	mechanic_label.text = mechanic
 	mechanic_label.visible = mechanic != ""
-	hint_label.text = "WASD 移动  空格 冲刺  E 技能  Z/X 道具  Q/R/F 补给  C 弹型  G 同伴指令  H 本章说明  Tab 角色状态  M 章节图  Esc 暂停  F12 调试"
+	# 速查行由 InputMap 生成：改键后 HUD 会跟着变，不可能出现"提示说按 E、实际要按别的"。
+	hint_label.text = Keymap.hint_line(HINT_ACTIONS)

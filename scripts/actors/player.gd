@@ -85,6 +85,29 @@ func dash() -> bool:
 	invulnerable = maxf(invulnerable, 0.3)
 	return true
 
+## 所有回血都必须走这里。main 在开局时把每幕恢复预算挂上来，
+## 于是"击杀回血 / 回复药 / 幕间休整 / 升级回血 / 遗物回血"共享同一个上限，
+## 而不是各自为政（那正是 v0.5.0 "每幕补满、站着打"的根因）。
+## 没有挂 gate 时（旧测试、纯 Player 单测）行为与以前完全一致：直接回血。
+var heal_gate := Callable()
+
+## 返回**实际回复**的生命值。预算不足时可能小于 amount，甚至为 0。
+## 只申请"真正缺的那部分"，所以满血时不会白白吃掉预算。
+func heal(amount: float) -> float:
+	if amount <= 0.0 or dead:
+		return 0.0
+	var needed: float = minf(amount, max_hp - hp)
+	if needed <= 0.0:
+		return 0.0
+	var allowed := needed
+	if heal_gate.is_valid():
+		allowed = clampf(float(heal_gate.call(needed)), 0.0, needed)
+	if allowed <= 0.0:
+		return 0.0
+	var before := hp
+	hp = minf(max_hp, hp + allowed)
+	return hp - before
+
 func take_damage(amount: float) -> bool:
 	if invulnerable > 0:
 		return false
@@ -118,8 +141,9 @@ func apply_upgrade(id: String) -> void:
 		"shots": shots = mini(5, shots + 1)
 		"magnet": magnet = minf(300, magnet + 40)
 		"health":
+			# 上限提升是构筑，不受恢复预算限制；回复的那 35 点算恢复，走 heal()。
 			max_hp += 20
-			hp = minf(max_hp, hp + 35)
+			heal(35)
 		"aura": aura = mini(5, aura + 1)
 		"skill": skill_interval = maxf(4, skill_interval - 1)
 

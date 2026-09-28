@@ -154,19 +154,19 @@ func status_text() -> String:
 	if mechanic == "none":
 		return ""
 	match mechanic:
-		"ice": return "霜原滑地：起步与刹车有滑行"
+		"ice": return "霜原滑地"
 		"mire":
 			if phase == "warn":
 				return "灰潮将涨 %.1fs" % maxf(0.0, warn_timer)
 			if phase == "active":
-				return "灰潮淹没 %d 处" % zones.size()
-			return "灰潮浅沼 · 下一次涨潮 %d 秒" % maxi(0, ceili(timer))
+				return "灰潮 %d 处" % zones.size()
+			return "浅沼 涨潮%d秒" % maxi(0, ceili(timer))
 		"wind":
 			if phase == "warn":
-				return "风起预警 %.1fs" % maxf(0.0, warn_timer)
+				return "风起 %.1fs" % maxf(0.0, warn_timer)
 			if phase == "active":
 				return "风道吹动中"
-			return "钟楼风道 · 下一阵风 %d 秒" % maxi(0, ceili(timer))
+			return "风道 起风%d秒" % maxi(0, ceili(timer))
 	return ""
 
 ## 结算事实：用于地图相关成就。

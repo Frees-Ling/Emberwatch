@@ -74,8 +74,8 @@ func status_text() -> String:
 	if finished:
 		return ""
 	if tolling():
-		return "打断钟声 %d%%" % roundi(clampf(break_progress / maxf(1.0, break_needed), 0.0, 1.0) * 100.0)
-	return "誓言 %d/%d · 钟声 %d 秒" % [active_oaths(), oaths, maxi(0, ceili(timer))]
+		return "打断 %d%%" % roundi(clampf(break_progress / maxf(1.0, break_needed), 0.0, 1.0) * 100.0)
+	return "誓言 %d/%d 钟%d秒" % [active_oaths(), oaths, maxi(0, ceili(timer))]
 
 func facts() -> Dictionary:
 	return {"oaths_all_broken": active_oaths() == 0, "toll_failed": tolls_failed > 0}

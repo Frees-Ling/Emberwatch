@@ -40,7 +40,21 @@ func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = fals
 	var kit = world.kit
 	var multiplier: float = kit.damage_multiplier(enemy) if is_instance_valid(enemy) else 1.0
 	amount *= multiplier
+	# 灯链共鸣（v0.6.0）：全部次灯亮着时玩家的伤害提高。守灯章节的即时回报。
+	amount *= world.resonance_damage_multiplier()
 	var distance: float = world.player.position.distance_to(enemy.position) if is_instance_valid(world.player) else 0.0
+	# 祭司护佑（v0.6.0）：被结链的敌人把一部分伤害转嫁给祭司——
+	# 于是"先杀祭司"从一句提示变成一条真的规则。转嫁部分先扣祭司，祭司不会因此回血。
+	if is_instance_valid(world.ward) and world.ward.enabled():
+		var split: Dictionary = world.ward.split(world, enemy, amount)
+		amount = float(split.to_target)
+		var guardian = split.guardian
+		if is_instance_valid(guardian) and float(split.to_guardian) > 0.0:
+			guardian.take_damage(float(split.to_guardian))
+			world.effects.text(guardian.position - Vector2(0, guardian.radius + 10),
+				"护佑 -%d" % roundi(float(split.to_guardian)), Color("73d4af"), 15)
+	if enemy.dead:
+		return
 	if enemy.take_damage(amount):
 		if is_instance_valid(kit):
 			kit.on_hit(world, enemy, distance)
@@ -49,6 +63,10 @@ func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = fals
 		world.effects.burst(enemy.position, Color("ffdb73") if critical else Color("efcf92"), 10 if critical else 5)
 
 func hurt_player(world: Node, amount: float) -> void:
+	# 祭坛风险（v0.6.0）：充能期间受到的伤害放大。放大发生在护甲/无敌判定之前，
+	# 因此它不会绕过无敌帧——玩家仍然可以靠冲刺取消掉这一下。
+	if is_instance_valid(world.altar):
+		amount *= world.altar.damage_taken_multiplier()
 	if world.player.take_damage(amount):
 		world.audio.play_sfx("hurt", -4, 0.12)
 		world.effects.text(world.player.position, "-%d" % amount, Color("ff8b89"))

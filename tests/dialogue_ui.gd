@@ -296,6 +296,92 @@ func run() -> void:
 	check(previous_end > 0.0, "至少渲染了一行 HUD 底部信息")
 	game.state = "story"
 
+	# ---------------------------------------------------------- 5c. 战斗 HUD 顶部行
+	# v0.6.0 新增了涌潮 / 恢复预算 / 祭坛 / 护佑四类场地状态，第四行（场地行）一度被塞满，
+	# 定宽居中的 Label 于是向两侧溢出、压到左边的生命栏和右边的经验栏上（实测截图抓到过）。
+	# 这里把顶部四行也纳入几何断言，并且单独约束"场地行最多 3 段"。
+	print("[dialogue_ui] 5c 战斗 HUD 顶部行不越界、场地行有上限")
+	game.state = "playing"
+	game.ui.hud.refresh()
+	await process_frame
+	var top_rows: Array = [["title", hud.title_label], ["objective", hud.objective_label],
+		["changes", hud.changes_label], ["field", hud.field_label]]
+	# Label 的 size.y 是"字体行高 + 内边距"，不等于字号；判"两行会不会压在一起"要用
+	# 「上一行的文字底部」而不是「上一行控件的矩形底部」，否则会把正常的行距误判成重叠。
+	var top_previous_text_bottom := 0.0
+	for row in top_rows:
+		var control := row[1] as Label
+		var rect := canvas_rect(control)
+		var font_size: float = float(control.get_theme_font_size("font_size"))
+		check(rect.position.y >= top_previous_text_bottom - 0.5,
+			"HUD 顶部行 %s 不与上一行文字重叠（%.0f >= %.0f）" % [row[0], rect.position.y, top_previous_text_bottom])
+		check(rect.position.x >= 44.0, "HUD 顶部行 %s 不越过左边界（x %.0f）" % [row[0], rect.position.x])
+		check(rect.end.x <= 1280.0 - 44.0, "HUD 顶部行 %s 不越过右边界（右沿 %.0f）" % [row[0], rect.end.x])
+		check(rect.position.y + font_size <= 116.0,
+			"HUD 顶部行 %s 留在顶部横幅内（文字底部 %.0f）" % [row[0], rect.position.y + font_size])
+		check(rect.size.y <= font_size + 14.0,
+			"HUD 顶部行 %s 是单行高度（%.0f，字号 %.0f）" % [row[0], rect.size.y, font_size])
+		top_previous_text_bottom = rect.position.y + font_size + 2.0
+	# 场地行有硬上限：机制再多也不能把一行塞满。
+	check(game.field_status_parts().size() <= 3,
+		"场地行最多 3 段（实际 %d）：%s" % [game.field_status_parts().size(), str(game.field_status_parts())])
+	# 造一个"所有机制同时在场"的最坏情况，再确认上限仍然成立。
+	game.begin_chapter("lan_2_tower")
+	game.map_theme.setup({"id": "mire", "name": "灰潮浅沼", "mechanic": "mire", "params": {}})
+	game.map_theme.zones.append({"p": Vector2(400, 300), "radius": 120.0})
+	game.map_theme.phase = "warn"
+	game.map_theme.warn_timer = 1.2
+	game.director.surge = {"budget": 1.35, "spawn": 0.82, "phase": "warn", "warn_left": 1.2}
+	game.recovery.spent = game.recovery.capacity
+	game.field_status_parts()
+	check(game.field_status_parts().size() <= 3, "最坏情况下场地行仍是 3 段")
+	check(game.field_status_text().length() <= 60,
+		"最坏情况下场地行不超过 60 字（实际 %d）：%s" % [game.field_status_text().length(), game.field_status_text()])
+	game.ui.hud.refresh()
+	await process_frame
+	check((hud.field_label as Label).text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS,
+		"场地行配了省略号兜底，超长不会压到相邻栏")
+	check((hud.changes_label as Label).text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS,
+		"幕说明行配了省略号兜底")
+	# 提示条（toast）不能压在顶部横幅的任何一行上：两段文字交织会变成看不懂的乱码。
+	var toast_rect := canvas_rect(game.ui.toast_panel)
+	for row in top_rows:
+		var rect := canvas_rect(row[1] as Label)
+		check(not toast_rect.intersects(rect),
+			"提示条不与 HUD 顶部行 %s 重叠（提示 y %.0f..%.0f / 行 y %.0f..%.0f）" % [
+				row[0], toast_rect.position.y, toast_rect.end.y, rect.position.y, rect.end.y])
+	game.state = "story"
+
+	# 首页必须把战斗 HUD 收起来：v0.6.0 的截图里出现过 HUD 文字透过菜单面板的情形，
+	# 所以这里把"哪些状态必须隐藏 HUD"补成断言。
+	game.show_menu()
+	game.ui.refresh()
+	check(not (game.ui.hud as Control).visible, "进入首页后战斗 HUD 隐藏")
+	# 首页必须是"干净"的一屏：不能有上一局的章节卡/对话/说明残留压在上面。
+	check(not game.ui.transition_pending() and not game.ui.playing_dialogue() and not game.ui.briefing_open(),
+		"进入首页会收掉章节卡、对话与说明层")
+	check(game.ui.map_open() == false and game.ui.achievements_open() == false and game.ui.help_open() == false,
+		"进入首页会收掉章节图、成就页与教程页")
+	# 更狠的一条：刚开一局（章节卡正在播）就直接回标题，首页仍然必须是干净的。
+	game.selected_mode = game.data.mode_index("chronicle")
+	game.start_run("story")
+	check(game.ui.transition_pending(), "开局时章节卡正在播")
+	game.show_menu()
+	game.ui.refresh()
+	check(not game.ui.transition_pending(), "章节卡播放中回标题也会被收掉")
+	check((game.ui.hud as Control).visible == false, "这种情况下首页同样不显示战斗 HUD")
+	game.show_settings()
+	game.ui.refresh()
+	check(not (game.ui.hud as Control).visible, "设置页隐藏战斗 HUD")
+	game.show_achievements()
+	game.ui.refresh()
+	check(not (game.ui.hud as Control).visible, "成就页隐藏战斗 HUD")
+	game.ui.hide_achievements()
+	game.state = "playing"
+	game.ui.refresh()
+	check((game.ui.hud as Control).visible, "回到战斗后 HUD 重新出现")
+	game.state = "story"
+
 	# ---------------------------------------------------------- 6. 数据侧
 	print("[dialogue_ui] 6 对话数据校验")
 	var source = JSON.parse_string(FileAccess.get_file_as_string("res://data/story.json"))

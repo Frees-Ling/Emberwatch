@@ -1,0 +1,600 @@
+{
+  "version": 1,
+  "summary": "每一章的场地个性（v0.6.0）：逐幕地图主题、逐幕落焰、以及可选的余烬祭坛。由 tools/apply_v06_levels.py 生成，StoryGraph.mission_for() 在装配章节任务时合并。**章节 JSON 不被修改**——关卡设计与剧情文本是两类改动，混在一起以后无法单独回退。",
+  "why": "v0.5.0 的 21 章共用同一套幕骨架：第 1 幕恒为 plain、第 3 幕恒为 frostfield、第 4 幕恒为 wind、第 5 幕恒为 mire、第 6 幕恒为 wind，落焰恒定落在第 4/5 幕。也就是说每一章的**地面与场地机关完全一样**，章节差异只体现在文本、敌种和数值上。本文件让每章有 4/6 幕落在它自己的签名主题上，落焰密度随章节位置增长。",
+  "rules": {
+    "act_map_pattern": "签名主题占第 1/2/4/6 幕，第 3/5 幕为对照主题（按章节位置轮换）",
+    "hazard_by_position": {
+      "1": [
+        3
+      ],
+      "2": [
+        3
+      ],
+      "3": [
+        2,
+        3
+      ],
+      "4": [
+        2,
+        3
+      ],
+      "5": [
+        2,
+        3,
+        4
+      ],
+      "6": [
+        2,
+        3,
+        4
+      ]
+    },
+    "hazard_note": "落焰密度随章节位置增长（第 1~2 章 1 幕、第 3~4 章 2 幕、第 5~6 章 3 幕）：灰潮越深，火与灰落得越密。",
+    "altar_note": "祭坛只在叙事上值得拿命去换的 10 章出现，每章奖励不同；位置缺省时由主控制器按主灯/场地中心推导，避免压住任务目标。"
+  },
+  "levels": {
+    "lan_1_gate": {
+      "position": 1,
+      "signature": "plain",
+      "signature_reason": "外城灰石：断灯城门前的开阔地，城门风从缺口灌进来",
+      "maps": [
+        "plain",
+        "plain",
+        "frostfield",
+        "plain",
+        "mire",
+        "plain"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "none",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "lan_2_tower": {
+      "position": 2,
+      "signature": "wind",
+      "signature_reason": "失声钟楼：楼身两侧都是风道，钟不响但风一直在",
+      "maps": [
+        "wind",
+        "wind",
+        "frostfield",
+        "wind",
+        "mire",
+        "wind"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "none",
+        "ashfall",
+        "none",
+        "none"
+      ],
+      "altar": {
+        "name": "钟芯余烬",
+        "charge": 4.0,
+        "risk_damage": 1.35,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "resource_max": 25
+        },
+        "boon_text": "余温/弩势/灯愿上限 +25%",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.4"
+      }
+    },
+    "lan_3_yin": {
+      "position": 3,
+      "signature": "plain",
+      "signature_reason": "钟楼下的对峙：弩手需要一个没有地形干扰的清楚射界",
+      "maps": [
+        "plain",
+        "plain",
+        "wind",
+        "plain",
+        "frostfield",
+        "plain"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "lan_4_alone": {
+      "position": 4,
+      "signature": "mire",
+      "signature_reason": "灰潮中段：她独自走进最深的一段灰潮",
+      "maps": [
+        "mire",
+        "mire",
+        "plain",
+        "mire",
+        "frostfield",
+        "mire"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ],
+      "altar": {
+        "name": "灰潮祭坛",
+        "charge": 5.0,
+        "risk_damage": 1.55,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "damage": 10
+        },
+        "boon_text": "本局弹丸伤害 +10",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.6"
+      }
+    },
+    "lan_4_together": {
+      "position": 4,
+      "signature": "mire",
+      "signature_reason": "弩位灯走廊：灰潮从走廊两端漫上来",
+      "maps": [
+        "mire",
+        "mire",
+        "plain",
+        "mire",
+        "frostfield",
+        "mire"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "lan_5_gate_of_ash": {
+      "position": 5,
+      "signature": "plain",
+      "signature_reason": "炉心闸门：门前是唯一的硬地，也是唯一的退路",
+      "maps": [
+        "plain",
+        "plain",
+        "mire",
+        "plain",
+        "wind",
+        "plain"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "ashfall",
+        "none"
+      ],
+      "altar": {
+        "name": "闸前余烬",
+        "charge": 6.0,
+        "risk_damage": 1.6,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "skill_reset": 1,
+          "damage": 8
+        },
+        "boon_text": "技能立刻就绪，且弹丸伤害 +8",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.6"
+      }
+    },
+    "lan_6_heart": {
+      "position": 6,
+      "signature": "wind",
+      "signature_reason": "余烬炉心：炉心抽风，火与灰都在动",
+      "maps": [
+        "wind",
+        "wind",
+        "mire",
+        "wind",
+        "plain",
+        "wind"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "ashfall",
+        "none"
+      ],
+      "altar": {
+        "name": "炉心余烬",
+        "charge": 6.0,
+        "risk_damage": 1.6,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "max_hp": 25
+        },
+        "boon_text": "生命上限 +25",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.6"
+      }
+    },
+    "suo_1_awake": {
+      "position": 1,
+      "signature": "mire",
+      "signature_reason": "灰岩中醒来：他醒来时半个身子还在灰潮里",
+      "maps": [
+        "mire",
+        "mire",
+        "plain",
+        "mire",
+        "frostfield",
+        "mire"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "none",
+        "ashfall",
+        "none",
+        "none"
+      ],
+      "altar": {
+        "name": "灰岩祭坛",
+        "charge": 4.5,
+        "risk_damage": 1.3,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "max_hp": 18
+        },
+        "boon_text": "生命上限 +18",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.3"
+      }
+    },
+    "suo_2_lan": {
+      "position": 2,
+      "signature": "frostfield",
+      "signature_reason": "城门下的守夜人：城门吊索在霜夜里最脆",
+      "maps": [
+        "frostfield",
+        "frostfield",
+        "mire",
+        "frostfield",
+        "wind",
+        "frostfield"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "none",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "suo_3_oath": {
+      "position": 3,
+      "signature": "wind",
+      "signature_reason": "独守者的夜：没有人在旁边挡风",
+      "maps": [
+        "wind",
+        "wind",
+        "mire",
+        "wind",
+        "plain",
+        "wind"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ],
+      "altar": {
+        "name": "独守祭坛",
+        "charge": 5.0,
+        "risk_damage": 1.5,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "armor": 2
+        },
+        "boon_text": "本局护甲 +2（上限 8）",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.5"
+      }
+    },
+    "suo_3_together": {
+      "position": 3,
+      "signature": "mire",
+      "signature_reason": "外城灯阵：灯阵立在浅沼上，潮一涨就要重新点",
+      "maps": [
+        "mire",
+        "mire",
+        "wind",
+        "mire",
+        "plain",
+        "mire"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "suo_4_memory": {
+      "position": 4,
+      "signature": "frostfield",
+      "signature_reason": "旧我：旧我站在结霜的地方，一直没走",
+      "maps": [
+        "frostfield",
+        "frostfield",
+        "plain",
+        "frostfield",
+        "mire",
+        "frostfield"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "suo_5_repair": {
+      "position": 5,
+      "signature": "plain",
+      "signature_reason": "修灯的人：修灯需要一块平地和一个不会被打断的位置",
+      "maps": [
+        "plain",
+        "plain",
+        "mire",
+        "plain",
+        "wind",
+        "plain"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "ashfall",
+        "none"
+      ],
+      "altar": {
+        "name": "修灯祭坛",
+        "charge": 5.0,
+        "risk_damage": 1.45,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "damage": 8
+        },
+        "boon_text": "本局弹丸伤害 +8",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.4"
+      }
+    },
+    "suo_6_light": {
+      "position": 6,
+      "signature": "wind",
+      "signature_reason": "炉心的旧誓：炉心抽风的同一阵风，吹了十二年",
+      "maps": [
+        "wind",
+        "wind",
+        "mire",
+        "wind",
+        "plain",
+        "wind"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "ashfall",
+        "none"
+      ]
+    },
+    "yin_1_list": {
+      "position": 1,
+      "signature": "frostfield",
+      "signature_reason": "折角名单：外城北面的霜原，名单上第一个名字冻在这里",
+      "maps": [
+        "frostfield",
+        "frostfield",
+        "plain",
+        "frostfield",
+        "mire",
+        "frostfield"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "none",
+        "ashfall",
+        "none",
+        "none"
+      ],
+      "altar": {
+        "name": "折角祭坛",
+        "charge": 4.0,
+        "risk_damage": 1.35,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "speed": 18
+        },
+        "boon_text": "本局移动速度 +18",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.4"
+      }
+    },
+    "yin_2_rope": {
+      "position": 2,
+      "signature": "wind",
+      "signature_reason": "绳索扣：钟壁外的吊索迎风，射断它的那晚也在刮风",
+      "maps": [
+        "wind",
+        "wind",
+        "frostfield",
+        "wind",
+        "mire",
+        "wind"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "none",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "yin_3_suo": {
+      "position": 3,
+      "signature": "frostfield",
+      "signature_reason": "灰岩执灯者：灰岩在霜里更脆，脚下一直打滑",
+      "maps": [
+        "frostfield",
+        "frostfield",
+        "wind",
+        "frostfield",
+        "plain",
+        "frostfield"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "yin_4_leave": {
+      "position": 4,
+      "signature": "frostfield",
+      "signature_reason": "无声走廊：走廊结霜，脚步声被吸掉",
+      "maps": [
+        "frostfield",
+        "frostfield",
+        "plain",
+        "frostfield",
+        "mire",
+        "frostfield"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ],
+      "altar": {
+        "name": "静默祭坛",
+        "charge": 5.0,
+        "risk_damage": 1.5,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "aid": 1
+        },
+        "boon_text": "三类补给各 +1",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.5"
+      }
+    },
+    "yin_4_wake": {
+      "position": 4,
+      "signature": "plain",
+      "signature_reason": "记起名字的人：她需要一个能站住的地方把名字刻完",
+      "maps": [
+        "plain",
+        "plain",
+        "frostfield",
+        "plain",
+        "mire",
+        "plain"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "none",
+        "none"
+      ]
+    },
+    "yin_5_names": {
+      "position": 5,
+      "signature": "wind",
+      "signature_reason": "钟壁上的空行：钟壁向外，风把刻痕吹平",
+      "maps": [
+        "wind",
+        "wind",
+        "frostfield",
+        "wind",
+        "mire",
+        "wind"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "ashfall",
+        "none"
+      ],
+      "altar": {
+        "name": "刻名祭坛",
+        "charge": 4.5,
+        "risk_damage": 1.4,
+        "wave_every": 7.0,
+        "wave_count": 2,
+        "boon": {
+          "gold": 40
+        },
+        "boon_text": "灰币 +40（行商只在本局有效）",
+        "hint": "站进符文圈不要离开；充能期间受伤 ×1.4"
+      }
+    },
+    "yin_6_arrow": {
+      "position": 6,
+      "signature": "wind",
+      "signature_reason": "最后一支箭：最后一支箭是在风里射出去的",
+      "maps": [
+        "wind",
+        "wind",
+        "mire",
+        "wind",
+        "plain",
+        "wind"
+      ],
+      "hazards": [
+        "none",
+        "none",
+        "ashfall",
+        "ashfall",
+        "ashfall",
+        "none"
+      ]
+    }
+  }
+}

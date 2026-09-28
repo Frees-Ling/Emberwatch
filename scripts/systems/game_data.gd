@@ -14,6 +14,9 @@ var maps: Dictionary
 var spawns: Dictionary
 var briefings: Dictionary
 var rests: Dictionary
+## v0.6.0：关卡个性（逐幕地图主题 / 落焰 / 祭坛）与教程文本。
+var levels: Dictionary
+var tutorial: Dictionary
 func _init() -> void:
 	characters = read_json("res://data/characters.json")
 	relics = read_json("res://data/relics.json")
@@ -29,6 +32,8 @@ func _init() -> void:
 	spawns = read_json("res://data/spawns.json")
 	briefings = read_json("res://data/briefings.json")
 	rests = read_json("res://data/rests.json")
+	levels = read_json("res://data/levels.json")
+	tutorial = read_json("res://data/tutorial.json")
 func read_json(path: String) -> Variant:
 	var file := FileAccess.open(path, FileAccess.READ)
 	assert(file != null, "无法读取数据：" + path)

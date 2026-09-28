@@ -352,7 +352,13 @@ func run() -> void:
 	check(game.director.act_index == boosted_act, "推进到带能力协同的那一幕")
 	check(is_equal_approx(game.kit.act_gain_multiplier, expected),
 		"切幕后角色资源倍率真的生效：%.2f（应为 %.2f）" % [game.kit.act_gain_multiplier, expected])
-	check(game.kit.text().contains("·"), "HUD 资源行带出本幕增益说明：" + game.kit.text())
+	# v0.6.0：本幕增益说明从"资源行"挪到"这一幕改了什么"那一行。
+	# 理由：资源行在顶部右栏（宽 320），把它接在"余温 45/100"后面会直接顶出屏幕；
+	# 而这句话在语义上本来就属于"本幕改变了什么"。
+	check(not game.kit.text().contains("·"), "HUD 资源行只放数值，不再被长句撑破：" + game.kit.text())
+	check(game.kit_act_note() != "", "本幕增益说明有独立入口：" + game.kit_act_note())
+	check(game.kit_act_note() == str((game.director.acts()[boosted_act]["kit"] as Dictionary).get("note", "")),
+		"HUD 幕说明行会带上它：" + game.kit_act_note())
 
 	if failures == 0:
 		print("PASS: %d acts checks" % checks)

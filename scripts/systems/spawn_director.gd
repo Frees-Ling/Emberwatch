@@ -25,6 +25,10 @@ func pick_combo(world: Node) -> Dictionary:
 	return pool[pool.size() - 1]
 
 ## 精英协同（C37）：精英给附近敌人小幅加速/增伤，逼迫玩家先处理精英，而不是无脑绕圈。
+##
+## v0.6.0 修正：`aura_damage` 从 C37 起就被写入，但**全项目从来没有读取点**——
+## data/spawns.json 里声明的 +8% 增伤一直是死数据。现在由 EnemyBase.hit_contact()
+## 读取并乘进接触伤害，精英的"协同"才真的同时包含速度与伤害两条。
 func apply_elite_aura(world: Node) -> void:
 	var aura: Dictionary = world.data.spawns.get("elite_aura", {})
 	if aura.is_empty():
@@ -33,6 +37,7 @@ func apply_elite_aura(world: Node) -> void:
 	for enemy in world.enemies:
 		enemy.aura_speed = 1.0
 		enemy.aura_damage = 1.0
+		enemy.aura_source = false
 	for elite in world.enemies:
 		if elite.dead or not elite.elite:
 			continue
@@ -42,6 +47,7 @@ func apply_elite_aura(world: Node) -> void:
 			if enemy.position.distance_to(elite.position) <= radius:
 				enemy.aura_speed = maxf(enemy.aura_speed, float(aura.get("speed", 1.12)))
 				enemy.aura_damage = maxf(enemy.aura_damage, float(aura.get("damage", 1.08)))
+				enemy.aura_source = true
 
 func choose_kind(world: Node) -> String:
 	var stage: Dictionary = world.director.current()
@@ -51,9 +57,17 @@ func choose_kind(world: Node) -> String:
 	if not combo.is_empty():
 		pool = (combo.get("pool", pool) as Array).duplicate()
 		pool = pool.filter(func(kind): return str(kind) in stage.pool)
-	# 每幕前 10 秒先让玩家认识基础敌人，再混合高级行为。
-	if world.director.elapsed < 10:
-		pool = ["crawler", "crawler", "runner"]
+	# 幕首热身：先让玩家认识这一章的敌人，再混合高级行为。
+	#
+	# v0.5.0 的写法是「整章的前 10 秒强制 crawler/crawler/runner」，副作用有两个：
+	#   1 它同时覆盖掉组合模板与幕的 pool_add，于是**每一章的开局第一波完全一样**——
+	#     玩家刚打完第 1 章，第 7 章开门还是同样的三只；
+	#   2 它按章计时，第 2 幕之后不再触发，热身实际上只发生在整章开头。
+	# 现在改成：按**幕**计时（默认 4 秒），并且从**当前幕自己的池子**里挑最便宜的种类，
+	# 热身保留、章节特色不再被抹掉。时长写在 data/spawns.json 的 warmup_seconds。
+	if world.director.act_elapsed < warmup_seconds(world):
+		var warm := pool.filter(func(kind): return float(COSTS.get(str(kind), 9.0)) <= 2.0)
+		pool = warm if not warm.is_empty() else ["crawler"]
 	pool = pool.filter(func(kind): return can_afford(world, str(kind)))
 	if pool.is_empty(): return ""
 	return str(pool[world.rng.randi_range(0, pool.size() - 1)])
@@ -74,19 +88,29 @@ func position_for(world: Node, radius: float) -> Vector2:
 		if distance >= 230: return candidate
 	return best
 
+## 幕首热身时长：数据可调，缺省 4 秒。取不到导演数据时返回 0（不热身）。
+func warmup_seconds(world: Node) -> float:
+	var value: float = float(world.data.spawns.get("warmup_seconds", 4.0))
+	return maxf(0.0, value)
+
 ## 威胁预算：决定"场上同时能有多少敌人"。这是后期压力的主旋钮。
 ##
-## v0.4.0 的写法用 director.index，而长夜纪事的章节永远把 index 重置成 0，
-## 于是第 1 章和第 7 章的同时在场敌人上限完全一样——后期只有血量和间隔在变，
-## 玩家感受到的是"更肉的同样的怪"，而不是"更难的战场"。v0.4.1 改用 pressure_index()，
-## 长夜纪事按章节在路线里的位置从 0 递增到 6。旧三幕仍按幕序号（0/1/2）保持不变。
+## 三层来历，缺一层都会退化成"后期只变肉不变难"：
+##   v0.4.0 用 director.index，长夜纪事恒为 0 → 首章与终章同屏上限一样；
+##   v0.4.1 改用 pressure_index()（按章节在路线里的位置），但那只是 per_index=2 的线性项；
+##   v0.6.0 把线性项交给 data/difficulty.json 的 chapter_curve.budget（可表格化、可断言），
+##          再乘上幕内峰谷与涌潮。同时**cap 仍然生效**：预算是"能花多少"，
+##          cap 是"屏幕上最多几只"，两者必须同时满足。
 func threat_budget(world: Node) -> float:
-	var per_index := 2.0
-	var index := float(world.pressure_index())
 	if not world.director.is_chronicle():
-		per_index = 7.0
-		index = float(world.director.index)
-	return 12.0 + index * per_index + minf(world.director.elapsed * 0.18, 16.0) + minf(world.director.cycle * 3.0, 12.0)
+		# 旧三幕 / 猎场 / 无尽：完全保留 v0.5.0 的公式与手感（曲线只服务长夜纪事）。
+		var legacy_index := float(world.director.index)
+		return 12.0 + legacy_index * 7.0 + minf(world.director.elapsed * 0.18, 16.0) + minf(world.director.cycle * 3.0, 12.0)
+	var base: float = 12.0 + minf(world.director.elapsed * 0.18, 16.0)
+	base *= world.director.curve.budget_multiplier(
+		world.director.route_position(), world.director.act_index, world.director.difficulty)
+	base *= maxf(0.3, float(world.director.surge.get("budget", 1.0)))
+	return base
 
 func can_afford(world: Node, kind: String) -> bool:
 	var spent := 0.0

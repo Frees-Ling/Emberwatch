@@ -9,6 +9,7 @@ const ChapterMap = preload("res://scripts/ui/chapter_map.gd")
 const AchievementPage = preload("res://scripts/ui/achievement_page.gd")
 const DebugSidebar = preload("res://scripts/ui/debug_sidebar.gd")
 const Briefing = preload("res://scripts/ui/briefing_layer.gd")
+const Help = preload("res://scripts/ui/help_layer.gd")
 
 var world: Node
 var hud: Control
@@ -23,11 +24,14 @@ var map_layer: Control
 var achievement_layer: Control
 var debug_layer: Control
 var briefing_layer: Control
+var help_layer: Control
 var debug_banner_row: HBoxContainer
 var toast_panel: Control
 var toast_label: Label
 var toast_timer := 0.0
 const TOAST_SECONDS := 3.4
+## 提示条纵向位置：紧贴顶部横幅下沿（横幅高 116，竞技场从 126 开始）。
+const TOP_HINT_Y := 120.0
 var xp_bar: ProgressBar
 var xp_caption: Label
 var footer: VBoxContainer
@@ -42,7 +46,10 @@ func setup(controller: Node) -> void:
 	add_child(hud)
 	toast_panel = Control.new()
 	toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast_panel.position = Vector2(340, 84)
+	# 提示行挪到顶部横幅**下面**：横幅里现在有 4 行信息（标题/目标/幕说明/场地），
+	# 提示条压在 84~112 会正好盖住"场地"那一行——两者的内容会交织成看不懂的乱码
+	# （v0.6.0 加了涌潮与恢复预算之后实测截图抓到过）。放到横幅外只压到竞技场上沿。
+	toast_panel.position = Vector2(340, TOP_HINT_Y)
 	toast_panel.size = Vector2(600, 28)
 	var toast_bg := ColorRect.new()
 	toast_bg.color = Color(0.03, 0.06, 0.09, 0.82)
@@ -116,6 +123,10 @@ func setup(controller: Node) -> void:
 	briefing_layer = Briefing.new()
 	briefing_layer.setup(controller)
 	add_child(briefing_layer)
+	# 教程层在说明层之上、章节图之下：它要盖住战斗与说明，但不该盖住因果账本。
+	help_layer = Help.new()
+	help_layer.setup(controller)
+	add_child(help_layer)
 	map_layer = ChapterMap.new()
 	map_layer.setup(controller)
 	add_child(map_layer)
@@ -518,13 +529,27 @@ func briefing(texts: Dictionary, keys: Array, on_done: Callable) -> void:
 func briefing_open() -> bool:
 	return briefing_layer.visible
 
+## 教程 · 按键与机制速查（v0.6.0）。首页 / 设置 / 暂停 / 战斗中都用这一个入口。
+func help(data: Dictionary, on_done: Callable, section_id: String = "") -> void:
+	panel.hide()
+	help_layer.open(data, on_done, section_id)
+
+func hide_help() -> void:
+	help_layer.hide()
+
+func help_open() -> bool:
+	return help_layer.visible
+
+func skip_help() -> void:
+	help_layer.close()
+
 func skip_briefing() -> void:
 	briefing_layer.close()
 
 ## 章节开场序列（章节卡 → 对话 → 首次机制说明）是否还没走完。
 ## 测试与调试跳转用它把开场一次性推到底，避免各自记三种挂起状态。
 func intro_pending() -> bool:
-	return transition_pending() or playing_dialogue() or briefing_layer.visible
+	return transition_pending() or playing_dialogue() or briefing_layer.visible or help_layer.visible
 
 func skip_intro() -> void:
 	if transition_pending():
@@ -576,6 +601,7 @@ func cancel_transient() -> void:
 	transition_layer.cancel()
 	dialogue_layer.cancel()
 	if is_instance_valid(briefing_layer): briefing_layer.hide()
+	if is_instance_valid(help_layer): help_layer.hide()
 	if is_instance_valid(map_layer): map_layer.hide()
 	if is_instance_valid(achievement_layer): achievement_layer.hide()
 	if is_instance_valid(debug_layer) and debug_layer.visible: debug_layer.close_sidebar()
@@ -617,7 +643,7 @@ func refresh() -> void:
 		return
 	vignette.refresh(world)
 	toast_tick(world.get_physics_process_delta_time())
-	var in_home: bool = world.state in ["menu", "camp", "dialogue", "codex", "settings", "credits", "map", "ending", "choice", "story", "intermission", "lost", "won", "shop", "achievements", "rest", "briefing"]
+	var in_home: bool = world.state in ["menu", "camp", "dialogue", "codex", "settings", "credits", "map", "ending", "choice", "story", "intermission", "lost", "won", "shop", "achievements", "rest", "briefing", "help"]
 	hud.visible = not in_home and not map_layer.visible and not achievement_layer.visible
 	if hud.visible:
 		hud.tick(world.get_physics_process_delta_time())

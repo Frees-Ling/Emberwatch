@@ -18,7 +18,7 @@ func tick(dt: float, world: Node) -> void:
 		move_to(world.player.position, speed, dt)
 		if attack_timer <= 0 and world.can_begin_attack(self):
 			phase = "windup"
-			windup = 1.25
+			begin_windup(world, 1.25)
 			aim = (world.player.position - position).normalized()
 			warning_line = true
 			warning_radius = 500

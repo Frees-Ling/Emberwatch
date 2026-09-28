@@ -36,7 +36,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.5.0'
+VERSION = '0.6.0'
 
 parser = argparse.ArgumentParser(
     description='导入资源、（可选）跑隔离测试、导出 macOS/Windows 产物。')

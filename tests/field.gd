@@ -183,8 +183,19 @@ func run() -> void:
 
 	# ---------------- 5. 吹熄与恢复 ----------------
 	game.clear_combat_enemies()
+	# 这两只（以及下一段的 3 只）必须**一直待在灯的半径里**，否则断言就是在赌运气：
+	#   1 玩家在简单难度下自动瞄准，一记暴击就能秒掉 21 血的爬行者，压力归零、吹熄回落；
+	#   2 守灯章节里近战的移动焦点是**主灯**而不是玩家，所以它们会自己朝主灯走、
+	#      约 1.2 秒就走出灯的半径——而吹熄走满需要 1.2~1.6 秒，正好卡在边界上
+	#      （v0.6.0 调难度曲线让 RNG 序列移动之后，这条断言开始间歇失败）。
+	# 这里同时做两件事：把生命拉高（不被秒），并把 channel 拉满（`move_to` 在 channel>0 时
+	# 速度归零，这是誓钟用过的现成字段）。两者都只隔离"被测机制"，不改变被断言的规则。
 	for i in range(2):
-		game.spawn_enemy("crawler", false, lamp0.position + Vector2(12 + i * 6, 0))
+		var decoy = game.spawn_enemy("crawler", false, lamp0.position + Vector2(12 + i * 6, 0))
+		if is_instance_valid(decoy):
+			decoy.max_hp = 100000.0
+			decoy.hp = decoy.max_hp
+			decoy.channel = 9999.0
 	var snuff_before: float = lamp0.snuff
 	game.simulate(0.5)
 	check(lamp0.snuff > snuff_before and lamp0.is_lit(), "近战敌人贴近后开始吹熄（灯还亮着）")
@@ -196,7 +207,11 @@ func run() -> void:
 	check(lamp0.snuff < 1.0 and lamp0.snuff >= 0.0, "杀掉落单敌人后吹熄进度回落")
 	# 吹熄到熄灭：把压力拉到满
 	for i in range(3):
-		game.spawn_enemy("crawler", false, lamp0.position + Vector2(10 + i * 5, 0))
+		var holder = game.spawn_enemy("crawler", false, lamp0.position + Vector2(10 + i * 5, 0))
+		if is_instance_valid(holder):
+			holder.max_hp = 100000.0
+			holder.hp = holder.max_hp
+			holder.channel = 9999.0
 	for i in range(120):
 		game.simulate(1.0 / 30.0)
 		if not lamp0.is_lit():
@@ -388,6 +403,10 @@ func run() -> void:
 	check(game.combat.projectiles.is_empty(), "守护时没有目标不会开火")
 	# 开火纪律 2：有目标时受攻击间隔限制（3 秒最多 3 发，而不是每帧一发）
 	var scout = game.spawn_enemy("crawler", false, game.ally.position + Vector2(120, 0))
+	# 把射击相位对齐到窗口起点再观察：这条断言要测的是**间隔**（3 秒几发），
+	# 不是"上一个窗口恰好把计时器留在了哪里"。不对齐时窗口里可能只落进 0~1 发而偶发失败
+	# （v0.6.0 改地图主题后 RNG 序列变化，这条就翻过一次）。
+	game.ally.shot_timer = 0.0
 	var ally_shots := 0
 	for i in range(90):
 		game.simulate(1.0 / 30.0)

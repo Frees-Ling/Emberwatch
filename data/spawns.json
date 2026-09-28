@@ -1,10 +1,19 @@
 {
   "version": 1,
   "summary": "出怪组合：按章节序号/轮次解锁；每个组合只改“出什么、怎么协同”，预算与安全出生仍然由 SpawnDirector 控制。",
+  "warmup_seconds": 4.0,
   "elite_aura": {
     "radius": 190.0,
     "speed": 1.12,
-    "damage": 1.08
+    "damage": 1.08,
+    "note": "v0.6.0：damage 从 C37 起就是死数据（只写不读），现在由 EnemyBase.hit_damage() 真正乘进接触伤害。"
+  },
+  "ward": {
+    "radius": 230.0,
+    "max_links": 4,
+    "transfer": 0.3,
+    "sources": ["summoner", "sentinel"],
+    "note": "祭司/哨戒给附近敌人结护佑链，被结链者受到的伤害有 transfer 比例转嫁给祭司。作用是把『优先处理支援单位』变成一条看得见的真规则，而不是只写在说明里。转移比例上限 0.5，且祭司不会因此回血。"
   },
   "combos": [
     {

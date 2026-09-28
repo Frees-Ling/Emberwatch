@@ -12,6 +12,7 @@ extends Control
 ##   与页脚的进度/跳过挤在同一水平带；现在名字只出现在说话人信息层，且只出现一次；
 ## - 旁白是独立视觉状态：立绘层进入 narration，**不画任何角色**；
 ## - 正文/标题/进度/跳过/提示互不相交，整块面板在 1280×800 与更窄的逻辑分辨率下都不越界。
+const Keymap = preload("res://scripts/systems/keymap_text.gd")
 const FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 const Portrait = preload("res://scripts/ui/dialogue_portrait.gd")
 ## 打字速度（字/秒）。减少动态时 ×3，让"想快点读完"的玩家不用等。
@@ -368,7 +369,8 @@ func at_scroll_bottom() -> bool:
 func _refresh_hint() -> void:
 	if not is_instance_valid(hint):
 		return
-	var text := "空格 / 回车 / 鼠标左键 继续 · Esc 跳过整段"
+	var text := "%s / 鼠标左键 继续 · %s 跳过整段" % [
+		Keymap.label_for("dialogue_advance"), Keymap.label_for("pause")]
 	if body_overflowing():
 		text += " · 滚轮 / 上下键 回看"
 		if has_hidden_above():

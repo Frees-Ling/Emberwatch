@@ -9,6 +9,7 @@ extends Control
 ## 文案里的 {beacon_name} / {beacon_hp} / {duration} / {target} 会替换成
 ## **该章节的真实数值**，避免说明与实际规则不一致。
 const FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+const Keymap = preload("res://scripts/systems/keymap_text.gd")
 const PANEL := Rect2(150, 62, 980, 676)
 ## 示意图的绘制种类：每种都对应一条真实规则，不做装饰性插图。
 const ICON_KINDS := ["beacon", "lamp", "snuff", "ally", "bell", "goal"]
@@ -126,6 +127,9 @@ func build_section(section: Dictionary) -> Control:
 	row.add_theme_constant_override("separation", 16)
 	var icon := BriefingIcon.new()
 	icon.kind = str(section.get("icon", "goal"))
+	# 示意图里出现的键位也走 Keymap（运行时读 InputMap）：示意图是最容易被忽略的一处，
+	# 一旦写死，"改了键但图没改"就会长期留在玩家眼前。
+	icon.key_text = Keymap.label_for("ally_order")
 	icon.custom_minimum_size = Vector2(128, 96)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -150,9 +154,10 @@ func build_keys(keys: Array) -> Control:
 	var heading := make_label(19, Color("ffcf86"))
 	heading.text = "按键（与游戏内设置一致）"
 	column.add_child(heading)
+	# 键位来自 InputMap（条目里只写 action id）；旧数据里若还残留字面量 keys，就原样显示。
 	var line := ""
-	for entry in keys:
-		line += "%s　%s　　" % [str(entry.get("keys", "")), str(entry.get("action", ""))]
+	for entry in Keymap.entries(keys):
+		line += "%s　%s　　" % [str(entry.keys), str(entry.label)]
 	var body := make_label(15, Color("a7bec8"))
 	body.text = line.strip_edges()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -171,6 +176,8 @@ func _unhandled_input(event: InputEvent) -> void:
 ## 示意图：每种图标都对应一条真实规则，用程序绘制，缺素材也能显示。
 class BriefingIcon extends Control:
 	var kind := "goal"
+	## 需要在图里显示的键位文本，由 build_section 从 Keymap 填进来（空则退回文字描述）。
+	var key_text := ""
 
 	func _draw() -> void:
 		var w := size.x
@@ -209,7 +216,8 @@ class BriefingIcon extends Control:
 				draw_colored_polygon(PackedVector2Array([
 					Vector2(w * 0.74, mid.y), Vector2(w * 0.66, mid.y - 6), Vector2(w * 0.66, mid.y + 6)]), Color("ffcf86"))
 				draw_circle(Vector2(w * 0.80, mid.y), 7, Color("ffdf9f"))
-				draw_string(FONT, Vector2(0, h - 8), "G 键指令", HORIZONTAL_ALIGNMENT_CENTER, w, 12, Color("9ab4b8"))
+				draw_string(FONT, Vector2(0, h - 8), (key_text + " 键指令") if key_text != "" else "同伴指令",
+				HORIZONTAL_ALIGNMENT_CENTER, w, 12, Color("9ab4b8"))
 			"bell":
 				# 誓言钟：钟体 + 打断进度环
 				draw_colored_polygon(PackedVector2Array([

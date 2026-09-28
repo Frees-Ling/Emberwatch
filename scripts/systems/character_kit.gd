@@ -42,13 +42,17 @@ func reset() -> void:
 func ratio() -> float:
 	return clampf(value / resource_max, 0.0, 1.0)
 
+## HUD 资源行：只有数值与上限。
+## 本幕的增益说明由 act_note_text() 单独给出，挂在"这一幕改了什么"那一行——
+## 合在一起会把资源行撑出屏幕（v0.6.0 实测截图抓到过）。
 func text() -> String:
 	if kit == "none":
 		return ""
-	var line := "%s %d/%d" % [resource_name, roundi(value), roundi(resource_max)]
-	if act_note != "":
-		line += "　·　" + act_note
-	return line
+	return "%s %d/%d" % [resource_name, roundi(value), roundi(resource_max)]
+
+## HUD 幕说明行用：本幕的角色资源增益（数据里 act.kit.note），没有则为空串。
+func act_note_text() -> String:
+	return act_note
 
 ## 造成伤害时调用（由 CombatSystem 转发）。远/近距离判定用命中距离。
 func on_hit(world: Node, enemy: Node2D, distance: float) -> void:

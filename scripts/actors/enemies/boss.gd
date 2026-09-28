@@ -85,7 +85,7 @@ func tick(dt: float, world: Node) -> void:
 			world.audio.play_sfx("warning", -10, 0.25, 0.85)
 			phase = "windup"
 			# 阶段越高，预警越长（更凶但更可读），绝不做无预警即死。
-			windup = (0.85 + 0.06 * stage) if enraged else (1.15 + 0.08 * stage)
+			begin_windup(world, (0.85 + 0.06 * stage) if enraged else (1.15 + 0.08 * stage))
 			warning_position = world.player.position if pattern % 2 == 0 else position
 			warning_radius = 125 if pattern % 2 == 0 else 85
 	contact(world)

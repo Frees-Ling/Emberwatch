@@ -33,12 +33,11 @@ func apply(world: Node, entry: Dictionary, source: Dictionary) -> String:
 		var value := float(effects[key])
 		match str(key):
 			"heal_fraction":
-				var healed: float = world.player.max_hp * value
-				world.player.hp = minf(world.player.max_hp, world.player.hp + healed)
-				notes.append("生命 +%d" % roundi(healed))
+				var healed: float = world.player.heal(world.player.max_hp * value)
+				notes.append("生命 +%d" % roundi(healed) if healed > 0.0 else "生命已满（或本幕恢复用尽）")
 			"max_hp":
 				world.player.max_hp += value
-				world.player.hp = minf(world.player.max_hp, world.player.hp + value)
+				world.player.heal(value)
 				notes.append("生命上限 +%d" % roundi(value))
 			"damage":
 				world.player.damage += value

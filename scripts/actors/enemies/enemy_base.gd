@@ -7,7 +7,14 @@ var channel := 0.0
 var stagger := 0.0
 ## 精英协同（C37）：由 SpawnDirector 每帧写入；无精英时为 1.0。
 var aura_speed := 1.0
+## v0.6.0：aura_damage 从 C37 起就被写入但**从来没有读取点**，data/spawns.json 里
+## 声明的 +8% 增伤一直是死数据。现在由 contact() 乘进接触伤害，精英的协同才真的成立。
 var aura_damage := 1.0
+## 本帧是否处在精英光环里：渲染层据此画一圈连线，让"先杀精英"这件事看得见。
+var aura_source := false
+## 祭司护佑（v0.6.0）：护佑它的祭司 instance_id；0 表示没有。
+## 每帧由 WardLink 重建，节点销毁时字段随之消失，不需要额外的清理路径。
+var ward_source := 0
 var contact_damage := 10.0
 var xp_value := 1
 var elite := false
@@ -62,11 +69,31 @@ func move_to(target: Vector2, move_speed: float, dt: float) -> void:
 	velocity = (target - position).normalized() * move_speed * aura_speed * (0.5 if slow_time > 0 else 1.0)
 	position += velocity * dt
 
+## 接触伤害：精英光环的增伤在这里生效（远程弹丸走的是 spawn 时算好的 contact_damage，
+## 因此光环对近战更明显——这正好把"贴着精英的怪更危险"变成可读的空间信息）。
+func hit_damage() -> float:
+	return contact_damage * aura_damage
+
 func contact(world: Node) -> void:
 	if position.distance_to(world.player.position) < radius + world.player.radius:
-		world.combat.hurt_player(world, contact_damage)
+		world.combat.hurt_player(world, hit_damage())
+
+## 进入预警：所有敌人都必须走这里设置 windup。
+##
+## 公平护栏（data/difficulty.json → fairness.reaction_floor）在这里统一生效：
+## 预警时长按难度缩放后会**夹到 0.62 秒以上**，因此"后期更难"永远不能通过
+## "看不清预警"来实现。取不到 world 时退回原始值（缺环境也要能跑）。
+func begin_windup(world: Node, seconds: float) -> float:
+	var value := seconds
+	if world != null and world.has_method("windup_seconds"):
+		value = world.windup_seconds(seconds)
+	windup = value
+	return value
 
 func _draw() -> void:
 	super._draw()
 	if elite:
 		draw_arc(Vector2.ZERO, radius + 5, 0, TAU, 32, Color("ffcc77"), 2, true)
+	elif aura_source:
+		# 被精英光环加持：一圈细琥珀环，玩家一眼能看出"这几只正在被加强"。
+		draw_arc(Vector2.ZERO, radius + 4, 0, TAU, 24, Color(1.0, 0.8, 0.45, 0.45), 1.5, true)

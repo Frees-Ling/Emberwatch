@@ -5,6 +5,9 @@ extends RefCounted
 ## 升级项在 data/upgrades.json 里声明结构化 `effects`，这里据此计算
 ## “当前值 → 之后的值（+增量）”，玩家在按下选择之前就能看到确切数字。
 
+## 键位文本的唯一来源（运行时读 InputMap），见 keymap_text.gd。
+const Keymap = preload("res://scripts/systems/keymap_text.gd")
+
 ## 字段 → 中文标签（Tab 面板按这个顺序显示）。
 const FIELD_LABELS := [
 	["damage", "弹丸伤害"], ["interval", "攻击间隔"], ["rate", "每秒攻击"], ["shots", "弹丸数量"],
@@ -130,7 +133,10 @@ static func sheet_text(world: Node) -> String:
 	for item in world.data.relics:
 		if str(item.id) in world.inventory.relics:
 			lines.append("　%s：%s" % [str(item.name), str(item.description)])
-	lines.append("　补给：Q 回复药 ×%d　R 护盾符 ×%d　F 爆燃瓶 ×%d" % [world.inventory.supplies.heal, world.inventory.supplies.barrier, world.inventory.supplies.bomb])
+	lines.append("　补给：%s 回复药 ×%d　%s 护盾符 ×%d　%s 爆燃瓶 ×%d" % [
+		Keymap.label_for("heal"), world.inventory.supplies.heal,
+		Keymap.label_for("barrier"), world.inventory.supplies.barrier,
+		Keymap.label_for("bomb"), world.inventory.supplies.bomb])
 	lines.append("")
 	lines.append("— 本局统计")
 	lines.append("　战斗 %d 秒 · 击败 %d · 难度 %s · 模式 %s" % [world.elapsed, world.kills, str(world.director.MODES[world.director.difficulty].name), world.mode_name()])

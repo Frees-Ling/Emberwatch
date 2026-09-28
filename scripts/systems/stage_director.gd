@@ -20,12 +20,18 @@ signal act_started(index: int, name: String, brief: String)
 signal act_finished(index: int, name: String)
 signal mission_finished
 signal mission_failed(reason: String)
+## 涌潮预警：进入加压前 warn_left 秒发出一次，供主控制器播提示与音效。
+## 加压必须可读——没有预告的加压等于"突然变难"，是设计红线。
+signal surge_warning(warn_left: float)
 
 const MODES := {
 	"story": {"name":"简单", "hp":0.8, "damage":0.65, "spawn":1.2},
 	"normal": {"name":"复杂", "hp":1.0, "damage":1.0, "spawn":1.0},
 	"nightmare": {"name":"炼狱", "hp":1.5, "damage":1.35, "spawn":0.75}
 }
+## 注意：不能把这个常量命名成 Curve —— Godot 有同名原生类，GDScript 会直接报
+## "The member Curve shadows a native class"，而且报错点在赋值语句上，很难一眼看出。
+const CurveData = preload("res://scripts/systems/difficulty_curve.gd")
 const BASIC_POOL := ["crawler", "crawler", "runner"]
 ## 一幕之内出怪间隔的收紧速度与下限：幕内也要有压力曲线，不能一条直线。
 const RAMP_PER_SECOND := 0.0022
@@ -56,6 +62,12 @@ var act_interval := 0.0
 var act_name := ""
 var act_brief := ""
 var act_extra_elites := 0
+## 难度曲线（v0.6.0）：基线之上的跨章增长、峰谷与涌潮。缺失时全部回落到 1.0。
+var curve: CurveData = CurveData.new()
+## 本帧的涌潮状态（budget/spawn/phase），由 chronicle_tick 每帧刷新，供 HUD 与预算读取。
+var surge: Dictionary = {"budget": 1.0, "spawn": 1.0, "phase": "calm", "warn_left": 0.0}
+## 涌潮进入预警段时置位，供主控制器播一次提示（不重复播）。
+var surge_warned := false
 
 func setup(stage_data: Array) -> void:
 	stages = stage_data
@@ -124,6 +136,8 @@ func _enter_act(next_index: int, _silent: bool = false) -> void:
 	act_name = str(act.get("name", ""))
 	act_brief = str(act.get("brief", ""))
 	act_extra_elites = int(act.get("elite", 0))
+	surge_warned = false
+	surge = {"budget": 1.0, "spawn": 1.0, "phase": "calm", "warn_left": 0.0}
 	for kind in act.get("pool_add", []):
 		if not str(kind) in act_adds:
 			act_adds.append(str(kind))
@@ -226,6 +240,8 @@ func reset_stage(next_index: int) -> void:
 	act_name = ""
 	act_brief = ""
 	act_extra_elites = 0
+	surge_warned = false
+	surge = {"budget": 1.0, "spawn": 1.0, "phase": "calm", "warn_left": 0.0}
 	kills = 0
 	if is_chronicle():
 		_enter_act(0, true)
@@ -253,6 +269,12 @@ func tick(dt: float) -> bool:
 	return false
 
 func chronicle_tick() -> bool:
+	surge = curve.surge_state(act_elapsed, difficulty)
+	if surge.phase == "warn" and not surge_warned:
+		surge_warned = true
+		surge_warning.emit(float(surge.warn_left))
+	elif surge.phase != "warn":
+		surge_warned = false
 	# 事件按"当前幕"的时间轴排：每幕自带事件表，切幕从 0 重新计。
 	var events := current_events()
 	while event_index < events.size() and act_elapsed >= float(events[event_index].get("at", 0)):
@@ -260,8 +282,9 @@ func chronicle_tick() -> bool:
 		event_index += 1
 	if not elite_spawned and act_elapsed >= float(act_value("elite_at", 999)):
 		elite_spawned = true
-		# 基础一名精英；抉择带来的 extra_elite 与幕自带的 elite 在其上叠加。
-		for i in range(1 + maxi(0, extra_elites) + maxi(0, act_extra_elites)):
+		# 基础一名精英；难度曲线、抉择带来的 extra_elite 与幕自带的 elite 在其上叠加。
+		var late: int = curve.extra_elites(route_position(), act_index)
+		for i in range(1 + late + maxi(0, extra_elites) + maxi(0, act_extra_elites)):
 			elite_requested.emit()
 	if phase != "active":
 		return false
@@ -277,9 +300,12 @@ func chronicle_tick() -> bool:
 		return false
 	if spawn_timer <= 0:
 		# 出怪间隔取"当前幕"的值，并在幕内缓慢收紧（压力曲线，不是一条直线）。
+		# v0.6.0 在它之上再乘两层：难度曲线的跨章收紧 + 本帧的涌潮收紧。
 		var base := float(current().spawn_interval)
 		var ramp := maxf(RAMP_FLOOR, 1.0 - act_elapsed * RAMP_PER_SECOND)
-		spawn_timer = base * float(MODES[difficulty].spawn) * ramp
+		var growth: float = curve.spawn_multiplier(route_position(), act_index, difficulty)
+		var tide: float = maxf(0.3, float(surge.get("spawn", 1.0)))
+		spawn_timer = base * float(MODES[difficulty].spawn) * ramp * growth * tide
 		return true
 	return false
 
@@ -363,11 +389,45 @@ func progress_text() -> String:
 func warden_requested() -> bool:
 	return boss_active
 
-func hp_scale() -> float:
-	return float(MODES[difficulty].hp) * (1.0 + cycle * 0.28)
+## 章节在路线里的位置（1 起）。这是难度曲线唯一认可的"进度"口径。
+##
+## v0.5.0 有两套口径互相打架：`index` 会被分支章节复用（lan_4_together 与 lan_4_alone 都是 4），
+## 而 `main.pressure_index()` 用的是 `story.order.find(id) % 7`——后者依赖"每条路线恰好 7 章且连续存放"，
+## 一旦某条路线加到第 8 章就会静默错位。这里改成直接按路线的 start 链走一遍，
+## 位置由剧情图自己决定，不再依赖文件顺序。
+func route_position() -> int:
+	if not is_chronicle():
+		# 旧三幕 / 猎场 / 无尽有自己的 stage.scale 阶梯（1.0 / 1.35 / 1.7），
+		# 再叠一层章节曲线就是重复计账，也会改掉既有手感。这里恒返回 1：
+		# 曲线的所有倍率在位置 1 都是 1.0（见 data/difficulty.json），等价于不生效。
+		return 1
+	return clampi(story_position, 1, curve.positions())
 
+## 由主控制器在 begin_chapter 时写入（StoryGraph 侧解析，导演不反向依赖剧情图）。
+var story_position := 1
+
+## 敌人生命倍率：难度基线 × 无尽轮次 × 难度曲线（跨章成长 + 幕内峰谷）。
+func hp_scale() -> float:
+	return float(MODES[difficulty].hp) * (1.0 + cycle * 0.28) * curve_hp()
+
+## 敌人伤害倍率：同上。v0.5.0 这里缺的正是曲线项 —— 于是第 7 章和第 1 章的敌人打人一样疼。
 func damage_scale() -> float:
-	return float(MODES[difficulty].damage) * (1.0 + cycle * 0.12)
+	return float(MODES[difficulty].damage) * (1.0 + cycle * 0.12) * curve_damage()
+
+## 曲线项只对长夜纪事生效：旧三幕/猎场/无尽有自己的 stage.scale 阶梯，
+## 再叠一层章节曲线是重复计账，也会改掉 v0.5.0 已验证的手感（AGENTS：新增规则不得破坏旧模式）。
+func curve_active() -> bool:
+	return is_chronicle()
+
+func curve_hp() -> float:
+	if not curve_active():
+		return 1.0
+	return curve.enemy_hp_multiplier(route_position(), act_index, difficulty)
+
+func curve_damage() -> float:
+	if not curve_active():
+		return 1.0
+	return curve.enemy_damage_multiplier(route_position(), act_index, difficulty)
 
 ## 章节里的敌人生命/伤害修正与难度倍率相乘；旧战役修正为 1.0。
 func mission_hp_scale() -> float:
@@ -375,3 +435,7 @@ func mission_hp_scale() -> float:
 
 func mission_damage_scale() -> float:
 	return float(act_value("enemy_damage", 1.0)) if is_chronicle() else 1.0
+
+## HUD 与报告用：当前这一刻的综合压力（1.0 = 第一章第 1 幕的中性水平）。
+func pressure_value() -> float:
+	return curve.budget_multiplier(route_position(), act_index, difficulty) * maxf(0.3, float(surge.get("budget", 1.0)))

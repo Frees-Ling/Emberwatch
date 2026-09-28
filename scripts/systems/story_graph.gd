@@ -34,6 +34,8 @@ const REWARD_KEYS := ["hp", "max_hp", "damage", "gold", "speed", "armor"]
 var meta: Dictionary = {}
 var chapters: Dictionary = {}
 var order: Array[String] = []
+## 章节 → 路线内位置（1 起）的缓存，见 position_of()。
+var position_cache: Dictionary = {}
 var enemy_names: Dictionary = {}
 var flags: Dictionary = {}
 var relations: Dictionary = {}
@@ -48,11 +50,23 @@ var current := ""
 var ending_resolved := false
 var data_issues: Array[String] = []
 
+## 关卡个性（v0.6.0，data/levels.json）：逐幕地图主题、逐幕落焰、可选祭坛。
+## 单独一份数据而不是写进章节 JSON，是为了让关卡改动可以独立评审与回退（见 tools/apply_v06_levels.py）。
+var levels: Dictionary = {}
+
+func setup_levels(source: Dictionary) -> void:
+	levels = (source.get("levels", {}) if source is Dictionary else {}) as Dictionary
+
 func _init(source: Dictionary = {}, archive: RefCounted = null) -> void:
 	meta = source
 	for id in meta.get("flags", {}):
 		flags[id] = false
 	_load_enemy_names()
+	# 没有传 levels 时按缺省路径自行加载：旧调用点（测试、调试台）不必逐个改。
+	if FileAccess.file_exists("res://data/levels.json"):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels.json"))
+		if parsed is Dictionary:
+			setup_levels(parsed)
 	if archive and "echoes" in archive:
 		for id in flags:
 			if flag_persists(id) and bool(archive.echoes.get(id, false)):
@@ -229,6 +243,51 @@ func route_ids() -> Array[String]:
 
 func route_of(id: String) -> String:
 	return str(chapters.get(id, {}).get("route", ""))
+
+## 章节在它自己路线里的位置（1 起）。难度曲线唯一认可的"进度"口径。
+##
+## 为什么不用 story.order 的下标：order 是把三条路线的文件内容按顺序拼起来的，
+## `find(id) % 7` 只在"每条路线恰好 7 章且连续存放"时成立；任何一条路线加到第 8 章，
+## 后面两条路线的位置会整体错位成 0 起——也就是**后期被当成前期**，
+## 而症状是"难度没涨"这种几乎不可能反查到索引上的表现。
+##
+## 这里的做法是从该路线的 start 出发，沿 next 规则（忽略条件，取所有可能分支）
+## 做一次 BFS，第一次到达的距离就是位置。两条分支共享同一个位置，
+## 因此"走哪条分支"不会改变难度，只有"走到第几章"会。
+func position_of(id: String) -> int:
+	var route_id := route_of(id)
+	if route_id == "":
+		return 1
+	# 缓存按路线存：章节图是静态数据，第二次就直接命中，不必重走 BFS。
+	if not position_cache.has(route_id):
+		position_cache[route_id] = _positions_for(route_id)
+	return int((position_cache[route_id] as Dictionary).get(id, 1))
+
+## 从路线起点沿 next 规则（忽略条件，取所有可能分支）BFS 出每个章节的深度 + 1。
+func _positions_for(route_id: String) -> Dictionary:
+	var start := str(route_meta(route_id).get("start", ""))
+	var result := {}
+	if start == "" or not chapters.has(start):
+		return result
+	var distance := {start: 0}
+	var queue: Array[String] = [start]
+	var head := 0
+	# 上限用 MAX_VISITED：章节图本身有环检测（validate 的 _acyclic），
+	# 但这里仍然要防数据损坏导致的无限扩展。
+	while head < queue.size() and distance.size() <= MAX_VISITED:
+		var at: String = queue[head]
+		head += 1
+		for rule in chapters.get(at, {}).get("next", []):
+			if not rule is Dictionary:
+				continue
+			var to := str(rule.get("to", ""))
+			if to == "" or not chapters.has(to) or distance.has(to):
+				continue
+			distance[to] = int(distance[at]) + 1
+			queue.append(to)
+	for key in distance:
+		result[key] = int(distance[key]) + 1
+	return result
 
 # ---------------------------------------------------------------- 条件与效果
 
@@ -514,6 +573,8 @@ func consume_pending() -> Dictionary:
 func mission_for(id: String) -> Dictionary:
 	var entry: Dictionary = chapter(id)
 	var objective: Dictionary = (entry.get("objective", {}) as Dictionary).duplicate(true)
+	# 关卡个性先合并：抉择/变体的战场修正随后覆盖它（玩家选择优先于章节预设）。
+	_merge_level(id, objective)
 	var changes: Array = []
 	var variant_data := variant_rewards(id)
 	if not variant_data.battle.is_empty():
@@ -548,6 +609,8 @@ func mission_for(id: String) -> Dictionary:
 		"lamp_charge": float(objective.get("lamp_charge", 1.0)),
 		"snuff_time": float(objective.get("snuff_time", 1.0)),
 		"bell": _parse_bell(objective),
+		# 余烬祭坛（v0.6.0）：风险换收益的场地抉择。不在数据里声明就不生成。
+		"altar": _parse_altar(objective),
 		"ally": str(objective.get("ally", "")),
 		"hazard": str(objective.get("hazard", entry.get("hazard", "none"))),
 		# 地图主题：来自 objective.map 或幕自己的 map。**不能**回落到 entry["map"] ——
@@ -567,6 +630,29 @@ func mission_for(id: String) -> Dictionary:
 	if kind == "defend" and mission.beacon_hp <= 0:
 		mission.beacon_hp = 120.0
 	return mission
+
+## 合并 data/levels.json 的关卡个性：逐幕地图主题、逐幕落焰、可选祭坛。
+##
+## 为什么在 mission_for 里合并而不是改章节 JSON：见 tools/apply_v06_levels.py 的文件头。
+## 这里只覆盖**幕级**的 map/hazard（章级 map 是章节图坐标，绝不能动），
+## 并保留章节里已经显式声明的祭坛（数据作者写的那一份优先）。
+func _merge_level(id: String, objective: Dictionary) -> void:
+	var level: Dictionary = levels.get(id, {})
+	if level.is_empty():
+		return
+	var acts: Array = objective.get("acts", [])
+	var maps: Array = level.get("maps", [])
+	var hazards: Array = level.get("hazards", [])
+	for i in range(acts.size()):
+		if not acts[i] is Dictionary:
+			continue
+		if i < maps.size() and str(maps[i]) != "":
+			acts[i]["map"] = str(maps[i])
+		if i < hazards.size() and str(hazards[i]) != "":
+			acts[i]["hazard"] = str(hazards[i])
+	objective["acts"] = acts
+	if not objective.has("altar") and level.has("altar"):
+		objective["altar"] = (level["altar"] as Dictionary).duplicate(true)
 
 ## 次灯数据：位置、半径、点灯时间与灯区半径都来自章节数据；缺省值只用于容错。
 func _parse_lamps(objective: Dictionary) -> Array:
@@ -600,6 +686,19 @@ func _parse_bell(objective: Dictionary) -> Dictionary:
 		"oaths": int(entry.get("oaths", 3)),
 		"adds": (entry.get("adds", ["crawler", "crawler"]) as Array).duplicate()
 	}
+
+## 余烬祭坛（v0.6.0）。位置缺省时留空，由主控制器按主灯/场地中心推一个不压目标的位置。
+func _parse_altar(objective: Dictionary) -> Dictionary:
+	var entry: Dictionary = objective.get("altar", {})
+	if entry.is_empty() or not entry is Dictionary:
+		return {}
+	var result: Dictionary = entry.duplicate(true)
+	if entry.has("position"):
+		var position: Array = entry.position
+		result["position"] = Vector2(float(position[0]), float(position[1]))
+	else:
+		result.erase("position")
+	return result
 
 func _merge_objective(objective: Dictionary, patch: Dictionary, changes: Array) -> void:
 	if patch.has("pool_add"):
@@ -735,6 +834,8 @@ func validate() -> Array[String]:
 			_validate_lamp(lamp, id, issues)
 		if objective.has("bell"):
 			_validate_bell(objective.bell, id, issues, _enemy_known)
+		if objective.has("altar"):
+			_validate_altar(objective.altar, id, issues, _enemy_known)
 		if not str(entry.get("hazard", "none")) in ["none", "ashfall"]:
 			issues.append("章节 %s 的场地事件未知：%s" % [id, entry.hazard])
 		_validate_effects(entry.get("on_clear", []), "章节 %s 的 on_clear" % id, issues)
@@ -948,6 +1049,32 @@ func _validate_lamp(lamp: Variant, chapter_id: String, issues: Array[String]) ->
 	var charge := float(lamp.get("charge", 2.4))
 	if charge < 0.5 or charge > 10.0:
 		issues.append("章节 %s 的点灯时间越界：%s" % [chapter_id, str(charge)])
+## 余烬祭坛校验（v0.6.0）。规则：位置必须在竞技场内、半径/时长/风险倍率都在安全区间，
+## 且**必须**声明至少一项奖励——一个不给东西的祭坛只会让玩家白挨一轮打。
+func _validate_altar(altar: Variant, chapter_id: String, issues: Array[String], known: Callable) -> void:
+	if not altar is Dictionary:
+		issues.append("章节 %s 的祭坛数据不是字典" % chapter_id)
+		return
+	if altar.has("position"):
+		var spot: Array = altar.position
+		if spot.size() < 2 or not ARENA.has_point(Vector2(float(spot[0]), float(spot[1]))):
+			issues.append("章节 %s 的祭坛位置不在竞技场内：%s" % [chapter_id, str(spot)])
+	var radius := float(altar.get("radius", 86.0))
+	if radius < 40.0 or radius > 200.0:
+		issues.append("章节 %s 的祭坛半径越界：%s" % [chapter_id, str(radius)])
+	var charge := float(altar.get("charge", 5.0))
+	if charge < 2.0 or charge > 20.0:
+		issues.append("章节 %s 的祭坛充能时长越界：%s" % [chapter_id, str(charge)])
+	var risk := float(altar.get("risk_damage", 1.5))
+	if risk < 1.0 or risk > 3.0:
+		issues.append("章节 %s 的祭坛风险倍率越界（必须在 1.0~3.0）：%s" % [chapter_id, str(risk)])
+	var boon: Dictionary = altar.get("boon", {})
+	if boon.is_empty():
+		issues.append("章节 %s 的祭坛没有任何奖励：白挨一轮打不算抉择" % chapter_id)
+	for kind in altar.get("pool", []):
+		if not known.call(str(kind)):
+			issues.append("章节 %s 的祭坛波次含未知敌人：%s" % [chapter_id, kind])
+
 func _validate_bell(bell: Variant, chapter_id: String, issues: Array[String], known: Callable) -> void:
 	if not bell is Dictionary:
 		issues.append("章节 %s 的誓言钟数据不是字典" % chapter_id)

@@ -39,7 +39,33 @@ func load_chapters() -> Array:
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/" + name))
 		for chapter in parsed:
 			result.append(chapter)
+	# v0.6.0：关卡个性（逐幕地图主题 / 落焰 / 祭坛）来自 data/levels.json，
+	# 由 StoryGraph 在装配时合并。数据侧检查必须先合并再断言，
+	# 否则检查的是一份**已经不参与装配的**原文——那种断言比没有断言更危险。
+	apply_levels(result)
 	return result
+
+## 与 StoryGraph._merge_level 同口径的最小合并：只覆盖幕级 map / hazard。
+func apply_levels(chapters: Array) -> void:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels.json"))
+	if not parsed is Dictionary:
+		return
+	var levels: Dictionary = parsed.get("levels", {})
+	for chapter in chapters:
+		var level: Dictionary = levels.get(str(chapter.get("id", "")), {})
+		if level.is_empty():
+			continue
+		var objective: Dictionary = chapter.get("objective", {})
+		var acts: Array = objective.get("acts", [])
+		var maps: Array = level.get("maps", [])
+		var hazards: Array = level.get("hazards", [])
+		for i in range(acts.size()):
+			if i < maps.size() and str(maps[i]) != "":
+				acts[i]["map"] = str(maps[i])
+			if i < hazards.size() and str(hazards[i]) != "":
+				acts[i]["hazard"] = str(hazards[i])
+		if not objective.has("altar") and level.has("altar"):
+			objective["altar"] = level["altar"]
 
 func dps() -> float:
 	return float(pacing.model.player_damage) / float(pacing.model.player_interval)
@@ -337,9 +363,14 @@ func run() -> void:
 		check(game.director.current().pool.size() > 0, id + " 的敌人池非空")
 		check(int(game.director.current().cap) <= 64, id + " 的敌人上限不超过硬上限 64")
 		# v0.5 起地图主题写在幕里：开局装配的应当是**第一幕**的主题。
-		var first_act: Dictionary = (chapter.objective.get("acts", []) as Array)[0]
+		# v0.6.0 起第一幕的主题可能来自 data/levels.json 的关卡个性覆盖，
+		# 因此这里比对的是**运行时真正生效的幕数据**（director 的合并结果），
+		# 而不是章节 JSON 里那份原文 —— 后者已经不是装配来源了。
+		var first_act: Dictionary = game.director.current_act()
 		check(game.map_theme.id == str(first_act.get("map", "plain")),
 			"%s 装配了第一幕的地图主题 %s（实际 %s）" % [id, first_act.get("map", ""), game.map_theme.id])
+		check(str(game.director.current_act().get("hazard", "none")) in ["none", "ashfall"],
+			"%s 的第一幕落焰声明合法" % id)
 		if str(chapter.objective.get("kind", "")) == "duel":
 			check(is_instance_valid(game.duel_target), id + " 生成了决斗目标")
 			check(is_instance_valid(game.oath_bell), id + " 生成了誓言钟")

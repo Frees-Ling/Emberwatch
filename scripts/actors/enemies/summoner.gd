@@ -22,7 +22,7 @@ func tick(dt: float, world: Node) -> void:
 		else: velocity = Vector2.ZERO
 		if attack_timer <= 0 and world.can_begin_attack(self):
 			phase = "windup"
-			windup = 1.3
+			begin_windup(world, 1.3)
 			warning_position = position
 			warning_radius = 55
 			world.audio.play_sfx("warning", -10, 0.3)

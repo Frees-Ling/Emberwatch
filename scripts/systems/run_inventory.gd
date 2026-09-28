@@ -47,7 +47,12 @@ func use_supply(id: String, world: Node) -> bool:
 	if world.state != "playing" or int(supplies.get(id, 0)) <= 0: return false
 	if id == "heal" and world.player.hp >= world.player.max_hp: return false
 	match id:
-		"heal": world.player.hp = minf(world.player.max_hp, world.player.hp + 45)
+		"heal":
+			# 恢复预算用尽时**不消耗**补给：东西留在背包里，下一幕预算回满还能用。
+			# 这让"什么时候嗑药"变成一个真实的资源抉择，而不是无脑按 Q。
+			if world.player.heal(45) <= 0.0:
+				world.ui.toast("本幕恢复已用尽：回复药留着，下一幕再用")
+				return false
 		"barrier": world.player.invulnerable = maxf(world.player.invulnerable, 2.5)
 		"bomb":
 			# 炸弹先移除敌弹再结算伤害，清屏效果不会删友弹。
@@ -94,7 +99,7 @@ func tick(dt: float, world: Node) -> void:
 
 func on_kill(world: Node, enemy: Node2D) -> void:
 	gold += 5 if enemy.elite else 1
-	if not world.player.dead: world.player.hp = minf(world.player.max_hp, world.player.hp + world.player.kill_heal)
+	if not world.player.dead and world.player.kill_heal > 0.0: world.player.heal(world.player.kill_heal)
 	if pickups.size() < 24 and enemy.kind != "boss" and world.rng.randf() < 0.12:
 		var ids := ["heal", "barrier", "bomb"]
 		pickups.append({"kind":ids[world.rng.randi_range(0, 2)], "p":enemy.position})

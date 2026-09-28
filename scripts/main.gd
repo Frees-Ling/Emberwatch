@@ -43,10 +43,18 @@ const Tutorial = preload("res://scripts/systems/tutorial_state.gd")
 const Rests = preload("res://scripts/systems/rest_system.gd")
 const LampChain = preload("res://scripts/systems/lamp_chain.gd")
 const OathBell = preload("res://scripts/systems/oath_bell.gd")
+const Altar = preload("res://scripts/systems/altar.gd")
+const WardLink = preload("res://scripts/systems/ward_link.gd")
+## 常量名不能叫 Curve：Godot 有同名原生类（shadows a native class）。
+const CurveData = preload("res://scripts/systems/difficulty_curve.gd")
+const Keymap = preload("res://scripts/systems/keymap_text.gd")
+## HUD 层只用于取"底部速查行的动作清单"，避免在 main 里再抄一份。
+const HudLayer = preload("res://scripts/ui/hud_layer.gd")
+const Recovery = preload("res://scripts/systems/recovery_budget.gd")
 const MELEE_KINDS := ["crawler", "runner", "brute", "bomber", "boss"]
 const ALLY_HP := {"story": 84.0, "normal": 104.0, "nightmare": 140.0}
-# 版本号：用户已拍板 v0.5.0（21 章 × 6 幕为结构性更新）。
-var version := "v0.5.0 · 长夜分段"
+# 版本号：v0.6.0（难度曲线 + 纵深玩法 + 教程体系 + 逐章关卡特色）。
+var version := "v0.6.0 · 长夜加压"
 var inventory: Inventory
 var archive: Archive
 var achievements: Achievements
@@ -90,6 +98,11 @@ var duel_target: Node2D
 var beacon: Node2D
 var lamp_chain
 var oath_bell
+## 余烬祭坛（风险换收益）与祭司护佑（怪物协同），只在数据声明时生效。
+var altar
+var ward
+## 灯链共鸣：所有次灯都亮着时给的一次场内增益（离开任何一盏就消失）。
+var resonance_active := false
 var kit
 var items
 var map_theme
@@ -126,6 +139,9 @@ var tutorial: Tutorial
 ## 幕间休整（一章之内每完成一幕给一次三选一）。
 var rests: Rests
 var rest_offers: Array = []
+## 难度曲线与每幕恢复预算（v0.6.0）：定义在 data/difficulty.json，缺数据时全部回落到 1.0。
+var curve: CurveData
+var recovery: Recovery
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -142,7 +158,15 @@ func _ready() -> void:
 	rests = Rests.new()
 	encounters = Encounters.new()
 	combat = Combat.new()
+	curve = CurveData.new()
+	curve.load_from()
+	# 曲线自检：把"曲线被调平/调反"在启动时就报出来，而不是等玩家发现后期没变难。
+	for issue in curve.validate():
+		push_warning("难度曲线校验：" + issue)
+	recovery = Recovery.new()
 	director = Director.new()
+	director.curve = curve
+	director.surge_warning.connect(on_surge_warning)
 	director.setup(data.stages)
 	director.boss_requested.connect(spawn_boss)
 	director.elite_requested.connect(spawn_elite)
@@ -158,6 +182,8 @@ func _ready() -> void:
 	kit = CharacterKit.new()
 	items = ItemSystem.new()
 	items.setup(data.items)
+	ward = WardLink.new()
+	ward.setup(data.spawns.get("ward", {}))
 	map_theme = MapTheme.new()
 	story = Story.new(data.story, archive)
 	story.load_routes()
@@ -180,6 +206,11 @@ func _ready() -> void:
 		if ResourceLoader.exists(path): textures[key] = load(path)
 	load_portraits()
 	setup_inputs()
+	# 按键自检必须排在 setup_inputs() 之后：InputMap 里的动作是运行时注册的。
+	# （第一次写这段时把它放在 _ready 开头，结果自己的检查报出"InputMap 里没有动作 pause"——
+	#   这正是这条自检存在的意义：它会抓住"顺序错了/动作名写错了"这类只看代码看不出来的问题。）
+	for issue in validate_tutorial_keys():
+		push_warning("教程按键校验：" + issue)
 	view = View.new()
 	view.world = self
 	add_child(view)
@@ -230,7 +261,7 @@ func speaker_info(name: String) -> Dictionary:
 
 func setup_inputs() -> void:
 	# F12 是调试侧边栏的主键；部分 Mac 键盘需要 Fn+F12，因此同时映射 F10 作为后备。
-	var mapping := {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M], "ally_order":[KEY_G], "item_1":[KEY_Z], "item_2":[KEY_X], "briefing":[KEY_H], "debug_menu":[KEY_F12, KEY_F10]}
+	var mapping := {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M], "ally_order":[KEY_G], "item_1":[KEY_Z], "item_2":[KEY_X], "briefing":[KEY_H], "help":[KEY_F1], "dialogue_advance":[KEY_SPACE, KEY_ENTER, KEY_RIGHT], "debug_menu":[KEY_F12, KEY_F10]}
 	for action in mapping:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 		for code in mapping[action]:
@@ -249,7 +280,23 @@ func create_player() -> void:
 	kit.setup(profile)
 	player.position = ARENA.get_center()
 	player.died.connect(on_player_died)
+	# 恢复预算挂在玩家身上：所有回血路径（击杀/补给/休整/升级/遗物）都必须经过它。
+	player.heal_gate = heal_gate
 	actors.add_child(player)
+
+## 恢复预算的入口。
+##
+## 只在长夜纪事生效：旧三幕 / 猎场 / 无尽保持 v0.5.0 的恢复手感不变
+## （与"曲线只服务长夜纪事"是同一条取舍，避免新增规则改掉已验证的旧模式）。
+## 预算未装配或本章没有幕（退化成一幕）时也直接放行。
+func heal_gate(amount: float) -> float:
+	if not health_gate_active():
+		return amount
+	return recovery.request(amount)
+
+## 恢复预算此刻是否生效。守卫条件集中在这里，避免"界面按 A 判断、结算按 B 判断"。
+func health_gate_active() -> bool:
+	return recovery != null and recovery.enabled and director.is_chronicle()
 
 ## 清理战斗对象：敌人、弹丸、场地、同行者、灯芯与守卫引用一起回收，避免跨章残留。
 func clear_combat() -> void:
@@ -260,7 +307,7 @@ func clear_combat() -> void:
 	gems.clear()
 	combat.projectiles.clear()
 	# 守卫与决斗目标同时也在 enemies 里，避免重复 remove_child。
-	var field_nodes: Array = [ally, beacon, warden, duel_target]
+	var field_nodes: Array = [ally, beacon, warden, duel_target, altar]
 	if is_instance_valid(lamp_chain):
 		field_nodes.append_array(lamp_chain.nodes())
 	if is_instance_valid(oath_bell):
@@ -275,6 +322,10 @@ func clear_combat() -> void:
 	duel_target = null
 	lamp_chain = null
 	oath_bell = null
+	altar = null
+	resonance_active = false
+	if ward != null:
+		ward.clear_marks(self)
 	# 换幕/重开/死亡都把同伴指令恢复成默认跟随，避免把上一章的守护点带过去。
 	ally_order = "follow"
 	ally_guard_kind = ""
@@ -308,9 +359,20 @@ func show_menu() -> void:
 	audio.play_music("ambient")
 	clear_combat()
 	actors.hide()
+	# 回到标题前先收掉所有瞬时遮罩：章节卡、对话、机制说明、章节图、成就页、教程页。
+	#
+	# 真实事故（v0.6.0 截图评审）：生成首页截图时先 start_run() 再 show_menu()，
+	# 截出来的首页**背景上还压着上一局的章节卡**（"第一章 · 断灯城门 / 肃清：击败 62 只…"），
+	# 看起来像 HUD 没隐藏——实际是章节卡没被取消。
+	# 正常流程里玩家要先关掉卡片才能按 Esc，所以平时看不到；但"返回标题"是一个
+	# 应该无条件回到干净状态的动作，不该依赖调用顺序。
+	ui.cancel_transient()
 	ui.hide_map()
 	ui.display("长夜纪事", "三名守夜人各自的长线。局内抉择会写下旗标、改变人物关系、改写下一章的目标与敌群，并推导出圆满、平淡或悲剧结局。")
 	ui.hero_layout()
+	# 教程入口放在滚动区**最上面**：首页右侧是可滚动的，把它排在几个次级入口后面
+	# 会让"随时可查的教程"需要滚动才看得到（截图评审时发现第一屏看不到它）。
+	ui.button("怎么玩 · 按键与机制速查（F1）", func(): show_help())
 	ui.section("选择角色与路线")
 	var character_items: Array = []
 	for i in range(data.characters.size()):
@@ -424,6 +486,7 @@ func open_pause_menu() -> void:
 	# 机制说明随时可回看：这是"看不懂守灯"的直接补救入口，不依赖第一次的自动弹出。
 	if not briefing_texts().is_empty():
 		ui.button("本章机制说明 · 图文（H）", func(): show_chapter_briefing())
+	ui.button("怎么玩 · 按键与机制速查（F1）", func(): show_help())
 	ui.button("章节图 · 因果账本", show_map)
 	ui.button("成就 · 分类与总进度", show_achievements)
 	ui.button("本局构筑", show_build)
@@ -479,8 +542,9 @@ func show_codex() -> void:
 		for section in texts.get("sections", []):
 			lines += "  · %s：%s\n" % [str(section.get("heading", "")), str(section.get("body", ""))]
 	var key_lines: Array[String] = []
-	for entry in data.briefings.get("keys", []):
-		key_lines.append("%s = %s" % [str(entry.get("keys", "")), str(entry.get("action", ""))])
+	# 键位来自 InputMap，不写字面量；写错 action 会在启动自检里报出来。
+	for entry in Keymap.entries(data.briefings.get("keys", [])):
+		key_lines.append("%s = %s" % [str(entry.keys), str(entry.label)])
 	lines += "按键：" + "；".join(key_lines) + "\n"
 	lines += "\n成就 · 本机永久记录，不提供数值强化\n"
 	var totals: Dictionary = achievements.totals()
@@ -500,6 +564,7 @@ func show_settings() -> void:
 		ui.slider({"Master":"总音量", "Music":"音乐", "SFX":"音效"}[bus], audio.volume[bus], audio.set_volume.bind(bus))
 	ui.button("静音：%s" % ("开" if audio.muted else "关"), toggle_mute)
 	ui.button("减少粒子与动态：%s" % ("开" if effects.reduced_motion else "关"), toggle_effects)
+	ui.button("怎么玩 · 按键与机制速查（F1）", func(): show_help())
 	ui.button("人物手记 · 回响 · 结局收集", show_codex)
 	ui.button("成就 · 分类与总进度", show_achievements)
 	ui.button("章节图 · 因果账本", show_map)
@@ -545,6 +610,7 @@ func start_run(mode: String = "story") -> void:
 	director.cycle = 0
 	director.run_mode = mode_id()
 	director.difficulty = mode if director.MODES.has(mode) else "story"
+	recovery.setup(curve, director.difficulty)
 	audio.set_difficulty(director.difficulty)
 	kills = 0
 	elapsed = 0
@@ -580,6 +646,8 @@ func begin_chapter(chapter_id: String) -> void:
 	else:
 		chapter_mission = story.mission_for(chapter_id)
 		chapter_missions[chapter_id] = chapter_mission.duplicate(true)
+	# 难度曲线需要"这一章在路线里的第几位"：由剧情图按 start 链解析，不依赖文件顺序。
+	director.story_position = story.position_of(chapter_id)
 	# set_mission 会进入第一幕并发出 act_started，场地主题与角色增益在那里装配。
 	# 这里不再重复 setup_map_theme：chapter_mission["map"] 是章节图上的节点坐标，不是主题 id。
 	director.set_mission(chapter_mission)
@@ -708,6 +776,34 @@ func show_chapter_briefing(forced: bool = true) -> bool:
 		restore_overlay())
 	return true
 
+## 教程 · 按键与机制速查（v0.6.0）：首页 / 设置 / 暂停 / 战斗中共用同一个入口。
+##
+## 打开期间 state 被切成 "help"，而 simulate() 只在 "playing" 下执行，
+## 因此战斗、预警、冷却、场地全部停住（tests/tutorial.gd 用真实帧断言这一点）。
+## 键位文本一律由 KeymapText 在运行时读 InputMap 生成，页面上不存在写死的键名。
+func show_help(section_id: String = "") -> bool:
+	if state == "quitting" or ui.help_open():
+		return false
+	remember_overlay()
+	state = "help"
+	ui.help(data.tutorial, func():
+		restore_overlay(), section_id)
+	return true
+
+func close_help() -> void:
+	if ui.help_open():
+		ui.skip_help()
+
+## 启动自检：教程里声明的每个 action 必须真的存在于 InputMap 且真的绑了键。
+## 这条检查的意义是"说明书不可能和输入配置不一致"——写错 action 会在控制台直接报出来。
+func validate_tutorial_keys() -> Array[String]:
+	var issues: Array[String] = []
+	issues.append_array(Keymap.validate(data.tutorial.get("keys", []), "教程按键"))
+	issues.append_array(Keymap.validate(data.briefings.get("keys", []), "章节说明按键"))
+	issues.append_array(Keymap.validate(HudLayer.HINT_ACTIONS, "HUD 速查按键"))
+	return issues
+
+
 ## 战斗中的语境提示：同一句只提示一次，避免反复刷屏。
 func tutorial_hint(key: String, text: String) -> void:
 	var mission_hints: Dictionary = briefing_data().get("hints", {})
@@ -743,6 +839,98 @@ func setup_mission_actors() -> void:
 			oath_bell.setup(bell_data)
 			actors.add_child(oath_bell)
 		spawn_duel_target()
+	# 祭坛是**章节级**声明：只在数据里写了 altar 的章节生成，旧三幕完全不受影响。
+	var altar_data: Dictionary = chapter_mission.get("altar", {})
+	if not altar_data.is_empty():
+		spawn_altar(altar_data)
+
+## 生成余烬祭坛。位置可以写在数据里，缺省放在主灯（或场地中心）的对角线上，
+## 保证它既不压住任务目标，也不在玩家出生点正下方。
+func spawn_altar(data: Dictionary) -> void:
+	if is_instance_valid(altar):
+		return
+	altar = Altar.new()
+	var source := data.duplicate(true)
+	if not source.has("position"):
+		var anchor: Vector2 = beacon.position if is_instance_valid(beacon) else ARENA.get_center()
+		source["position"] = (anchor + Vector2(-210, -140)).clamp(
+			ARENA.position + Vector2.ONE * 90.0, ARENA.end - Vector2.ONE * 90.0)
+	altar.setup(source, self)
+	actors.add_child(altar)
+	ui.toast("%s：%s" % [altar.title, altar.boon_text if altar.boon_text != "" else "站进去开始充能"])
+
+## 祭坛奖励的统一入口。数据里声明的键与 rest/upgrade 的效果键同名，
+## 因此"祭坛给什么"不需要新语法，也不需要新界面。
+func apply_boon(boon: Dictionary, source_name: String) -> String:
+	if boon.is_empty():
+		return ""
+	var notes: Array[String] = []
+	for key in boon:
+		var value := float(boon[key])
+		match str(key):
+			"damage":
+				player.damage += value
+				notes.append("伤害 +%d" % roundi(value))
+			"max_hp":
+				player.max_hp += value
+				player.heal(value)
+				notes.append("生命上限 +%d" % roundi(value))
+			"heal_fraction":
+				var got: float = player.heal(player.max_hp * value)
+				notes.append("生命 +%d" % roundi(got))
+			"armor":
+				player.armor = minf(8.0, player.armor + value)
+				notes.append("护甲 +%d" % roundi(value))
+			"speed":
+				player.speed = minf(340.0, player.speed + value)
+				notes.append("移速 +%d" % roundi(value))
+			"gold":
+				inventory.gold += int(value)
+				notes.append("灰币 +%d" % int(value))
+			"resource_max":
+				kit.resource_max = maxf(1.0, kit.resource_max * (1.0 + value / 100.0))
+				notes.append("%s上限 +%d%%" % [kit.resource_name, roundi(value)])
+			"skill_reset":
+				player.skill_cd = 0.0
+				notes.append("技能立刻就绪")
+			"aid":
+				# 立刻补一份三类补给（仍受携带上限 3 约束）。
+				for id in ["heal", "barrier", "bomb"]:
+					inventory.supplies[id] = mini(3, int(inventory.supplies[id]) + int(value))
+				notes.append("三类补给 +%d" % int(value))
+			_: notes.append("未知效果：" + str(key))
+	if notes.is_empty():
+		return ""
+	achieve("altar_used", {"altar": source_name})
+	return "%s 回应：%s" % [source_name, "、".join(notes)]
+
+## 灯链共鸣（场地互动）：所有次灯同时亮着时，灯区内的玩家获得一次场内增益。
+## 只要有一盏被吹熄就立刻失效——这就是守灯章节"把灯都守住"的即时回报，
+## 不再只是章节结算时的一次性奖励。
+func _update_resonance() -> void:
+	var wanted: bool = is_instance_valid(lamp_chain) and lamp_chain.count() > 0 and lamp_chain.all_lit()
+	if wanted == resonance_active:
+		return
+	resonance_active = wanted
+	if is_instance_valid(lamp_chain):
+		lamp_chain.halo_multiplier = resonance_halo_multiplier()
+	if wanted:
+		ui.toast("灯链共鸣：全部次灯亮着，你的伤害提高，灯区扩大")
+		effects.ring(player.position, 120, Color("ffdf9f"))
+		audio.play_sfx("upgrade", -6, 0.2)
+	else:
+		ui.toast("灯链共鸣中断：有一盏次灯熄了")
+		audio.play_sfx("warning", -10, 0.25)
+
+## 共鸣的伤害加成（1.02 是在残灯数 0~1 时的平滑过渡，避免"多一盏灯就跳一大截"）。
+func resonance_damage_multiplier() -> float:
+	if not resonance_active or not is_instance_valid(lamp_chain):
+		return 1.0
+	return 1.0 + 0.04 * float(lamp_chain.lit_count())
+
+## 共鸣时灯区扩大：让"守住全部次灯"直接改变走位空间。
+func resonance_halo_multiplier() -> float:
+	return 1.18 if resonance_active else 1.0
 
 ## 地图主题：章节/幕数据里写 `map`（id），这里只做查表与装配，机制在 MapTheme 里。
 func setup_map_theme(source: Dictionary) -> void:
@@ -767,11 +955,21 @@ func apply_map_to_player() -> void:
 	player.inertia_friction = map_theme.friction()
 
 ## 后期压力指数（C37/C39）：章节序号（长夜纪事用章节在路线里的位置）与无尽轮次共同推进。
+## v0.6.0：长夜纪事的"位置"改由剧情图自己解析（`story.position_of`），
+## 不再用 `story.order.find(id) % 7`——后者依赖"每条路线恰好 7 章且连续存放"，
+## 任何一条路线加到第 8 章就会静默错位，而且是**往低报**（后期被当成前期）。
+## 同时它把同一章的两个分支算成不同位置（lan_4_together=3、lan_4_alone=4），
+## 现在两条分支共享同一个位置，难度只由剧情进度决定，不由走哪条分支决定。
+## 返回值同时被 data/spawns.json 的 combos[].from_index 使用（解锁出怪组合），
+## 所以它必须覆盖到 6 —— 否则终章会**少解锁一组组合**（曲线一共只有 6 个位置，直接用
+## route_position()-1 只能到 5）。这里把 6 个位置线性铺到 0..6：
+## 位置 1→0、2→1、3→2、4→4、5→5、6→6（只有 3 被跳过，代价是一组组合晚一章出现）。
 func pressure_index() -> int:
-	var base := director.index
 	if director.is_chronicle():
-		base = story.order.find(story.current) % 7
-	return clampi(base + mini(director.cycle, 3), 0, 9)
+		var span := maxi(1, curve.positions() - 1)
+		var scaled := roundi(float(director.route_position() - 1) * 6.0 / float(span))
+		return clampi(scaled, 0, 9)
+	return clampi(director.index + mini(director.cycle, 3), 0, 9)
 
 ## 敌人移动倍率：霜原让敌人也打滑（只改速度系数，不改它们的决策）。
 func enemy_speed_multiplier() -> float:
@@ -842,7 +1040,7 @@ func chapter_cleared() -> void:
 		inventory.gold += bonus_gold
 		keep_text = "灯链奖励：%d 盏次灯亮着（+%d 灰币）" % [lamp_chain.lit_count(), bonus_gold]
 		if lamp_chain.all_lit():
-			player.hp = minf(player.max_hp, player.hp + 15)
+			player.heal(15)
 			keep_text += "，全亮再修复 15 生命"
 	var outcome: Dictionary = story.finish_chapter(story.current, context)
 	if keep_text != "":
@@ -953,7 +1151,7 @@ func toggle_ally_order() -> bool:
 			ally_guard_kind = "point"
 			ally_guard_point = player.position
 		ally.set_order("guard", ally_guard_point)
-		ui.toast("%s守在这里：%s（再按 G 收回跟随）" % [ally.title, guard_label()])
+		ui.toast("%s守在这里：%s（再按 %s 收回跟随）" % [ally.title, guard_label(), Keymap.label_for("ally_order")])
 		effects.ring(ally_guard_point, 34, Color("ffdf9f"))
 		effects.text(ally_guard_point - Vector2(0, 34), "守护", Color("ffdf9f"))
 	else:
@@ -966,9 +1164,9 @@ func toggle_ally_order() -> bool:
 
 func guard_label() -> String:
 	match ally_guard_kind:
-		"beacon": return "主灯 " + str(chapter_mission.get("beacon_name", "灯芯"))
-		"lamp": return "最近的次灯"
-		"point": return "当前位置"
+		"beacon": return "主灯"
+		"lamp": return "最近次灯"
+		"point": return "原地"
 	return "当前位置"
 
 ## HUD 用：同伴指令状态（没有同伴时返回空串，HUD 不显示这一行）。
@@ -979,17 +1177,65 @@ func ally_order_text() -> String:
 
 ## HUD 用：场地机制状态（灯链 / 誓言钟），没有场地机制时为空串。
 func field_status_text() -> String:
-	var parts: Array[String] = []
+	return "　·　".join(field_status_parts())
+
+## HUD 场地行：机制一多就塞不下了（v0.6.0 一次加了祭坛、护佑、共鸣、涌潮、恢复预算五项），
+## 所以这里按**紧急程度**排序后只取前 3 段，而不是把所有状态拼成一行。
+## 排序口径：需要玩家立刻反应的在最前（涌潮预警、祭坛充能），其次是玩家自己设的（同伴指令），
+## 然后是"正在吃紧"的资源提示，最后才是持续状态的场地机制。
+## tests/dialogue_ui.gd 断言这一行不超过 3 段且单行高度。
+func field_status_parts() -> Array[String]:
+	var urgent: Array[String] = []
+	var actionable: Array[String] = []
+	var ambient: Array[String] = []
+	var tide := surge_status_text()
+	if tide != "":
+		urgent.append(tide)
+	if is_instance_valid(altar) and altar.status_text() != "":
+		urgent.append(altar.status_text())
+	var order_text := ally_order_text()
+	if order_text != "":
+		actionable.append(order_text)
+	if recovery != null and recovery.status_text() != "":
+		actionable.append(recovery.status_text())
+	if is_instance_valid(ward) and ward.status_text() != "":
+		ambient.append(ward.status_text())
 	if is_instance_valid(lamp_chain) and lamp_chain.status_text() != "":
-		parts.append(lamp_chain.status_text())
+		ambient.append(lamp_chain.status_text())
 	if is_instance_valid(oath_bell) and oath_bell.status_text() != "":
-		parts.append(oath_bell.status_text())
+		ambient.append(oath_bell.status_text())
 	if map_theme.status_text() != "":
-		parts.append(map_theme.status_text())
-	return "　·　".join(parts)
+		ambient.append(map_theme.status_text())
+	var result: Array[String] = []
+	for group in [urgent, actionable, ambient]:
+		for part in group:
+			if result.size() >= MAX_FIELD_SEGMENTS:
+				return result
+			result.append(part)
+	return result
+
+## 场地行最多显示几段。取 3 是因为四条 14 号中文在 1184 宽里还能一眼读完，
+## 再多就只能靠省略号，反而看不出哪一项在变化。
+const MAX_FIELD_SEGMENTS := 3
+
+## HUD 用：本帧的涌潮阶段。
+func surge_status_text() -> String:
+	match str(director.surge.get("phase", "calm")):
+		"warn": return "灰潮将涌 %.1fs" % float(director.surge.get("warn_left", 0.0))
+		"surge": return "涌潮 +35%"
+		"lull": return "退潮"
+	return ""
 
 ## HUD 用：角色资源（余温/弩势/灯愿）。
 func kit_text() -> String:
+	return kit.text()
+
+## HUD 用：本幕的角色资源增益说明（挂在"这一幕改了什么"那一行）。
+func kit_act_note() -> String:
+	return kit.act_note_text()
+
+## HUD 用：资源行的别名（界面层按语义取名，避免两处叫法不同）。
+func kit_resource_text() -> String:
 	return kit.text()
 
 ## HUD 用：本章机制摘要（常驻一行，不依赖"第一次自動弹过"）。
@@ -1031,10 +1277,10 @@ func apply_rewards(rewards: Dictionary) -> void:
 	for key in rewards:
 		var value := float(rewards[key])
 		match key:
-			"hp": player.hp = minf(player.max_hp, player.hp + value)
+			"hp": player.heal(value)
 			"max_hp":
 				player.max_hp += value
-				player.hp = minf(player.max_hp, player.hp + value)
+				player.heal(value)
 			"damage": player.damage += value
 			"gold": inventory.gold += int(value)
 			"speed": player.speed = minf(340, player.speed + value)
@@ -1164,7 +1410,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_menu"):
 		open_debug_overlay()
 		return
-	if ui.map_open() or ui.achievements_open() or ui.briefing_open(): return
+	# F1 必须排在"遮罩已打开就直接返回"之前：否则教程打开后就再也关不掉了
+	# （返回分支会先吃掉这个按键，玩家只能去点关闭按钮）。
+	if event.is_action_pressed("help"):
+		if ui.help_open(): close_help()
+		else: show_help()
+		return
+	if ui.map_open() or ui.achievements_open() or ui.briefing_open() or ui.help_open(): return
 	if ui.playing_dialogue(): return
 	# H：随时重看本章机制说明（战斗中打开会冻结模拟，关掉后原样继续）。
 	if event.is_action_pressed("briefing") and state in ["playing", "paused", "intermission"]:
@@ -1239,6 +1491,7 @@ func simulate(dt: float) -> void:
 	apply_map_to_player()
 	player.tick(dt, ARENA, Input.get_vector("move_left", "move_right", "move_up", "move_down"))
 	kit.tick(dt, self)
+	kit_near_controlled()
 	items.tick(dt, self)
 	map_theme.tick(dt, self)
 	audio.footsteps(dt, player.velocity.length() > 5, player.dash_time > 0)
@@ -1269,7 +1522,12 @@ func simulate(dt: float) -> void:
 		lamp_chain.tick(dt, self)
 	if is_instance_valid(oath_bell):
 		oath_bell.tick(dt, self)
+	if is_instance_valid(altar):
+		altar.tick(dt, self)
 	if state != "playing": return
+	# 护佑链每帧从存活敌人重建：不持有持久引用，因此换幕/重开不需要额外清理路径。
+	ward.rebuild(self)
+	_update_resonance()
 	if has_ally():
 		ally.tick(dt, self)
 	grid.rebuild(enemies)
@@ -1299,6 +1557,28 @@ func simulate(dt: float) -> void:
 	effects.tick(dt)
 	if player.xp >= player.xp_needed(): level_up()
 
+## 朔的被动（characters.json 写着"贴近被迟缓的敌人或原地站稳都能积攒灯愿"）：
+## 上半句从 v0.4.0 起就**没有被任何地方调用过**——`CharacterKit.near_controlled()`
+## 只有定义，没有调用点，等于那位角色的被动少了一半。
+## 这里按 2.5 秒一次的口径喂给它（与原地积攒同一节奏，避免贴脸时积攒过快）。
+const NEAR_CONTROLLED_INTERVAL := 2.5
+var near_controlled_timer := 0.0
+
+func kit_near_controlled() -> void:
+	if kit.kit != "vow" or not is_instance_valid(player) or player.dead:
+		return
+	near_controlled_timer -= get_physics_process_delta_time()
+	if near_controlled_timer > 0.0:
+		return
+	for enemy in enemies:
+		if enemy.dead or enemy.slow_time <= 0.0:
+			continue
+		if enemy.position.distance_to(player.position) <= 130.0:
+			near_controlled_timer = NEAR_CONTROLLED_INTERVAL
+			kit.near_controlled()
+			effects.ring(player.position, 34, Color("cc9de5"))
+			return
+
 ## 守灯任务里，近战单位贴着灯芯持续造成伤害；远程与支援单位仍然盯着玩家。
 func damage_beacon(dt: float) -> void:
 	if not is_instance_valid(beacon) or beacon.hp <= 0: return
@@ -1325,7 +1605,22 @@ func can_begin_attack(actor: Node2D) -> bool:
 	var count := 0
 	for enemy in enemies:
 		if enemy != actor and enemy.phase in ["windup", "charge"]: count += 1
-	return count < (2 + director.index + (1 if director.difficulty == "nightmare" else 0))
+	# 同时蓄力上限走难度曲线：基数按难度，随章节每 3 章 +1，硬顶 4。
+	# v0.5.0 的写法是 2 + director.index，而长夜纪事的 index 恒为 0，于是 21 章一律是 2。
+	# 这条上限本来是"不许无预警齐射"的公平护栏，但它顺手也把"后期更密集"关掉了；
+	# 现在护栏本身随进度放宽，既保留公平底线，又让后期真的更紧。
+	return count < curve.windup_cap(director.route_position(), director.difficulty)
+
+## 预警时长：按难度缩放并夹到公平线下限之上（见 difficulty_curve.windup_seconds）。
+func windup_seconds(base: float) -> float:
+	return curve.windup_seconds(base, director.difficulty)
+
+## 涌潮预警：加压前给一次可读的预告（HUD 一行 + 音效），不做无声加压。
+func on_surge_warning(warn_left: float) -> void:
+	if state != "playing":
+		return
+	ui.toast("灰潮涌上：%.1f 秒后场上压力上升" % maxf(0.0, warn_left))
+	audio.play_sfx("warning", -8, 0.3)
 
 func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = Vector2.INF, hp_scale: float = 1.0) -> Node2D:
 	if enemies.size() >= 64: return null
@@ -1378,6 +1673,11 @@ func apply_act_environment() -> void:
 	hazard_timer = HAZARD_FIRST
 	kit.set_act_modifier(act.get("kit", {}))
 	reset_act_field(act)
+	# 每幕恢复预算：进入新的一幕就按**当前**最大生命重算并回满。
+	# 放在这里而不是 begin_chapter，是因为 max_hp 会在幕间休整/升级后变高，
+	# 只在章节开头算一次会让后面几幕的预算按旧上限缩水。
+	if recovery != null and is_instance_valid(player):
+		recovery.begin_act(curve.recovery_fraction(director.difficulty), player.max_hp, director.act_index)
 
 ## 幕切换时的现场复位。三件事必须做，否则后面几幕会卡住或变成"已经赢过一遍"：
 ##  1 守卫：上一幕的守卫引用要清空，避免被当成"本幕守卫已经倒下"；
@@ -1461,7 +1761,11 @@ func rest_preview(offer: Dictionary) -> String:
 		var value := float(effects[key])
 		match str(key):
 			"heal_fraction":
-				parts.append("生命 %d → %d" % [ceili(player.hp), ceili(minf(player.max_hp, player.hp + player.max_hp * value))])
+				# 预览必须反映恢复预算：否则玩家会看到"生命 40 → 90"却只回了 12 点，
+				# 那是"界面在骗人"，比不给预览更糟。
+				var wanted: float = minf(player.max_hp * value, player.max_hp - player.hp)
+				var allowed: float = minf(wanted, recovery.remaining()) if recovery != null and recovery.enabled else wanted
+				parts.append("生命 %d → %d" % [ceili(player.hp), ceili(player.hp + maxf(0.0, allowed))])
 			"max_hp":
 				parts.append("生命上限 %d → %d" % [roundi(player.max_hp), roundi(player.max_hp + value)])
 			"damage":
@@ -1631,7 +1935,7 @@ func stage_cleared() -> void:
 		director.cycle += 1
 		achieve("endless_cycle", {"cycle": director.cycle})
 		archive.record(false, director.cycle + 1)
-		player.hp = minf(player.max_hp, player.hp + 45)
+		player.heal(45)
 		begin_stage(0)
 		return
 	if director.index == data.stages.size() - 1:
@@ -1651,7 +1955,7 @@ func stage_cleared() -> void:
 func choose_story(choice: String) -> void:
 	if state != "intermission": return
 	choices.append(choice)
-	if choice == "protect": player.hp = minf(player.max_hp, player.hp + 45)
+	if choice == "protect": player.heal(45)
 	else: player.damage += 8
 	begin_stage(director.index + 1)
 
@@ -1750,7 +2054,7 @@ func choose_relic(id: String) -> void:
 
 func decline_relic() -> void:
 	if state != "relic": return
-	player.hp = minf(player.max_hp, player.hp + 20)
+	player.heal(20)
 	resume()
 
 func show_build() -> void:
@@ -1765,7 +2069,10 @@ func show_build() -> void:
 		for item in story.ledger():
 			detail += "\n· " + str(item.label)
 		detail += "\n本机回响 %d 条 · 已见结局 %d/%d" % [archive.echo_count(), archive.endings.size(), story.meta.get("endings", []).size()]
-	ui.display("角色状态 · 因果账本", "Tab 关闭；M 章节图；Z/X 主动道具；Q/R/F 补给（每类最多 3 份）。")
+	ui.display("角色状态 · 因果账本", "%s 关闭；%s 章节图；%s / %s 主动道具；%s / %s / %s 补给（每类最多 3 份）。" % [
+		Keymap.label_for("build"), Keymap.label_for("chapter_map"),
+		Keymap.label_for("item_1"), Keymap.label_for("item_2"),
+		Keymap.label_for("heal"), Keymap.label_for("barrier"), Keymap.label_for("bomb")])
 	ui.document(detail)
 	ui.button("继续守夜", resume)
 	if previous == "paused":

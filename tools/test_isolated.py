@@ -26,11 +26,11 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEFAULT_SUITES = ["smoke", "expansion", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040",
-                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "quit_smoke"]
+                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "quit_smoke"]
 CAPTURE_SUITES = ["capture", "shots"]
 # 需要真实渲染的套件：--headless 的 dummy 渲染器不会发出 frame_post_draw，
 # 截图脚本会永久等待。自动检查类套件仍然走 headless（更快、更接近 CI）。
-RENDER_SUITES = ["repro", "v041_shots"]
+RENDER_SUITES = ["repro", "v041_shots", "v060_shots"]
 # 诊断脚本：记录几何与截图，自己声明"不代表修复结论"，因此不产出 PASS 行。
 # 它们不参与 PASS 判定，但仍然**按错误判定**——崩溃或 ERROR 一样算失败。
 DIAGNOSTIC_SUITES = ["repro"]
@@ -172,7 +172,13 @@ def main() -> int:
                          "chapter-card-v0.3.png",
                          "dialogue-portrait-v0.4.1.png", "dialogue-narration-v0.4.1.png",
                          "briefing-defend-v0.4.1.png", "act-hud-v0.4.1.png", "rest-panel-v0.4.1.png",
-                         "ending-chapter-map-v0.4.1.png", "ending-returned-v0.4.1.png"]:
+                         "ending-chapter-map-v0.4.1.png", "ending-returned-v0.4.1.png",
+                         "help-menu-v0.6.0.png", "help-keys-v0.6.0.png", "help-fields-v0.6.0.png",
+                         "help-characters-v0.6.0.png", "help-difficulties-v0.6.0.png",
+                         "help-failures-v0.6.0.png", "help-1024x640-v0.6.0.png",
+                         "altar-charging-v0.6.0.png", "altar-spent-v0.6.0.png",
+                         "ward-links-v0.6.0.png", "resonance-hud-v0.6.0.png",
+                         "update-v0.6.0.png"]:
                 produced = project / "docs" / name
                 if produced.exists():
                     shutil.copy2(produced, ROOT / "docs" / name)

@@ -27,6 +27,7 @@ func _draw() -> void:
 		draw_rect(world.ARENA, Color("17252b"))
 	draw_map_theme()
 	draw_rect(world.ARENA, Color("5b797c"), false, 2)
+	draw_ward_links()
 	for i in range(3):
 		var p := Vector2(180 + i * 460, 145)
 		draw_circle(p, 7, Color("ffcf86"))
@@ -117,6 +118,22 @@ func _draw() -> void:
 	if world.player.dash_time > 0:
 		draw_line(world.player.position - world.player.facing * 60, world.player.position, Color(1, 0.8, 0.4, 0.4), 14, true)
 	# 底部按键提示由战斗HUD统一绘制，避免与世界层文字重叠。
+
+## 祭司护佑链：一条从祭司指向被护佑者的发光细线 + 被护佑者身上的护佑弧。
+## 画在地面之上、敌人之下，避免盖住任何预警（预警永远是最上层的信息）。
+## 减少粒子时只画线不画光点，保持"能看懂"但不闪。
+func draw_ward_links() -> void:
+	if not is_instance_valid(world.ward) or not world.ward.enabled():
+		return
+	for pair in world.ward.link_positions(world):
+		var from: Vector2 = pair[0]
+		var to: Vector2 = pair[1]
+		draw_line(from, to, Color(0.45, 0.83, 0.69, 0.30), 5.0, true)
+		draw_line(from, to, Color(0.45, 0.83, 0.69, 0.75), 1.5, true)
+		if not world.effects.reduced_motion:
+			# 链中点一个小光点：静止的细线在混战里很容易被忽略。
+			draw_circle(from.lerp(to, 0.5), 3.0, Color(0.65, 0.95, 0.83, 0.85))
+		draw_arc(to, 15.0, 0, TAU, 20, Color(0.45, 0.83, 0.69, 0.55), 2.0, true)
 
 ## 地图主题的地面与预警：冰面反光、灰潮圈（先预警后生效）、风道箭头。
 func draw_map_theme() -> void:

@@ -127,44 +127,61 @@
   },
   "keys": [
     {
-      "keys": "WASD / 方向键",
-      "action": "移动"
+      "action": "move_left",
+      "label": "移动（W/A/S/D 与方向键）"
     },
     {
-      "keys": "空格",
-      "action": "冲刺（有无敌帧）"
+      "action": "dash",
+      "label": "冲刺（有无敌帧）"
     },
     {
-      "keys": "E",
-      "action": "主动技能（消耗角色资源）"
+      "action": "skill",
+      "label": "主动技能（消耗角色资源）"
     },
     {
-      "keys": "G",
-      "action": "同伴指令：跟随 ⇄ 守护"
+      "action": "ally_order",
+      "label": "同伴指令：跟随 ⇄ 守护"
     },
     {
-      "keys": "Z / X",
-      "action": "主动道具"
+      "action": "item_1",
+      "label": "主动道具一"
     },
     {
-      "keys": "Q / R / F",
-      "action": "回复药 / 护盾符 / 爆燃瓶"
+      "action": "item_2",
+      "label": "主动道具二"
     },
     {
-      "keys": "C",
-      "action": "切换弹型"
+      "action": "heal",
+      "label": "回复药"
     },
     {
-      "keys": "Tab",
-      "action": "角色状态与因果账本"
+      "action": "barrier",
+      "label": "护盾符"
     },
     {
-      "keys": "M",
-      "action": "章节图 · 因果账本"
+      "action": "bomb",
+      "label": "爆燃瓶"
     },
     {
-      "keys": "Esc",
-      "action": "暂停（暂停里也能重看本章说明）"
+      "action": "pattern",
+      "label": "切换弹型"
+    },
+    {
+      "action": "build",
+      "label": "角色状态与因果账本"
+    },
+    {
+      "action": "chapter_map",
+      "label": "章节图 · 因果账本"
+    },
+    {
+      "action": "help",
+      "label": "教程 · 按键与机制速查"
+    },
+    {
+      "action": "pause",
+      "label": "暂停（暂停里也能重看本章说明）"
     }
-  ]
+  ],
+  "keys_note": "v0.6.0 起这一节只写 action id，键位文本由 KeymapText 在运行时从 InputMap 读出，所以不可能与输入配置不一致。"
 }

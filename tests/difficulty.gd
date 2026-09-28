@@ -1,0 +1,623 @@
+extends SceneTree
+## 难度曲线与新玩法检查（v0.6.0）。
+##
+## 这一套要回答验收问的四个问题，每个都尽量用**跑出来的数**而不是抄一遍公式：
+##   1 曲线真的单调吗？（数据断言）
+##   2 反应时间还公平吗？（按每个敌人的真实 windup 逐个夹一遍）
+##   3 反滚雪球真的成立吗？（恢复预算语义 + 同一构筑下越往后受伤越多）
+##   4 峰谷与新玩法真的接通了吗？（多幕跑测统计 + 祭坛/护佑/共鸣的完整生命周期）
+##
+## 明确不做的事：**不伪造真人试玩**。第 4 节的"多幕统计"是一个
+## 只会"朝最近敌人开火 + 躲预警中心"的机器人跑出来的，它测的是机制是否接通、
+## 压力是否随章节上升，不是手感好坏。所有数字在打印时都标注为机器人下限。
+var game
+var checks := 0
+var failures := 0
+var curve
+var curve_data: Dictionary
+
+const Isolate = preload("res://tests/isolate_guard.gd")
+const CurveData = preload("res://scripts/systems/difficulty_curve.gd")
+const DIFFICULTIES := ["story", "normal", "nightmare"]
+## 每个敌人的"基础预警秒数"必须与 scripts/actors/enemies/*.gd 里的字面量一致。
+## 这里刻意抄一份：抄写本身就是一条断言——有人把敌人预警改短时，
+## 必须同时改这里，否则这个套件会失败并强制他重新确认公平性。
+const BASE_WINDUP := {
+	"runner": 0.7, "caster": 0.8, "brute": 0.9, "bomber": 1.1,
+	"sentinel": 1.25, "summoner": 1.3, "boss": 0.85,
+}
+
+func _initialize() -> void:
+	if not Isolate.require_sandbox("difficulty"):
+		return
+	call_deferred("run")
+	var guard := create_timer(900.0)
+	guard.timeout.connect(func():
+		push_error("FAIL: difficulty 测试超时")
+		print("FAIL: difficulty 测试超时")
+		quit(1))
+
+func check(condition: bool, message: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		push_error("FAIL: " + message)
+
+func load_json(path: String) -> Variant:
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+func run() -> void:
+	curve_data = load_json("res://data/difficulty.json")
+	curve = CurveData.new()
+	curve.setup(curve_data)
+	check(not curve_data.is_empty(), "读得到 data/difficulty.json")
+
+	# ---------------------------------------------------------- 1 单调性与自检
+	print("[difficulty] 1 曲线单调性与自检")
+	var issues: Array = curve.validate()
+	check(issues.is_empty(), "曲线自检通过：" + str(issues))
+	check(curve.positions() == 6, "路线位置数 6（实际 %d）" % curve.positions())
+	for difficulty in DIFFICULTIES:
+		for key in ["hp", "damage", "budget"]:
+			var previous := -1.0
+			var monotone := true
+			for position in range(1, curve.positions() + 1):
+				var value: float = curve.curve_at(key, position)
+				if value < previous - 0.0001:
+					monotone = false
+				previous = value
+			check(monotone, "%s 的 %s 随位置单调不减" % [difficulty, key])
+		var previous_spawn := 999.0
+		var spawn_monotone := true
+		for position in range(1, curve.positions() + 1):
+			var value: float = curve.curve_at("spawn", position)
+			if value > previous_spawn + 0.0001:
+				spawn_monotone = false
+			previous_spawn = value
+		check(spawn_monotone, "%s 的出怪间隔随位置单调不增" % difficulty)
+	# 终章必须真的比首章难，否则"依次增长"只是名义上的。
+	check(curve.curve_at("damage", 6) >= curve.curve_at("damage", 1) * 1.5,
+		"终章伤害倍率 ≥ 首章的 1.5 倍（%.2f）" % curve.curve_at("damage", 6))
+	check(curve.curve_at("hp", 6) > curve.curve_at("hp", 1), "终章生命倍率高于首章")
+	check(curve.curve_at("budget", 6) > curve.curve_at("budget", 1), "终章同屏预算高于首章")
+	# 峰谷：存在至少一个谷，且峰值在收尾幕。
+	var shape: Array = (curve_data.get("act_profile", {}) as Dictionary).get("shape", [])
+	var valley_at := -1
+	for i in range(1, shape.size()):
+		if float(shape[i]) < float(shape[i - 1]) - 0.0001 and valley_at < 0:
+			valley_at = i
+	check(valley_at >= 0, "幕内曲线存在谷（在第 %d 幕）" % (valley_at + 1))
+	check(float(shape[shape.size() - 1]) == float(shape.max()), "峰值落在收尾幕")
+	check(curve.act_profile(0) < curve.act_profile(1), "开场幕压力低于第二幕")
+
+	# ---------------------------------------------------------- 2 公平反应时间
+	print("[difficulty] 2 公平反应时间（预警下限）")
+	var floor_seconds := float((curve_data.get("fairness", {}) as Dictionary).get("reaction_floor", 0.62))
+	check(floor_seconds >= 0.5, "下限本身不低于 0.5 秒（%.2f）" % floor_seconds)
+	for difficulty in DIFFICULTIES:
+		var worst := 999.0
+		for kind in BASE_WINDUP:
+			var value: float = curve.windup_seconds(float(BASE_WINDUP[kind]), difficulty)
+			worst = minf(worst, value)
+			check(value >= floor_seconds - 0.0001,
+				"%s：%s 的预警 %.3f 秒不低于下限 %.2f" % [difficulty, kind, value, floor_seconds])
+		print("[difficulty]   %s 最短预警 %.3f 秒" % [difficulty, worst])
+	# 人为把预警改短也必须被夹住：这是"以后有人调数据"时的护栏。
+	check(is_equal_approx(curve.windup_seconds(0.05, "nightmare"), floor_seconds),
+		"0.05 秒的预警会被夹到下限，而不是原样放行")
+	# 同时蓄力上限随进度放宽但有硬顶。
+	var cap_early: int = curve.windup_cap(1, "normal")
+	var cap_late: int = curve.windup_cap(6, "normal")
+	check(cap_late > cap_early, "同时蓄力上限随章节放宽（%d → %d）" % [cap_early, cap_late])
+	check(cap_late <= int((curve_data.get("fairness", {}) as Dictionary).get("windup_cap_hard", 4)),
+		"同时蓄力上限不超过硬顶 %d（实际 %d）" % [int((curve_data.get("fairness", {}) as Dictionary).get("windup_cap_hard", 4)), cap_late])
+	check(curve.windup_cap(6, "nightmare") <= 4, "炼狱的同时蓄力上限也受硬顶约束")
+
+	# ---------------------------------------------------------- 3 恢复预算语义
+	print("[difficulty] 3 恢复预算（反滚雪球）")
+	var table: Dictionary = (curve_data.get("recovery", {}) as Dictionary).get("per_act_fraction", {})
+	check(float(table.story) > float(table.normal) and float(table.normal) > float(table.nightmare),
+		"预算随难度单调不增（简单 %.2f / 复杂 %.2f / 炼狱 %.2f）" % [table.story, table.normal, table.nightmare])
+
+	# ---------------------------------------------------------- 4 关卡个性
+	print("[difficulty] 4 关卡个性（逐章场地差异）")
+	var levels: Dictionary = (load_json("res://data/levels.json") as Dictionary).get("levels", {})
+	check(levels.size() == 21, "21 章都有关卡个性（实际 %d）" % levels.size())
+	var signature_share := {}
+	var distinct_counts := {}
+	for id in levels:
+		var entry: Dictionary = levels[id]
+		var maps: Array = entry.get("maps", [])
+		var total := maps.size()
+		check(total >= 5, "%s 的幕地图声明齐全（%d 幕）" % [id, total])
+		var distinct := {}
+		var sig := str(entry.get("signature", ""))
+		var sig_count := 0
+		for m in maps:
+			distinct[str(m)] = true
+			if str(m) == sig:
+				sig_count += 1
+		check(distinct.size() >= 3, "%s 至少轮换 3 种场地主题（实际 %d）" % [id, distinct.size()])
+		check(sig_count >= 3, "%s 的签名主题占至少 3 幕（实际 %d）" % [id, sig_count])
+		check(str(maps[0]) == sig, "%s 的开场幕落在签名主题上" % id)
+		check(str(maps[total - 1]) == sig, "%s 的收尾幕落在签名主题上" % id)
+		signature_share[sig] = int(signature_share.get(sig, 0)) + 1
+		distinct_counts[distinct.size()] = int(distinct_counts.get(distinct.size(), 0)) + 1
+	check(signature_share.size() == 4, "四种场地主题都被用作过签名主题（%s）" % str(signature_share.keys()))
+	# 落焰密度随章节位置增长。
+	for id in levels:
+		var entry: Dictionary = levels[id]
+		var position := int(entry.get("position", 1))
+		var hazards: Array = entry.get("hazards", [])
+		var ash := 0
+		for h in hazards:
+			if str(h) == "ashfall":
+				ash += 1
+		if position <= 2:
+			check(ash <= 1, "%s（第 %d 位）落焰不超过 1 幕" % [id, position])
+		if position >= 5:
+			check(ash >= 3, "%s（第 %d 位）落焰至少 3 幕（实际 %d）" % [id, position, ash])
+	# 21 章的开场幕场地不能全都一样（v0.5.0 全员 plain）。
+	var opening := {}
+	for id in levels:
+		opening[str((levels[id] as Dictionary).get("signature", ""))] = true
+	check(opening.size() >= 4, "21 章的开场场地至少有 4 种（实际 %d）" % opening.size())
+
+	# ---------------------------------------------------------- 5 运行期
+	print("[difficulty] 5 运行期：曲线接通")
+	game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	await process_frame
+	game.archive.persist = false
+	game.achievements.persist = false
+	game.tutorial.persist = false
+	game.mark_briefings_seen()
+	game.rng.seed = 20261006
+	game.selected_mode = game.data.mode_index("chronicle")
+	game.selected_character = 0
+	game.start_run("normal")
+	fast_forward()
+	game.begin_chapter("lan_1_gate")
+	fast_forward()
+	check(game.state == "playing", "进入 lan_1_gate 战斗状态")
+	check(game.director.route_position() == 1, "第一章的位置是 1（实际 %d）" % game.director.route_position())
+
+	# 位置 → 伤害倍率：直接对照运行时读取到的值。
+	var by_position := {}
+	for chapter_id in ["lan_1_gate", "lan_2_tower", "lan_3_yin", "lan_4_together", "lan_5_gate_of_ash", "lan_6_heart"]:
+		game.begin_chapter(chapter_id)
+		fast_forward()
+		var position: int = game.director.route_position()
+		by_position[position] = {"damage": game.director.curve_damage(), "hp": game.director.curve_hp(),
+			"pos": position, "id": chapter_id}
+		game.state = "playing"
+	var previous_damage := 0.0
+	var monotone := true
+	for position in range(1, 7):
+		check(by_position.has(position), "位置 %d 有对应章节" % position)
+		if not by_position.has(position):
+			continue
+		var entry: Dictionary = by_position[position]
+		if float(entry.damage) < previous_damage - 0.0001:
+			monotone = false
+		previous_damage = float(entry.damage)
+	check(monotone, "运行期伤害倍率随章节单调不减")
+	check(float(by_position[6].damage) >= float(by_position[1].damage) * 1.5,
+		"终章敌人伤害倍率 %.2f ≥ 首章 %.2f 的 1.5 倍" % [by_position[6].damage, by_position[1].damage])
+	# 同一章的两个分支共享同一个位置（难度只由剧情进度决定）。
+	game.begin_chapter("lan_4_together")
+	fast_forward()
+	var together: int = game.director.route_position()
+	game.begin_chapter("lan_4_alone")
+	fast_forward()
+	var alone: int = game.director.route_position()
+	check(together == alone, "第 4 章的两条分支共享同一位置（%d / %d）" % [together, alone])
+	# 出怪组合的解锁也挂在 pressure_index 上：终章必须把七套组合全部解锁。
+	var early_combos: int = 0
+	var late_combos: int = 0
+	game.begin_chapter("lan_1_gate")
+	early_combos = game.spawner.combos_available(game).size()
+	game.begin_chapter("lan_6_heart")
+	late_combos = game.spawner.combos_available(game).size()
+	check(late_combos > early_combos, "终章解锁的出怪组合多于首章（%d vs %d）" % [late_combos, early_combos])
+	check(late_combos >= 6, "终章解锁至少 6 套组合（实际 %d）" % late_combos)
+	check(game.pressure_index() >= 6, "终章的压力指数覆盖到 6（实际 %d）" % game.pressure_index())
+
+	# 旧三幕不受曲线影响（AGENTS：新增规则不得破坏旧模式）。
+	game.selected_mode = game.data.mode_index("campaign")
+	game.start_run("normal")
+	game.begin_stage(2)
+	check(is_equal_approx(game.director.curve_hp(), 1.0) and is_equal_approx(game.director.curve_damage(), 1.0),
+		"旧三幕不吃难度曲线（hp %.2f / damage %.2f）" % [game.director.curve_hp(), game.director.curve_damage()])
+
+	# ---------------------------------------------------------- 6 涌潮
+	print("[difficulty] 6 幕内涌潮")
+	game.selected_mode = game.data.mode_index("chronicle")
+	game.start_run("normal")
+	fast_forward()
+	game.begin_chapter("lan_1_gate")
+	fast_forward()
+	var period := float((curve_data.get("surge", {}) as Dictionary).get("period", 26.0))
+	var seen := {"calm": false, "warn": false, "surge": false, "lull": false}
+	# 注意：GDScript 的 lambda **按值捕获**局部变量，直接 `warned += 1` 不会写回外层。
+	# 这里用单元素数组（引用类型）来计数，否则断言永远是 0。
+	var warned := [0]
+	game.director.surge_warning.connect(func(_left): warned[0] += 1)
+	game.player.invulnerable = 100000.0
+	# 观察窗口里会穿插升级面板（那会让 simulate 提前返回），所以要像真实循环一样处理它，
+	# 而不是一看到非 playing 就退出——否则窗口可能根本走不到涌潮那一段。
+	for i in range(int(period * 1.8 * 30.0)):
+		if game.state == "upgrade":
+			game.choose_upgrade(0)
+		if game.state == "rest":
+			game.choose_rest(-1)
+		if game.state != "playing":
+			break
+		game.player.xp = 0
+		game.simulate(1.0 / 30.0)
+		seen[str(game.director.surge.get("phase", "calm"))] = true
+	for phase in seen:
+		check(bool(seen[phase]), "一幕之内出现过 %s 阶段" % phase)
+	check(warned[0] >= 1, "涌潮之前发过预警（%d 次）" % warned[0])
+	var surge_state: Dictionary = curve.surge_state(period - 1.0, "normal")
+	check(float(surge_state.budget) > 1.0, "涌潮段预算上升（%.2f）" % surge_state.budget)
+	var lull_state: Dictionary = curve.surge_state(1.0, "normal")
+	check(float(lull_state.budget) < 1.0, "回落段预算下降（%.2f）" % lull_state.budget)
+	check(float(curve.surge_state(period - 1.0, "nightmare").budget) >= float(surge_state.budget),
+		"炼狱的涌潮不弱于复杂")
+
+	# ---------------------------------------------------------- 7 余烬祭坛
+	print("[difficulty] 7 余烬祭坛（风险换收益）")
+	game.state = "playing"
+	game.begin_chapter("lan_4_alone")
+	fast_forward()
+	check(is_instance_valid(game.altar), "声明了祭坛的章节生成了祭坛")
+	if is_instance_valid(game.altar):
+		var altar = game.altar
+		check(not altar.spent, "祭坛初始未使用")
+		check(is_equal_approx(altar.damage_taken_multiplier(), 1.0), "没在充能时风险倍率为 1.0")
+		# 站进去：开始充能，风险倍率上升。
+		game.player.position = altar.position
+		altar.tick(0.1, game)
+		check(altar.charging, "站进符文圈后开始充能")
+		check(altar.damage_taken_multiplier() > 1.0, "充能期间受伤倍率上升（%.2f）" % altar.damage_taken_multiplier())
+		# 充能的代价真的会引怪。
+		game.clear_combat_enemies()
+		var before_enemies: int = game.enemies.size()
+		altar.emit_timer = 0.0
+		altar.tick(0.1, game)
+		check(game.enemies.size() > before_enemies, "充能会引来敌人（%d → %d）" % [before_enemies, game.enemies.size()])
+		check(altar.emitted > 0, "祭坛记录了引来的数量")
+		# 离开：进度回落，而不是一次性判定。
+		game.player.position = game.ARENA.get_center() + Vector2(-400, -240)
+		var progress_before: float = altar.progress
+		altar.tick(0.5, game)
+		check(not altar.charging, "离开后停止充能")
+		check(altar.progress < progress_before, "离开后进度回落（%.2f → %.2f）" % [progress_before, altar.progress])
+		# 充能完成：发奖、变成已用、不再提供风险。
+		game.player.position = altar.position
+		var damage_before: float = game.player.damage
+		altar.progress = 0.999
+		altar.tick(0.5, game)
+		check(altar.spent, "进度走满后祭坛变为已使用")
+		check(is_equal_approx(altar.damage_taken_multiplier(), 1.0), "用过的祭坛不再提供风险倍率")
+		check(game.player.damage > damage_before, "祭坛奖励真的生效（伤害 %.1f → %.1f）" % [damage_before, game.player.damage])
+		check(altar.status_text() == "", "已熄灭的祭坛不占 HUD 位置")
+		check(altar.facts().get("altar_used", false) == true, "章节事实记录祭坛已用")
+	# 换幕/重开必须清掉祭坛（场地对象清理路径）。
+	game.clear_combat()
+	check(not is_instance_valid(game.altar), "clear_combat 回收了祭坛")
+
+	# ---------------------------------------------------------- 8 祭司护佑
+	print("[difficulty] 8 祭司护佑（怪物协同）")
+	game.begin_chapter("lan_1_gate")
+	fast_forward()
+	game.state = "playing"
+	game.clear_combat_enemies()
+	check(game.ward.enabled(), "护佑链在数据声明后启用")
+	var guardian = game.spawn_enemy("summoner", false, Vector2(600, 400))
+	var ward_a = game.spawn_enemy("crawler", false, Vector2(660, 400))
+	var ward_b = game.spawn_enemy("crawler", false, Vector2(640, 450))
+	game.ward.rebuild(game)
+	check(ward_a.ward_source == guardian.get_instance_id(), "近处的敌人被祭司结链")
+	check(ward_b.ward_source == guardian.get_instance_id(), "第二个近处敌人也被结链")
+	check(game.ward.status_text() != "", "HUD 会显示护佑链行")
+	var far_enemy = game.spawn_enemy("crawler", false, Vector2(1100, 660))
+	game.ward.rebuild(game)
+	check(far_enemy.ward_source == 0, "护佑链有明确半径")
+	# 转嫁：打小怪时祭司掉血，且总伤害没有凭空增加。
+	var guardian_hp: float = guardian.hp
+	var ward_hp: float = ward_a.hp
+	game.combat.hurt_enemy(game, ward_a, 30.0)
+	check(guardian.hp < guardian_hp, "被护佑者的伤害部分转嫁给祭司（%.1f → %.1f）" % [guardian_hp, guardian.hp])
+	check(is_equal_approx((guardian_hp - guardian.hp) + (ward_hp - ward_a.hp), 30.0),
+		"转嫁不放大总伤害（祭司 %.1f + 目标 %.1f = 30）" % [guardian_hp - guardian.hp, ward_hp - ward_a.hp])
+	# 祭司倒下：链立刻消失，伤害不再转嫁。
+	guardian.take_damage(999999.0)
+	game.ward.rebuild(game)
+	check(ward_b.ward_source == 0, "祭司倒下后链立刻解除")
+	check(game.ward.link_positions(game).is_empty(), "渲染层的链位置也清空")
+	var ward_hp_before: float = ward_b.hp
+	game.combat.hurt_enemy(game, ward_b, 20.0)
+	check(is_equal_approx(ward_hp_before - ward_b.hp, 20.0), "没有护佑时伤害全额生效")
+
+	# ---------------------------------------------------------- 9 灯链共鸣
+	print("[difficulty] 9 灯链共鸣（场地互动）")
+	game.begin_chapter("lan_2_tower")
+	fast_forward()
+	game.state = "playing"
+	check(is_instance_valid(game.lamp_chain) and game.lamp_chain.count() >= 2, "守灯章生成了多盏次灯")
+	check(not game.resonance_active, "开场没有共鸣")
+	var base_multiplier: float = game.resonance_damage_multiplier()
+	check(is_equal_approx(base_multiplier, 1.0), "未共鸣时伤害倍率为 1.0")
+	for lamp in game.lamp_chain.nodes():
+		lamp.state = lamp.State.LIT
+	game._update_resonance()
+	check(game.resonance_active, "全部次灯亮起后共鸣生效")
+	check(game.resonance_damage_multiplier() > 1.0, "共鸣提高伤害（×%.3f）" % game.resonance_damage_multiplier())
+	check(is_equal_approx(game.lamp_chain.halo_multiplier, game.resonance_halo_multiplier()) and game.lamp_chain.halo_multiplier > 1.0,
+		"共鸣扩大灯区（×%.2f）" % game.lamp_chain.halo_multiplier)
+	game.lamp_chain.nodes()[0].extinguish()
+	game._update_resonance()
+	check(not game.resonance_active, "任意一盏熄掉立刻中断共鸣")
+	check(is_equal_approx(game.resonance_damage_multiplier(), 1.0), "共鸣中断后伤害回到 1.0")
+	check(is_equal_approx(game.lamp_chain.halo_multiplier, 1.0), "共鸣中断后灯区回到 1.0")
+
+	# ---------------------------------------------------------- 10 恢复预算
+	print("[difficulty] 10 每幕恢复预算")
+	game.begin_chapter("lan_1_gate")
+	fast_forward()
+	game.state = "playing"
+	check(game.recovery.enabled, "长夜纪事启用了恢复预算")
+	check(game.recovery.capacity > 0.0, "预算按最大生命算出来了（%.1f）" % game.recovery.capacity)
+	check(is_equal_approx(game.recovery.capacity, game.curve.recovery_fraction("normal") * game.player.max_hp),
+		"预算是最大生命的固定比例")
+	# 一次回血最多只能回"当前缺口"，所以预算要靠**多次**回血才会被吃光。
+	# 这本身是一个设计事实：复杂档的每幕预算是 1.15 倍最大生命，
+	# 单次治疗永远碰不到上限，只有在同一幕里反复回血才会耗尽。
+	game.player.hp = 1.0
+	game.recovery.spent = 0.0
+	var deficit: float = game.player.max_hp - game.player.hp
+	var healed: float = game.player.heal(99999.0)
+	check(is_equal_approx(healed, minf(deficit, game.recovery.capacity)),
+		"一次回血不超过（缺口，预算）的较小者（实际 %.1f）" % healed)
+	check(not game.recovery.exhausted(), "一次回血吃不光本幕预算（%.1f / %.1f）" % [game.recovery.spent, game.recovery.capacity])
+	# 反复"受伤 → 回血"，直到预算见底。
+	var cycles := 0
+	while not game.recovery.exhausted() and cycles < 40:
+		cycles += 1
+		game.player.hp = 1.0
+		game.player.heal(99999.0)
+	check(game.recovery.exhausted(), "反复回血最终会用尽本幕预算（%d 轮）" % cycles)
+	check(game.recovery.spent <= game.recovery.capacity + 0.01,
+		"累计回血不超过预算（%.1f ≤ %.1f）" % [game.recovery.spent, game.recovery.capacity])
+	game.player.hp = 1.0
+	check(is_equal_approx(game.player.heal(50.0), 0.0), "预算用尽后回血为 0")
+	# 预算用尽时回复药不被浪费（留在背包里，下一幕还能用）。
+	game.inventory.supplies.heal = 3
+	check(not game.inventory.use_supply("heal", game), "预算用尽时不能用回复药")
+	check(game.inventory.supplies.heal == 3, "回复药没有被消耗")
+	# 换幕回满。
+	game.director.act_elapsed = 99999.0
+	game.director.kills = 999
+	game.director.chronicle_tick()
+	if game.state == "rest":
+		game.choose_rest(-1)
+	check(game.recovery.act_index == game.director.act_index, "预算跟着当前幕走")
+	check(is_equal_approx(game.recovery.spent, 0.0), "换幕把预算回满")
+	check(not game.recovery.exhausted(), "换幕后不再处于耗尽状态")
+	# 旧三幕不吃预算。
+	game.selected_mode = game.data.mode_index("campaign")
+	game.start_run("normal")
+	game.begin_stage(0)
+	check(not game.health_gate_active(), "旧三幕不启用恢复预算")
+	game.selected_mode = game.data.mode_index("chronicle")
+
+	# ---------------------------------------------------------- 11 多幕跑测（机器人下限）
+	print("[difficulty] 11 机器人多幕跑测（下限参考，不是真人试玩）")
+	var chapter_stats := {}
+	for chapter_id in ["lan_1_gate", "lan_6_heart"]:
+		chapter_stats[chapter_id] = measure_chapter(chapter_id)
+	var act_stats: Array = measure_acts("lan_6_heart")
+	print("[difficulty]   多幕统计（机器人 · 每幕固定 40 秒 · 同一构筑）")
+	print("[difficulty]   幕 | 平均同屏 | 峰值同屏 | 受伤/秒 | 威胁成本 | 击杀 | 窗口长度 | 机器人续命")
+	var damage_per_second: Array[float] = []
+	for i in range(act_stats.size()):
+		var row: Dictionary = act_stats[i]
+		damage_per_second.append(float(row.damage_per_second))
+		print("[difficulty]   %d  | %6.1f | %6d | %6.2f | %6.1f | %4d | %5.1f 秒 | 补血 %d 次" % [
+			i + 1, row.avg_alive, row.peak_alive, row.damage_per_second, row.spawn_cost, row.kills,
+			row.seconds, row.resets])
+	# 章节对照：同一构筑、同一幕、只换章节 → 差异只可能来自难度曲线。
+	print("[difficulty]   章节对照（第 1 幕 · 40 秒 · 同一构筑）")
+	for chapter_id in chapter_stats:
+		var row: Dictionary = chapter_stats[chapter_id]
+		print("[difficulty]   %s | 平均同屏 %.1f | 峰值 %d | 受伤/秒 %.2f | 威胁成本 %.1f | %.1f 秒 | 续命 %d" % [
+			chapter_id, row.avg_alive, row.peak_alive, row.damage_per_second, row.spawn_cost, row.seconds, row.resets])
+	var early: Dictionary = chapter_stats["lan_1_gate"]
+	var late: Dictionary = chapter_stats["lan_6_heart"]
+	check(float(late.spawn_cost) > float(early.spawn_cost),
+		"终章在同样的 40 秒里投入的威胁成本更高（%.1f vs %.1f）" % [late.spawn_cost, early.spawn_cost])
+	check(int(early.deaths) == 0 and int(late.deaths) == 0,
+		"对照窗口里机器人没有真的死过（%d / %d）" % [early.deaths, late.deaths])
+	check(int(late.peak_alive) >= int(early.peak_alive),
+		"终章的同屏峰值不低于首章（%d vs %d）" % [late.peak_alive, early.peak_alive])
+	check(float(late.damage_per_second) > float(early.damage_per_second),
+		"终章每秒受伤更高（%.2f vs %.2f）" % [late.damage_per_second, early.damage_per_second])
+	# 峰谷：收尾幕的压力高于开场幕。
+	check(float(act_stats[act_stats.size() - 1].damage_per_second) >= float(act_stats[0].damage_per_second),
+		"收尾幕每秒受伤不低于开场幕（%.2f vs %.2f）" % [act_stats[act_stats.size() - 1].damage_per_second, act_stats[0].damage_per_second])
+	check(act_stats.size() == 6, "多幕统计覆盖 6 幕（实际 %d）" % act_stats.size())
+
+	# ---------------------------------------------------------- 12 崩溃与清理
+	print("[difficulty] 12 清理与冻结")
+	game.begin_chapter("lan_4_alone")
+	fast_forward()
+	game.state = "playing"
+	game.open_pause_menu()
+	var position_before: Vector2 = game.player.position
+	var enemies_before: int = game.enemies.size()
+	game.simulate(3.0)
+	check(game.player.position == position_before, "暂停时祭坛章节的战斗不推进")
+	check(game.enemies.size() == enemies_before, "暂停时不会引怪")
+	game.resume()
+	game.open_debug_overlay()
+	game.leave_debug_overlay()
+	check(game.state == "playing", "调试遮罩开关后回到战斗")
+
+	if failures == 0:
+		print("PASS: %d difficulty checks" % checks)
+	else:
+		print("FAIL: %d checks, %d failures" % [checks, failures])
+	print("DIFFICULTY-CLEAN: checks=%d failures=%d" % [checks, failures])
+	game.ui.dialogue_layer.cancel()
+	game.queue_free()
+	await process_frame
+	await create_timer(0.4).timeout
+	quit(0 if failures == 0 else 1)
+
+# ---------------------------------------------------------------- 测量工具
+
+## 把机器人放在固定构筑上：清空经验（不升级）、补满生命、记录生命损失。
+## 这样两次测量之间**唯一的差别就是难度曲线**，不是运气或成长。
+func reset_bot_build() -> void:
+	game.player.xp = 0
+	game.player.hp = game.player.max_hp
+	game.recovery.spent = 0.0
+	game.recovery.begin_act(game.curve.recovery_fraction(game.director.difficulty), game.player.max_hp, game.director.act_index)
+
+## 跑一个固定时长的窗口，返回这段时间的统计。
+## hp 低于 25% 时会被补满（并单独计一次），否则机器人会在窗口中途死掉、
+## 两次测量就不是同一件事了。补满的部分不计入 damage_taken。
+func measure_window(seconds: float) -> Dictionary:
+	var step := 1.0 / 30.0
+	var steps := int(seconds / step)
+	var damage_taken := 0.0
+	var alive_sum := 0
+	var peak_alive := 0
+	var seen_ids := {}
+	var spawned := 0
+	# 压力不能只看"生成了几只"：后期预算更高，同样的预算会换成更少但更贵的敌人。
+	# 因此这里累计**威胁成本**（与 SpawnDirector.COSTS 同一口径，精英 ×1.5）。
+	var spawn_cost := 0.0
+	var kills_before: int = game.kills
+	var resets := 0
+	var deaths := 0
+	var simulated := 0.0
+	for i in range(steps):
+		if game.state == "rest":
+			game.choose_rest(-1)
+			if game.state == "rest":
+				break
+		if game.state == "upgrade":
+			game.choose_upgrade(0)
+			if game.state == "upgrade":
+				break
+		if game.state != "playing":
+			break
+		game.player.xp = 0
+		var target = bot_target()
+		if is_instance_valid(target):
+			game.aim_override = target.position
+		var hp_before: float = game.player.hp
+		var alive_before: int = game.enemies.size()
+		if alive_before > peak_alive:
+			peak_alive = alive_before
+		game.simulate(step)
+		simulated += step
+		spawned += maxi(0, game.enemies.size() - alive_before)
+		for enemy in game.enemies:
+			if not enemy.get_instance_id() in seen_ids:
+				seen_ids[enemy.get_instance_id()] = true
+				spawn_cost += float(game.spawner.COSTS.get(str(enemy.kind), 1.0)) * (1.5 if enemy.elite else 1.0)
+		alive_sum += game.enemies.size()
+		if game.state != "playing":
+			if game.player.dead or game.state == "lost":
+				deaths += 1
+			break
+		var lost: float = hp_before - game.player.hp
+		if lost > 0.0:
+			damage_taken += lost
+		# 机器人必须在整个窗口里活着，否则两次测量就不是同一件事（死了以后 simulate 直接停摆，
+		# 后面的数据全是"尸体在场上"的读数——第一版就是这样，导致第 3~6 幕受伤恒为 0）。
+		# 阈值取 50%：单次最重的攻击（重卫砸圈）在复杂档约占最大生命 20%，留足余量。
+		# 续命次数会打印出来，让读者一眼看出这个窗口里机器人被救过几次。
+		if game.player.dead:
+			deaths += 1
+			game.player.dead = false
+			game.player.hp = game.player.max_hp
+			game.player.invulnerable = 0.0
+		elif game.player.hp < game.player.max_hp * 0.5:
+			resets += 1
+			game.player.hp = game.player.max_hp
+	return {
+		"seconds": simulated,
+		"damage_taken": damage_taken,
+		"damage_per_second": damage_taken / maxf(1.0, simulated),
+		"avg_alive": float(alive_sum) / maxf(1.0, simulated * 30.0),
+		"peak_alive": peak_alive,
+		"spawned": spawned,
+		"spawn_cost": spawn_cost,
+		"kills": game.kills - kills_before,
+		"resets": resets,
+		"deaths": deaths,
+	}
+
+## 同一构筑下测某一章的第一幕。
+func measure_chapter(chapter_id: String) -> Dictionary:
+	game.state = "playing"
+	game.begin_chapter(chapter_id)
+	fast_forward()
+	game.clear_combat_enemies()
+	game.state = "playing"
+	reset_bot_build()
+	game.player.invulnerable = 0.0
+	game.director.spawn_timer = 0.0
+	return measure_window(40.0)
+
+## 同一构筑、同一章，逐幕测固定 40 秒窗口。
+func measure_acts(chapter_id: String) -> Array:
+	var result: Array = []
+	game.state = "playing"
+	game.begin_chapter(chapter_id)
+	fast_forward()
+	for act_index in range(game.director.act_count()):
+		if game.director.act_index != act_index:
+			break
+		game.clear_combat_enemies()
+		game.state = "playing"
+		reset_bot_build()
+		game.player.invulnerable = 0.0
+		game.director.spawn_timer = 0.0
+		result.append(measure_window(40.0))
+		# 显式推进到下一幕：直接达成目标 → 休整 → next_act，
+		# 不用"再 tick 一次看状态"的写法（那种写法在幕已经达成时会静默不动）。
+		game.state = "playing"
+		game.director.act_elapsed = 99999.0
+		game.director.kills = 999
+		game.director.chronicle_tick()
+		if game.state == "rest":
+			game.choose_rest(-1)
+		elif game.director.phase == "act_clear":
+			game.director.next_act()
+		game.state = "playing"
+	return result
+
+func bot_target():
+	var best = null
+	var best_distance := INF
+	for enemy in game.enemies:
+		if enemy.dead:
+			continue
+		var distance: float = enemy.position.distance_to(game.player.position)
+		if distance < best_distance:
+			best_distance = distance
+			best = enemy
+	return best
+
+func fast_forward() -> void:
+	for i in range(8):
+		if not game.ui.intro_pending():
+			break
+		game.ui.skip_intro()
+	game.resume()
