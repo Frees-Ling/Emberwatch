@@ -1,4 +1,5 @@
 extends RefCounted
+const Keymap = preload("res://scripts/systems/keymap_text.gd")
 ## 主动道具系统（v0.4.0 C34/C40）：两个槽位、冷却制、全部参数来自 data/items.json。
 ##
 ## 生命周期与清理（必须成立）：
@@ -20,6 +21,13 @@ const MAX_ACTIVE_ITEMS := 8
 var catalog: Array = []
 var owned: Dictionary = {}
 var slots: Array[String] = []
+## 每个槽位对应的**动作 id**（`data/items.json` 的 `slot_keys`）。
+## 存在的唯一理由：HUD 与角色页要显示真实的当前键位。
+## 事故 BAL-018：这个数据字段此前**从未被读取**，而三处（本文件的 status_text、
+## character_sheet、拾取提示）各自把 "Z"/"X" 写死——玩家一旦改键，三处同时说谎。
+## 项目自己早就立了规则（见 keymap_text.gd 与 help_layer.gd）：键位文本只能
+## 运行时从 InputMap 读。这里就是那个漏网的地方。
+var slot_actions: Array[String] = []
 var cooldowns: Dictionary = {}
 var pending: Array[Dictionary] = []      # 投掷中的炸弹
 var actives: Array[Dictionary] = []      # 正在生效的效果（旋转斩/灯标）
@@ -35,6 +43,11 @@ func setup(items_data: Variant, slot_count: int = 2) -> void:
 		catalog = items_data.get("items", [])
 	elif items_data is Array:
 		catalog = items_data
+	# 槽位动作名来自数据；数据没写就退回默认，绝不在这里再写一份键名（那是文本，不是动作）。
+	slot_actions.clear()
+	if items_data is Dictionary:
+		for action in (items_data.get("slot_keys", []) as Array):
+			slot_actions.append(str(action))
 	owned.clear()
 	for entry in catalog:
 		if bool(entry.get("start_owned", false)):
@@ -216,6 +229,18 @@ func clear() -> void:
 	# 换幕/重开后重新允许提示：上一次的警告不该压住这一局的。
 	_cap_warned = false
 
+## 第 index 个槽位绑定的动作 id。缺省为 item_1 / item_2（与 main.gd 的 InputMap 注册一致）。
+func action_for_slot(index: int) -> String:
+	if index >= 0 and index < slot_actions.size():
+		return slot_actions[index]
+	return ["item_1", "item_2"][index] if index >= 0 and index < 2 else ""
+
+
+## 某个道具当前占用槽位的键位文本。不在槽里时返回空串。
+func key_label_for(id: String) -> String:
+	return Keymap.label_for(action_for_slot(slots.find(id)))
+
+
 func pending_count() -> int:
 	return pending.size() + actives.size()
 
@@ -226,7 +251,10 @@ func status_text() -> String:
 		var id: String = slots[i]
 		var entry := definition(id)
 		var left := cooldown_left(id)
-		var key := "Z" if i == 0 else "X"
+		# 键位文本运行时读 InputMap，不写死——写死会在玩家改键后说谎。
+		var key := Keymap.label_for(action_for_slot(i))
+		if key == "":
+			key = "?"
 		parts.append("%s %s%s" % [key, str(entry.get("name", id)), "" if left <= 0.0 else "（%.0fs）" % left])
 	if pending.size() > 0:
 		parts.append("引信 %.1fs" % maxf(0.0, float(pending[0].fuse)))

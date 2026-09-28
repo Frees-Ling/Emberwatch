@@ -199,6 +199,39 @@ func run() -> void:
 	game.items.clear()
 	check(game.items.pending_count() == 0, "清理后腾空")
 
+	# ---------------- 4c. 键位文本不写死（BAL-018 的 slot_keys） ----------------
+	# 事故：`data/items.json` 声明了 `slot_keys: ["item_1","item_2"]`，
+	# 但这个字段**从未被读取**，而三处（item_system.status_text、character_sheet、
+	# 拾取提示）各自把 "Z"/"X" 写死。玩家一旦改键，三处同时说谎。
+	# 项目自己早立了规则：键位文本只能运行时从 InputMap 读（见 keymap_text.gd）。
+	check(game.items.slot_actions == ["item_1", "item_2"],
+		"槽位动作名来自数据（实际 %s）" % str(game.items.slot_actions))
+	var keymap := load("res://scripts/systems/keymap_text.gd")
+	var label_z: String = keymap.label_for("item_1")
+	check(label_z != "", "item_1 在 InputMap 里有绑键（实际 '%s'）" % label_z)
+	check(game.items.status_text().contains(label_z),
+		"HUD 里的槽位键位文本来自 InputMap（期望含 '%s'，实际 '%s'）"
+		% [label_z, game.items.status_text()])
+	# **决定性的一条**：改键，看文本跟不跟。
+	# 上面那条断言在"硬编码的值恰好等于真实键名"时**会假过**——
+	# 只有真的改一次键，才能把"读 InputMap"和"写死"区分开。
+	var saved: Array = InputMap.action_get_events("item_1")
+	InputMap.action_erase_events("item_1")
+	var rebound := InputEventKey.new()
+	rebound.physical_keycode = KEY_K
+	InputMap.action_add_event("item_1", rebound)
+	var label_k: String = keymap.label_for("item_1")
+	check(label_k != label_z, "改键后 Keymap 给出不同的文本（'%s' → '%s'）" % [label_z, label_k])
+	check(game.items.status_text().contains(label_k),
+		"改键后 HUD 跟着变（期望含 '%s'，实际 '%s'）" % [label_k, game.items.status_text()])
+	check(not game.items.status_text().contains(label_z),
+		"改键后 HUD 不再显示旧键（旧 '%s' 仍出现说明是写死的）" % label_z)
+	# 还原 InputMap，免得影响后面的用例。
+	InputMap.action_erase_events("item_1")
+	for event in saved:
+		InputMap.action_add_event("item_1", event)
+	check(keymap.label_for("item_1") == label_z, "InputMap 已还原")
+
 	# ---------------- 5. 弹丸寿命：到期消失，不靠飞出屏幕 ----------------
 	game.combat.projectiles.clear()
 	game.combat.add_projectile(Vector2(640, 400), Vector2.ZERO, 1.0, true)

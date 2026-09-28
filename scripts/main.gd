@@ -2188,7 +2188,7 @@ func buy_item(id: String) -> void:
 	if entry.is_empty() or items.owns(id) or inventory.gold < int(entry.price): return
 	inventory.gold -= int(entry.price)
 	items.grant(id)
-	ui.toast("获得道具：%s（%s 使用）" % [str(entry.name), "Z" if items.slots.size() > 0 and items.slots[0] == id else "X"])
+	ui.toast("获得道具：%s（%s 使用）" % [str(entry.name), items.key_label_for(id)])
 	show_shop()
 
 func buy_supply(id: String) -> void:

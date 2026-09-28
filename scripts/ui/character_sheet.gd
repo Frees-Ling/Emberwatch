@@ -118,7 +118,7 @@ static func sheet_text(world: Node) -> String:
 		var id: String = world.items.slots[i]
 		var entry: Dictionary = world.items.definition(id)
 		var left: float = world.items.cooldown_left(id)
-		lines.append("　%s %s：%s（%s）" % ["Z" if i == 0 else "X", str(entry.get("name", id)), str(entry.get("detail", "")), "就绪" if left <= 0.0 else "%.1f 秒" % left])
+		lines.append("　%s %s：%s（%s）" % [Keymap.label_for(world.items.action_for_slot(i)), str(entry.get("name", id)), str(entry.get("detail", "")), "就绪" if left <= 0.0 else "%.1f 秒" % left])
 	for entry in world.items.purchasable():
 		lines.append("　未拥有：%s（行商 %d 灰币）" % [str(entry.get("name", "")), int(entry.get("price", 0))])
 	lines.append("")
