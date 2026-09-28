@@ -185,7 +185,14 @@ func sample(dt: float, world: Node) -> void:
 	peak_projectiles = maxi(peak_projectiles, projectiles)
 	peak_windups = maxi(peak_windups, windups)
 	if detailed and samples.size() < SAMPLE_CAP:
-		samples.append({"act": act_index, "n": count, "cost": cost, "proj": projectiles, "windup": windups})
+		# cap 与 budget **必须随样本一起记**：它们逐幕变化，事后无法还原。
+		# 不记它们就只能拿最后一幕的 cap 去除整局平均，比例会失真。
+		samples.append({
+			"act": act_index, "n": count, "cost": cost,
+			"proj": projectiles, "windup": windups,
+			"cap": int(world.director.current().cap),
+			"budget": world.spawner.threat_budget(world),
+		})
 
 
 ## 当前这一刻的实际威胁成本与预算，供报告计算占用率。

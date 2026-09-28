@@ -5,17 +5,33 @@
 这里和 tests/difficulty.gd 读**同一份数据**（data/difficulty.json、data/levels.json、data/enemies.json），
 用**同一套公式**复算，因此三者只可能在"公式本身被改"时不一致——而那是一次显式的代码改动。
 
-用法：
-  python3 tools/difficulty_report.py            # 打印表格
-  python3 tools/difficulty_report.py --write    # 同时写入 docs/design/难度曲线数据表.md
-  python3 tools/difficulty_report.py --check    # 文档过期就返回 1（自检用）
+两种模式，回答两个不同的问题——**不要混为一谈**：
+
+  ANALYTICAL（默认）：曲线本身长什么样。
+    python3 tools/difficulty_report.py            # 打印表格
+    python3 tools/difficulty_report.py --write    # 写入 docs/design/难度曲线数据表.md
+    python3 tools/difficulty_report.py --check    # 文档过期就返回 1（自检用）
+
+  OBSERVED（--observed）：运行时**实测**出怪受谁约束。
+    python3 tools/difficulty_report.py --observed          # 跑隔离沙盒并打印
+    python3 tools/difficulty_report.py --observed --write  # 写入 docs/generated/difficulty-report.md
+    python3 tools/difficulty_report.py --observed --observed-json   # 输出原始 JSON
+
+  解析模式**答不了**「后期是 budget 还是 cap 在约束」——那需要运行时观测。
+  实测的意义：出怪路径有三个闸门（软上限 / 威胁预算 / 硬上限）与一个
+  攻击调度闸门（同时蓄力上限），只有实跑才知道哪个真的在生效。
 """
 import argparse
 import json
 import pathlib
+import shutil
+import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET = ROOT / "docs" / "design" / "难度曲线数据表.md"
+## 观测报告是**生成物**，不要手改——手改会在下次生成时丢失。
+OBSERVED_TARGET = ROOT / "docs" / "generated" / "difficulty-report.md"
 DIFFICULTIES = ["story", "normal", "nightmare"]
 # 与 tests/difficulty.gd 的 BASE_WINDUP 一致：每个敌人的最短预警秒数。
 BASE_WINDUP = {
@@ -196,11 +212,264 @@ def build_report():
     return "\n".join(lines) + "\n"
 
 
+## ---------------------------------------------------------------- 观测模式
+##
+## 上面那部分是 ANALYTICAL：读 data/*.json 用同一套公式复算，回答「曲线本身长什么样」。
+## 它**答不了**「后期到底是 budget 还是 cap 在约束」——那需要运行时观测。
+##
+## 本模式在隔离沙盒里跑 tests/metrics_probe.gd，解析它打印的 METRICS-JSON 行。
+## 隔离流程复用 tools/test_isolated.py（不复制一份，复制出来的迟早漂移）；
+## 真实 user:// 前后哈希必须一致，否则直接失败。
+
+PROBE_SUITE = "metrics_probe"
+
+
+def _load_isolated():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import test_isolated
+    return test_isolated
+
+
+def run_probe() -> list:
+    iso = _load_isolated()
+    godot = iso.find_godot()
+    before = iso.hash_real_user_data()
+    project, sandbox_name = iso.build_sandbox()
+    sandbox_dir = pathlib.Path.home() / "Library/Application Support" / sandbox_name
+    try:
+        errors, output = iso.prepare_project(godot, project)
+        if errors:
+            raise SystemExit("导入报错 %d 行，中止探针：\n%s" % (errors, output[-2000:]))
+        report = iso.run_suite(godot, project, PROBE_SUITE)
+        if report["exit"] != 0 or report["script_errors"] or report["errors"]:
+            raise SystemExit("探针失败（exit=%s script_errors=%s errors=%s）：\n%s"
+                             % (report["exit"], report["script_errors"], report["errors"],
+                                "\n".join(report["output"].splitlines()[-25:])))
+        if iso.hash_real_user_data() != before:
+            raise SystemExit("真实 user:// 在探针运行期间发生了变化——这是红线，中止")
+        cases = []
+        for line in report["output"].splitlines():
+            if line.startswith("METRICS-JSON: "):
+                cases.append(json.loads(line[len("METRICS-JSON: "):]))
+        if not cases:
+            raise SystemExit("探针没有输出任何 METRICS-JSON 行")
+        return cases
+    finally:
+        shutil.rmtree(project, ignore_errors=True)
+        shutil.rmtree(sandbox_dir, ignore_errors=True)
+
+
+def _pct(values: list, q: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    index = min(len(ordered) - 1, max(0, int(round(q * (len(ordered) - 1)))))
+    return ordered[index]
+
+
+def _usage(samples: list, numerator: str, denominator: str) -> dict:
+    """给定样本序列，算占用率的 Mean/P95/Peak 与越阈时长占比。"""
+    ratios = []
+    for s in samples:
+        den = float(s.get(denominator, 0.0))
+        if den > 0.0:
+            ratios.append(float(s.get(numerator, 0.0)) / den)
+    if not ratios:
+        return {"n": 0}
+    return {
+        "n": len(ratios),
+        "mean": sum(ratios) / len(ratios),
+        "p95": _pct(ratios, 0.95),
+        "peak": max(ratios),
+        "ge80": sum(1 for r in ratios if r >= 0.80) / len(ratios),
+        "ge90": sum(1 for r in ratios if r >= 0.90) / len(ratios),
+        "at_cap": sum(1 for r in ratios if r >= 0.999) / len(ratios),
+    }
+
+
+def classify(cap_use: dict, budget_use: dict) -> str:
+    """约束分类。**这是报告启发式，不是游戏规则**——阈值只是筛选线索。
+
+    只有长期/频繁贴近某个上限，才说明它真的在约束；某一帧到过不算。
+    """
+    if cap_use.get("n", 0) == 0 or budget_use.get("n", 0) == 0:
+        return "insufficient-samples"
+    cap_high = cap_use["p95"] >= 0.90
+    budget_high = budget_use["p95"] >= 0.90
+    if cap_high and budget_high:
+        return "dual-bound"
+    if cap_high:
+        return "cap-bound"
+    if budget_high:
+        return "budget-bound"
+    return "neither-bound"
+
+
+def build_observed(cases: list) -> str:
+    import subprocess as _sp
+    head = _sp.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
+                   capture_output=True, text=True).stdout.strip()
+    dirty = _sp.run(["git", "status", "--porcelain"], cwd=ROOT,
+                    capture_output=True, text=True).stdout.strip()
+    lines = []
+    add = lines.append
+    add("# 难度观测报告（运行时实测）")
+    add("")
+    add("> 由 `python3 tools/difficulty_report.py --observed` 生成。")
+    add("> 数据来自 `tests/metrics_probe.gd` 在隔离沙盒里的实跑，**不是**解析式复算。")
+    add("")
+    add("## Configuration")
+    add("")
+    add("| 项 | 值 |")
+    add("| --- | --- |")
+    add("| Git HEAD | `%s` |" % head)
+    add("| 工作区 | %s |" % ("DIRTY（结果不可复现）" if dirty else "clean"))
+    add("| 用例数 | %d |" % len(cases))
+    add("| 每例模拟 | 15 秒（30fps × 450 步）|")
+    add("")
+    add("**方法学限制（不得省略）**：")
+    add("- 输入是脚本化的保守行为（朝最近敌人开火、不做走位决策），")
+    add("  它测的是**机制是否接通**，不是手感，也不能冒充真人胜率。")
+    add("- 矩阵覆盖 3 难度 × 3 角色 × 3 个代表章节，**不覆盖全部 21 章**。")
+    add("- 固定种子在每例内一致；跨例不可比绝对值，只能比趋势。")
+    add("")
+
+    # ---- 出怪结果汇总 ----
+    add("## Spawn Composition")
+    add("")
+    agg = {"opportunities": 0, "attempts": 0, "success": 0,
+           "blocked_soft_cap": 0, "blocked_hard_cap": 0,
+           "blocked_budget": 0, "no_valid_kind": 0}
+    by_source = {}
+    by_kind = {}
+    by_combo = {}
+    for c in cases:
+        sp = c["spawn"]
+        for key in agg:
+            agg[key] += int(sp.get(key, 0))
+        for key, bucket in (("by_source", by_source), ("by_kind", by_kind), ("by_combo", by_combo)):
+            for name, count in (sp.get(key) or {}).items():
+                bucket[name] = bucket.get(name, 0) + int(count)
+    add("| 项 | 值 |")
+    add("| --- | --- |")
+    for key in agg:
+        add("| %s | %d |" % (key, agg[key]))
+    add("")
+    if agg["attempts"]:
+        add("成功率 = %d/%d = **%.1f%%**"
+            % (agg["success"], agg["attempts"], 100.0 * agg["success"] / agg["attempts"]))
+        add("")
+        add("| 失败原因 | 次数 | 占尝试 |")
+        add("| --- | --- | --- |")
+        for key in ("blocked_soft_cap", "blocked_hard_cap", "blocked_budget", "no_valid_kind"):
+            add("| %s | %d | %.1f%% |" % (key, agg[key], 100.0 * agg[key] / agg["attempts"]))
+        add("")
+    add("按来源：%s" % (", ".join("%s=%d" % kv for kv in sorted(by_source.items())) or "（无）"))
+    add("")
+    add("按种类：%s" % (", ".join("%s=%d" % kv for kv in sorted(by_kind.items())) or "（无）"))
+    add("")
+    add("按组合：%s" % (", ".join("%s=%d" % kv for kv in sorted(by_combo.items())) or "（无）"))
+    add("")
+
+    # ---- 攻击闸门 ----
+    add("## Attack Gate（**不是出怪约束**）")
+    add("")
+    atk = {"attempts": 0, "started": 0, "blocked_concurrency": 0, "blocked_other": 0}
+    for c in cases:
+        for key in atk:
+            atk[key] += int(c["attack"].get(key, 0))
+    add("| 项 | 值 |")
+    add("| --- | --- |")
+    for key in atk:
+        add("| %s | %d |" % (key, atk[key]))
+    add("")
+    if atk["attempts"]:
+        add("放行率 = %.1f%%；并发上限挡住 = %.1f%%；其它闸门 = %.1f%%"
+            % (100.0 * atk["started"] / atk["attempts"],
+               100.0 * atk["blocked_concurrency"] / atk["attempts"],
+               100.0 * atk["blocked_other"] / atk["attempts"]))
+        add("")
+        add("> 若「并发上限挡住」占比很高，说明攻击令牌已经饱和——此时**继续加敌人**")
+        add("> 很可能只增加肉墙，而不增加玩法压力。")
+        add("")
+
+    # ---- 约束分类 ----
+    add("## Constraint Classification")
+    add("")
+    add("阈值为报告启发式（P95 ≥ 0.90），**不是游戏规则**；某一帧到过上限不算数。")
+    add("")
+    add("| 用例 | Cap 占用 Mean/P95/Peak | ≥80% | ≥90% | =100% | Budget 占用 Mean/P95/Peak | ≥80% | ≥90% | 判定 |")
+    add("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    buckets = {}
+    for c in cases:
+        case = c["case"]
+        label = "%s/%s/C%d" % (case["stage"], case["difficulty"], case["character"])
+        cap_use = _usage(c.get("_samples", []), "n", "cap")
+        budget_use = _usage(c.get("_samples", []), "cost", "budget")
+        verdict = classify(cap_use, budget_use)
+        buckets[verdict] = buckets.get(verdict, 0) + 1
+        def fmt(u):
+            return "%.2f/%.2f/%.2f" % (u["mean"], u["p95"], u["peak"]) if u.get("n") else "—"
+        def pc(u, k):
+            return "%.0f%%" % (100 * u[k]) if u.get("n") else "—"
+        add("| %s | %s | %s | %s | %s | %s | %s | %s | %s |"
+            % (label, fmt(cap_use), pc(cap_use, "ge80"), pc(cap_use, "ge90"), pc(cap_use, "at_cap"),
+               fmt(budget_use), pc(budget_use, "ge80"), pc(budget_use, "ge90"), verdict))
+    add("")
+    add("分类汇总：%s" % ", ".join("%s=%d" % kv for kv in sorted(buckets.items())))
+    add("")
+
+    # ---- 原始表 ----
+    add("## Raw Case Table")
+    add("")
+    add("| 阶段 | 难度 | 角色 | 机会 | 尝试 | 成功 | 软上限挡 | 预算挡 | 硬上限挡 | 攻击尝试 | 并发挡 | 峰值敌数 | 峰值威胁 |")
+    add("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for c in cases:
+        case, sp, at, pop = c["case"], c["spawn"], c["attack"], c["population"]
+        add("| %s | %s | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %.1f |"
+            % (case["stage"], case["difficulty"], case["character"],
+               sp["opportunities"], sp["attempts"], sp["success"],
+               sp["blocked_soft_cap"], sp["blocked_budget"], sp["blocked_hard_cap"],
+               at["attempts"], at["blocked_concurrency"],
+               pop["peak_enemy_count"], pop["peak_threat_cost"]))
+    add("")
+    add("## Conclusions")
+    add("")
+    add("- **Observed**：见上表；均由实跑得到。")
+    add("- **Inferred**：约束归类是启发式，阈值可讨论。")
+    add("- **Unknown**：手感、真人难度曲线、30 分钟章节的实际疲劳——这些机器测不出来。")
+    add("- **Human Playtest Required**：以上任何结论都**不能**替代真人试玩。")
+    add("")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--observed", action="store_true",
+                        help="在隔离沙盒里实跑探针，输出观测报告（需要 Godot）")
+    parser.add_argument("--observed-json", action="store_true",
+                        help="配合 --observed：改为输出原始 JSON，便于二次分析")
     args = parser.parse_args()
+
+    if args.observed:
+        cases = run_probe()
+        # 采样序列在报告里按需使用，不原样打印（可能上千条）。
+        raw = cases
+        for c in cases:
+            c["_samples"] = c.pop("samples_raw", [])
+        if args.observed_json:
+            print(json.dumps(raw, ensure_ascii=False, indent=1))
+            return 0
+        text = build_observed(cases)
+        if args.write:
+            OBSERVED_TARGET.parent.mkdir(parents=True, exist_ok=True)
+            OBSERVED_TARGET.write_text(text)
+            print("写入 %s（%d 行）" % (OBSERVED_TARGET.relative_to(ROOT), len(text.splitlines())))
+            return 0
+        print(text)
+        return 0
     text = build_report()
     if args.write:
         TARGET.write_text(text)

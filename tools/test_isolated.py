@@ -85,6 +85,21 @@ def build_sandbox() -> tuple:
     (project / "project.godot").write_text(text)
     return project, sandbox_name
 
+def prepare_project(godot: str, project: pathlib.Path) -> tuple:
+    """导入一次工程，返回 (ERROR 行数, 最后一次输出)。
+
+    首次导入会因字体尚未导入而报错，再跑一次即可（与 tools/build.py 的导入步骤一致）。
+    抽成函数是为了让 tools/difficulty_report.py --observed 复用同一套隔离流程，
+    不必自己复制一份（复制出来的那份迟早与这里漂移）。
+    """
+    result = None
+    for _ in range(2):
+        result = subprocess.run([godot, "--headless", "--path", str(project), "--editor", "--import", "--quit"],
+                                cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+        if "ERROR" not in result.stdout:
+            break
+    return len(re.findall(r"^ERROR", result.stdout, re.M)), result.stdout
+
 def run_suite(godot: str, project: pathlib.Path, suite: str) -> dict:
     script = f"tests/{suite}.gd"
     if not (project / script).exists():
@@ -128,17 +143,11 @@ def main() -> int:
     print(f"[isolate] 沙盒 user://：{sandbox_dir}")
     failures = []
     try:
-        import_result = subprocess.run([godot, "--headless", "--path", str(project), "--editor", "--import", "--quit"],
-                                       cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
-        if "ERROR" in import_result.stdout:
-            # 首次导入会因为字体尚未导入而报错，再跑一次即可（与 tools/build.py 的导入步骤一致）。
-            import_result = subprocess.run([godot, "--headless", "--path", str(project), "--editor", "--import", "--quit"],
-                                           cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
-        import_errors = len(re.findall(r"^ERROR", import_result.stdout, re.M))
+        import_errors, import_output = prepare_project(godot, project)
         print(f"[import] 二次导入错误行：{import_errors}")
         if import_errors:
             failures.append("import")
-            print(import_result.stdout[-2000:])
+            print(import_output[-2000:])
         for suite in suites:
             report = run_suite(godot, project, suite)
             if report.get("skipped"):
