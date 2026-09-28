@@ -1,6 +1,7 @@
 # v0.4.0 本地验收记录
 
-日期：2026-09-28 ｜ 工作树：`feature/v0.3.1`（沿用同一分支，未提交、未打标签）｜ 引擎：Godot 4.7.2 Compatibility
+性质：**提交与合并之前的验收快照**（记录当时的隔离测试与修复复现过程；提交历史见 `git log`：
+功能提交 `aed8301`、合并主线 hotfix 的 `604b231`）｜ 日期：2026-09-28 ｜ 引擎：Godot 4.7.2 Compatibility
 
 ## 一、隔离与安全（验收退回项的处理）
 
@@ -25,8 +26,17 @@
   使用修复后的代码 45 项全过。
 - 运行期报错（v0.3.1 内）：`script error: invalid access to property 'animation' ... (beacon.gd)` 先复现 66 次，修复后 0 次。
 
-## 四、未执行 / 未验证
+## 四、未执行 / 未验证（截稿时的状态）
 
-- 未运行导出（DMG/EXE 由验收端执行）；`export_presets.cfg` 已指向 `Emberwatch-v0.4.0-*`。
 - 未做人工截图审阅（本机无视觉判断）；仅有 `tests/shots.gd` 的像素级检查（需 `--capture` 且需显示器）。
-- 未提交、未推送、未打标签、未创建 Release。
+- Windows 实机、macOS 公证与签名、真人试玩与平衡实测均未进行（详见《测试与试玩》）。
+
+## 五、最新本地导出事实（2026-09-28 补记）
+
+- 提交：功能提交 `aed8301`、合并主线 hotfix 的合并提交 `604b231`（本文件其余部分记录的是**提交前**的验收过程）。
+- 导出：在 `604b231` 上运行 `python3 tools/build.py --export-only`，产物落在 `builds/`，
+  `builds/manifest.json` 记录 `commit=604b231`、`dirty=false`；该次使用 `--export-only`，
+  **按设计跳过了复跑测试**（复用的是本文件第二节记录的隔离测试结果）。
+- 产物状态：macOS DMG 与 Windows x64 EXE 已生成于本地 `builds/`；
+  **尚未上传、尚未创建 Release、未打标签**；上传与发布由验收端执行。
+- 本记录不声称公开成功，也不代替真人试玩与跨平台实机验证。
