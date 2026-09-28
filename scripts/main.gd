@@ -4,6 +4,7 @@ extends Node2D
 ## v0.3 起同时驱动两类关卡：旧三幕/猎场/无尽（data/stages.json）与长夜纪事章节图（data/story*.json）。
 const ARENA := Rect2(48, 126, 1184, 604)
 const Data = preload("res://scripts/systems/game_data.gd")
+const ActorBase = preload("res://scripts/actors/actor_base.gd")
 const Player = preload("res://scripts/actors/player.gd")
 const Ally = preload("res://scripts/actors/ally.gd")
 const Beacon = preload("res://scripts/systems/beacon.gd")
@@ -733,9 +734,12 @@ func use_skill() -> bool:
 func _physics_process(dt: float) -> void:
 	if Engine.is_editor_hint(): return
 	if state == "playing": simulate(dt)
-	if state != "playing":
-		for actor in actors.get_children():
-			if actor.animation: actor.animation.speed_scale = 0
+	# actors 混装 ActorBase 与场地对象（灯芯/守卫引用）：遍历必须做类型判断，禁止属性探测。
+	# 非模拟帧冻结 ActorBase 动画，恢复模拟时还原播放速度；场地对象没有动画接口，不受影响。
+	var animation_frozen := state != "playing"
+	for actor in actors.get_children():
+		if actor is ActorBase:
+			actor.set_animation_frozen(animation_frozen)
 	ui.refresh()
 	vision.refresh(self)
 	view.queue_redraw()

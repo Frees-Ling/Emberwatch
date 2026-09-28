@@ -25,6 +25,23 @@
 - 自动检查合计 709 项（176 基础 + 111 扩展 + 136 长夜纪事 + 286 成就），本地构建 macOS DMG 与 Windows EXE 并通过包内容抽查。
 - 未完成：真人试玩与平衡、章节专属地形、对话回看、界面缩放与手柄、Windows 实机、公证与签名。
 
+### v0.3.0 桌面热修 · 运行时冻结（2026-09-28，hotfix/v0.3.0-runtime，未发布）
+
+- 修复玩家真实日志中的脚本错误：`SCRIPT ERROR: Invalid access to property or key 'animation' on a base object of type 'Node2D' (beacon.gd)`，
+  出处 `_physics_process (res://scripts/main.gd:738)`。守灯章节在章节卡/剧情/暂停/升级/结算等非战斗帧遍历 `actors` 时直接读取 `actor.animation`；
+  灯芯不是 ActorBase，每帧抛错并中断 `_physics_process`——灯芯之后的节点不再冻结，HUD 与视野刷新也被跳过。
+- 修复（最小改动）：`actors` 遍历改为 `is ActorBase` 类型判断（AGENTS.md 明文规则：禁止属性探测），
+  由 `ActorBase.set_animation_frozen(bool)` 提供显式冻结/还原接口；回到战斗帧时动画播放速度还原。
+- 新增 `tests/runtime_freeze.gd`：真实 SceneTree 物理帧覆盖守灯章节卡、剧情对话、暂停、升级、换章（结算→抉择→下一章）、死亡重开，58 项检查；
+  同一测试在原始循环上复现 25 条 SCRIPT ERROR 与 3 项“灯芯之后不冻结”行为失败，修复后输出 0 SCRIPT ERROR / 0 ERROR。
+- 自动检查合计 767 项（176 基础 + 111 扩展 + 136 长夜纪事 + 286 成就 + 58 运行时冻结，另含退出检查）；
+  测试全程不写真实 `story.cfg` / `achievements.cfg` / `audio.cfg` / `updates.cfg`（前后 SHA-256 一致），并修掉 smoke 曾推进真实成就档的测试污染。见 `docs/qa/测试与试玩.md`。
+- `tools/build.py` 构建记录修正：git 元数据读取失败（例如 /usr/bin/git 因未接受 Xcode 许可返回非零）时明确停止，
+  不再写 `commit="uncommitted"`；`dirty` 只在 `git status` 成功后判定。
+- 验证限制：本热修的 macOS DMG 与 Windows EXE 只完成到导出，未做 Windows 实机启动/音频/中文验证，macOS 仍为 ad-hoc 签名、未公证；
+  重新导出前需先让 git 可用（本机 /usr/bin/git 未接受 Xcode 许可会返回非零，修复后的 build.py 会据此停止）。
+  旧 v0.3.0 GitHub 草稿与本热修产物均**未公开**，版本号 v0.3.0 与旧标签均未改动。
+
 ## v0.2.1 · 余光
 
 - 炼狱窄视野新增视野外预警方位提示：只在敌人进入蓄力/冲锋且超出可见范围时，于视野边界显示指向标记。

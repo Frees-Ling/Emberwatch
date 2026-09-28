@@ -17,6 +17,9 @@
 - 数据在 `data/*.json`；平衡调整尽量改数据，新增机制才改代码。
 - 攻击结算归 CombatSystem，关卡归 StageDirector，特效归 EffectsSystem，界面归 GameUI。
 - Actor 只在主控制器允许模拟时 tick；不要让节点自行更新导致菜单/升级/剧情期间仍攻击。
+- 场地对象（灯芯、次灯、誓言钟等）不是 ActorBase：主控制器遍历 `actors` 子节点时必须做类型判断，
+  禁止属性探测（v0.3.0 的 `actor.animation` 就因此在守灯章节每帧抛 SCRIPT ERROR，见 tests/runtime_freeze.gd）。
+- 任何“遍历容器并访问成员”的代码都要先明确容器里可能有哪些类型；新增场地对象时同步更新清理路径与冻结路径。
 - 用信号通知死亡/关卡变化；优先组合系统，只对明确的 is-a 关系使用继承。避免深度大于三层的玩法继承链。
 - 远程仓库 `git@github.com:Frees-Ling/Emberwatch.git`。用户要求每批完成且验证的变更必须提交并推送，不强推，不提交未通过验证的半成品。
 - 一个 PR/提交只处理一个可说明的问题；不进行无授权部署、外部发布或大范围素材覆盖。

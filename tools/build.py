@@ -22,6 +22,15 @@ def find_godot():
  if Path(mac).exists(): return mac
  sys.exit('找不到 Godot：设置 EMBERWATCH_GODOT 为 Godot 可执行文件路径')
 godot = find_godot()
+def git_meta(*arguments):
+ result=subprocess.run(['git',*arguments],cwd=ROOT,text=True,capture_output=True)
+ if result.returncode!=0:
+  sys.exit(f"git {' '.join(arguments)} 失败（返回 {result.returncode}）：构建记录无法标注真实 commit/dirty，停止构建。\n{result.stderr.strip()}")
+ return result.stdout.strip()
+# 版本来源必须在任何构建动作之前确定：git 不可用就明确失败，
+# 不允许再用 commit='uncommitted' / dirty=false 掩盖来源（例如 /usr/bin/git 因 Xcode 许可返回非零）。
+revision=git_meta('rev-parse','HEAD')
+dirty=bool(git_meta('status','--porcelain'))
 out = ROOT/'builds'
 out.mkdir(exist_ok=True)
 def run(label, command):
@@ -42,6 +51,10 @@ run('story-tests',[godot,'--headless','--path',str(ROOT),'--script','tests/story
 if 'PASS:' not in (out/'story-tests.log').read_text(): sys.exit('剧情与章节图检查没有返回 PASS')
 run('achievement-tests',[godot,'--headless','--path',str(ROOT),'--script','tests/achievements.gd'])
 if 'PASS:' not in (out/'achievement-tests.log').read_text(): sys.exit('成就检查没有返回 PASS')
+# 守灯冻结回归：真实物理帧里跑守灯章节卡/剧情/暂停/升级/换章/死亡重开，
+# run() 已经断言输出里 0 SCRIPT ERROR / 0 ERROR，这里再确认返回 PASS。
+run('runtime-freeze-tests',[godot,'--headless','--path',str(ROOT),'--script','tests/runtime_freeze.gd'])
+if 'PASS:' not in (out/'runtime-freeze-tests.log').read_text(): sys.exit('冻结回归检查没有返回 PASS')
 files=[]
 for platform,preset,suffix in [('macos','macOS','dmg'),('windows','Windows Desktop','exe')]:
  if args.platform not in ['all',platform]: continue
@@ -50,9 +63,7 @@ for platform,preset,suffix in [('macos','macOS','dmg'),('windows','Windows Deskt
  run('export-'+platform,[godot,'--headless','--path',str(ROOT),'--export-release',preset,str(artifact)])
  if not artifact.is_file() or artifact.stat().st_size < 1_000_000: sys.exit('导出文件缺失/异常')
  files.append(artifact)
-revision=subprocess.run(['git','rev-parse','HEAD'],cwd=ROOT,text=True,capture_output=True)
-status=subprocess.run(['git','status','--porcelain'],cwd=ROOT,text=True,capture_output=True)
-manifest={'version':VERSION,'commit':revision.stdout.strip() if revision.returncode==0 else 'uncommitted','dirty':bool(status.stdout.strip()),'godot':subprocess.check_output([godot,'--version'],text=True).strip(),'macos_signing':'ad-hoc; not notarized','windows_signing':'unsigned','windows_runtime_test':'not performed on macOS','assets':[]}
+manifest={'version':VERSION,'commit':revision,'dirty':dirty,'godot':subprocess.check_output([godot,'--version'],text=True).strip(),'macos_signing':'ad-hoc; not notarized','windows_signing':'unsigned','windows_runtime_test':'not performed on macOS','assets':[]}
 checksum=[]
 for artifact in files:
  digest=hashlib.sha256(artifact.read_bytes()).hexdigest()

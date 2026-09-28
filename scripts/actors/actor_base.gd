@@ -60,6 +60,13 @@ func take_damage(amount: float) -> bool:
 		died.emit(self)
 	return true
 
+## 显式冻结/还原静态图动画：主控制器在章节卡、剧情、暂停、升级与结算帧统一调用，
+## 恢复模拟时还原播放速度；缺动画资源（animation 为空）时安全跳过。
+func set_animation_frozen(frozen: bool) -> void:
+	if animation == null:
+		return
+	animation.speed_scale = 0 if frozen else 1
+
 func animate_tick(dt: float) -> void:
 	anim_time += dt
 	hit_flash = maxf(0, hit_flash - dt)
