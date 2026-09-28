@@ -93,7 +93,20 @@ func begin_windup(world: Node, seconds: float) -> float:
 func _draw() -> void:
 	super._draw()
 	if elite:
+		# 精英：**完整实心环**、较粗、暖金，半径 +5。——「这一只是特殊的，先处理它」。
 		draw_arc(Vector2.ZERO, radius + 5, 0, TAU, 32, Color("ffcc77"), 2, true)
 	elif aura_source:
-		# 被精英光环加持：一圈细琥珀环，玩家一眼能看出"这几只正在被加强"。
-		draw_arc(Vector2.ZERO, radius + 4, 0, TAU, 24, Color(1.0, 0.8, 0.45, 0.45), 1.5, true)
+		# 被精英光环加持：**虚线弧 + 陈旧琥珀**，半径 +9。——「这只是被加强的」。
+		#
+		# 两环原先都画在 +4/+5，色相几乎相同（ffcc77 对 ffcc73，差值约 1°），
+		# 只有 alpha 与 1px 半径差可辨。玩家在同一丛怪里因此分不清
+		# 「哪一只是精英」与「哪些只是被它加持」——而这两者的应对完全不同
+		# （先杀精英 vs 先散开避让），属可读性缺陷而非美观问题。
+		#
+		# 现在按形状与色相双重区分：实心环 vs 虚线弧，暖金(V100) vs 陈旧琥珀(V79)。
+		# 琥珀取低亮度、小面积，避免与友方金色形成同样的视觉焦点（分层色语义）。
+		var segments := 4
+		var step := TAU / float(segments)
+		var brass := Color(0.79, 0.54, 0.29, 0.8)
+		for i in range(segments):
+			draw_arc(Vector2.ZERO, radius + 9, i * step, i * step + step * 0.55, 8, brass, 1.5, true)
