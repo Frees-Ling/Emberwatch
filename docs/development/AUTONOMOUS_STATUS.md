@@ -11,8 +11,8 @@
 
 | 项 | 值 |
 |---|---|
-| 分支 | `feature/v0.6.0-difficulty-depth`（**本地 ahead 6，未推送**——见 BLOCKER-1） |
-| 最新提交 | `02faf11` fix(tests): 修复 BAL-016（**签名已验证；本地 ahead 6，尚未推送**，见 BLOCKER-1） |
+| 分支 | `feature/v0.6.0-difficulty-depth`（**本地 ahead 8，未推送**——见 BLOCKER-1） |
+| 最新提交 | `16b889a` docs: 回填 C13 哈希（**签名已验证；本地 ahead 8，尚未推送**，见 BLOCKER-1） |
 | 工作区 | porcelain = 0 |
 | 公开基线 | v0.5.0 |
 | 开发中版本 | v0.6.0（**未发布**） |
@@ -182,7 +182,7 @@ GitHub 的认证不接受这把磁盘钥（`Permission denied (publickey)`）。
   1. 解锁 1Password / 重启其 SSH agent，然后 `git push origin feature/v0.6.0-difficulty-depth`
   2. 或告知我 GitHub 该用哪把钥（或把 `~/.ssh/config` 里 github.com 的 IdentityFile 补全），我再推
 - **当前影响**：C10 起的提交都在本地且**已签名**，只差推送；其余开发不受阻。
-  远端因此**落后 6 个提交**——若在推送前有别的会话/机器动过这条分支，需要先对齐。
+  远端停在 `bf8c6a5`，本地 ahead 8 个提交（用 `git log --oneline origin/…..HEAD` 核对，不要照抄本行数字——它会随每轮的提交漂移）。
 
 无其它阻塞。Apple 公证凭据 / Windows 签名证书 / 商店账号状态**未评估**——需要时登记为
 `EXTERNAL BLOCKER`，不阻塞其余工作。
