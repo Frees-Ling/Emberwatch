@@ -366,6 +366,37 @@ func run() -> void:
 	game.clear_combat()
 	check(not is_instance_valid(game.altar), "clear_combat 回收了祭坛")
 
+	# ---------------------------------------------------------- 7b 事实汇总的接线
+	# BAL-020 防的是**整类**缺陷：新系统把事实算出来了，但 `chapter_facts()`
+	# 的汇总处忘了接。这类悬挂**读代码看不出来**——`altar.facts()` 一直都在，
+	# 也一直算得对，只是没有任何生产代码消费它。
+	# 一旦有人写 `altar_used` 的 on_clear 条件或结局分支，它会**静默永不成立**。
+	#
+	# 因此这里断言的是**键的集合关系**（系统的每个键都在汇总里），
+	# 而不是某个具体键——将来新增系统时这条会自动把它一起管住。
+	print("[difficulty] 7b 事实汇总的接线（每个 facts() 都要被接上）")
+	for spec in [
+		{"chapter": "lan_4_alone", "member": "altar", "label": "祭坛"},
+		{"chapter": "lan_2_tower", "member": "lamp_chain", "label": "灯链"},
+		{"chapter": "lan_3_yin", "member": "oath_bell", "label": "誓言钟"},
+		{"chapter": "lan_1_gate", "member": "map_theme", "label": "场地主题"},
+	]:
+		game.state = "playing"
+		game.begin_chapter(str(spec.chapter))
+		fast_forward()
+		game.state = "playing"
+		var sys = game.get(str(spec.member))
+		check(is_instance_valid(sys), "%s（%s）已生成" % [spec.label, spec.chapter])
+		if not is_instance_valid(sys):
+			continue
+		var merged: Dictionary = game.chapter_facts()
+		var keys: Array = sys.facts().keys()
+		check(not keys.is_empty(), "%s 的 facts() 不为空（否则这条断言是空转）" % spec.label)
+		for key in keys:
+			check(merged.has(key),
+				"%s 的事实 `%s` 已被并入 chapter_facts()——否则 on_clear/结局条件读不到它"
+				% [spec.label, key])
+
 	# ---------------------------------------------------------- 8 祭司护佑
 	print("[difficulty] 8 祭司护佑（怪物协同）")
 	game.begin_chapter("lan_1_gate")

@@ -6,7 +6,17 @@ extends RefCounted
 ## - 换幕/重开/失败一律 clear()：投掷中的炸弹、倒计时的引信、灯标、旋转斩全部清空；
 ## - 延时炸弹可以“再按一次提前引爆”，也可以自然到时爆炸，两条路径都要能回收。
 ## 缺图时用程序绘制（draw 由 arena_view 负责），因此没有图片也能玩。
-const MAX_PENDING := 8
+## 场上同时存在的道具效果上限（投掷中的炸弹 + 正在生效的效果）。
+##
+## **BAL-015 修的是"声明了却没引用"**：这个常量此前叫 `MAX_PENDING` 且**零引用**，
+## 于是 `pending` / `actives` 事实上无上限——一个写下来却没生效的护栏，
+## 和没有护栏是一样的，但它会让人以为已经有护栏。
+##
+## 上界取**合并集**而不是只取 `pending`：`pending_count()` 本来就把两者相加，
+## 只限 `pending` 会留下"用持续效果绕过上限"的路。名字也随之改准。
+## 撞上限时**拒绝使用、且不写冷却、不记 history、不播音效**——
+## 否则玩家会为一次没有发生的效果付出代价。
+const MAX_ACTIVE_ITEMS := 8
 var catalog: Array = []
 var owned: Dictionary = {}
 var slots: Array[String] = []
@@ -14,6 +24,10 @@ var cooldowns: Dictionary = {}
 var pending: Array[Dictionary] = []      # 投掷中的炸弹
 var actives: Array[Dictionary] = []      # 正在生效的效果（旋转斩/灯标）
 var history: Array[String] = []          # 最近使用记录（HUD/成就用）
+## 撞上限被拒的次数与是否已提示过。计数是为了**不静默**：
+## 一个永远不触发的护栏和一个被触发却没人知道的护栏，都不是好护栏。
+var cap_blocked := 0
+var _cap_warned := false
 
 func setup(items_data: Variant, slot_count: int = 2) -> void:
 	catalog = []
@@ -91,6 +105,14 @@ func use(world: Node, id: String) -> bool:
 				# 提前引爆是独立成就条件：用 early=true 与自然引爆区分开。
 				world.achieve("item_used", {"item_id": id, "early": true, "cleared": 0})
 				return true
+	# 上限护栏放在**提前引爆之后**：引爆是减少占用，任何时候都该允许；
+	# 也放在**写冷却之前**：被拒时不能扣冷却。
+	if pending_count() >= MAX_ACTIVE_ITEMS:
+		cap_blocked += 1
+		if not _cap_warned:
+			_cap_warned = true
+			world.ui.toast("场上道具已达上限 %d，等它们结算完再用" % MAX_ACTIVE_ITEMS)
+		return false
 	# 所有道具使用后都进入冷却（投掷炸弹同样受限，否则可以无限投）。
 	cooldowns[id] = float(entry.get("cooldown", 6.0))
 	match str(entry.get("kind", "")):
@@ -191,6 +213,8 @@ func _apply_spin(world: Node, active: Dictionary) -> void:
 func clear() -> void:
 	pending.clear()
 	actives.clear()
+	# 换幕/重开后重新允许提示：上一次的警告不该压住这一局的。
+	_cap_warned = false
 
 func pending_count() -> int:
 	return pending.size() + actives.size()

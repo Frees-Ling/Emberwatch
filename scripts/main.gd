@@ -1305,6 +1305,13 @@ func chapter_facts() -> Dictionary:
 	if is_instance_valid(oath_bell):
 		for key in oath_bell.facts():
 			facts[key] = oath_bell.facts()[key]
+	# BAL-020：祭坛的 facts **此前没被并进来**——它算得对（tests 直接断言过 altar.facts()），
+	# 但生产代码从不消费，于是"祭坛已用"这类事实在章节结算上下文里根本不存在。
+	# 一旦有人写 `altar_used` 的 on_clear 条件或结局分支，它会**静默永不成立**。
+	# 这种"算出来了但没接上"的悬挂接口，靠读代码看不出来——靠 tests/acts.gd 的汇总断言兜底。
+	if is_instance_valid(altar):
+		for key in altar.facts():
+			facts[key] = altar.facts()[key]
 	for key in map_theme.facts():
 		facts[key] = map_theme.facts()[key]
 	facts["character_id"] = character_id()

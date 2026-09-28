@@ -157,6 +157,48 @@ func run() -> void:
 	check(game.items.pending.is_empty() and game.items.actives.is_empty(), "换幕清理投掷物与持续效果")
 	check(game.items.count_owned() >= 2, "已拥有道具在清理后保留")
 
+	# ---------------- 4b. 场上道具上限（BAL-015：常量声明了却零引用） ----------------
+	# 事故：`MAX_PENDING := 8` 写在 item_system.gd 里但**从未被引用**，
+	# 于是 pending/actives 事实上无上限。声明了却没生效的护栏，
+	# 和没有护栏一样——但它会让人以为已经有护栏。
+	game.clear_combat()
+	game.items.clear()
+	var cap: int = game.items.MAX_ACTIVE_ITEMS
+	var blocked_before: int = game.items.cap_blocked
+	# 用持续效果（寒冰剑）堆：它不走"同键提前引爆"那条分支，能稳定累积。
+	var reached := 0
+	for i in range(cap + 3):
+		game.items.cooldowns["ice_sword"] = 0.0
+		if game.items.use(game, "ice_sword"):
+			reached += 1
+	check(reached == cap, "连续使用只成功 %d 次（上限 %d）" % [reached, cap])
+	check(game.items.pending_count() == cap,
+		"场上道具数停在上限（实际 %d / 上限 %d）" % [game.items.pending_count(), cap])
+	check(game.items.cap_blocked - blocked_before == 3,
+		"超出上限的 3 次都被记下来，不是静默丢弃（实际记 %d 次）"
+		% (game.items.cap_blocked - blocked_before))
+	# 被拒的那次**不能扣冷却**，否则玩家为一次没有发生的效果付出代价。
+	game.items.cooldowns["ice_sword"] = 0.0
+	game.items.use(game, "ice_sword")
+	check(game.items.cooldown_left("ice_sword") <= 0.0,
+		"被上限拒绝时不写冷却（实际 %.1f 秒）" % game.items.cooldown_left("ice_sword"))
+
+	# 满员时"提前引爆"仍须允许：它是**减少**占用，不是增加——
+	# 护栏放在引爆分支**之后**就是为了这个。
+	game.items.clear()
+	game.items.cooldowns["delayed_bomb"] = 0.0
+	game.items.use(game, "delayed_bomb")
+	check(game.items.pending.size() == 1, "先投一枚炸弹（实际 %d）" % game.items.pending.size())
+	for i in range(cap - 1):
+		game.items.cooldowns["ice_sword"] = 0.0
+		game.items.use(game, "ice_sword")
+	check(game.items.pending_count() == cap, "刚好占满（实际 %d）" % game.items.pending_count())
+	game.items.cooldowns["delayed_bomb"] = 0.0
+	check(game.items.use(game, "delayed_bomb"), "满员时提前引爆仍然可用")
+	check(game.items.pending.is_empty(), "引爆确实生效")
+	game.items.clear()
+	check(game.items.pending_count() == 0, "清理后腾空")
+
 	# ---------------- 5. 弹丸寿命：到期消失，不靠飞出屏幕 ----------------
 	game.combat.projectiles.clear()
 	game.combat.add_projectile(Vector2(640, 400), Vector2.ZERO, 1.0, true)
