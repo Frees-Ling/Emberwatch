@@ -168,7 +168,7 @@ Boss 静态可能是 **Animation asset debt**；地面动态光缺失是 **Rende
 
 | ID | 资产 | 问题 | 成本 | 里程碑 | 状态 |
 |---|---|---|---|---|---|
-| VF-01 | 动态受光层 | Floor 是纯装饰，**玩家灯/爆炸/技能都不在地面留痕**。按 §1.5 由 Shader/Overlay/Decal 承担，不烘焙 | M | v0.7 | DISCOVERED |
+| ~~VF-01~~ | ~~动态受光层~~ | Floor 是纯装饰，**玩家灯/爆炸/技能都不在地面留痕**。按 §1.5 由 Shader/Overlay/Decal 承担，不烘焙 | M | **v0.6** | ✅ **INTEGRATED**（C12，`scripts/systems/ground_light.gd`；四主题实机截图目视验收。**技能余晖尚未接线**——目前只有爆炸/特效，角色技能还没往这一层投光） |
 | VF-02 | 浅沼四态 | Inactive/Warning/Active/Recovery **地面视觉为零**（idle 期场地上零主题痕迹）；且「湿」不能用圆表达（圆是 Telegraph 语汇） | M | v0.7 | **PARTIAL**（C9：四主题 idle 陈设已落地并受 `art_ground` 守卫；**四态区分仍未做**；`frost`/`mire`/`wind` 未经实机目视验收） |
 | VF-03 | 角色资源反馈 | 余温/弩势/灯愿在**身体上**无表达，只存在于 HUD。按 §41 三种资源应有不同 Shape Language（岚 流动/砚 收束刻度/朔 环与灯） | M | v0.7 | DISCOVERED |
 | ~~VF-04~~ | Telegraph 词汇表 | 预警圈语义不统一：`summoner` 与 `boss` 的圈不代表落点 | M | **v0.6** | ✅ **INTEGRATED**（C4，`warning_kind` + `next_attack_kind()`；待实机截图验收） |

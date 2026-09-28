@@ -317,6 +317,59 @@ func run() -> void:
 						"%s 有顶点越出 ARENA：%s 不在 %s 内" % [fn, str(v), str(arena)])
 	view.free()
 
+	# ------------------------------------------------- 8. 动态受光层（VF-01）
+	## 受光层是**唯一**允许在地面上画大面积亮色的东西，因此它离 §1.6 最近。
+	## 危险圈的判别特征是**清晰的边缘**——所以这一层必须只用无边缘的径向渐变。
+	var GL_PATH := "res://scripts/systems/ground_light.gd"
+	var gl_src := FileAccess.get_file_as_string(GL_PATH)
+	check(not gl_src.is_empty(), "能读到受光层源码：" + GL_PATH)
+	var gl_code := _code_only(gl_src)
+	var gl_draw := _func_body(gl_code, "_draw")
+	check(not gl_draw.strip_edges().is_empty(), "能取到受光层的 _draw 函数体")
+	## 扫描范围是 `_draw` 与 `pool()` 的**并集**：禁令针对的是"这个图层会不会
+	## 在地面上留下有边缘的亮形状"，而把 draw_circle 放进辅助函数里
+	## 和放进 _draw 里一样糟——只扫 _draw 会漏掉它（这一版差点就这么漏了）。
+	var gl_pool := _func_body(gl_code, "pool")
+	check(not gl_pool.strip_edges().is_empty(), "能取到受光层的 pool 函数体")
+	var gl_surface := gl_draw + "\n" + gl_pool
+	check(_count(gl_surface, "draw_circle") == 0,
+		"受光层不得画圆：地面上的实心亮圆就是危险圈语汇（§1.6）")
+	check(_count(gl_surface, "draw_arc") == 0,
+		"受光层不得画弧：亮环是最容易被误读成危险圈的形状")
+	check(_count(gl_surface, "draw_line") == 0,
+		"受光层不得画直线段（line Telegraph 语汇）")
+	check(_count(gl_surface, "draw_texture_rect") > 0,
+		"受光层应通过径向渐变贴图铺光，而不是画几何形状")
+	# 半径与视野同源：炼狱的暗幕与这团暖光是同一盏灯的两面。
+	check(gl_draw.contains("effective_radius"),
+		"受光半径应取自 VisionSystem.effective_radius()，与暗幕同源（灰雾收紧时灯也该小）")
+
+	## 渐变本身要**真的量**，不能扫描源码了事：这三条是"无边缘"的全部内容，
+	## 而其中一条（alpha 单调不增）是**直觉很容易搞反**的地方——
+	## 若渐变往外反而更亮，画出来就是一圈**亮环**，正是 §1.6 点名的危险圈。
+	var gl_script = load(GL_PATH)
+	var tex: GradientTexture2D = gl_script.make_pool()
+	check(tex != null, "make_pool() 能产出径向渐变贴图")
+	if tex != null:
+		check(tex.fill == GradientTexture2D.FILL_RADIAL,
+			"光池必须是径向渐变：线性/方形填充会留下清晰的直边")
+		var g: Gradient = tex.gradient
+		var offsets: PackedFloat32Array = g.offsets
+		var colors: PackedColorArray = g.colors
+		check(offsets.size() == colors.size() and offsets.size() >= 2,
+			"渐变的 offset 与 color 数量一致且至少两段")
+		check(is_equal_approx(offsets[0], 0.0) and is_equal_approx(offsets[offsets.size() - 1], 1.0),
+			"渐变必须覆盖 0..1，否则边缘会被截断成硬边")
+		check(is_zero_approx(colors[colors.size() - 1].a),
+			"渐变最外圈 alpha 必须为 0（实际 %.3f）——留一个非零值就会切出一条清晰的圆边"
+			% colors[colors.size() - 1].a)
+		var monotone := true
+		for i in range(1, colors.size()):
+			if colors[i].a > colors[i - 1].a + 0.0001:
+				monotone = false
+		check(monotone,
+			"渐变 alpha 必须**单调不增**：往外更亮就会画出一圈亮环，即危险圈（§1.6）")
+
 	print(("PASS" if failures == 0 else "FAIL") + ": %d art-ground checks" % checks)
 	print("ART-GROUND-CLEAN: checks=%d failures=%d specs=%d" % [checks, failures, specs.size()])
 	quit(0 if failures == 0 else 1)

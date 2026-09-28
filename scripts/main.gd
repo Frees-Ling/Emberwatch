@@ -13,6 +13,7 @@ const Director = preload("res://scripts/systems/stage_director.gd")
 const Upgrades = preload("res://scripts/systems/upgrade_system.gd")
 const Effects = preload("res://scripts/systems/effects_system.gd")
 const View = preload("res://scripts/systems/arena_view.gd")
+const GroundLight = preload("res://scripts/systems/ground_light.gd")
 const Audio = preload("res://scripts/systems/audio_system.gd")
 const UI = preload("res://scripts/ui/game_ui.gd")
 const Grid = preload("res://scripts/systems/spatial_grid.gd")
@@ -69,6 +70,8 @@ var selected_character := 0
 var selected_mode := 0
 var selected_difficulty := "story"
 var vision: Vision
+## 动态受光层（VF-01）：地面上的提灯暖光与爆炸余晖。
+var ground_light: Node2D
 var aim_override := Vector2.INF
 var shop_stock: Dictionary = {}
 var rng := RandomNumberGenerator.new()
@@ -222,6 +225,11 @@ func _ready() -> void:
 	view = View.new()
 	view.world = self
 	add_child(view)
+	# 动态受光层夹在场地与角色之间：画在陈设与地标之上、角色之下。
+	# 顺序是有意义的——光躺在地上，角色站在光里（§1.5：动态受光不烘焙进 floor）。
+	ground_light = GroundLight.new()
+	ground_light.world = self
+	add_child(ground_light)
 	actors = Node2D.new()
 	actors.y_sort_enabled = true
 	add_child(actors)
@@ -1500,6 +1508,8 @@ func _physics_process(dt: float) -> void:
 	ui.refresh()
 	vision.refresh(self)
 	view.queue_redraw()
+	# 注意：受光层不在这里重绘。它自己走 `_process`（见 ground_light.gd 的注释）——
+	# 挂在这里的话，截图脚本 `set_physics_process(false)` 一冻结，它就永远不画。
 
 func simulate(dt: float) -> void:
 	if state != "playing": return
