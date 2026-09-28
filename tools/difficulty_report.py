@@ -23,6 +23,7 @@
 """
 import argparse
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -252,6 +253,14 @@ def run_probe() -> list:
                                 "\n".join(notes) or "（无）", "\n".join(lines)))
         if iso.hash_real_user_data() != before:
             raise SystemExit("真实 user:// 在探针运行期间发生了变化——这是红线，中止")
+        # 探针**成功**时原始输出默认被丢弃，于是"为什么这一格没有数据"、
+        # "PROBE-NOTE 到底有没有打出来"这类问题无从查证——只能靠猜。
+        # 需要时用 EMBERWATCH_PROBE_RAW=1 把原始输出整个打出来。
+        # （与 EMBERWATCH_TAIL / EMBERWATCH_METRICS 同一类诊断开关。）
+        if os.environ.get("EMBERWATCH_PROBE_RAW"):
+            print("---- 探针原始输出 ----")
+            print(report["output"])
+            print("---- 原始输出结束 ----")
         cases, act_rows, notes = [], [], []
         for line in report["output"].splitlines():
             if line.startswith("METRICS-JSON: "):
@@ -326,6 +335,23 @@ def _act_means(row: dict) -> tuple:
             cap_use.get("p95", 0.0), budget_use.get("p95", 0.0), len(samples))
 
 
+def _trend_ratio(vals: list) -> str:
+    """幕级趋势比值：**从第 2 幕起算**。
+
+    为什么不用第 1 幕当基准：第 1 幕是 `duration=0` 的**击杀幕**——
+    它不按时间结束、按击杀配额结束，于是窗口长度由"机器人多快打够数"决定，
+    与后面几幕的定长幕不是同一种东西。拿它当基准会得到
+    `early/story 122.61×` 这种数字：它测的是"第 1 幕有多短"，
+    不是"压力涨了多少"。
+
+    倍率只对**同一种幕**有意义，所以基准取第一个定长幕（幕 2）。
+    """
+    real = [v for v in vals if v is not None]
+    if len(real) < 3 or not real[1] or real[1] <= 0:
+        return "—"
+    return "%.2f×" % (real[-1] / real[1])
+
+
 def build_act_section(act_rows: list) -> list:
     """逐幕趋势：同一章内 幕1→幕6，以及跨章节的早/中/晚。"""
     lines = []
@@ -335,9 +361,11 @@ def build_act_section(act_rows: list) -> list:
     add("这是回答「后期是否更密」真正需要的数据。**同一章内**比较幕 1→6，")
     add("**跨章**比较 early → late。")
     add("")
-    add("> **方法学限制**：幕按**自然推进**获取（幕内采样 → 用 `field.gd` 已验证的方式")
-    add("> 完成本幕 → 休整里的 `next_act()` 推进下一幕）。每幕仅采 40 秒，")
-    add("> **不代表整幕的平均水平**；幕首的爬升段在 40 秒窗口里占比会被放大。")
+    add("> **方法学限制**：幕按**自然推进**获取（把当前幕跑完 → 休整里的 `next_act()`")
+    add("> 推进下一幕），窗口即**整幕**，不再是固定的 40 秒采样——C14 之前那版只采幕首")
+    add("> 40 秒，会把爬升段的斜率当成整幕的平均水平。速率一律按各幕**实际秒数**归一。")
+    add("> 仍未消除的偏差：防御幕里被动机器人不守灯，信标被打掉就提前离开 →")
+    add("> 该幕窗口显著偏短，表中已按实际秒数登记，并有 `PROBE-NOTE` 说明原因。")
     add("> 玩家在探针中无敌，敌人照常出场与攻击，因此人口与闸门数据有效，")
     add("> 但**压力体感**不在本表范围内。")
     add("")
@@ -352,7 +380,7 @@ def build_act_section(act_rows: list) -> list:
 
     add("### 平均同屏敌数（按幕）")
     add("")
-    header = "| 阶段 | 难度 | " + " | ".join("幕%d" % (i + 1) for i in range(max_act)) + " | 首→末 |"
+    header = "| 阶段 | 难度 | " + " | ".join("幕%d" % (i + 1) for i in range(max_act)) + " | 幕2→末 |"
     add(header)
     add("| --- | --- | " + " | ".join("---" for _ in range(max_act)) + " | --- |")
     for stage in ["early", "mid", "late"]:
@@ -364,7 +392,7 @@ def build_act_section(act_rows: list) -> list:
             vals = [_act_means(rows[i])[0] if i in rows else None for i in range(max_act)]
             cells = ["%.1f" % v if v is not None else "—" for v in vals]
             real = [v for v in vals if v is not None]
-            ratio = ("%.2f×" % (real[-1] / real[0])) if len(real) > 1 and real[0] > 0 else "—"
+            ratio = _trend_ratio(vals)
             add("| %s | %s | %s | %s |" % (stage, difficulty, " | ".join(cells), ratio))
     add("")
 
@@ -381,7 +409,7 @@ def build_act_section(act_rows: list) -> list:
             vals = [_act_means(rows[i])[1] if i in rows else None for i in range(max_act)]
             cells = ["%.1f" % v if v is not None else "—" for v in vals]
             real = [v for v in vals if v is not None]
-            ratio = ("%.2f×" % (real[-1] / real[0])) if len(real) > 1 and real[0] > 0 else "—"
+            ratio = _trend_ratio(vals)
             add("| %s | %s | %s | %s |" % (stage, difficulty, " | ".join(cells), ratio))
     add("")
 
@@ -407,7 +435,7 @@ def build_act_section(act_rows: list) -> list:
 
     add("### 攻击吞吐（起手次数/秒）按幕")
     add("")
-    add("| 阶段 | 难度 | " + " | ".join("幕%d" % (i + 1) for i in range(max_act)) + " | 首→末 |")
+    add("| 阶段 | 难度 | " + " | ".join("幕%d" % (i + 1) for i in range(max_act)) + " | 幕2→末 |")
     add("| --- | --- | " + " | ".join("---" for _ in range(max_act)) + " | --- |")
     for stage in ["early", "mid", "late"]:
         for difficulty in DIFFICULTIES:
@@ -425,7 +453,7 @@ def build_act_section(act_rows: list) -> list:
                 vals.append(float(r.get("attack", {}).get("started", 0)) / max(0.001, secs))
             cells = ["%.1f" % v if v is not None else "—" for v in vals]
             real = [v for v in vals if v is not None]
-            ratio = ("%.2f×" % (real[-1] / real[0])) if len(real) > 1 and real[0] > 0 else "—"
+            ratio = _trend_ratio(vals)
             add("| %s | %s | %s | %s |" % (stage, difficulty, " | ".join(cells), ratio))
     add("")
     return lines
@@ -566,8 +594,13 @@ def build_observed(cases: list, act_rows: list = None, probe_notes: list = None)
     add("## Probe Notes（探针自述的异常）")
     add("")
     if probe_notes:
-        add("探针在下列情况**提前离开 playing**，该章档采到的幕数少于 6；")
-        add("表格里的「—」就是这些缺口。**不要**把缺口当成 0。")
+        add("探针自述的异常，**两类**：")
+        add("")
+        add("1. **提前离开 playing**——该章档采到的幕数少于 6，表格里的「—」就是缺口。")
+        add("   **不要**把缺口当成 0。")
+        add("2. **安全阀截断**——那一幕在 12000 步（400 秒，长于最长幕 315 秒）内**没有自然收束**。")
+        add("   这通常意味着该幕的目标（如击杀配额）在当前出怪速度下达不成。")
+        add("   窗口是被切断的，速率仍按实际秒数归一，但**该幕的完成度不可比**。")
         add("")
         for n in probe_notes:
             add("- %s" % n)

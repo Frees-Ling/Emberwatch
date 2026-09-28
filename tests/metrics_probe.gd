@@ -4,19 +4,23 @@ extends SceneTree
 ## 两段扫描，回答两个不同的问题：
 ##   A. 用例扫描（`METRICS-JSON`）：3 难度 × 3 角色 × 3 章节阶段 × 15 秒。
 ##      看不同角色/难度下的闸门占用与出怪结果。
-##   B. 幕扫描（`METRICS-ACT-JSON`）：3 难度 × 3 章节阶段 × 全部 6 幕 × 40 秒。
+##   B. 幕扫描（`METRICS-ACT-JSON`）：3 难度 × 3 章节阶段 × 全部 6 幕 × **整幕**。
 ##      看**同一章内逐幕**与**跨章节**的人口与压力趋势——这才是「后期是否更密」
-##      真正需要的数据。
+##      真正需要的数据。窗口由**幕的自然边界**切，不由步数切（C14 改）。
 ##
 ## 口径说明（写进报告，不要静默）
 ##   · 固定种子走 `start_run(mode, seed)` 的**参数**。`start_run()` 内会调
 ##     `rng.randomize()`：在它之前播种会被冲掉（BAL-016 就是这个坑），
 ##     在它之后播种则覆盖不到 rng 的首次消耗、且与 `metrics.seed_value` 对不上。
-##   · 幕扫描用 `director._enter_act(n)` **直接跳幕**，并复现 `on_act_started` 的装配
-##     （`apply_act_environment()`）。这是**测试专用**手段：跳过前面的幕即可在
-##     有界成本下横向比较，但因此**拿不到"自然推进"带来的状态差异**（如累积的
-##     抉择后果）。报告必须标注这一点。
-##   · 每幕开跑前清场，避免上一幕的敌人渗进本幕的统计。
+##   · 幕是**自然推进**的：把当前幕跑完（`drive_act`）→ `complete_act()` 里
+##     处理休整面板 → 休整里的 `next_act()` 进入下一幕。因此整章是**连续的一局**，
+##     跨幕状态（抉择后果、资源累积、升级）都真实保留。
+##     （早期版本曾用 `director._enter_act(n)` 直接跳幕，那份说明已过时——C14 更正。）
+##     **代价**：幕内没跑完就被安全阀截断的幕（见 PROBE-NOTE）窗口偏短，
+##     报告必须按实际秒数归一，不能假定每幕时长相同。
+##   · 每幕开跑前只清**统计窗口**（`metrics.begin_act` + `samples.clear()`），
+##     不动战场——上一幕残留的敌人会算进本幕开头的同屏数，这是有意的：
+##     真实游玩里幕与幕之间也不是"场地瞬间清空"。
 ##   · 输入是脚本化的保守行为（朝最近敌人开火、不做走位决策）。它测的是
 ##     **机制是否接通**，不是手感，也不能冒充真人胜率。
 const Isolate = preload("res://tests/isolate_guard.gd")
@@ -28,7 +32,10 @@ const STAGES := [
 ]
 const DIFFICULTIES := ["story", "normal", "nightmare"]
 const CASE_STEPS := 450          # A 段：30fps 下 15 秒
-const ACT_STEPS := 1200          # B 段：30fps 下 40 秒
+## B 段每幕的**步数安全阀**：最长的一幕 315 秒 = 9450 步，留出余量。
+## 正常路径不是"跑满这个数"，而是"幕自己结束"（见 drive_act）——
+## 撞到上限意味着这一幕不会自然收束，会记一条 PROBE-NOTE。
+const ACT_STEP_CAP := 12000
 const SEED := 20261006
 
 var game
@@ -79,6 +86,37 @@ func drive(steps: int) -> void:
 		if is_instance_valid(game.player):
 			game.player.invulnerable = 999.0
 		game.simulate(1.0 / 30.0)
+
+
+## 把**当前这一幕跑完**，返回实际步数。
+##
+## **为什么不再采固定 40 秒**：幕长 240–315 秒（且第 1 幕是 0 秒的击杀幕），
+## 40 秒窗口只覆盖幕首的爬升段，会把开头那一段的斜率当成整幕的水平——
+## C6 的结论有一半就是这么错掉的，C7 把窗口从 15 秒扩到 40 秒
+## 只是把偏差改小，没有消除。
+##
+## 现在**窗口由玩法事件定义，不由步数定义**：幕结束（`phase` 离开 active）、
+## 幕号变化、或离开可玩状态就停。
+##
+## 返回实际步数供报告做速率归一——原先一律除 40 秒，
+## 对提前结束的幕（防御幕信标被打掉、清剿幕提前达标）是错的。
+func drive_act(cap: int) -> int:
+	var start_act: int = game.director.act_index
+	var n := 0
+	while n < cap:
+		if game.state == "upgrade": game.choose_upgrade(0)
+		elif game.state == "relic": game.decline_relic()
+		elif game.state == "rest": break        # 幕已自然结束，推进交给 complete_act
+		elif game.state not in ["playing", "lost", "won", "ending", "menu"]:
+			game.resume()                       # 兜底：其它面板态拉回战斗
+		if game.state in ["lost", "won", "ending", "menu"]: break
+		if game.director.act_index != start_act: break
+		if game.director.phase != "active": break
+		if is_instance_valid(game.player):
+			game.player.invulnerable = 999.0
+		game.simulate(1.0 / 30.0)
+		n += 1
+	return n
 
 
 ## 完成当前幕，让下一幕**自然**开始。
@@ -187,13 +225,19 @@ func run() -> void:
 				game.metrics.samples.clear()
 				var sp_before: Dictionary = game.metrics.snapshot(game)["spawn"]
 				var at_before: Dictionary = game.metrics.snapshot(game)["attack"]
-				drive(ACT_STEPS)                  # 本幕采样 40 秒
+				var used: int = drive_act(ACT_STEP_CAP)   # 本幕跑完，不是跑固定时长
+				var natural: bool = used < ACT_STEP_CAP
+				if not natural:
+					print("PROBE-NOTE: %s/%s 第%d幕未在 %d 步内自然收束（kind=%s），窗口被安全阀截断"
+						% [stage["stage"], difficulty, cur + 1, ACT_STEP_CAP, game.director.act_kind()])
 				var snap2: Dictionary = game.metrics.snapshot(game)
 				print("METRICS-ACT-JSON: " + JSON.stringify({
 					"stage": stage["stage"], "chapter": stage["id"],
 					"difficulty": difficulty, "act": cur, "act_total": act_total,
 					"seed": SEED,
-					"seconds": ACT_STEPS / 30.0,
+					"seconds": used / 30.0,
+					"steps": used,
+					"natural": natural,
 					"samples": game.metrics.samples,
 					"spawn": spawn_delta(sp_before, snap2["spawn"]),
 					"attack": spawn_delta(at_before, snap2["attack"]),
