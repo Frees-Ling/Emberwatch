@@ -75,6 +75,17 @@ func run() -> void:
 	check(graph.order.size() == 21, "三条路线共21个章节节点")
 	check(source.endings.size() == 9, "九种结局")
 	var reach = graph.reachability()
+	# 把**证明的规模**打出来：断言"9 个结局都可达"只是结论，
+	# 而"搜了多少条路径、有没有触顶"是这个结论可信度的边界。
+	# 触顶（truncated/depth_limited）只会让结论**偏保守**（漏报可达），
+	# 不会让它假过——但它会削弱"已经穷举过"这句话，所以必须显式记录。
+	print("[story]   可达性搜索：路径 %d 条、可达章节 %d 个、可达结局 %d 种、触顶=%s、超深=%s"
+		% [reach.paths, reach.chapters.size(), reach.endings.size(),
+			str(reach.truncated), str(reach.depth_limited)])
+	check(not bool(reach.truncated), "可达性搜索没有触顶（MAX_PATHS），结论是穷举得到的")
+	check(not bool(reach.depth_limited), "可达性搜索没有超深（MAX_DEPTH），结论是穷举得到的")
+	check(reach.chapters.size() == 21, "21 个章节全部可达（实际 %d）" % reach.chapters.size())
+	check(reach.endings.size() == 9, "9 种结局全部可达（实际 %d）" % reach.endings.size())
 	for route in ["lan", "yin", "suo"]:
 		var kinds := {}
 		for ending in source.endings:
