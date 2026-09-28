@@ -35,7 +35,8 @@ CAPTURE_SUITES = ["capture", "theme_shots", "shots"]
 # 注意：本列表同时决定**哪些套件产出的 PNG 会被回写仓库**（截图是交付物）。
 # `theme_shots` 必须在两处都出现：在 CAPTURE_SUITES 里才会被 --capture 带上，
 # 在 RENDER_SUITES 里才会用真实渲染器跑、并把四张主题图回写。
-RENDER_SUITES = ["repro", "v041_shots", "v060_shots", "theme_shots"]
+RENDER_SUITES = ["repro", "v041_shots", "v060_shots", "theme_shots", "perf_probe"]
+# 性能探针**必须**用真实渲染器：--headless 的 dummy 驱动下绘制调用与显存全是 0。
 # 诊断脚本：记录几何与截图，自己声明"不代表修复结论"，因此不产出 PASS 行。
 # 它们不参与 PASS 判定，但仍然**按错误判定**——崩溃或 ERROR 一样算失败。
 DIAGNOSTIC_SUITES = ["repro"]
@@ -168,6 +169,11 @@ def main() -> int:
                 if not clean:
                     failures.append(suite)
                 continue
+            # 成功时默认丢弃输出，于是"它到底量到了什么"无从查证。
+            # 需要时用 EMBERWATCH_RAW=1 把每个套件的完整输出打出来。
+            # （与 EMBERWATCH_TAIL / EMBERWATCH_METRICS / EMBERWATCH_PROBE_RAW 同一类开关。）
+            if os.environ.get("EMBERWATCH_RAW"):
+                print(f"---- {suite} 完整输出 ----\n{report['output']}\n---- 输出结束 ----")
             ok = clean and report["pass_line"]
             print(f"[{suite}] {'OK ' if ok else 'FAIL'} exit={report['exit']} script_errors={report['script_errors']} "
                   f"errors={report['errors']} {report['seconds']}s | {report['pass_line']}")
