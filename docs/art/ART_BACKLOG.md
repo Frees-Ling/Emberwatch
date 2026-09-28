@@ -137,7 +137,7 @@ Boss 静态可能是 **Animation asset debt**；地面动态光缺失是 **Rende
 | VF-01 | 动态受光层 | Floor 是纯装饰，**玩家灯/爆炸/技能都不在地面留痕**。按 §1.5 由 Shader/Overlay/Decal 承担，不烘焙 | M | v0.7 | DISCOVERED |
 | VF-02 | 浅沼四态 | Inactive/Warning/Active/Recovery **地面视觉为零**（idle 期场地上零主题痕迹）；且「湿」不能用圆表达（圆是 Telegraph 语汇） | M | v0.7 | DISCOVERED |
 | VF-03 | 角色资源反馈 | 余温/弩势/灯愿在**身体上**无表达，只存在于 HUD。按 §41 三种资源应有不同 Shape Language（岚 流动/砚 收束刻度/朔 环与灯） | M | v0.7 | DISCOVERED |
-| VF-04 | Telegraph 词汇表 | 预警圈语义不统一：`summoner` 与 `boss` 的圈**不代表落点**（`summoner.gd:26-27` 圈内什么都不发生） | M | **v0.6** | DISCOVERED |
+| ~~VF-04~~ | Telegraph 词汇表 | 预警圈语义不统一：`summoner` 与 `boss` 的圈不代表落点 | M | **v0.6** | ✅ **INTEGRATED**（C4，`warning_kind` + `next_attack_kind()`；待实机截图验收） |
 
 ### 3.4 UI
 
@@ -145,7 +145,7 @@ Boss 静态可能是 **Animation asset debt**；地面动态光缺失是 **Rende
 |---|---|---|---|---|---|
 | UI-01 | HUD 溢出 | 三处并存：中栏第 3 行**已被省略号截断**（`hud_layer.gd:76` 固定宽 520）；toast 横幅压住顶边灯座标记；左右栏均逼近 `TOP_HEIGHT=116` | M | **v0.6** | DISCOVERED |
 | UI-02 | 浮字重叠 | `altar.gd:134` 与 `:143` 锚点几乎重合；`effects_system.gd:32-36` **无同位置去重或错行**。按 §50 应统一进 Floating Text/Notification System | M | **v0.6** | DISCOVERED |
-| UI-03 | Elite/光环环同色 | `enemy_base.gd:93-99` 精英金环 `ffcc77` 与「被光环加持」琥珀环 `(1.0,0.8,0.45,0.45)` **色相几乎相同、半径只差 1px** | S | **v0.6** | DISCOVERED |
+| ~~UI-03~~ | Elite/光环环同色 | 精英金环与「被光环加持」琥珀环色相几乎相同、半径只差 1px | S | **v0.6** | ✅ **INTEGRATED**（C3，`69d8254`；待实机截图验收） |
 | UI-04 | `settings-preview.png` | 三滑块是 **Godot 默认 HSlider**；四按钮与滑块同列等宽同底色，主次不分；开关语义却用按钮实现 | M | v0.8 | DISCOVERED |
 | UI-05 | `home-v0.3.png` 面板 | 右侧面板是**现代 SaaS 弹窗语言**，与左侧灯塔油画无材质联系；主行动按钮不突出 | M | v0.8 | DISCOVERED |
 | UI-06 | `briefing-defend` 裁切 | 末张卡片正文**被底部按钮横向切穿**；「不再显示」是**唯一未套视觉的默认 CheckBox** | S | v0.8 | DISCOVERED |
