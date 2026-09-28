@@ -1,4 +1,5 @@
 extends CanvasLayer
+const LowHealth = preload("res://scripts/ui/low_health_vignette.gd")
 var world: Node
 var hud: Label
 var panel: PanelContainer
@@ -6,9 +7,13 @@ var box: VBoxContainer
 var xp_bar: ProgressBar
 var xp_caption: Label
 var scroll: ScrollContainer
+var vignette: ColorRect
 
 func setup(controller: Node) -> void:
 	world = controller
+	# 先加入低生命边缘反馈，保证HUD文字、血条与剧情/升级面板都绘制在它之上。
+	vignette = LowHealth.new()
+	add_child(vignette)
 	hud = Label.new()
 	hud.position = Vector2(48, 22)
 	hud.add_theme_font_size_override("font_size", 17)
@@ -94,6 +99,7 @@ func button(value: String, callback: Callable) -> void:
 
 func refresh() -> void:
 	if not is_instance_valid(world.player): return
+	vignette.refresh(world)
 	var in_home: bool = world.state in ["menu", "camp", "dialogue", "codex", "settings", "credits"]
 	hud.visible = not in_home
 	xp_bar.visible = not in_home

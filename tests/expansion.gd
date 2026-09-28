@@ -249,9 +249,101 @@ func run() -> void:
 	game.state = "playing"
 	game.vision.refresh(game)
 	check(game.vision.visible and game.vision.layer < game.ui.layer and game.vision.radius == 240, "inferno limited vision leaves HUD above mask")
+	# 视野外预警方位提示：只标记正在预警的攻击，不透视普通敌人；画在暗幕之上、界面之下。
+	game.clear_combat()
+	game.player.position = Vector2(640, 400)
+	var hint: Control = game.vision.hint
+	game.vision.refresh(game)
+	check(hint.visible and hint.marks.is_empty(), "edge hint waits for telegraphs")
+	var off_archer = game.spawn_enemy("archer", false, game.player.position + Vector2(0, 300))
+	off_archer.attack_timer = 0
+	off_archer.tick(0.01, game)
+	game.vision.refresh(game)
+	check(off_archer.phase == "windup" and hint.marks.size() == 1, "off-vision telegraph shows one edge hint")
+	check(absf(angle_difference(hint.marks[0].angle, PI / 2)) < 0.01, "edge hint keeps threat direction")
+	check(is_equal_approx(hint.marks[0].point.distance_to(game.player.position), game.vision.radius - 18) and game.ARENA.has_point(hint.marks[0].point), "edge hint rides the vision ring inside the arena")
+	var near_archer = game.spawn_enemy("archer", false, game.player.position + Vector2(120, 0))
+	near_archer.attack_timer = 0
+	near_archer.tick(0.01, game)
+	game.spawn_enemy("crawler", false, game.player.position + Vector2(-330, 0))
+	game.vision.refresh(game)
+	check(near_archer.phase == "windup" and hint.marks.size() == 1, "lit telegraph and plain walkers stay unhinted")
+	var Hint = load("res://scripts/systems/threat_hint.gd")
+	game.clear_combat()
+	for angle in [PI, PI + 0.09]:
+		var twin = game.spawn_enemy("crawler", false, game.player.position + Vector2(300, 0).rotated(angle))
+		twin.phase = "windup"
+		twin.windup = 0.6
+	game.vision.refresh(game)
+	check(hint.marks.size() == 1, "one edge hint per direction")
+	game.clear_combat()
+	for angle in [0.0, 0.8, 1.6, 2.4, 3.14, 3.94, 4.7, 5.5]:
+		var spread = game.spawn_enemy("crawler", false, game.player.position + Vector2(300, 0).rotated(angle))
+		spread.phase = "windup"
+		spread.windup = 0.6
+	game.vision.refresh(game)
+	check(hint.marks.size() == 6, "edge hints are capped")
+	check(hint.marks.all(func(mark): return mark.point.distance_to(game.player.position) < game.vision.radius), "edge hints never point past the ring")
+	game.effects.reduced_motion = true
+	game.vision.refresh(game)
+	var steady: float = Hint.pulse_scale(game.elapsed, hint.reduced_motion)
+	check(hint.marks.size() == 6 and steady == 1.0 and Hint.pulse_scale(game.elapsed + 0.4, true) == steady, "reduced particles keep edge hints steady")
+	check(Hint.pulse_scale(0.0, false) != Hint.pulse_scale(0.3, false), "edge hints pulse only when particles are allowed")
+	game.effects.reduced_motion = false
+	game.state = "paused"
+	game.vision.refresh(game)
+	check(not hint.visible and hint.marks.is_empty(), "edge hints freeze with combat")
+	game.state = "playing"
+	game.director.difficulty = "normal"
+	game.vision.refresh(game)
+	check(not hint.visible and hint.marks.is_empty(), "edge hints stay nightmare-only")
+	game.director.difficulty = "nightmare"
+	game.vision.refresh(game)
+	check(hint.visible and hint.marks.size() == 6, "edge hints return with nightmare combat")
 	game.director.difficulty = "story"
 	game.vision.refresh(game)
 	check(not game.vision.visible, "simple has full vision")
+	# 低生命紧张反馈：阈值、层级、减少粒子与冻结状态；只加光，不遮挡预警与HUD。
+	var Vignette = load("res://scripts/ui/low_health_vignette.gd")
+	game.director.difficulty = "normal"
+	game.state = "playing"
+	game.player.dead = false
+	game.player.hp = game.player.max_hp
+	game.ui.refresh()
+	check(not game.ui.vignette.visible and game.ui.vignette.level == 0.0, "healthy player has no danger edge")
+	check(game.ui.vignette.get_index() < game.ui.hud.get_index() and game.ui.vignette.get_index() < game.ui.panel.get_index(), "danger edge stays under HUD and panels")
+	check(game.ui.vignette.mouse_filter == Control.MOUSE_FILTER_IGNORE, "danger edge ignores mouse")
+	game.player.hp = game.player.max_hp * 0.2
+	game.ui.refresh()
+	var vignette_material: ShaderMaterial = game.ui.vignette.material
+	check(game.ui.vignette.visible and game.ui.vignette.level > 0.5 and game.ui.vignette.level <= 1.0, "low health raises the danger edge")
+	check(is_equal_approx(vignette_material.get_shader_parameter("intensity"), game.ui.vignette.level), "shader intensity follows health")
+	check("blend_add" in vignette_material.shader.code, "danger edge only adds light instead of covering")
+	game.effects.reduced_motion = true
+	game.ui.refresh()
+	check(vignette_material.get_shader_parameter("pulse") == 1.0, "reduced particles keep the edge steady")
+	game.effects.reduced_motion = false
+	game.ui.refresh()
+	var breathing: float = vignette_material.get_shader_parameter("pulse")
+	check(breathing >= 0.67 and breathing <= 1.01, "danger edge pulse stays inside its band")
+	check(Vignette.pulse_for(0.0, false) != Vignette.pulse_for(0.3, false) and Vignette.pulse_for(0.0, true) == Vignette.pulse_for(0.3, true), "pulse is optional")
+	check(Vignette.level_for(0.35, 1.0) == 0.0 and Vignette.level_for(0.1, 1.0) == 1.0 and Vignette.level_for(0.2, 1.0) > 0.5, "danger edge ramps between thresholds")
+	check(Vignette.level_for(10, 0) == 0.0, "invalid health is ignored")
+	game.player.hp = game.player.max_hp * 0.1
+	game.state = "paused"
+	game.ui.refresh()
+	check(not game.ui.vignette.visible, "danger edge hides while combat is frozen")
+	game.state = "playing"
+	game.player.dead = true
+	game.ui.refresh()
+	check(not game.ui.vignette.visible, "fallen player has no danger edge")
+	game.player.dead = false
+	game.player.hp = game.player.max_hp * 0.1
+	game.ui.refresh()
+	check(game.ui.vignette.visible, "danger edge returns in combat")
+	game.player.hp = game.player.max_hp
+	game.ui.refresh()
+	check(not game.ui.vignette.visible and game.ui.vignette.level == 0.0, "healing clears the danger edge")
 	# 保存只写专用测试路径，不污染玩家故事记录。
 	var Archive = load("res://scripts/systems/story_archive.gd")
 	var test_path := "user://story-expansion-test.cfg"
@@ -320,3 +412,34 @@ func capture() -> void:
 	await snapshot("res://docs/combat-v0.2.png")
 	game.show_relics()
 	await snapshot("res://docs/relics-v0.2.png")
+	# v0.2.1：炼狱视野外预警方位提示与低生命边缘反馈，同一战场取两张对照图。
+	game.selected_mode = 0
+	game.start_run("nightmare")
+	game.resume()
+	game.clear_combat()
+	game.player.position = Vector2(640, 400)
+	game.player.invulnerable = 100
+	game.player.hp = game.player.max_hp
+	var far_archer = game.spawn_enemy("archer", false, Vector2(640, 706))
+	far_archer.phase = "windup"
+	far_archer.windup = 0.45
+	far_archer.aim = Vector2.UP
+	far_archer.warning_line = true
+	far_archer.warning_radius = 300
+	var far_brute = game.spawn_enemy("brute", false, Vector2(1082, 240))
+	far_brute.phase = "windup"
+	far_brute.windup = 0.5
+	far_brute.warning_position = far_brute.position
+	far_brute.warning_radius = 90
+	var near_archer = game.spawn_enemy("archer", false, Vector2(770, 400))
+	near_archer.phase = "windup"
+	near_archer.windup = 0.6
+	near_archer.aim = Vector2.LEFT
+	near_archer.warning_line = true
+	near_archer.warning_radius = 300
+	game.spawn_enemy("crawler", false, Vector2(548, 322))
+	game.elapsed = 0.3
+	await snapshot("res://docs/threat-hint-v0.2.1.png")
+	game.player.hp = game.player.max_hp * 0.18
+	game.elapsed = 0.65
+	await snapshot("res://docs/low-health-v0.2.1.png")

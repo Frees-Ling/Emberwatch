@@ -49,7 +49,7 @@ def main():
         run("git", "push", "origin", tag)
     run("gh", "release", "create", tag, *(str(path) for path in artifacts),
         str(ROOT / "builds/SHA256SUMS.txt"), str(ROOT / "builds/manifest.json"),
-        "--title", f"余烬守夜人 {tag}", "--notes-file", str(body))
+        "--title", f"余烬守夜人 {tag}", "--notes-file", str(body), "--prerelease")
     print("发布完成：https://github.com/Frees-Ling/Emberwatch/releases/tag/" + tag)
 
 

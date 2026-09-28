@@ -1,12 +1,16 @@
 # 余烬守夜人 · Emberwatch
 
-原创 Godot 4.7.2 二维俯视角肉鸽。**v0.2.0 长夜与归人**（[已在GitHub发布预发布](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.2.0)，核验边界见[发布与验收记录](docs/release-v0.2.0.md)）。v0.1.0首个桌面Demo保留在Releases。
+原创 Godot 4.7.2 二维俯视角肉鸽。**v0.2.1 余光**（本地构建与自动检查已通过，发布核验状态见[发布与验收记录](docs/release-v0.2.1.md)）；上一版v0.2.0 [长夜与归人](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.2.0)仍是线上预发布，v0.1.0首个桌面Demo保留在Releases。
 
 ## 运行
 
 用 Godot 导入 `project.godot`，双击 `scenes/main.tscn`。点击顶部“2D”查看静态素材预览；点击右上角 ▶ 或 F5 运行。macOS 键盘可能需要 Fn+F5。生成素材已接入，无插件依赖。
 
+首次启动会先显示本版更新说明，点“了解更新 · 进入游戏”后进入标题页（记录写在本机 `user://updates.cfg`，删除该文件可再看一次）。
+
 首页选择角色/玩法/难度，直接开始；故事随关卡推进。WASD/方向键移动，空格冲刺，E角色技能；Q回复药、R护盾符、F爆燃瓶，C切换解锁弹型，Tab构筑，Esc暂停。简单自动追踪敌人，复杂持续鼠标制导，炼狱额外限制视野。
+
+炼狱下，处于视野外但正在预警的敌人会在视野边界出现指向标记（只标预警中的攻击，不显示普通敌人）；生命低于35%时屏幕边缘出现克制的红色微光。两项反馈都在“设置与手记 → 减少粒子”开启时停止脉动。
 
 ## 玩法
 
@@ -22,13 +26,13 @@
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/smoke.gd
 ```
 
-171项基础检查＋74项扩展检查，含空间查询对照、首个扫掠命中、攻击状态机、成长、三幕推进与240秒连续模拟。无敌模拟不代表真实难度平衡。
+171项基础检查＋102项扩展检查，含空间查询对照、首个扫掠命中、攻击状态机、成长、三幕推进、240秒连续模拟，以及v0.2.1的方位提示阈值/合并/上限与低生命反馈层级。无敌模拟不代表真实难度平衡。
 
 ## 参考
 
 玩法结构参考 [Vampire Survivors](https://store.steampowered.com/app/1794680/Vampire_Survivors/) 与 [Brotato](https://store.steampowered.com/app/1942280/Brotato/)，角色、剧情和数值为本项目原创，不使用它们的素材。
 
-开发与发布：[GitHub 仓库](https://github.com/Frees-Ling/Emberwatch)、[Releases](https://github.com/Frees-Ling/Emberwatch/releases)。v0.2.0预发布提供macOS DMG、Windows EXE、SHA256SUMS.txt与manifest.json；Windows运行待目标设备测试，macOS为ad-hoc签名且未Apple公证。
+开发与发布：[GitHub 仓库](https://github.com/Frees-Ling/Emberwatch)、[Releases](https://github.com/Frees-Ling/Emberwatch/releases)。每个预发布都提供macOS DMG、Windows EXE、SHA256SUMS.txt与manifest.json；v0.2.1沿用同一流程。Windows运行待目标设备测试，macOS为ad-hoc签名且未Apple公证。
 
 
 ## 文档与导出

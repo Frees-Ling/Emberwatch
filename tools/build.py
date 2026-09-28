@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.2.0'
+VERSION = '0.2.1'
 parser = argparse.ArgumentParser()
 parser.add_argument('--platform', choices=['all','macos','windows'], default='all')
 args = parser.parse_args()

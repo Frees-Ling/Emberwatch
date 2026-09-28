@@ -1,6 +1,6 @@
 # Godot 从零制作到导出：余烬守夜人
 
-对应v0.2.0长夜与归人。原单脚本已迁移为模块化结构，当前API以本教程为准。研究专题见[文档入口](docs/README.md)。
+对应v0.2.1余光。原单脚本已迁移为模块化结构，当前API以本教程为准。研究专题见[文档入口](docs/README.md)。
 
 ## 1. 运行项目
 
@@ -8,7 +8,7 @@
 2. 文件系统双击scenes/main.tscn，点击顶部“2D”看静态预览。
 3. 右上角▶或F5运行；Mac可能需Fn+F5。F6仅运行当前场景，F8停止。
 4. 首页下拉选择角色、玩法、简单/复杂/炼狱，点击“开始游戏”；剧情自动跟随关卡出现，读完或跳过后点“举灯前行”。
-5. WASD/方向键移动、自动发射、空格冲刺、E角色技能、Esc暂停；Q回复药/R护盾/F炸弹、C弹型、Tab构筑。简单追踪敌人；复杂与炼狱受鼠标持续引导，后者限制视野。升级按1/2/3或鼠标选。
+5. WASD/方向键移动、自动发射、空格冲刺、E角色技能、Esc暂停；Q回复药/R护盾/F炸弹、C弹型、Tab构筑。简单追踪敌人；复杂与炼狱受鼠标持续引导，后者限制视野。升级按1/2/3或鼠标选。v0.2.1起，炼狱会在视野边界标记视野外正在预警的攻击，生命偏低时出现边缘微光；两者都能用“减少粒子”关掉脉动。
 6. 每幕满足时间与击杀目标才出现守卫，击败后选幕间奖励。第三幕胜利，死亡重开。
 
 模板只用于打包，编辑器运行不用先装模板。顶部“游戏”标签未启动时空白，不代表2D场景缺失。
@@ -103,13 +103,13 @@ data/audio.json映射事件。AudioSystem拥有16音效播放器、2音乐播放
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script tests/smoke.gd
 ~~~
 
-当前171项基础＋74项扩展检查，另有退出检查；基础240秒模拟及三玩法各200秒压力模拟。模拟给玩家无敌，只验证机制和生命周期；改画面需要看渲染，改声音需要听感评价，Windows包需要Windows实测。Godot有些解析失败仍返回0，所以构建脚本同时检查错误文本。
+当前171项基础＋102项扩展检查，另有退出检查；基础240秒模拟及三玩法各200秒压力模拟。模拟给玩家无敌，只验证机制和生命周期；改画面需要看渲染，改声音需要听感评价，Windows包需要Windows实测。Godot有些解析失败仍返回0，所以构建脚本同时检查错误文本。
 
 ## 10. 导出macOS的DMG
 
 1. 编辑器→管理导出模板，安装与Godot完全一致的4.7.2。本机已安装官方macOS/Windows模板及中文ICU数据；新电脑需重装。
 2. 项目→导出，选macOS。已配置bundle ID与版本、Universal 2和ARM64所需纹理选项。
-3. 点“导出项目”，保存builds/macos/Emberwatch-v0.2.0-macos.dmg，取消带调试导出。
+3. 点“导出项目”，保存builds/macos/Emberwatch-v0.2.1-macos.dmg，取消带调试导出。
 4. 打开DMG，将.app复制到Applications。启动确认中文、声音、输入和流程。
 5. 当前ad-hoc签名，未做Apple Developer ID签名或公证。公开下载可能被Gatekeeper拦截；正式分发需补证书、公证与staple，不把导出成功当成已公证。
 
@@ -119,7 +119,7 @@ DMG是包含.app的磁盘镜像，需macOS宿主生成。Universal 2包含Intel�
 
 1. 项目→导出，选Windows Desktop。
 2. 架构x86_64，Embed PCK已开启。
-3. 点“导出项目”，保存builds/windows/Emberwatch-v0.2.0-windows-x64.exe，取消调试导出。
+3. 点“导出项目”，保存builds/windows/Emberwatch-v0.2.1-windows-x64.exe，取消调试导出。
 4. 资源嵌在.exe，无需另配.pck。若关闭Embed PCK，应两文件一起分发。
 5. 在Windows电脑双击检查中文/音效/输入/三玩法/退出。当前Mac只验证生成，不证明Windows运行。该包没有商业代码签名。
 
@@ -151,6 +151,8 @@ python3 tools/build.py --platform windows
 ## 14. 本轮新增内容怎么维护
 
 每轮先读[创意与迭代](创意与迭代.md)。角色开局与剧情在data/characters.json，玩法在modes.json，遗物在relics.json，难度与无尽倍率在StageDirector。弹丸制导在CombatSystem，库存/宝箱/补给在RunInventory，故事记录在StoryArchive，炼狱遮罩在VisionSystem。
+
+v0.2.1的两个反馈都用“屏幕空间小节点”实现，不改战斗数值：`scripts/systems/threat_hint.gd`是挂在VisionSystem同一CanvasLayer上的Control，加在暗幕之后，所以画在暗幕之上、界面之下；它只读敌人状态机里已经存在的phase/windup，不新增AI。低生命反馈`scripts/ui/low_health_vignette.gd`是加入GameUI的第一个子节点，因此天然位于HUD与面板下方，材质使用`shaders/low_health_vignette.gdshader`的`blend_add`，只叠光不压暗。新增这类反馈时应遵守三条：只读现有状态、不遮挡预警与HUD、在“减少粒子”下保留信息但去掉脉动；检查写进tests/expansion.gd。
 
 新增弹型先记录数据与状态，再接发射快照、逐步移动和扫掠碰撞；不要仅改显示名称。暂停时只保留界面刷新，不调用simulate。新遗物必须过滤无效/重复项并提供清理，新怪物必须先预警再结算。新增检查放tests/expansion.gd；一键构建会执行基础、退出与扩展检查。
 

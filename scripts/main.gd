@@ -29,7 +29,7 @@ const ENEMY_SCRIPTS := {
 	"sentinel": preload("res://scripts/actors/enemies/sentinel.gd"),
 	"boss": preload("res://scripts/actors/enemies/boss.gd")
 }
-var version := "v0.2.0 · 长夜与归人"
+var version := "v0.2.1 · 余光"
 var inventory: RefCounted
 var archive: RefCounted
 var achievements: RefCounted
