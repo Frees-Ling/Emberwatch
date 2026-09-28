@@ -186,6 +186,187 @@ func draw_dressing() -> void:
 					p + Vector2(w * 0.5, r), p + Vector2(-w * 0.7, r * 0.9)]),
 					Color(0.52, 0.48, 0.42, a))
 
+## ---------------------------------------------------------------- 大型地标
+##
+## 为什么碎屑不够：C9 实测，20px 级碎屑在 §2.2 的判读基线（缩到 640 宽仍能识别）
+## 下会降级成「地面有磨损质感」，指不出 Emberwatch 专属元素。
+## 原因是**尺寸不是亮度**——再加 alpha 也撑不住 50% 缩放，还会撞 §1.6 上界。
+##
+## 所以这一层画的是**建筑剪影**，150–400px 级：
+##   plain 断灯的钟楼基座（八角基座 + 断口 + 垂下的残索）
+##   frostfield 冰封灯柱   mire 半沉栈桥   wind 倒下的风旗桅杆
+##
+## **两调式，不是一块黑。** 第一版把地标画成整块近黑（`171c22`，alpha 0.55），
+## 由 `theme_shots` 的固定构图抓到问题：出生点旁那只 `archer` 是**全 roster
+## 亮度最低**的敌人（GAP-13），站在地标上时**几乎读不出来**——
+## 地标把敌人吞掉了，这比没有地标更糟。
+##
+## 修法是回到本项目既有的渲染语言（§1.2：硬边赛璐璐 + 有限色阶 + 左上暖金主光），
+## 而不是继续在"暗到什么程度"上试：
+##   · **主体**：低饱和中间调，**比地板略亮**。暗色敌人压在它上面时有对比。
+##   · **接地阴影**：小块近黑，只负责"落地"，不承担体量。
+##   · **受光边**：左上主光勾出轮廓，地标在 640 宽判读下靠它站住。
+##
+## 明度方向与碎屑一致（都比地板亮），因为 §1.6 禁的是会被误读为危险圈 /
+## 目标标记 / 箭头 / 弹丸 / 可交互辉光的形状——那些全是**高饱和、发光**的；
+## 低饱和的中间调建筑不属于其中任何一类。不靠色相区分，靠饱和度和形状区分。
+##
+## 语汇纪律与碎屑相同，且由 `tests/art_ground.gd` 一起强制：
+## 只用多边形与折线，**不画闭合圆、不画直线段**——
+## `draw_map_theme` 的 wind 分支画的正是「直线 + 箭镞」，
+## 所以桅杆刻意做成**两端都不收尖**、断口用错落的残片而不是箭头。
+##
+## 位置全部**硬编码**（不用随机数）：地标是构图，构图必须可复核。
+var _landmark_theme := "@none"
+var _landmarks: Array = []
+
+
+func _pts(raw: Array, o: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for v in raw:
+		out.append(o + v)
+	return out
+
+
+## 所有多边形必须**凸**：`draw_colored_polygon` 按扇形三角化，凹多边形会画错。
+## 因此断口、旗面这一类形状都拆成若干凸块，而不是画一个凹的整体。
+func _poly(raw: Array, o: Vector2, c: String, a: float) -> void:
+	_landmarks.append({"kind": "poly", "pts": _pts(raw, o), "c": c, "a": a})
+
+
+func _path(raw: Array, o: Vector2, c: String, a: float, w: float) -> void:
+	_landmarks.append({"kind": "path", "pts": _pts(raw, o), "c": c, "a": a, "w": w})
+
+
+func ensure_landmarks() -> void:
+	var theme_id: String = str(world.map_theme.id)
+	if theme_id == _landmark_theme:
+		return
+	_landmark_theme = theme_id
+	_landmarks.clear()
+	match theme_id:
+		"frostfield": _landmark_ice_pillar()
+		"mire": _landmark_pier()
+		"wind": _landmark_mast()
+		_: _landmark_bell_footing()
+
+
+func _contact_shadow(b: Vector2, half: float) -> void:
+	# 接地阴影：小块，只负责"落地"。它的作用是让建筑**站在**地上，
+	# 而不是**漂**在地上——但面积刻意压小，不承担体量。
+	_poly([Vector2(-half, 4), Vector2(-half * 0.65, -8), Vector2(half * 0.65, -8), Vector2(half, 4),
+		Vector2(half * 0.6, 14), Vector2(-half * 0.6, 14)], b, "0d1116", 0.34)
+
+
+func _landmark_bell_footing() -> void:
+	# 钟楼是断链与紧急索的来处（"十二年前剪断它的人，得自己去把它接回去"），
+	# 所以广场上给它留一块看得见的遗迹。
+	var b := Vector2(206, 706)
+	_contact_shadow(b, 92.0)
+	_poly([Vector2(-86, 0), Vector2(-70, -26), Vector2(70, -26), Vector2(86, 0)],
+		b, "4b5866", 0.46)
+	_poly([Vector2(-44, -26), Vector2(-34, -168), Vector2(-6, -196), Vector2(30, -184), Vector2(40, -26)],
+		b, "525f6d", 0.46)
+	# 受光边：只描左上亮侧，不画闭合轮廓（闭合轮廓会读成"圈"）。
+	_path([Vector2(-44, -26), Vector2(-34, -168), Vector2(-6, -196)], b, "8b99a6", 0.55, 3.0)
+	# 断口：两块翘起错落的残石。
+	_poly([Vector2(-30, -196), Vector2(-8, -218), Vector2(6, -206), Vector2(-16, -190)], b, "454f5b", 0.46)
+	_poly([Vector2(16, -186), Vector2(38, -206), Vector2(46, -190), Vector2(26, -174)], b, "454f5b", 0.46)
+	# 残索：折线。直线段属于 line Telegraph 语汇。
+	_path([Vector2(-2, -198), Vector2(22, -170), Vector2(8, -142), Vector2(36, -114), Vector2(24, -86)],
+		b, "6a5a3c", 0.52, 3.0)
+	# 上半场的塔基面：说明"这里曾经立着什么"，让上半场也有锚点。
+	_poly([Vector2(-104, 0), Vector2(-72, -30), Vector2(58, -38), Vector2(104, -6),
+		Vector2(76, 26), Vector2(-42, 32)], Vector2(432, 262), "3f4a56", 0.38)
+	_path([Vector2(-104, 0), Vector2(-72, -30), Vector2(58, -38)], Vector2(432, 262), "79868f", 0.45, 3.0)
+
+
+func _landmark_ice_pillar() -> void:
+	# 一盏没有被点亮的灯，整体被冰包住并且已经倾倒。
+	var b := Vector2(214, 706)
+	_contact_shadow(b, 92.0)
+	_poly([Vector2(-34, 0), Vector2(-24, -188), Vector2(28, -170), Vector2(22, 0)], b, "4e5d6d", 0.46)
+	# 受光边带一处极小的偏折：**2 点的折线就是直线段**，而直线段属于
+	# line Telegraph 语汇。折线必须真的折——这条由 art_ground 守卫量。
+	_path([Vector2(-34, 0), Vector2(-29.5, -96), Vector2(-24, -188)], b, "93a4b3", 0.55, 3.0)
+	_poly([Vector2(-26, -190), Vector2(-6, -214), Vector2(10, -196)], b, "46525f", 0.46)
+	# 冰壳：盖住下半截。
+	_poly([Vector2(-40, 0), Vector2(-31, -86), Vector2(27, -76), Vector2(36, 0)], b, "9fc4e6", 0.34)
+	_path([Vector2(-40, 0), Vector2(-35.5, -44), Vector2(-31, -86)], b, "cfe4f5", 0.46, 3.0)
+	# 脚下冻结的溢出。
+	_poly([Vector2(-92, 0), Vector2(-58, -20), Vector2(64, -16), Vector2(96, 2),
+		Vector2(40, 16), Vector2(-46, 14)], b, "8fb4d6", 0.30)
+	_poly([Vector2(-96, 0), Vector2(-64, -28), Vector2(52, -34), Vector2(98, -4),
+		Vector2(70, 24), Vector2(-38, 30)], Vector2(452, 258), "3d4a58", 0.38)
+
+
+## 栈桥五段由近及远的 alpha。写成字面量数组，让 `tests/art_ground.gd`
+## 能逐项校验它们都在 [LANDMARK_ALPHA_MIN, LANDMARK_ALPHA_MAX] 内。
+const PIER_FADE := [0.46, 0.41, 0.36, 0.31, 0.26]
+
+
+func _landmark_pier() -> void:
+	# 灰潮退去后露出的一段栈桥：越远（越靠上）越沉进水里，因此越淡。
+	var b := Vector2(206, 704)
+	# 先落地，再铺板：栈桥整体压在自己的影子上。
+	_poly([Vector2(-104, 6), Vector2(-88, -128), Vector2(88, -128), Vector2(104, 6)],
+		b, "0d1116", 0.34)
+	for i in range(5):
+		var y0 := -float(i) * 30.0
+		var hw := 96.0 - float(i) * 9.0
+		# 逐段变淡的**字面量**，不用算式：字面量能被静态守卫逐项校验，
+		# 算式（0.46 - i*0.05）不能——守卫看不见它的取值范围。
+		_poly([Vector2(-hw, y0), Vector2(hw, y0),
+			Vector2(hw - 8.0, y0 - 20.0), Vector2(-hw + 8.0, y0 - 20.0)], b, "48524a", PIER_FADE[i])
+	# 两根断桩。
+	_poly([Vector2(-124, 6), Vector2(-108, -44), Vector2(-88, -38), Vector2(-96, 8)], b, "414a43", 0.46)
+	_poly([Vector2(104, 2), Vector2(120, -52), Vector2(140, -46), Vector2(130, 4)], b, "414a43", 0.46)
+	# 两桩之间垂着的一段旧索：折线且带垂度，不是直线段。
+	_path([Vector2(-96, -38), Vector2(-30, -18), Vector2(30, -22), Vector2(110, -44)],
+		b, "6a5a3c", 0.50, 3.0)
+	_poly([Vector2(-108, 0), Vector2(-70, -32), Vector2(62, -30), Vector2(108, -2),
+		Vector2(66, 28), Vector2(-52, 30)], Vector2(444, 256), "363f38", 0.38)
+
+
+func _landmark_mast() -> void:
+	# 钟楼风道的来处：倒下的风旗桅杆。
+	# **不做收尖、不做箭镞**——`draw_map_theme` 的 wind 分支画的正是"直线 + 箭镞"，
+	# 地标一旦也收尖，就会和机制预警同形。断口用错落的残片代替。
+	var b := Vector2(1046, 656)
+	# 桅杆是躺着的，因此它的影子也沿杆身铺开，而不是缩在脚下。
+	_poly([Vector2(-170, 24), Vector2(130, -50), Vector2(142, -44), Vector2(-158, 30)],
+		b, "0d1116", 0.34)
+	_poly([Vector2(-168, 22), Vector2(-168, -2), Vector2(128, -74), Vector2(138, -52)],
+		b, "4b5866", 0.46)
+	_path([Vector2(-168, -2), Vector2(-20, -33), Vector2(128, -74)], b, "8b99a6", 0.52, 3.0)
+	_poly([Vector2(128, -74), Vector2(166, -84), Vector2(158, -62)], b, "414b57", 0.46)
+	_poly([Vector2(120, -50), Vector2(150, -40), Vector2(134, -28)], b, "414b57", 0.46)
+	# 撕开的旗面：主幅 + 两条飘裂，三块都是凸的。
+	_poly([Vector2(-6, -40), Vector2(64, -76), Vector2(94, -42), Vector2(12, -12)], b, "586574", 0.46)
+	_poly([Vector2(94, -42), Vector2(126, -32), Vector2(88, -26)], b, "586574", 0.46)
+	_poly([Vector2(-6, -40), Vector2(10, -12), Vector2(-32, -18)], b, "586574", 0.46)
+	_poly([Vector2(-100, 0), Vector2(-62, -30), Vector2(58, -34), Vector2(102, -4),
+		Vector2(62, 28), Vector2(-46, 30)], Vector2(420, 254), "3a4550", 0.38)
+
+
+## 地标 alpha 区间：[0.24, 0.62]。上界不是"再亮就抢读"——
+## 地标全是低饱和中间调，亮一点也不会像高饱和 Telegraph 那样跳出来；
+## 上界拦的是**接地阴影**：它一旦画重，就会变成"洞"，
+## 把站在上面的敌人读没（这正是第一版 0.55 近黑主体犯的错）。
+const LANDMARK_ALPHA_MIN := 0.24
+const LANDMARK_ALPHA_MAX := 0.62
+
+func draw_landmarks() -> void:
+	for item in _landmarks:
+		var pts: PackedVector2Array = item["pts"]
+		var col: Color = Color(str(item["c"]))
+		col.a = float(item["a"])
+		if str(item["kind"]) == "poly":
+			draw_colored_polygon(pts, col)
+		else:
+			draw_polyline(pts, col, float(item["w"]), true)
+
+
 func _draw() -> void:
 	if not is_instance_valid(world): return
 	draw_rect(Rect2(0, 0, 1280, 800), Color("0c141e"))
@@ -207,6 +388,9 @@ func _draw() -> void:
 	# 不承担任何玩法信息——§36 要求 Telegraph 永远拥有更高层级。
 	ensure_dressing()
 	draw_dressing()
+	# 地标压在碎屑之上（建筑是不透明的），但仍在地机制预警与敌人之下。
+	ensure_landmarks()
+	draw_landmarks()
 	draw_map_theme()
 	draw_rect(world.ARENA, Color("5b797c"), false, 2)
 	draw_ward_links()

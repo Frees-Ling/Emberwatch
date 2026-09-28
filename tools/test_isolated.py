@@ -29,10 +29,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ## 其它套件全部跑在它保护的前提下。纯断言，不启动游戏，开销可忽略。
 DEFAULT_SUITES = ["sandbox_guard", "art_ground", "smoke", "expansion", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040",
                   "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "metrics", "quit_smoke"]
-CAPTURE_SUITES = ["capture", "shots"]
+CAPTURE_SUITES = ["capture", "theme_shots", "shots"]
 # 需要真实渲染的套件：--headless 的 dummy 渲染器不会发出 frame_post_draw，
 # 截图脚本会永久等待。自动检查类套件仍然走 headless（更快、更接近 CI）。
-RENDER_SUITES = ["repro", "v041_shots", "v060_shots"]
+# 注意：本列表同时决定**哪些套件产出的 PNG 会被回写仓库**（截图是交付物）。
+# `theme_shots` 必须在两处都出现：在 CAPTURE_SUITES 里才会被 --capture 带上，
+# 在 RENDER_SUITES 里才会用真实渲染器跑、并把四张主题图回写。
+RENDER_SUITES = ["repro", "v041_shots", "v060_shots", "theme_shots"]
 # 诊断脚本：记录几何与截图，自己声明"不代表修复结论"，因此不产出 PASS 行。
 # 它们不参与 PASS 判定，但仍然**按错误判定**——崩溃或 ERROR 一样算失败。
 DIAGNOSTIC_SUITES = ["repro"]
@@ -149,6 +152,10 @@ def main() -> int:
             failures.append("import")
             print(import_output[-2000:])
         for suite in suites:
+            # 快照套件运行**之前**沙盒 docs/ 的状态，用来判断哪些 PNG 是**这个套件**
+            # 产出的。沙盒 docs/ 起始为空，因此同一轮里先前套件产出的图会被算作"已存在"，
+            # 不会被后面的套件重复回写。
+            pngs_before = {p.name: p.stat().st_mtime_ns for p in (project / "docs").glob("*.png")}
             report = run_suite(godot, project, suite)
             if report.get("skipped"):
                 print(f"[{suite}] 跳过（副本里没有这个脚本）")
@@ -170,8 +177,16 @@ def main() -> int:
                 tail = "\n".join(report["output"].splitlines()[-int(os.environ.get("EMBERWATCH_TAIL", "25")):])
                 print(f"---- {suite} 输出尾部 ----\n{tail}\n-------------------------")
             # 渲染类套件（截图）产出的 PNG 直接回写仓库：截图是交付物，不该留在临时目录里。
+            #
+            # **只回写本套件新产出或改写过的那些**。早先这里的条件是"沙盒 docs/ 里的
+            # 全部 PNG"，于是任何渲染套件都会把同轮先前套件（如 capture）的截图一并
+            # 倒回仓库；而截图**不是逐字节可复现**的（粒子、特效与随机状态），
+            # 结果就是每跑一次 --capture，仓库里 16 张已提交的截图全部变脏。
+            # 那种噪声会淹掉真正的改动，所以这里按 mtime 精确判定归属。
             if suite in RENDER_SUITES:
                 for produced in sorted((project / "docs").glob("*.png")):
+                    if pngs_before.get(produced.name) == produced.stat().st_mtime_ns:
+                        continue
                     shutil.copy2(produced, ROOT / "docs" / produced.name)
                     print(f"[capture] 回写 docs/{produced.name}")
         if args.capture and not failures:

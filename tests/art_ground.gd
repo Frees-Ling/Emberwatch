@@ -25,6 +25,16 @@ const VIEW_PATH := "res://scripts/systems/arena_view.gd"
 const ALPHA_MIN := 0.06
 const ALPHA_MAX := 0.32
 
+## 地标（VF-05）的亮度区间。上界 0.62 拦的不是"太亮"——
+## 地标全是低饱和中间调，亮一点也不像高饱和 Telegraph 那样跳出来；
+## 拦的是**接地阴影**：画重了就成"洞"，会把站在上面的敌人读没
+## （第一版用 0.55 近黑主体，正是这样把 GAP-13 的近黑 `archer` 吞掉的）。
+##
+## **本套件是这对值的权威**：`arena_view.gd` 的同名常量若与之不符，
+## 地标字面量就会落在本区间之外而被判 FAIL。
+const LANDMARK_ALPHA_MIN := 0.24
+const LANDMARK_ALPHA_MAX := 0.62
+
 var checks := 0
 var failures := 0
 var source := ""
@@ -74,6 +84,26 @@ func _func_body(text: String, name: String) -> String:
 			break
 		out.append(line)
 	return "\n".join(out)
+
+
+## 凸性判定：相邻边叉积必须同号（允许共线的零）。
+## 凹多边形在 `draw_colored_polygon` 的扇形三角化下会画出错误的填充——
+## 而代码读起来毫无异常，只有实机才看得出来。这正是它值得被自动化的理由。
+func _is_convex(pts: PackedVector2Array) -> bool:
+	var s := 0.0
+	var n := pts.size()
+	for i in range(n):
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[(i + 1) % n]
+		var c: Vector2 = pts[(i + 2) % n]
+		var cr := (b - a).cross(c - b)
+		if absf(cr) < 0.0001:
+			continue
+		if s == 0.0:
+			s = signf(cr)
+		elif signf(cr) != s:
+			return false
+	return true
 
 
 ## 出现次数（纯字符串计数，避免正则转义的坑）。
@@ -181,6 +211,111 @@ func run() -> void:
 	check(at_theme >= 0, "_draw 必须调用 draw_map_theme()")
 	check(at_dressing >= 0 and at_theme >= 0 and at_dressing < at_theme,
 		"draw_dressing() 必须在 draw_map_theme() 之前调用（§1.6 Telegraph 层级更高）")
+
+	# ------------------------------------------------- 6. 大型地标（VF-05）
+	## 地标与碎屑共用同一套语汇纪律，因此同一组禁令必须一起管到。
+	## 另外两条是地标特有的、静态扫描管不到的东西，改为**真的把它们造出来再量**：
+	##   · 凸性——`draw_colored_polygon` 按扇形三角化，凹多边形会画出错误的填充，
+	##     而代码读起来毫无异常，只有实机才看得出来
+	##   · 越界——地标是硬编码构图，改了 ARENA 就可能画到框外
+	var dl := _func_body(code, "draw_landmarks")
+	check(not dl.strip_edges().is_empty(), "能取到 draw_landmarks 函数体")
+	check(_count(dl, "draw_circle") == 0, "draw_landmarks 不得画圆（危险圈语汇）")
+	check(_count(dl, "draw_arc") == 0, "draw_landmarks 不得画弧（闭合圆环＝危险圈）")
+	check(_count(dl, "draw_line") == 0, "draw_landmarks 不得画直线段（line Telegraph 语汇）")
+
+	## 地标 alpha 一律写成字面量，才能被逐项校验。
+	var re_poly := RegEx.new()
+	re_poly.compile('"([0-9a-f]{6})", ([0-9.]+)\\)')
+	var re_path := RegEx.new()
+	re_path.compile('"([0-9a-f]{6})", ([0-9.]+), ([0-9.]+)\\)')
+	var lm_specs := 0
+	for fn in ["_contact_shadow", "_landmark_bell_footing", "_landmark_ice_pillar",
+			"_landmark_pier", "_landmark_mast"]:
+		var body := _func_body(code, fn)
+		check(not body.strip_edges().is_empty(), "能取到 %s 函数体" % fn)
+		check(_count(body, "draw_circle") == 0 and _count(body, "draw_arc") == 0
+			and _count(body, "draw_line") == 0,
+			"%s 不得画圆 / 弧 / 直线段（与 draw_dressing 同一套语汇纪律）" % fn)
+		for m in re_poly.search_all(body):
+			lm_specs += 1
+			var a := float(m.get_string(2))
+			check(a >= LANDMARK_ALPHA_MIN and a <= LANDMARK_ALPHA_MAX,
+				"%s 的地标 alpha %f 超出 [%f, %f]" % [fn, a, LANDMARK_ALPHA_MIN, LANDMARK_ALPHA_MAX])
+		for m in re_path.search_all(body):
+			lm_specs += 1
+			var a2 := float(m.get_string(2))
+			check(a2 >= LANDMARK_ALPHA_MIN and a2 <= LANDMARK_ALPHA_MAX,
+				"%s 的地标描边 alpha %f 超出 [%f, %f]" % [fn, a2, LANDMARK_ALPHA_MIN, LANDMARK_ALPHA_MAX])
+	check(lm_specs >= 20, "应解析到至少 20 条地标绘制规格，实际 %d" % lm_specs)
+
+	## 逐段变淡的栈桥：值必须是字面量数组，算式守卫看不见。
+	var m_fade := RegEx.new()
+	m_fade.compile('const PIER_FADE := \\[([0-9., ]+)\\]')
+	var hit := m_fade.search(code)
+	check(hit != null, "PIER_FADE 必须是字面量数组（算式无法被静态校验）")
+	if hit != null:
+		for part in hit.get_string(1).split(","):
+			var v := float(part.strip_edges())
+			check(v >= LANDMARK_ALPHA_MIN and v <= LANDMARK_ALPHA_MAX,
+				"PIER_FADE 含越界值 %f" % v)
+	check(code.contains("const LANDMARK_ALPHA_MIN") and code.contains("const LANDMARK_ALPHA_MAX"),
+		"地标 alpha 区间必须声明为具名常量")
+
+	## 顺序：地标在陈设之上、机制预警之下。
+	var at_lm := draw.find("draw_landmarks()")
+	check(at_lm >= 0, "_draw 必须调用 draw_landmarks()")
+	check(at_lm >= 0 and at_dressing >= 0 and at_dressing < at_lm,
+		"draw_landmarks() 必须在 draw_dressing() 之后（建筑压在碎屑之上）")
+	check(at_lm >= 0 and at_theme >= 0 and at_lm < at_theme,
+		"draw_landmarks() 必须在 draw_map_theme() 之前（§1.6 Telegraph 层级更高）")
+
+	# ------------------------------------------- 7. 真的造出来再量：凸性与越界
+	## 这一节不扫描源码，而是实例化 arena_view 并调用四个地标构造器。
+	## 它们只碰 Vector2 / 成员数组，不碰 world，因此不需要场景即可运行。
+	var main_src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	var m_arena := RegEx.new()
+	m_arena.compile("const ARENA := Rect2\\(([-0-9.]+), ([-0-9.]+), ([-0-9.]+), ([-0-9.]+)\\)")
+	var ma := m_arena.search(_code_only(main_src))
+	check(ma != null, "能从 main.gd 解析出 ARENA（避免测试里的矩形与实现漂移）")
+	var arena := Rect2()
+	if ma != null:
+		arena = Rect2(float(ma.get_string(1)), float(ma.get_string(2)),
+			float(ma.get_string(3)), float(ma.get_string(4)))
+
+	var view = load(VIEW_PATH).new()
+	var builders := ["_landmark_bell_footing", "_landmark_ice_pillar",
+		"_landmark_pier", "_landmark_mast"]
+	for fn in builders:
+		view._landmarks.clear()
+		view.call(fn)
+		var poly_count := 0
+		var path_count := 0
+		for item in view._landmarks:
+			var pts: PackedVector2Array = item["pts"]
+			if str(item["kind"]) == "poly":
+				poly_count += 1
+				check(pts.size() >= 3, "%s 的多边形至少要有 3 个点" % fn)
+				check(_is_convex(pts),
+					"%s 有凹多边形：draw_colored_polygon 按扇形三角化，凹形会画错（点集 %s）"
+					% [fn, str(pts)])
+			else:
+				path_count += 1
+				## **这条是 draw_line 禁令的真正落实处。**
+				## 2 个点的 `draw_polyline` 画出来的就是一条直线段——
+				## 只禁 draw_line 而放过它，等于给直线留了一个后门。
+				## 折线必须真的折。
+				check(pts.size() >= 3,
+					"%s 有 2 点折线：那就是直线段，draw_polyline 不能成为 draw_line 的后门" % fn)
+		check(poly_count > 0 and path_count > 0,
+			"%s 应同时含填充多边形与折线，实际 poly=%d path=%d" % [fn, poly_count, path_count])
+		if ma != null:
+			for item in view._landmarks:
+				var pts2: PackedVector2Array = item["pts"]
+				for v in pts2:
+					check(arena.has_point(v),
+						"%s 有顶点越出 ARENA：%s 不在 %s 内" % [fn, str(v), str(arena)])
+	view.free()
 
 	print(("PASS" if failures == 0 else "FAIL") + ": %d art-ground checks" % checks)
 	print("ART-GROUND-CLEAN: checks=%d failures=%d specs=%d" % [checks, failures, specs.size()])
