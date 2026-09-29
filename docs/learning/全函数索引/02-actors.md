@@ -240,10 +240,10 @@ summoner→ summoner.gd    sentinel → sentinel.gd boss → boss.gd
   - `scripts/ui/hud_layer.gd:169`（`"Lv.%d · 经验 %d/%d · 击败 %d"`）、`:170`（进度条宽度）。
   - `scripts/ui/character_sheet.gd:102`。
   - 测试：`tests/runtime.gd:134`、`tests/smoke.gd:81`、`tests/runtime_freeze.gd:136` 都写 `game.player.xp = game.player.xp_needed()` 来主动触发升级。
-- **执行原理 / 关键分支**：`return 5 + level * 3`。O(1)，无副作用，无分支。
+- **执行原理 / 关键分支**：`xp_curve` 为空时返回旧公式 `5 + level * 3`；长夜纪事开局由 `main.create_player()` 注入 `data/progression.json` 中的 `chronicle_xp`，返回 `base + linear * level + ceil(quadratic * max(0, level-knee)^2)`。字段有非负边界，O(1)，无副作用；`knee=20` 前两式一致。
 - **状态与副作用**：无。
 - **调用例子 / 最短调用链**：`main.simulate → 击杀 → xp 增加 → xp >= xp_needed() → level_up() → state = "upgrade"`
-- **相关测试 / 调试办法**：`tests/runtime.gd:134`、`tests/smoke.gd:81`、`tests/runtime_freeze.gd:136`。
+- **相关测试 / 调试办法**：`tests/progression.gd` 检查数据曲线、真实开局注入、旧三幕隔离；`tests/runtime.gd:134`、`tests/smoke.gd:81`、`tests/runtime_freeze.gd:136` 检查升级入口。
 
 ## 2.7 `apply_upgrade(id: String) -> void`
 

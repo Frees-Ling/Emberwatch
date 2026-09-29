@@ -65,10 +65,12 @@ func run() -> void:
 		"障碍上风侧不遮风")
 	terrain.clear()
 	check(terrain.hazards.is_empty() and terrain.rewards.is_empty() and terrain.obstacles.is_empty(), "换幕清理全部实体")
+	# start_run 会创建开场对白；退出前取消延迟对白回调，避免资源仍被 SceneTree 引用。
+	game.ui.dialogue_layer.cancel()
 	game.audio.shutdown()
 	game.audio.queue_free()
 	game.queue_free()
 	await process_frame
-	await create_timer(0.2).timeout
+	await create_timer(0.4).timeout
 	print(("PASS" if failures == 0 else "FAIL") + ": %d terrain checks" % checks)
 	quit(0 if failures == 0 else 1)

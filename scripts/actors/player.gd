@@ -20,6 +20,8 @@ var magnet := 90.0
 var aura := 0
 var level := 1
 var xp := 0
+## 只有长夜纪事注入升级曲线；其它模式保留原来的 5 + 3×等级。
+var xp_curve: Dictionary = {}
 var invulnerable := 0.0
 var dash_cd := 0.0
 var dash_time := 0.0
@@ -123,7 +125,14 @@ func take_damage(amount: float) -> bool:
 	return accepted
 
 func xp_needed() -> int:
-	return 5 + level * 3
+	if xp_curve.is_empty():
+		return 5 + level * 3
+	var base: int = maxi(1, int(xp_curve.get("base", 5)))
+	var linear: int = maxi(0, int(xp_curve.get("linear", 3)))
+	var knee: int = maxi(1, int(xp_curve.get("knee", 20)))
+	var bend: float = maxf(0.0, float(xp_curve.get("quadratic", 0.0)))
+	var late: int = maxi(0, level - knee)
+	return base + linear * level + ceili(bend * late * late)
 
 func apply_upgrade(id: String) -> void:
 	match id:

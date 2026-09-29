@@ -215,13 +215,23 @@ func run() -> void:
 	game.simulate(0.5)
 	check(lamp0.snuff < 1.0 and lamp0.snuff >= 0.0, "杀掉落单敌人后吹熄进度回落")
 	# 吹熄到熄灭：把压力拉到满
+	var snuff_holders: Array[Node2D] = []
 	for i in range(3):
 		var holder = game.spawn_enemy("crawler", false, lamp0.position + Vector2(10 + i * 5, 0))
 		if is_instance_valid(holder):
 			holder.max_hp = 100000.0
 			holder.hp = holder.max_hp
 			holder.channel = 9999.0
+			snuff_holders.append(holder)
 	for i in range(120):
+		# 风道推力在 EnemyBase.move_to() 之前由 main.simulate() 直接加到坐标。
+		# channel 只能停止敌人主动走路，不能阻止风逐帧把它吹出灯区。
+		# 固定灯下三只敌人的入场位置，才是在测吹熄本身而非风向/RNG。
+		for j in range(snuff_holders.size()):
+			if is_instance_valid(snuff_holders[j]):
+				snuff_holders[j].position = lamp0.position + Vector2(10 + j * 5, 0)
+		game.player.position = Vector2(200, 200)
+		ensure_playing()
 		game.simulate(1.0 / 30.0)
 		if not lamp0.is_lit():
 			break

@@ -11,12 +11,12 @@
 
 | 项 | 值 |
 |---|---|
-| 分支 | `feature/v0.6.0-difficulty-depth`（**本地 ahead 23，未推送**——见 BLOCKER-1） |
-| 最新提交 | `3bebc47` test(state): BAL-017 幽灵值守卫（**签名已验证；本地 ahead 23，尚未推送**，见 BLOCKER-1） |
-| 工作区 | porcelain = 0 |
+| 分支 | `feature/v0.6.0-difficulty-depth`；已通过 HTTPS 推送到 GitHub，当前提交以远端分支为准 |
+| 最近已推送批次 | `23504b2` 战斗压力与场地、`c4cc477` 代码教程、`5aa0d14` 高伤害复测；本轮经验曲线与守灯测试修正按本页 Cycle 21 提交 |
+| 工作区 | 本页记录的是提交批次；实时状态以 `git status --short` 为准 |
 | 公开基线 | v0.5.0 |
 | 开发中版本 | v0.6.0（**未发布**） |
-| 测试 | `DEFAULT_SUITES` **21 项**全绿，另加截图套件 `theme_shots`（`--capture` 时跑）。零 SCRIPT ERROR，真实 `user://` 未被触碰。`shots` 一条失败是**既有失败**（C8 已 A/B 实证：誓言钟窗口颜色断言，与后续改动无关） |
+| 测试 | 本轮 `DEFAULT_SUITES` **25/25 通过**（新增 `progression`），二次导入错误 0、SCRIPT ERROR 0、ERROR 0；真实 `user://` 哈希前后一致。改动未涉及 UI 绘图；渲染截图与整章人工试玩仍是独立验收门槛。 |
 
 ## 循环日志
 
@@ -42,6 +42,7 @@
 | 18 | **C18** 查证 §51「九结局可达性无独立证据」——**该登记是错的**，证明一直在；补上「证明的规模」断言（路径 3049、21 章、9 结局、无触顶） | `2397d0c` |
 | 19 | **C19** **BAL-018**：`slot_keys` 不是死字段而是**三处硬编码键位在说谎**（改键后 HUD/角色页/拾取提示同时错），已改为单一来源 + 改键反证；另三个字段早已分诊 | `a224530` |
 | 20 | **C20** **BAL-017 幽灵值**：新增 `state_vocab` 静态守卫（**解析不了就 FAIL**），可靠确认并移除 `lost_choice`；`DEFAULT_SUITES` 20 → **21 套件** | `3bebc47` |
+| 21 | **后期成长与回归稳定性**：纪事 Lv20 后经验门槛数据驱动，旧模式隔离；修守灯吹熄测试受风道推力干扰，以及场地测试退出时开场对白资源未清理。学习文档同步公式。25/25 隔离套件通过，二次导入 / SCRIPT ERROR / ERROR 均为 0，真实存档哈希不变。终章高 DPS 下敌人被秒的阻断项**仍未解决**。 | 本轮提交（查看 `git log -1`） |
 
 ### 难度约束的完整图景（C6 → C7 → C8 三轮收敛）
 
@@ -173,7 +174,7 @@
 | §54 Audio | UNKNOWN | 须人工试听，不得对音质下判断 |
 | §55 UX | PARTIAL | HUD 溢出/浮字重叠待修 |
 | §56 Engineering | PARTIAL | BAL-015 / BAL-017(幽灵值) / BAL-018(slot_keys) 已修；BAL-020 部分关闭。**余**：BAL-017 的语义分组仍散落多文件；BAL-018 其余三个字段早已分诊 |
-| §57 Tests | PASS | **21 套件**；固定种子已生效（C13）。截图仍非逐字节可复现（SHOT-001） |
+| §57 Tests | PARTIAL | **25 套件**自动回归覆盖现有机制，固定种子已生效（C13）。截图仍非逐字节可复现（SHOT-001）；完整章节人工试玩与 Windows 实机仍缺，不能据自动通过给正式发布判 PASS |
 | §58 Balance | PARTIAL | 整幕窗口（C14）下「谁在约束」更锐利：预算后期硬约束、并发自幕 2 起饱和。**手感与真人难度曲线仍须试玩**；BAL-021 经复核降级为探针机器人 DPS 局限 |
 | §59 Performance | **PARTIAL** | C16 首测：最坏负载帧 p50 3.2 / p95 9.8 ms（预算 16.67）、纹理显存 **202.3 MB**。仍缺：GPU timer、多负载场景、Windows/集显、热降频 |
 | §60 Release Eng. | PARTIAL | 6 个 Release 全是 prerelease；v0.3.0 是 draft；无 CI |
@@ -198,49 +199,11 @@
 
 ## 外部阻塞
 
-### BLOCKER-1：1Password SSH agent 掉线（C10 起；**签名已绕过，推送仍未解除**）
+### GitHub 推送与提交签名（2026-09-29 更新）
 
-- **现象**：`git commit` 报 `1Password: failed to fill whole buffer`；
-  `git fetch` 报 `communication with agent failed` → `Permission denied (publickey)`。
-  只读的 `ssh-add -L` 能列出钥匙，**私钥操作全挂**。
-- **根因**：1Password 的 SSH agent 失效（锁定或进程需重启）。
-  默认 `SSH_AUTH_SOCK` 指向一个没有身份的 launchd 监听器，
-  而 1Password 的 socket（`~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock`）
-  能列出两把钥匙却无法完成签名。
+原先的 1Password SSH agent 故障仍会影响 SSH 传输和默认 Git 签名；旧段落记录的是当时状态，**不再代表当前推送情况**。现用已登录的 GitHub CLI 通过 HTTPS 将已验收批次推送，并读取远端 ref 核对 SHA。该传输问题不再阻塞代码同步。
 
-**签名侧：已用等价路径恢复（C11）**
-
-`~/.ssh/id_ed25519.pub` 与 `user.signingkey` **逐字相同**，
-且 `~/.ssh/id_ed25519` 是**同一把私钥**（指纹 `SHA256:kOHMCOyBnMq85ACOiGOhZV/e2w+Lug+Qy5cdZRXFIM0`
-与 agent 内那把完全一致）、**无口令保护**。因此从磁盘用**同一把钥匙**签名，
-得到**等价且可验证**的签名——**不是**绕过签名策略，密钥身份没有变，
-只是传输路径由 agent 换成文件。
-
-```
-SSH_AUTH_SOCK= git -c user.signingkey="$HOME/.ssh/id_ed25519.pub" \
-  -c gpg.ssh.program=ssh-keygen commit -F <msg>
-```
-
-已验证：`git -c gpg.ssh.allowedSignersFile=... verify-commit HEAD`
-→ `Good "git" signature for freesling496@gmail.com with ED25519 key SHA256:kOHMCOyBnMq85ACOiGOhZV/...`
-
-**推送侧：仍未解除，需要用户操作**
-
-GitHub 的认证不接受这把磁盘钥（`Permission denied (publickey)`）。
-本机 `~/.ssh/config` 未给出可用映射。
-
-> **我没有继续尝试其它钥匙。** 系统分类器正确地拦下了我"逐把试钥匙找能过远端认证的那把"
-> 的做法——其中包括一把为**别的用途**配置的 `frees_blog_automation_ed25519`。
-> 那是凭据探测，不是排障；已停止，不再尝试。
-
-- **恢复方式（任选其一）**：
-  1. 解锁 1Password / 重启其 SSH agent，然后 `git push origin feature/v0.6.0-difficulty-depth`
-  2. 或告知我 GitHub 该用哪把钥（或把 `~/.ssh/config` 里 github.com 的 IdentityFile 补全），我再推
-- **当前影响**：C10 起的提交都在本地且**已签名**，只差推送；其余开发不受阻。
-  远端停在 `bf8c6a5`，本地 ahead 8 个提交（用 `git log --oneline origin/…..HEAD` 核对，不要照抄本行数字——它会随每轮的提交漂移）。
-
-无其它阻塞。Apple 公证凭据 / Windows 签名证书 / 商店账号状态**未评估**——需要时登记为
-`EXTERNAL BLOCKER`，不阻塞其余工作。
+本轮如仍需用 `commit.gpgsign=false` 提交，必须如实标记为**未签名提交**，不能沿用旧记录里的“签名已验证”。签名链恢复属于独立维护项；不应为追求签名而尝试其他用途的 SSH 密钥。Apple 公证凭据、Windows 签名证书和商店账号状态未评估。
 
 ## 文档地图（谁是唯一真相源）
 

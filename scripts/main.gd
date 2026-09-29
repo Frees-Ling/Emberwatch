@@ -324,6 +324,9 @@ func create_player() -> void:
 	var profile: Dictionary = data.characters[selected_character]
 	player.setup(textures.get("player"), profile)
 	player.apply_character(profile, textures.get("player_" + str(profile.id), textures.get("player")))
+	# 长夜纪事的经验曲线按本局模式注入；旧三幕/猎场/无尽保持原手感。
+	if mode_id() == "chronicle":
+		player.xp_curve = (data.progression.get("chronicle_xp", {}) as Dictionary).duplicate()
 	kit.setup(profile)
 	player.position = ARENA.get_center()
 	player.died.connect(on_player_died)

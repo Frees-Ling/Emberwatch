@@ -20,4 +20,6 @@
 
 本轮新增的结晶系统示范了一条完整调用链：`main.on_enemy_died()` → `ExperienceGems.deposit()` 存放经验 → `main.simulate()` → `ExperienceGems.collect()` → 汇总经验与反馈。运行 `python3 tools/test_isolated.py --suites gems,smoke,expansion` 可在独立存档沙盒里检查。
 
+后期等级曲线的代码路径：`GameData._init()` 读取 `data/progression.json` → `main.create_player()` 按模式注入 `player.xp_curve` → `Player.xp_needed()` 计算门槛 → `main.level_up()` 扣除经验并弹出三选一。对照 [等级设计](../design/等级设计.md) 和 `tests/progression.gd`，可分清静态门槛与实局升级节奏。
+
 尚待补齐的教程专题：成就与存档、UI 与对话、音频与素材、性能分析、测试与调试、导出与发布。现有全函数索引也需要在代码冻结后重新扫描、逐条复核调用示例。
