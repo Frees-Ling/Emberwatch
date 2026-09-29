@@ -11,6 +11,12 @@ docs/*.png.import
 
 *.original
 
+# 本地文档站的产物：交互数据（收件箱/评论/待办/待决策）、自动备份与渲染缓存。
+# 这些是"本机使用痕迹"，不是项目内容，因此不入库。
+# 但它属于你的真实数据：可用 python3 tools/serve_docs.py 启动后在收件箱页导出备份，
+# 或直接复制 var/docsite/data/ 目录。
+var/
+
 # Claude Code：.claude/settings.json 与 hooks 属团队共享，入库；
 # 个人本机覆盖（路径、临时放行）不入库。
 .claude/settings.local.json

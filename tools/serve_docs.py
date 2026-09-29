@@ -1,81 +1,62 @@
 #!/usr/bin/env python3
-"""One-command local Markdown documentation viewer; no network exposure."""
+"""一键启动本地文档站（仅监听本机回环地址）。
+
+用法：
+  python3 tools/serve_docs.py                  # 启动并打开浏览器
+  python3 tools/serve_docs.py --no-browser     # 只启动
+  python3 tools/serve_docs.py --port 8899      # 换端口
+  python3 tools/serve_docs.py --build          # 只重建索引与代码手册，不启动服务
+
+数据落盘位置：var/docsite/（交互数据在 data/，备份在 backups/，渲染缓存在 cache/）。
+该目录已被 .gitignore 忽略，不会误提交，也不会写入游戏的真实 user:// 存档。
+"""
+
+from __future__ import annotations
 
 import argparse
-import html
-import mimetypes
-import shutil
-import socketserver
-import subprocess
-import webbrowser
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import sys
+import threading
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
-CSS = """body{margin:0;background:#0d1721;color:#e0ebec;font:16px/1.75 -apple-system,BlinkMacSystemFont,'Noto Sans SC',sans-serif}
-header{position:sticky;top:0;background:#142636;border-bottom:1px solid #415d67;padding:12px 5vw;z-index:2}header a{color:#ffd994;margin-right:24px;text-decoration:none;font-weight:700}
-main{max-width:980px;margin:36px auto 80px;padding:0 24px}h1,h2,h3{color:#ffda91;line-height:1.3}h1{font-size:2.25rem}h2{border-bottom:1px solid #37515c;padding-bottom:8px;margin-top:44px}a{color:#83d9ce}a:hover{text-decoration:underline}
-pre,code{background:#152d3a;border-radius:6px}code{padding:2px 5px}pre{padding:18px;overflow:auto}pre code{padding:0}blockquote{border-left:4px solid #d6a75f;margin-left:0;padding:4px 18px;background:#142632}
-table{display:block;overflow:auto;border-collapse:collapse;width:100%}td,th{border:1px solid #3a5662;padding:7px 11px}th{background:#1c3544}img{max-width:100%}hr{border:0;border-top:1px solid #395663}small{color:#8da8ad}"""
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from docsite import app, codeindex, config, seed  # noqa: E402
 
 
-class Viewer(BaseHTTPRequestHandler):
-    def do_GET(self):
-        raw = unquote(urlsplit(self.path).path)
-        if raw == "/":
-            self.send_response(302)
-            self.send_header("Location", "/docs/README.md")
-            self.end_headers()
-            return
-        target = (ROOT / raw.lstrip("/")).resolve()
-        if not target.is_relative_to(ROOT) or not target.is_file():
-            self.send_error(404, "文档不存在")
-            return
-        if target.suffix.lower() == ".md":
-            if shutil.which("pandoc") is None:
-                self.send_error(500, "请先安装 pandoc：brew install pandoc")
-                return
-            rendered = subprocess.run(["pandoc", "--from=gfm", "--to=html"], input=target.read_text(encoding="utf-8"), text=True, capture_output=True, check=True).stdout
-            title = html.escape(target.stem)
-            page = f'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · 余烬守望文档</title><style>{CSS}</style></head><body><header><a href="/docs/README.md">余烬守望 · 文档首页</a><a href="/创意与迭代.md">创意工作台</a><a href="/docs/research/DeepSeek综合研究.md">设计研究</a></header><main>{rendered}</main></body></html>'.encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(page)))
-            self.end_headers()
-            self.wfile.write(page)
-            return
-        mime = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-        payload = target.read_bytes()
-        self.send_response(200)
-        self.send_header("Content-Type", mime + ("; charset=utf-8" if mime.startswith("text/") or mime == "application/json" else ""))
-        self.send_header("Content-Length", str(len(payload)))
-        self.end_headers()
-        self.wfile.write(payload)
-
-
-class LocalServer(ThreadingHTTPServer):
-    def server_bind(self):
-        # Avoid slow reverse-DNS lookup in HTTPServer.server_bind on some macOS setups.
-        socketserver.TCPServer.server_bind(self)
-        self.server_name = "localhost"
-        self.server_port = self.server_address[1]
-
-
-def main():
-    parser = argparse.ArgumentParser(description="本地查看余烬守望的完整Markdown文档")
-    parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--no-browser", action="store_true")
-    args = parser.parse_args()
-    server = LocalServer(("127.0.0.1", args.port), Viewer)
-    url = f"http://127.0.0.1:{args.port}/"
-    print("文档已在本机启动：" + url + "；按 Ctrl+C 停止。", flush=True)
-    if not args.no_browser:
-        webbrowser.open(url)
+def build(verbose: bool = True) -> None:
+    """重建代码索引与代码手册。任何一步失败都不应让文档站无法启动。"""
     try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        server.server_close()
+        path = codeindex.write_index()
+        if verbose:
+            print(f"代码索引已重建：{path}", flush=True)
+    except Exception as error:  # noqa: BLE001
+        print(f"代码索引重建失败（继续启动）：{error}", flush=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="本地查看《余烬守夜人》的全部文档与代码")
+    parser.add_argument("--port", type=int, default=config.DEFAULT_PORT)
+    parser.add_argument("--host", default=config.DEFAULT_HOST,
+                        help="默认 127.0.0.1；改成别的地址会把文档暴露到网络，请谨慎")
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--build", action="store_true", help="只重建索引，不启动服务")
+    parser.add_argument("--no-build", action="store_true", help="跳过启动时的索引重建")
+    parser.add_argument("--seed", action="store_true",
+                        help="写入待决策种子（仅在该集合为空时写入，不会覆盖你的决定）")
+    args = parser.parse_args()
+
+    if args.host not in {"127.0.0.1", "localhost", "::1"}:
+        print(f"警告：{args.host} 不是回环地址，文档将可被局域网访问。", flush=True)
+
+    if not args.no_build:
+        build()
+    if args.seed:
+        print("写入待决策种子：", flush=True)
+        seed.run()
+    if args.build:
+        return
+
+    app.serve(host=args.host, port=args.port, open_browser=not args.no_browser)
 
 
 if __name__ == "__main__":
