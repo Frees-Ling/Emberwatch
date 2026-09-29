@@ -16,16 +16,19 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from docsite import codeindex, config, nav  # noqa: E402
+from docsite.app import CSRF_HEADER  # noqa: E402
 
 PASS: list[str] = []
 FAIL: list[str] = []
@@ -327,10 +330,53 @@ def check_security(base: str) -> None:
         else:
             bad(f"拒绝访问{name}", f"实际 HTTP {status}（期望 404）")
 
-    status, body = fetch(base, "/")
-    text = body.decode("utf-8", "replace")
-    if "Content-Security-Policy" in str(body[:0]) or True:
-        pass
+    # DNS rebinding：Host 头不是回环地址时必须拒绝，否则跨站可以绕过 X-Emberwatch。
+    parsed = urllib.parse.urlsplit(base)
+    for fake_host, label in ((f"evil.example.com:{parsed.port}", "伪造 Host 的读取"),
+                             (f"evil.example.com:{parsed.port}", "伪造 Host 的写入")):
+        try:
+            connection = http.client.HTTPConnection(parsed.hostname, parsed.port or 80, timeout=20)
+            if label.endswith("读取"):
+                connection.request("GET", "/api/export", headers={"Host": fake_host})
+            else:
+                connection.request(
+                    "POST", "/api/ideas",
+                    body=json.dumps({"title": "rebind", "body": "rebind"}).encode(),
+                    headers={"Host": fake_host, "Content-Type": "application/json",
+                             CSRF_HEADER: "1"},
+                )
+            response = connection.getresponse()
+            code = response.status
+            response.read()
+            connection.close()
+        except Exception as error:  # noqa: BLE001
+            code = 0
+            label += f"（请求失败 {error}）"
+        if code == 403:
+            ok(f"拒绝{label}（DNS rebinding 防护）", "HTTP 403")
+        else:
+            bad(f"拒绝{label}（DNS rebinding 防护）", f"实际 HTTP {code}（期望 403）")
+
+    # 伪造 Origin 的写入同样必须拒绝。
+    try:
+        connection = http.client.HTTPConnection(parsed.hostname, parsed.port or 80, timeout=20)
+        connection.request(
+            "POST", "/api/ideas",
+            body=json.dumps({"title": "origin", "body": "origin"}).encode(),
+            headers={"Content-Type": "application/json", CSRF_HEADER: "1",
+                     "Origin": "http://evil.example.com"},
+        )
+        response = connection.getresponse()
+        origin_code = response.status
+        response.read()
+        connection.close()
+    except Exception:  # noqa: BLE001
+        origin_code = 0
+    if origin_code == 403:
+        ok("拒绝伪造 Origin 的写入", "HTTP 403")
+    else:
+        bad("拒绝伪造 Origin 的写入", f"实际 HTTP {origin_code}（期望 403）")
+
     # 直接看响应头。
     try:
         with urllib.request.urlopen(base.rstrip("/") + "/", timeout=20) as response:

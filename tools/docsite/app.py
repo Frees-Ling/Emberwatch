@@ -769,9 +769,58 @@ class Handler(BaseHTTPRequestHandler):
     def _check_csrf(self) -> bool:
         return self.headers.get(CSRF_HEADER) == "1"
 
+    # -- 来源校验 -- #
+    #
+    # 只靠自定义请求头挡跨站写入是不够的：攻击者可以把一个域名解析到 127.0.0.1
+    # （DNS rebinding），此时浏览器认为请求**同源**，于是可以自由设置自定义头，
+    # X-Emberwatch 这道防线就被绕过。因此必须同时校验 Host——
+    # 被 rebinding 的请求带的是攻击者的域名，不是回环地址。
+    #
+    # 这是本项目安全审查发现的真实缺陷，不是防御性冗余。
+
+    _LOOPBACK_NAMES = {"127.0.0.1", "localhost", "::1", "[::1]"}
+
+    @staticmethod
+    def _hostname_of(value: str) -> str:
+        """从 Host 或 Origin 里取出主机名，正确处理 [::1]:port 这种写法。"""
+        value = value.strip()
+        if value.startswith("["):
+            return value.split("]")[0] + "]"
+        return value.split(":")[0]
+
+    def _origin_ok(self) -> bool:
+        """请求必须来自回环地址，且（若带 Origin）必须是我们自己的源。"""
+        host = self.headers.get("Host")
+        if not host or self._hostname_of(host) not in self._LOOPBACK_NAMES:
+            return False
+
+        origin = self.headers.get("Origin")
+        if origin:
+            # Origin 形如 scheme://host[:port]；解析失败一律拒绝。
+            if "://" not in origin:
+                return False
+            scheme, _, authority = origin.partition("://")
+            if scheme not in {"http", "https"}:
+                return False
+            if "/" in authority:
+                authority = authority.split("/")[0]
+            if self._hostname_of(authority) not in self._LOOPBACK_NAMES:
+                return False
+        return True
+
+    def _guard(self) -> bool:
+        """所有动词的统一前置检查。返回 False 表示已拒绝并已写出响应。"""
+        if self._origin_ok():
+            return True
+        self._fail(403, "请求来源不是本机回环地址，已拒绝。"
+                        "（若你确实在访问 127.0.0.1，请检查是否有代理改写了 Host 头。）")
+        return False
+
     # -- 路由 -- #
 
     def do_GET(self) -> None:  # noqa: N802
+        if not self._guard():
+            return
         parts = urllib.parse.urlsplit(self.path)
         route = urllib.parse.unquote(parts.path)
         query = urllib.parse.parse_qs(parts.query)
@@ -863,6 +912,8 @@ class Handler(BaseHTTPRequestHandler):
         self._mutate("delete")
 
     def _mutate(self, action: str) -> None:
+        if not self._guard():
+            return
         if not self._check_csrf():
             return self._fail(403, f"缺少 {CSRF_HEADER} 请求头，拒绝写入。")
         route = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
