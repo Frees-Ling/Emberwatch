@@ -167,6 +167,28 @@ func run() -> void:
 	for offer in game.rest_offers:
 		ids[str(offer.get("id", ""))] = true
 	check(ids.size() == game.rest_offers.size(), "候选不重复")
+	# 长夜纪事原本只有休整按钮，行商只留在旧三幕：验证商人可往返，
+	# 而且购买记录按章节和幕隔离，返回不会重抽休整候选。
+	var saved_ids: Array = game.rest_offers.map(func(offer): return str(offer.get("id", "")))
+	game.inventory.gold = 50
+	game.inventory.supplies.barrier = 0
+	var first_stock_key: String = game.shop_stock_key("barrier")
+	game.show_shop()
+	check(game.state == "shop" and game.shop_return_state == "rest", "纪事休整可进入行商")
+	game.buy_supply("barrier")
+	check(game.inventory.supplies.barrier == 1 and game.inventory.gold == 38 and game.shop_stock.has(first_stock_key), "行商购买生效并登记本幕库存")
+	game.buy_supply("barrier")
+	check(game.inventory.supplies.barrier == 1 and game.inventory.gold == 38, "同一幕同类补给不能重复购买")
+	game.return_from_shop()
+	check(game.state == "rest" and game.director.act_index == 0, "从行商返回同一幕休整，不提前推进")
+	check(game.rest_offers.map(func(offer): return str(offer.get("id", ""))) == saved_ids, "返回行商后休整选项不重抽")
+	game.choose_rest(-1)
+	check(game.state == "playing" and game.director.act_index == 1, "购买后仍能正常进入下一幕")
+	check(game.shop_stock_key("barrier") != first_stock_key, "下一幕获得独立行商库存")
+	game.begin_chapter("lan_1_gate")
+	fast_forward()
+	force_meet_act()
+	check(game.state == "rest", "行商回归测试后重新进入第一幕休整")
 	# 补给上限：连选三次"清点补给"，每种补给不得超过 3。
 	game.inventory.supplies.heal = 3
 	game.inventory.supplies.barrier = 3

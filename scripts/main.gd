@@ -58,6 +58,7 @@ var selected_difficulty := "story"
 var vision: Vision
 var aim_override := Vector2.INF
 var shop_stock: Dictionary = {}
+var shop_return_state := "intermission"
 var rng := RandomNumberGenerator.new()
 var data: Data
 var player: Node2D
@@ -537,6 +538,7 @@ func start_run(mode: String = "story") -> void:
 	create_player()
 	inventory = Inventory.new()
 	shop_stock.clear()
+	shop_return_state = "intermission"
 	chapter_missions.clear()
 	chapter_rewarded.clear()
 	items.clear()
@@ -1412,6 +1414,11 @@ func on_act_finished(index: int, name: String) -> void:
 	audio.play_music("ambient")
 	audio.play_sfx("victory", -8, 0.25)
 	rest_offers = rests.roll(data.rests, rng, int(data.rests.get("offers", 3)))
+	show_rest_panel(index, name)
+
+## 从行商返回时重画同一组休整候选，不重新抽取奖励或推进幕。
+func show_rest_panel(index: int, name: String) -> void:
+	state = "rest"
 	ui.display("幕间休整 · 第 %d/%d 幕完成" % [index + 1, director.act_count()],
 		"刚打完：%s\n这一章还有 %d 幕，后面会更重。" % [name, director.act_count() - index - 1])
 	# 这一幕改变了什么：数据里的 act.after / act.after_if。只读，不写旗标。
@@ -1426,6 +1433,7 @@ func on_act_finished(index: int, name: String) -> void:
 		var offer: Dictionary = rest_offers[i]
 		var preview := rest_preview(offer)
 		ui.button("%d  %s\n%s\n%s" % [i + 1, str(offer.get("name", "")), str(offer.get("detail", "")), preview], choose_rest.bind(i))
+	ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, show_shop)
 	ui.button("什么都不要 · 直接继续", choose_rest.bind(-1))
 
 ## 取某一幕"打完之后"的剧情节拍。只读数据，不写旗标、不改关系，
@@ -1491,6 +1499,7 @@ func choose_rest(index: int) -> void:
 	audio.play_sfx("upgrade", -6, 0.2)
 	ui.toast("休整：" + note)
 	state = "playing"
+	ui.panel.hide()
 	# next_act() 会发 act_started → on_act_started 里已经装配过场地，
 	# 这里不再重复调用，避免同一幕装配两次。
 	if not director.next_act():
@@ -1643,6 +1652,11 @@ func stage_cleared() -> void:
 	# 幕间自动结算散落经验，避免选择剧情时丢失成长收益。
 	for gem in gems: player.xp += int(gem.value)
 	gems.clear()
+	show_stage_intermission()
+
+## 仅重画旧三幕的幕间选择；从行商返回时不可再结算奖励和成就。
+func show_stage_intermission() -> void:
+	state = "intermission"
 	ui.display("灯火重燃", director.current().outro.replace("岚", str(data.characters[selected_character].name).split(" · ")[0]) + "\n\n幕间选择：下一幕会保留当前构筑。")
 	ui.button("守护故城 · 回复 45 生命", choose_story.bind("protect"))
 	ui.button("追索真相 · 弹丸伤害 +8", choose_story.bind("seek"))
@@ -1771,16 +1785,33 @@ func show_build() -> void:
 	if previous == "paused":
 		ui.button("返回标题", show_menu)
 
+## 纪事按章和幕计库存；旧三幕沿用原来的循环和幕索引。
+func shop_stock_key(id: String) -> String:
+	if director.is_chronicle():
+		return "chronicle:%s:%d:%s" % [story.current, director.act_index, id]
+	return "%d:%d:%s" % [director.cycle, director.index, id]
+
 func show_shop() -> void:
+	if state != "shop":
+		# 调试和旧测试也会直接从 playing 打开商人；只把休整记作新返回路径。
+		shop_return_state = "rest" if state == "rest" else "intermission"
 	state = "shop"
 	ui.display("行商 · 灰币补给", "持有%d灰币；每类每幕限购一次，携带上限3。\n灰币随敌人击败获得，仅本局有效。" % inventory.gold)
 	for id in ["heal", "barrier", "bomb"]:
-		var key := "%d:%d:%s" % [director.cycle, director.index, id]
+		var key := shop_stock_key(id)
 		if not shop_stock.has(key):
 			ui.button("%s · 12灰币（携带%d/3）" % [{"heal":"回复药 Q", "barrier":"护盾符 R", "bomb":"爆燃瓶 F"}[id], inventory.supplies[id]], buy_supply.bind(id))
 	for item in items.purchasable():
 		ui.button("道具 · %s — %s（%d 灰币）" % [str(item.name), str(item.description), int(item.price)], buy_item.bind(str(item.id)))
-	ui.button("返回幕间抉择", stage_cleared)
+	ui.button("返回休整" if shop_return_state == "rest" else "返回幕间抉择", return_from_shop)
+
+func return_from_shop() -> void:
+	if state != "shop":
+		return
+	if shop_return_state == "rest":
+		show_rest_panel(director.act_index, director.act_name)
+	else:
+		show_stage_intermission()
 
 ## 行商购买主动道具：买下后占用第二个槽位（保留第一个槽的直觉），本局有效。
 func buy_item(id: String) -> void:
@@ -1794,7 +1825,7 @@ func buy_item(id: String) -> void:
 
 func buy_supply(id: String) -> void:
 	if state != "shop" or inventory.gold < 12 or inventory.supplies[id] >= 3: return
-	var key := "%d:%d:%s" % [director.cycle, director.index, id]
+	var key := shop_stock_key(id)
 	if shop_stock.has(key): return
 	inventory.gold -= 12
 	inventory.supplies[id] += 1
