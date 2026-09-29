@@ -189,13 +189,20 @@ func dps() -> float:
 ## 玩家无敌：这一节量的是**敌人在高 DPS 面前能活多久**，
 ## 不是"玩家会不会被打死"。接触伤害会打断玩家走位、进而污染 TTK，
 ## 所以这里显式屏蔽；敌人的攻击次数由下一节单独测。
-func measure_ttk(kind: String, chapter_id: String, difficulty: String, use_baseline: bool = false) -> Dictionary:
+func measure_ttk(kind: String, chapter_id: String, difficulty: String, use_baseline: bool = false, level_71_stress: bool = false) -> Dictionary:
 	prepare(chapter_id, difficulty)
 	if use_baseline:
 		baseline_build()
 	else:
 		screenshot_build()
 	var p = game.player
+	if level_71_stress:
+		# 用户 v0.5 实机截图的 Lv71 面板：103×5÷0.15≈3433.3 理论 DPS。
+		# 这里只重放截图的终点值，不声称它由 v0.6 的升级路径可达。
+		p.damage = 103.0
+		p.interval = 0.15
+		p.shots = 5
+		p.pierce = 4
 	p.position = game.ARENA.get_center()
 	var enemy = game.spawn_enemy(kind, false, p.position + Vector2(SPAWN_DISTANCE, 0), 1.0, "debug")
 	if enemy == null:
@@ -429,6 +436,13 @@ func run() -> void:
 			full_max = maxf(full_max, float(full_table[key].ttk))
 	print("[ttk]   满构筑下最慢的一只也只活了 %.2f 秒；弹丸飞行时间就有 %.2f 秒。" % [full_max, SPAWN_DISTANCE / 560.0])
 	print("[ttk]   → 几乎所有敌人都倒在第 1 轮齐射，TTK 与血量无关。这就是用户说的『怪出生即死』。")
+	print("[ttk]   2a-2 Lv71 截图终点压力（103×5÷0.15≈3433.3 DPS；终章复杂档）")
+	for kind in KINDS:
+		var late: Dictionary = measure_ttk(kind, "lan_6_heart", "normal", false, true)
+		print("[ttk]   %-9s 血量 %6.0f | 击杀 %.2f 秒 | 命中 %d 发 | 齐射 %d 轮" % [
+			kind, float(late.max_hp), float(late.ttk), int(late.hits), int(late.volleys)])
+		check(bool(late.get("ok", false)) and bool(late.get("killed", false)),
+			"Lv71 截图压力下 %s 的测试窗口正常完成" % kind)
 
 	print("[ttk]   2b 基准构筑（出厂 18 伤害 / 0.55 秒 / 1 发）——回答『敌人本身随章节变肉了多少』")
 	print("[ttk]   章节位置 | 难度 | " + " | ".join(KINDS))
