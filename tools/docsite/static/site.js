@@ -69,6 +69,9 @@
 
     wrap.querySelector("[data-modal-title]").textContent = config.title;
     wrap.querySelector("[data-modal-hint]").textContent = config.hint || "";
+    if (config.submitLabel) {
+      wrap.querySelector("[data-submit]").textContent = config.submitLabel;
+    }
 
     var body = wrap.querySelector("[data-modal-body]");
     (config.fields || []).forEach(function (field) {
@@ -89,11 +92,16 @@
     wrap.querySelector("[data-submit]").addEventListener("click", function () {
       var payload = collect(wrap, config);
       if (payload === null) return;
-      api("POST", "/api/" + config.collection, payload)
+      var method = config.method || "POST";
+      var path = config.path || ("/api/" + config.collection);
+      api(method, path, payload)
         .then(function () {
           closeModal();
-          toast("已提交到收件箱：" + payload.title || "已提交");
+          toast(method === "POST"
+            ? ("已提交到收件箱：" + (payload.title || "已提交"))
+            : "已记录你的决定");
           if (config.after) config.after();
+          else if (method !== "POST") location.reload();
         })
         .catch(function (error) { toast(error.message, true); });
     });
@@ -394,6 +402,12 @@
         return;
       }
 
+      var chooseBtn = target.closest("[data-choose]");
+      if (chooseBtn) {
+        chooseOption(chooseBtn);
+        return;
+      }
+
       var deleteBtn = target.closest("[data-delete]");
       if (deleteBtn) {
         var parts = deleteBtn.dataset.delete.split("/");
@@ -435,6 +449,29 @@
         reader.readAsText(file);
       });
     }
+  }
+
+  /* -------------------------------------------------- 待决策：选定一个方案 */
+
+  function chooseOption(button) {
+    var recordId = button.dataset.choose;
+    var optionKey = button.dataset.option;
+    var optionLabel = button.dataset.optionLabel || optionKey;
+    openModal({
+      collection: "decisions",
+      method: "PATCH",
+      path: "/api/decisions/" + recordId,
+      title: "选「" + optionLabel + "」",
+      hint: "选定后会移入「已确认的项目决策」，与「我的意见」分开显示。",
+      submitLabel: "确认选定",
+      fields: [
+        { name: "rationale", label: "理由（可选，但建议写）", type: "textarea",
+          placeholder: "为什么选它、放弃了什么、有什么前提条件" }
+      ],
+      extra: function () {
+        return { status: "decided", chosen: optionKey, author: "我" };
+      }
+    });
   }
 
   /* ------------------------------------------------------------ 全局按钮 */

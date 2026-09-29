@@ -100,6 +100,8 @@ code, pre, .mono {
 }
 .nav-cat:hover { background: var(--bg-raised); color: var(--text); text-decoration: none; }
 .nav-icon { width: 20px; text-align: center; }
+.nav-warn { color: #f0d0bb; border: 1px dashed rgba(224, 138, 90, .45); }
+.nav-warn:hover { border-color: var(--ember); }
 
 .content { min-width: 0; }
 
@@ -362,6 +364,13 @@ pre.source span[id^="L"]:target { background: rgba(255, 217, 148, .16); display:
 }
 .link-btn:hover { background: var(--bg-panel); }
 .link-btn.danger { color: var(--danger); }
+
+/* 待决策的"选它"是这一页的主操作，必须显眼，不能和次要链接混在一起。 */
+.link-btn.choose {
+  border: 1px solid var(--ok); color: var(--ok);
+  padding: 4px 12px; margin-right: 6px; border-radius: 999px;
+}
+.link-btn.choose:hover { background: rgba(111, 196, 138, .16); }
 
 .toolbar { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; align-items: center; }
 .file-btn { position: relative; overflow: hidden; }

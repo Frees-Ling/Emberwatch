@@ -159,9 +159,46 @@ def _nav_sidebar() -> str:
             f'<a class="nav-cat" href="/c/{category.key}">'
             f'<span class="nav-icon">{category.icon}</span>{html.escape(category.title)}</a>'
         )
+    unregistered = nav.unregistered_docs()
+    if unregistered:
+        # 未登记的文档必须显式露出来，否则等于"看不见的文档"。
+        parts.append(
+            f'<a class="nav-cat nav-warn" href="/unregistered">'
+            f'<span class="nav-icon">📄</span>未登记文档'
+            f'<span class="badge-dot">{len(unregistered)}</span></a>'
+        )
     parts.append('<a class="nav-cat" href="/inbox"><span class="nav-icon">📥</span>收件箱</a>')
     parts.append("</nav>")
     return "".join(parts)
+
+
+def view_unregistered() -> bytes:
+    """列出所有存在但没进导航的 Markdown，保证没有文档是"看不见的"。"""
+    found = nav.unregistered_docs()
+    registered_count = len(nav.all_paths())
+    if found:
+        rows = "".join(
+            f'<li><a class="doc-title" href="/doc/{html.escape(p)}">{html.escape(Path(p).stem)}</a>'
+            f'<div class="doc-path"><code>{html.escape(p)}</code></div></li>'
+            for p in found
+        )
+        listing = f'<ul class="doclist">{rows}</ul>'
+    else:
+        listing = '<p class="muted">全部文档都已登记进导航。</p>'
+
+    body = f"""
+<h1>未登记文档</h1>
+<p class="lead">仓库里存在、但还没有登记进分类导航的 Markdown。
+列在这里是为了保证<strong>没有任何文档是看不见的</strong>——
+如果某篇文档只存在于这个页面，说明它还没有归属，
+应该由维护者加进 <code>tools/docsite/nav.py</code> 的对应分类。</p>
+<p class="muted">已登记 <strong>{registered_count}</strong> 篇 ｜
+未登记 <strong>{len(found)}</strong> 篇。</p>
+{listing}
+<p class="muted">登记方式：在 <code>tools/docsite/nav.py</code> 的对应 <code>Category</code> 里
+加一条 <code>_e(标题, 路径, 说明, 种类, 状态, 版本)</code>，重启文档站即可。</p>
+"""
+    return page("未登记文档", body, "unregistered")
 
 
 def page(title: str, body: str, active: str = "", extra_head: str = "") -> bytes:
@@ -226,8 +263,18 @@ def view_home() -> bytes:
             f'<td>{info["total"]}</td><td>{info["pending"]} {state}</td></tr>'
         )
 
+    unregistered = nav.unregistered_docs()
+    warn = ""
+    if unregistered:
+        warn = (
+            f'<div class="page-note">⚠ 有 <strong>{len(unregistered)}</strong> 篇 Markdown '
+            f'存在于仓库但没有登记进导航，因此不会出现在上面的分类里。'
+            f'<a href="/unregistered">查看未登记文档</a>——列出来是为了保证没有文档是看不见的。</div>'
+        )
+
     body = f"""
 <h1>余烬守夜人 · 研究与审阅工作台</h1>
+{warn}
 <p class="lead">当前版本 <strong>v0.6.0 长夜加压</strong>（已发布）。
 这里汇总项目的全部文档、从当前源码生成的代码手册，以及你提出设想、逐段评论、
 审阅方案的地方。<strong>任何页面</strong>都能快捷提交新设想，统一汇总到
@@ -592,7 +639,7 @@ def _render_collection(collection: str, heading: str, records: list[dict], settl
   {rationale}
   <div class="record-foot">{where_html}
     <span class="record-actions">
-      {_action_buttons(collection, status)}
+      {_action_buttons(collection, record)}
       <button class="link-btn danger" data-delete="{collection}/{rid}">删除</button>
     </span>
   </div>
@@ -600,21 +647,43 @@ def _render_collection(collection: str, heading: str, records: list[dict], settl
     return f'<h3 class="sub-h">{html.escape(heading)}</h3><ul class="records">{"".join(rows)}</ul>'
 
 
-def _action_buttons(collection: str, status: str) -> str:
-    """按集合给出可用的状态流转按钮；只列合法迁移，避免出现无效状态。"""
+def _action_buttons(collection: str, record: dict) -> str:
+    """按集合给出可用的操作按钮；只列合法迁移，避免出现无效状态。"""
+    status = str(record.get("status", ""))
+
     if collection == "ideas":
-        targets = [("accepted", "采纳"), ("adjusted", "调整后采纳"), ("deferred", "暂缓"), ("rejected", "不采纳")]
+        targets = [("accepted", "采纳"), ("adjusted", "调整后采纳"),
+                   ("deferred", "暂缓"), ("rejected", "不采纳")]
         if status != "new":
             targets.insert(0, ("new", "退回待处理"))
-        return "".join(f'<button class="link-btn" data-status="{s}">{t}</button>' for s, t in targets)
+        return "".join(f'<button class="link-btn" data-status="{s}">{t}</button>'
+                       for s, t in targets)
+
     if collection == "todos":
         target = "done" if status == "open" else "open"
         label = "标记完成" if status == "open" else "重新打开"
         return f'<button class="link-btn" data-status="{target}">{label}</button>'
+
     if collection == "comments":
         target = "resolved" if status == "open" else "open"
         label = "标记已解决" if status == "open" else "重新打开"
         return f'<button class="link-btn" data-status="{target}">{label}</button>'
+
+    if collection == "decisions":
+        # 待决策的核心操作就是"选一个方案"。没有这组按钮，条目就只能看不能定。
+        if status == "open":
+            buttons = []
+            for option in record.get("options", []):
+                key = html.escape(str(option.get("key", "")))
+                label = html.escape(str(option.get("label", "")) or key)
+                star = "★ " if option.get("recommended") == "1" else ""
+                buttons.append(
+                    f'<button class="link-btn choose" data-choose="{html.escape(str(record.get("id", "")))}" '
+                    f'data-option="{key}" data-option-label="{label}">{star}选「{label}」</button>'
+                )
+            return "".join(buttons)
+        return '<button class="link-btn" data-status="open">改回待决定</button>'
+
     return ""
 
 
@@ -840,6 +909,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(view_decisions())
         if route == "/search":
             return self._send(view_search(query.get("q", [""])[0]))
+        if route == "/unregistered":
+            return self._send(view_unregistered())
         if route == "/codeindex":
             return self._send(view_codeindex(query.get("q", [""])[0]))
         if route == "/funcindex":

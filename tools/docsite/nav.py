@@ -68,6 +68,7 @@ CATEGORIES: list[Category] = [
     Category("start", "快速入门", "🚀", "第一次打开项目、跑起来、看懂它是怎么组织的。", [
         Section("从这里开始", [
             _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.6.0"),
+            _e("文档总入口（Markdown）", "docs/README.md", "全部分类的手写索引，与本站导航一一对应。", "guide"),
             _e("创意与迭代工作台", "创意与迭代.md", "唯一的创意入口：每一轮的目标、取舍、证据与验证状态。", "record"),
             _e("Godot 制作教程", "Godot游戏制作教程.md", "面向零基础的 Godot 4 操作教程。", "guide"),
             _e("打开工程与第一局", "docs/learning/01-打开工程与第一局.md", "导入工程、看到画面、打完第一局。", "guide"),
@@ -97,8 +98,11 @@ CATEGORIES: list[Category] = [
             _e("动画与特效", "docs/design/动画与特效.md", "动作层、逐帧接入、特效层级、低生命与视野外反馈。", "design"),
             _e("成就系统", "docs/design/成就系统.md", "54 项分类成就、事件上下文、剧透规则、防刷约定。", "design",
                status="verified"),
+            _e("地图设计", "docs/design/地图设计.md", "三幕差异、机关、种子布局与连通性提案。", "design",
+               note="提案性质；已实现的部分见纵深玩法与地图与地形。"),
         ]),
         Section("相关研究", [
+            _e("专业资料与证据", "docs/research/资料与证据.md", "原始资料链接、阅读范围与采纳方式。", "research"),
             _e("叙事与界面研究", "docs/research/叙事与界面研究.md", "storylet、分支模式、对比度、动效可关闭。", "research", version="v0.3"),
             _e("DeepSeek 综合研究", "docs/research/DeepSeek综合研究.md", "模型给出的数值、玩法、成就、资产与总审核草案。", "research",
                note="由模型生成且未读仓库，属提案性质，不能当作现状。"),
@@ -165,8 +169,34 @@ CATEGORIES: list[Category] = [
     ]),
 
     Category("architecture", "系统架构", "🏗️", "继承、系统边界、算法与协作流程。", [
-        Section("架构", [
-            _e("架构与算法", "docs/engineering/架构与算法.md", "继承、系统边界、空间哈希、扫掠碰撞与复杂度。", "design"),
+        Section("系统架构文档", [
+            _e("架构总览", "docs/architecture/README.md",
+               "分层、装配顺序、一帧数据流与跨系统硬约定。", "design"),
+            _e("战斗系统", "docs/architecture/战斗系统.md",
+               "弹丸生命周期、命中判定、伤害结算与预警三类语法。", "design"),
+            _e("角色与敌人", "docs/architecture/角色与敌人.md",
+               "ActorBase 继承链、各敌人行为与角色资源循环。", "design"),
+            _e("关卡与刷怪", "docs/architecture/关卡与刷怪.md",
+               "六幕推进、三道出怪闸门与度量口径。", "design"),
+            _e("难度曲线", "docs/architecture/难度曲线.md",
+               "三层乘法模型、五个旋钮与公平护栏。", "design"),
+            _e("剧情与存档", "docs/architecture/剧情与存档.md",
+               "旗标、关系、九结局判定与存档迁移。", "design"),
+            _e("场地对象", "docs/architecture/场地对象.md",
+               "灯芯/次灯/誓言钟/祭坛/护佑链为何不是 ActorBase。", "design"),
+            _e("地图与地形", "docs/architecture/地图与地形.md",
+               "三种主题、软推挤与场地实体。", "design"),
+            _e("道具与成长", "docs/architecture/道具与成长.md",
+               "主动道具、遗物、经验结晶与恢复预算。", "design"),
+            _e("界面层", "docs/architecture/界面层.md",
+               "层级顺序、遮罩恢复路径与对话四槽位。", "design"),
+            _e("音频", "docs/architecture/音频.md",
+               "音效池、限流、总线与难度音效库。", "design"),
+        ]),
+        Section("早期笔记", [
+            _e("架构与算法", "docs/engineering/架构与算法.md",
+               "更早的一版架构笔记，部分内容已被系统架构文档取代。", "design",
+               note="保留作历史；现状请看上面的系统架构文档。"),
             _e("开发流程", "docs/engineering/开发流程.md", "单批工作范围、目录规则、提交与集成。", "design"),
             _e("开发规则（AGENTS.md）", "AGENTS.md", "本项目的硬性约束：架构边界、编码规范与验收红线。", "reference"),
         ]),
@@ -194,6 +224,8 @@ CATEGORIES: list[Category] = [
             _e("函数索引总览", "docs/code/函数索引/README.md", "按文件列出全部函数及其参数、返回值、静态调用方。", "generated"),
         ]),
         Section("历史索引（v0.6.0 期间手写，保留备查）", [
+            _e("历史索引说明", "docs/learning/全函数索引/README.md",
+               "这套手写索引的定位、已知漂移与与生成版的分工。", "reference"),
             _e("卷 1 · main.gd", "docs/learning/全函数索引/01-main.md", "手写索引，扫描自旧工作树，可能已与代码漂移。", "reference",
                note="保留作为历史记录；请以「代码手册」中的生成版为准。"),
             _e("卷 2 · 角色与敌人", "docs/learning/全函数索引/02-actors.md", "同上。", "reference",
@@ -217,6 +249,9 @@ CATEGORIES: list[Category] = [
         Section("图片与动画", [
             _e("图片素材提示词", "图片素材提示词.md", "每张图的用途、提示词、规格与路径，含哈希。", "reference"),
             _e("美术 Backlog", "docs/art/ART_BACKLOG.md", "持续维护的美术与表现力待办，含分层色语义规范。", "plan"),
+            _e("素材放置入口", "assets/generated/README.md", "生成素材的放置规则与清单入口。", "reference"),
+            _e("立绘目录说明", "assets/generated/portraits/README.md", "立绘的固定文件名与缺图回退规则。", "reference"),
+            _e("动画帧图说明", "assets/generated/animations/README.md", "逐帧动画的命名、尺寸与切片方式。", "reference"),
         ]),
         Section("音频", [
             _e("音效与音乐", "docs/design/音效与音乐.md", "事件覆盖、混音、许可与听感验收。", "design"),
@@ -281,6 +316,32 @@ CATEGORIES: list[Category] = [
 def all_paths() -> list[str]:
     """导航里登记的全部仓库相对路径，供启动自检使用。"""
     return [entry.path for category in CATEGORIES for entry in category.all_entries()]
+
+
+# 扫描时要跳过的目录：本机产物、缓存与版本控制内部。
+_SKIP_PARTS = {".godot", "var", "builds", ".git", "node_modules", "__pycache__",
+               ".claude", "audit-workspace"}
+
+
+def unregistered_docs() -> list[str]:
+    """仓库里存在、但**没有登记进导航**的 Markdown。
+
+    这是导航的安全网。没有它，一篇新写的文档会静静地不出现在任何入口里——
+    只有知道路径的人才能直接打开，别人以为它不存在。
+    首页与侧栏都会把这类文档列出来，所以不存在"看不见的文档"。
+    """
+    from . import config
+
+    registered = set(all_paths())
+    found: list[str] = []
+    for path in sorted(config.ROOT.rglob("*.md")):
+        relative = path.relative_to(config.ROOT)
+        if any(part in _SKIP_PARTS for part in relative.parts):
+            continue
+        as_posix = relative.as_posix()
+        if as_posix not in registered:
+            found.append(as_posix)
+    return found
 
 
 def find_entry(path: str) -> tuple[Category, Section, Entry] | None:

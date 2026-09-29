@@ -77,6 +77,22 @@ def post(base: str, path: str, payload: dict) -> tuple[int, dict]:
         return 0, {"error": str(error)}
 
 
+def patch(base: str, path: str, payload: dict) -> dict:
+    url = base.rstrip("/") + path
+    request = urllib.request.Request(
+        url, method="PATCH",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", CSRF_HEADER: "1"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        return json.loads(error.read().decode("utf-8") or "{}")
+    except Exception as error:  # noqa: BLE001
+        return {"error": str(error)}
+
+
 def delete(base: str, path: str) -> int:
     url = base.rstrip("/") + path
     request = urllib.request.Request(url, method="DELETE", headers={"X-Emberwatch": "1"})
@@ -306,6 +322,44 @@ def check_interaction(base: str) -> None:
         ok("HTML 输入被转义", "页面上是 &lt;script&gt; 实体")
     else:
         bad("HTML 输入被转义", "页面上出现了未转义的标签")
+
+    # 待决策必须真的能选：页面要给出可选按钮，选定后要落进"已确认"。
+    status, body = fetch(base, "/decisions")
+    text = body.decode("utf-8", "replace")
+    choose_buttons = len(re.findall(r'data-choose="', text))
+    if choose_buttons >= 2:
+        ok("待决策页给出可选方案按钮", f"找到 {choose_buttons} 个「选它」按钮")
+    else:
+        bad("待决策页给出可选方案按钮",
+            f"只找到 {choose_buttons} 个（期望 ≥2）—— 没有它，决策条目只能看不能定")
+
+    status, created = post(base, "/api/decisions", {
+        "question": "验收探针：这条应能被选定",
+        "options": [{"key": "a", "label": "方案A"}, {"key": "b", "label": "方案B", "recommended": True}],
+    })
+    dec_id = created.get("record", {}).get("id", "")
+    if dec_id:
+        status, listed = fetch(base, "/decisions")
+        page_text = listed.decode("utf-8", "replace")
+        if f'data-choose="{dec_id}"' in page_text:
+            ok("新建的待决策立刻可被选定", f"{dec_id} 出现在待决策页且带选择按钮")
+        else:
+            bad("新建的待决策立刻可被选定", f"{dec_id} 没有选择按钮")
+
+        choice = patch(base, f"/api/decisions/{dec_id}",
+                       {"status": "decided", "chosen": "b", "rationale": "验收探针"})
+        if choice.get("record", {}).get("chosen") == "b":
+            ok("选定方案被记录", "chosen=b 已落盘")
+        else:
+            bad("选定方案被记录", f"返回 {choice}")
+
+        status, listed = fetch(base, "/decisions")
+        page_text = listed.decode("utf-8", "replace")
+        if "已确认的项目决策" in page_text and "opt-chosen" in page_text:
+            ok("选定后移入「已确认的项目决策」", "页面出现已确认分区与选中高亮")
+        else:
+            bad("选定后移入「已确认的项目决策」", "未出现已确认分区或选中高亮")
+        delete(base, f"/api/decisions/{dec_id}")
 
     # 清理探针。
     for rid in (record_id, xss_id):
