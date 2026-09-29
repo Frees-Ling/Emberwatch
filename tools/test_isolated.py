@@ -30,7 +30,7 @@ DEFAULT_SUITES = ["smoke", "expansion", "story", "achievements", "runtime", "run
 CAPTURE_SUITES = ["capture", "shots"]
 # 需要真实渲染的套件：--headless 的 dummy 渲染器不会发出 frame_post_draw，
 # 截图脚本会永久等待。自动检查类套件仍然走 headless（更快、更接近 CI）。
-RENDER_SUITES = ["repro", "v041_shots"]
+RENDER_SUITES = ["repro", "v041_shots", "hud_regression"]
 # 诊断脚本：记录几何与截图，自己声明"不代表修复结论"，因此不产出 PASS 行。
 # 它们不参与 PASS 判定，但仍然**按错误判定**——崩溃或 ERROR 一样算失败。
 DIAGNOSTIC_SUITES = ["repro"]

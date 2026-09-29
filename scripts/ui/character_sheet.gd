@@ -122,6 +122,12 @@ static func sheet_text(world: Node) -> String:
 	lines.append("— 场地与章节")
 	lines.append("　地图：%s（%s）" % [world.map_theme.name if world.map_theme.active() else "灰石广场", world.map_theme.status_text() if world.map_theme.status_text() != "" else "标准战场"])
 	lines.append("　章节目标：%s" % world.director.objective_text())
+	if world.director.act_text() != "":
+		lines.append("　当前幕：%s" % world.director.act_text())
+	if world.director.act_brief_text() != "":
+		lines.append("　幕内说明：%s" % world.director.act_brief_text())
+	if world.kit.act_note != "":
+		lines.append("　角色增益：%s" % world.kit.act_note)
 	lines.append("　本章变化：%s" % (world.objective_note() if world.objective_note() != "" else "无"))
 	if world.director.is_chronicle():
 		lines.append("　因果账本 %d 条旗标 · 本机回响 %d 条" % [world.story.ledger().size(), world.archive.echo_count()])

@@ -3,6 +3,9 @@ extends Control
 ## 不把中文烘焙进图片；缺任何美术资源都能显示。减少粒子时不闪烁。
 const FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 const TOP_HEIGHT := 116.0
+const CENTER_X := 380.0
+const CENTER_W := 500.0
+const RIGHT_X := 900.0
 var world: Node
 var top_bar: ColorRect
 var name_label: Label
@@ -34,21 +37,28 @@ func setup(controller: Node) -> void:
 	top_bar.size = Vector2(1280, TOP_HEIGHT)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top_bar)
-	name_label = make_label(Vector2(48, 14), 24, Color("ffdf9f"))
+	name_label = make_label(Vector2(48, 14), 24, Color("ffdf9f"), HORIZONTAL_ALIGNMENT_LEFT, 320)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hp_label = make_label(Vector2(48, 46), 17, Color("f2e7d6"))
 	hp_track = make_rect(Vector2(48, 72), Vector2(320, 16), Color("241a20", 0.9))
 	hp_fill = make_rect(Vector2(50, 74), Vector2(316, 12), Color("d96a72"))
-	status_label = make_label(Vector2(48, 92), 14, Color("9ab4b8"))
-	title_label = make_label(Vector2(360, 10), 22, Color("ffcf86"), HORIZONTAL_ALIGNMENT_CENTER, 560)
-	objective_label = make_label(Vector2(360, 40), 16, Color("dfeaf0"), HORIZONTAL_ALIGNMENT_CENTER, 560)
-	changes_label = make_label(Vector2(360, 64), 14, Color("b7d8c6"), HORIZONTAL_ALIGNMENT_CENTER, 560)
-	xp_label = make_label(Vector2(900, 14), 17, Color("cfe8e2"))
+	status_label = make_label(Vector2(48, 92), 14, Color("9ab4b8"), HORIZONTAL_ALIGNMENT_LEFT, 320)
+	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title_label = make_label(Vector2(CENTER_X, 10), 22, Color("ffcf86"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
+	objective_label = make_label(Vector2(CENTER_X, 40), 16, Color("dfeaf0"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
+	changes_label = make_label(Vector2(CENTER_X, 64), 14, Color("b7d8c6"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
+	for label in [title_label, objective_label, changes_label]:
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	xp_label = make_label(Vector2(RIGHT_X, 14), 17, Color("cfe8e2"), HORIZONTAL_ALIGNMENT_LEFT, 332)
+	xp_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	xp_track = make_rect(Vector2(900, 40), Vector2(332, 16), Color("12262c", 0.9))
 	xp_fill = make_rect(Vector2(902, 42), Vector2(328, 12), Color("69d6c5"))
 	supply_label = make_label(Vector2(48, 742), 16, Color("cfe0d6"))
 	cooldown_label = make_label(Vector2(760, 742), 16, Color("ffd79a"), HORIZONTAL_ALIGNMENT_RIGHT, 472)
-	field_label = make_label(Vector2(360, 86), 14, Color("ffdf9f"), HORIZONTAL_ALIGNMENT_CENTER, 560)
-	kit_label = make_label(Vector2(900, 64), 15, Color("ffd79a"))
+	field_label = make_label(Vector2(CENTER_X, 88), 14, Color("ffdf9f"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
+	field_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	kit_label = make_label(Vector2(RIGHT_X, 64), 15, Color("ffd79a"), HORIZONTAL_ALIGNMENT_LEFT, 332)
+	kit_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	item_label = make_label(Vector2(48, 712), 15, Color("cfe6ff"))
 	# 本章机制摘要：常驻一行，放在道具行（718）之上，不遮挡任何既有信息。
 	# 底部四行（机制 / 道具 / 补给 / 按键提示）之间的间距必须大于字号本身，
@@ -129,7 +139,8 @@ func refresh() -> void:
 	xp_label.text = "Lv.%d · 经验 %d/%d · 击败 %d" % [player.level, player.xp, player.xp_needed(), world.kills]
 	xp_fill.size.x = 328.0 * clampf(float(player.xp) / maxf(1.0, float(player.xp_needed())), 0.0, 1.0)
 	# 角色资源（余温/弩势/灯愿）单独一行，方便一眼看到积攒进度。
-	kit_label.text = world.kit_text()
+	# 长篇幕内增益说明保留在 Tab 状态页；实时栏只呈现资源数值。
+	kit_label.text = "%s %d/%d" % [world.kit.resource_name, roundi(world.kit.value), roundi(world.kit.resource_max)] if world.kit.kit != "none" else ""
 	# 道具行：名称 + 冷却/引信；没有道具时隐藏，避免占位。
 	var item_text: String = world.items.status_text()
 	item_label.text = item_text

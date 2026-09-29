@@ -345,6 +345,8 @@ func objective_text() -> String:
 		"duel":
 			return "决斗：击败 %s" % str((mission.get("target", {}) as Dictionary).get("name", name))
 		_:
+			if int(act_value("kills", 0)) <= 0:
+				return "坚持 %d 秒" % int(act_value("duration", 0.0))
 			return "坚持 %d 秒 · 击败 %d 只" % [int(act_value("duration", 0.0)), int(act_value("kills", 0))]
 
 func progress_text() -> String:
@@ -358,6 +360,8 @@ func progress_text() -> String:
 		"duel":
 			return "目标已倒下 · 击杀 %d" % kills if target_down else "目标仍在 · 击杀 %d" % kills
 		_:
+			if int(act_value("kills", 0)) <= 0:
+				return "%d/%d 秒 · 已击败 %d 只" % [int(act_elapsed), int(act_value("duration", 0.0)), kills]
 			return "%d/%d 秒 · %d/%d 只" % [int(act_elapsed), int(act_value("duration", 0.0)), kills, int(act_value("kills", 0))]
 
 func warden_requested() -> bool:
