@@ -82,3 +82,11 @@
 | 真人试玩记录 | **未执行** |
 
 发布专用说明见 `docs/releases/v0.5.0.md`（该文件是给 Release 页面用的正文，同样不含"已发布"声明）。
+
+## 七、发布后补记（2026-09-29）
+
+- 源码合并、Godot 导入与 macOS/Windows 导出完成；发布标签 `v0.5.0` 指向提交 `d6c7d304aae4195b6fb6797babee7ded2a267ffa`，构建清单记录 `dirty: false`。
+- [GitHub v0.5.0 预发布](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.5.0) 含 DMG、EXE、`manifest.json`、`SHA256SUMS.txt` 四个附件；平台附件的服务端 SHA256 与本地清单一致。
+- DMG：`53479b77923b39433fccb3069e0eccb7cdc841f3873e4958d039c415828f3e9e`；EXE：`675f4d8baaa99a68464442dd5ad0ae7f71be9bd12d6078cdb287ab757c7cc008`。
+- macOS 包已挂载并以 `--headless --quit-after 30` 启动，进程退出码为 0；退出日志仍有 **4 个 ObjectDB 实例泄漏与 2 个资源未释放**警告/错误，因此不能记为“零错误的正式 GUI 试玩”。源项目的隔离测试与退出检查为零脚本错误。后续需单独诊断导出包的强制计时退出路径。
+- Windows 包尚未在 Windows 实机启动；两平台包均未做正式签名/公证。真人时长与平衡试玩仍待进行。

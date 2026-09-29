@@ -125,6 +125,12 @@ static func sheet_text(world: Node) -> String:
 	lines.append("— 场地与章节")
 	lines.append("　地图：%s（%s）" % [world.map_theme.name if world.map_theme.active() else "灰石广场", world.map_theme.status_text() if world.map_theme.status_text() != "" else "标准战场"])
 	lines.append("　章节目标：%s" % world.director.objective_text())
+	if world.director.act_text() != "":
+		lines.append("　当前幕：%s" % world.director.act_text())
+	if world.director.act_brief_text() != "":
+		lines.append("　幕内说明：%s" % world.director.act_brief_text())
+	if world.kit.act_note != "":
+		lines.append("　角色增益：%s" % world.kit.act_note)
 	lines.append("　本章变化：%s" % (world.objective_note() if world.objective_note() != "" else "无"))
 	# 本幕的角色资源增益（数据里 act.kit.note，例如"余温上限提高：火环能覆盖更大的缺口"）。
 	# 它原先拼在 HUD 的实时说明行上；那一行只有 520px，实测拼进去 621px，

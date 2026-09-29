@@ -78,7 +78,8 @@ func setup(controller: Node) -> void:
 	objective_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	changes_label = make_label(Vector2(CENTER_X, 64), 14, Color("b7d8c6"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
 	changes_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	xp_label = make_label(Vector2(900, 14), 17, Color("cfe8e2"))
+	xp_label = make_label(Vector2(900, 14), 17, Color("cfe8e2"), HORIZONTAL_ALIGNMENT_LEFT, RIGHT_COLUMN_W)
+	xp_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	xp_track = make_rect(Vector2(900, 40), Vector2(332, 16), Color("12262c", 0.9))
 	xp_fill = make_rect(Vector2(902, 42), Vector2(328, 12), Color("69d6c5"))
 	supply_label = make_label(Vector2(48, 742), 16, Color("cfe0d6"))

@@ -241,6 +241,8 @@ func run() -> void:
 	check(game.state == "shop" and game.shop_return_state == "rest", "纪事幕间可以拜访行商")
 	game.buy_supply("barrier")
 	check(game.inventory.supplies.barrier == 1 and game.inventory.gold == 38 and game.shop_stock.has(first_stock_key), "购买与本幕库存生效")
+	game.buy_supply("barrier")
+	check(game.inventory.supplies.barrier == 1 and game.inventory.gold == 38, "同一幕同类补给不能重复购买")
 	game.return_from_shop()
 	check(game.state == "rest" and game.director.act_index == 0, "返回原幕休整而不推进")
 	check(game.rest_offers.map(func(offer): return str(offer.get("id", ""))) == saved_ids, "返回时不重抽休整奖励")
