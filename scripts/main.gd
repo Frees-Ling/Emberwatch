@@ -1890,6 +1890,13 @@ func choose_rest(index: int) -> void:
 	audio.play_sfx("upgrade", -6, 0.2)
 	ui.toast("休整：" + note)
 	state = "playing"
+	# 离开休整态必须收起休整面板，与 resume() 收暂停/升级面板是同一条规矩。
+	# 不收起的话面板会**留在屏幕上而状态已经是 playing**：面板上的按钮与数字键
+	# 都只认 state == "rest"，于是它变成一个"看得见、点不动、按键也没反应"的死界面，
+	# 而幕其实已经在后台跑起来了——玩家看到的就是界面卡死。
+	# 实机截图证据：v0.5.0 第一章第 2/6 幕，面板还停在**第 1 幕**的幕间节拍上，
+	# 而 HUD 已经在跑第 2 幕（15/285 秒）。回归见 tests/acts.gd 第 2b 节。
+	ui.panel.hide()
 	# next_act() 会发 act_started → on_act_started 里已经装配过场地，
 	# 这里不再重复调用，避免同一幕装配两次。
 	if not director.next_act():

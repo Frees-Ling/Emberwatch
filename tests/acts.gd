@@ -39,6 +39,72 @@ func fast_forward() -> void:
 		game.ui.skip_intro()
 	game.resume()
 
+## 休整面板里的按钮（"选一项带进下一幕"与"什么都不要 · 直接继续"）。
+func rest_buttons() -> Array[Button]:
+	var result: Array[Button] = []
+	for child in game.ui.box.get_children():
+		if child is Button:
+			result.append(child as Button)
+	return result
+
+## 真实鼠标点击：走 Viewport 的命中判定 → Button → pressed 信号 → 回调。
+##
+## 刻意不用 `button.pressed.emit()`：合成信号会绕过命中判定，于是"按钮被别的层盖住"
+## 与"按钮其实已经不在屏幕上"这两件事都测不出来。用户报告的正是"面板看得见但点不动"，
+## 只有真实事件才覆盖得到这条路径。
+func click(control: Control) -> void:
+	var point: Vector2 = control.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = point
+		event.global_position = point
+		root.push_input(event, true)
+
+## 真实按键：Window → Viewport → main.gd 的 `_unhandled_key_input` 数字键分支。
+## 直接调 `game._unhandled_key_input(...)` 会跳过"事件到底有没有被上层遮罩吃掉"，
+## 而 F1 教程层遮罩恰好就在那条链上（见 main.gd 里那段注释）。
+func press_key(code: int) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	root.push_input(event, true)
+
+## 幕间休整面板是否留在屏幕上。
+##
+## 断言的是这个，而不是"幕有没有推进"：面板不关的时候幕照样推进
+## （正是线上那一版），所以只看 act_index 的断言会**完全通过**。
+func rest_panel_showing() -> bool:
+	return game.ui.panel.is_visible_in_tree()
+
+## 推进一幕：达成 → 休整 → 用指定的真实输入选完 → 进下一幕。
+## `how` 取值：`mouse_offer`（鼠标点候选）/ `mouse_skip`（鼠标点"什么都不要"）/
+## `key_1` / `key_2` / `key_3`。
+func advance_act_by_input(how: String) -> void:
+	var before: int = game.director.act_index
+	force_meet_act()
+	check(game.state == "rest", "%s：幕达成后进入休整（实际 %s）" % [how, game.state])
+	check(rest_panel_showing(), "%s：休整态下面板可见" % how)
+	var buttons: Array[Button] = rest_buttons()
+	check(buttons.size() == game.rest_offers.size() + 1,
+		"%s：面板按钮数 = 候选数 + 跳过（%d vs %d）" % [how, buttons.size(), game.rest_offers.size()])
+	match how:
+		"mouse_offer":
+			click(buttons[0])
+		"mouse_skip":
+			click(buttons[buttons.size() - 1])
+		"key_1": press_key(KEY_1)
+		"key_2": press_key(KEY_2)
+		"key_3": press_key(KEY_3)
+	check(game.director.act_index > before, "%s：输入真的推进了幕（%d → %d）" % [how, before + 1, game.director.act_index + 1])
+	check(game.state == "playing", "%s：选完回到战斗（实际 %s）" % [how, game.state])
+	# 这一条是本次实机缺陷的回归：面板必须跟着状态一起收起。
+	# 面板上的按钮与数字键都只认 state == "rest"，留在屏幕上就是一个
+	# "看得见、点不动、按键也没反应"的死界面（用户截图：第一章第 2/6 幕卡死）。
+	check(not rest_panel_showing(), "%s：离开休整态后休整面板不再显示" % how)
+
 ## 把当前幕直接推到达成（不改变幕的其它状态）。
 func force_meet_act() -> void:
 	game.director.act_elapsed = 99999.0
@@ -205,6 +271,23 @@ func run() -> void:
 	check(game.director.phase == "active", "新一幕处于进行中")
 	check(game.rest_offers.is_empty(), "候选清空，不会带到下一幕")
 
+	# ---------------------------------------------------------- 2b. 休整面板必须随状态一起收起
+	print("[acts] 2b 休整面板随状态收起（真实鼠标 / 数字键 / 跳过）")
+	# 上面那句 `choose_rest(0)` 是直接调用的，它证明不了"在界面上点得动"。
+	# 用户实机截图（第一章第 2/6 幕）暴露的正是这一段：幕推进了，休整面板却留在屏幕上，
+	# 而面板按钮与数字键都只认 state == "rest" —— 于是面板看得见、点不动、按键没反应。
+	# 这里换成**真实鼠标事件与真实按键**走一遍，并把"离开休整态 ⇒ 面板不可见"写成断言。
+	game.begin_chapter("lan_1_gate")
+	fast_forward()
+	check(game.director.act_index == 0, "重新开始本章：回到第 1 幕")
+	advance_act_by_input("mouse_offer")  # 1 → 2：鼠标点第一个候选
+	advance_act_by_input("mouse_skip")   # 2 → 3：鼠标点「什么都不要 · 直接继续」
+	advance_act_by_input("key_1")        # 3 → 4
+	advance_act_by_input("key_2")        # 4 → 5
+	advance_act_by_input("key_3")        # 5 → 6（收尾幕，由守卫战结算，不再有休整）
+	check(game.director.act_index == 5, "五次输入把六幕走到收尾幕（实际第 %d 幕）" % (game.director.act_index + 1))
+	check(not rest_panel_showing(), "走到收尾幕时屏幕上没有残留面板")
+
 	# 休整页真的把"这一幕改变了什么"渲染出来（不是只存在数据里）。
 	game.begin_chapter("lan_1_gate")
 	fast_forward()
@@ -352,13 +435,12 @@ func run() -> void:
 	check(game.director.act_index == boosted_act, "推进到带能力协同的那一幕")
 	check(is_equal_approx(game.kit.act_gain_multiplier, expected),
 		"切幕后角色资源倍率真的生效：%.2f（应为 %.2f）" % [game.kit.act_gain_multiplier, expected])
-	# v0.6.0：本幕增益说明从"资源行"挪到"这一幕改了什么"那一行。
-	# 理由：资源行在顶部右栏（宽 320），把它接在"余温 45/100"后面会直接顶出屏幕；
-	# 而这句话在语义上本来就属于"本幕改变了什么"。
+	# 本幕增益说明放在 C 键状态页：右栏和中栏都无法完整容纳长句。
+	# 此处核对数据入口；状态页的实际显示由 tests/dialogue_ui.gd 检查。
 	check(not game.kit.text().contains("·"), "HUD 资源行只放数值，不再被长句撑破：" + game.kit.text())
 	check(game.kit_act_note() != "", "本幕增益说明有独立入口：" + game.kit_act_note())
 	check(game.kit_act_note() == str((game.director.acts()[boosted_act]["kit"] as Dictionary).get("note", "")),
-		"HUD 幕说明行会带上它：" + game.kit_act_note())
+		"状态页可读取本幕增益说明：" + game.kit_act_note())
 
 	if failures == 0:
 		print("PASS: %d acts checks" % checks)
