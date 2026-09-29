@@ -72,6 +72,17 @@ func choose_kind(world: Node) -> String:
 	if world.director.act_elapsed < warmup_seconds(world):
 		var warm := pool.filter(func(kind): return float(COSTS.get(str(kind), 9.0)) <= 2.0)
 		pool = warm if not warm.is_empty() else ["crawler"]
+	# 角色配额闸门（v0.6.0 分层）。**先于预算**判定：两者是不同的修法
+	# （配额是"这一类同时最多几只"，预算是"这一帧还买不买得起"），
+	# 先记配额才能回答"是被类别挡住还是被钱挡住"。
+	var before_quota: int = pool.size()
+	pool = pool.filter(func(kind): return quota_allows(world, str(kind)))
+	last_quota_block = ""
+	if pool.is_empty():
+		last_quota_block = "quota" if before_quota > 0 else ""
+		last_block = "no_pool"
+		last_combo = ""
+		return ""
 	var before_budget: int = pool.size()
 	pool = pool.filter(func(kind): return can_afford(world, str(kind)))
 	if pool.is_empty():
@@ -125,7 +136,118 @@ func threat_budget(world: Node) -> float:
 	return base
 
 func can_afford(world: Node, kind: String) -> bool:
+	if role_of(world, kind) == "swarm":
+		# 廉价小怪走**独立预算**，不与远程/爆燃/精英争抢额度。
+		return swarm_spent(world) + cost_of(kind) <= swarm_budget(world)
 	var spent := 0.0
 	for enemy in world.enemies:
-		if not enemy.dead: spent += float(COSTS[enemy.kind]) * (1.5 if enemy.elite else 1.0)
-	return spent + float(COSTS[kind]) <= threat_budget(world)
+		if not enemy.dead: spent += cost_of(str(enemy.kind)) * (1.5 if enemy.elite else 1.0)
+	return spent + cost_of(kind) <= threat_budget(world)
+
+# ---------------------------------------------------------------- 分层：角色、配额、成群
+
+## 威胁成本：表里没有的 kind 回落到 1.0，而不是抛 KeyError。
+## `charger` 就是这种情况——它在 COSTS 里没有条目，但脚本存在且可被 summoner 之外的路径生成。
+func cost_of(kind: String) -> float:
+	return float(COSTS.get(kind, 1.0))
+
+## 角色分工。数据来自 data/spawns.json → roles.assign；缺数据时回落到「按成本二分」
+## ——只用 COSTS 也能得出合理分组，保证没有 spawns.json 时行为不变。
+func role_of(world: Node, kind: String) -> String:
+	var assign: Dictionary = (world.data.spawns.get("roles", {}) as Dictionary).get("assign", {})
+	if assign.has(kind):
+		return str(assign[kind])
+	var kinds: Array = world.director.curve.swarm_kinds()
+	if kind in kinds:
+		return "swarm"
+	return "heavy"
+
+## 某一角色的同屏配额（按章节位置）。返回 0 表示**不设配额**（由 `quota_allows` 显式放行）。
+func role_quota(world: Node, role: String) -> int:
+	var table: Dictionary = (world.data.spawns.get("roles", {}) as Dictionary).get("quotas", {})
+	var list = table.get(role, null)
+	if not list is Array or list.is_empty():
+		return 0
+	var position: int = world.director.route_position() if world.director.is_chronicle() else 1
+	return maxi(0, int(list[clampi(position - 1, 0, list.size() - 1)]))
+
+## 场上各角色的存活数。一次遍历，O(n)。
+func role_counts(world: Node) -> Dictionary:
+	var counts: Dictionary = {}
+	for enemy in world.enemies:
+		if enemy.dead:
+			continue
+		var role := role_of(world, str(enemy.kind))
+		counts[role] = int(counts.get(role, 0)) + 1
+	return counts
+
+## 配额闸门：**只约束威胁类角色**，swarm 不占配额（配额 0 = 不设限）。
+##
+## 为什么 swarm 不设配额：它的规模由 swarm 预算决定，而预算已经随章节曲线增长——
+## 再加一道固定配额，等于用一个常数去卡一条曲线，后期会先把小怪卡死，
+## 那正是"怪潮加不上去"的老问题换了个位置复发。
+func quota_allows(world: Node, kind: String) -> bool:
+	var role := role_of(world, kind)
+	var quota := role_quota(world, role)
+	if quota <= 0:
+		return true
+	return int(role_counts(world).get(role, 0)) < quota
+
+## swarm 预算：base × 章节曲线 × 幕内峰谷 × 涌潮。与威胁预算同源同形，只是池子分开。
+func swarm_budget(world: Node) -> float:
+	if not world.director.is_chronicle():
+		# 旧三幕 / 猎场 / 无尽：保留 v0.5.0 手感，swarm 不单独供（回落到威胁预算即可）。
+		return threat_budget(world)
+	var base: float = float(world.director.curve.swarm_budget_base())
+	# 走**专用曲线** chapter_curve.swarm（0.2→1.6），不是 budget（1.0→1.4）。
+	# 用 budget 的后果实测过：首章第 1 幕的同屏数从 6.3 直接翻到 12.6，
+	# 而终章只多 40%——首章堆满、终章没变，方向正好与需求相反。
+	base *= world.director.curve.curve_at("swarm", world.director.route_position())
+	base *= world.director.curve.act_profile(world.director.act_index)
+	base *= maxf(0.3, float(world.director.surge.get("budget", 1.0)))
+	return base
+
+func swarm_spent(world: Node) -> float:
+	var spent := 0.0
+	for enemy in world.enemies:
+		if enemy.dead:
+			continue
+		if role_of(world, str(enemy.kind)) == "swarm":
+			spent += cost_of(str(enemy.kind)) * (1.5 if enemy.elite else 1.0)
+	return spent
+
+## 一次出怪机会应该放几只。威胁单位恒为 1（每条预警都要能被单独读到）；
+## swarm 角色在后期成群入场，从**同一条边**进来，形成压迫站位而不是四面均匀刷新。
+func batch_size(world: Node, kind: String) -> int:
+	var cfg: Dictionary = world.data.spawns.get("squads", {})
+	if cfg.is_empty():
+		return 1
+	var position: int = world.director.route_position() if world.director.is_chronicle() else 1
+	if position < int(cfg.get("from_position", 3)):
+		return 1
+	if bool(cfg.get("swarm_only", true)) and role_of(world, kind) != "swarm":
+		return 1
+	var sizes: Array = cfg.get("size", [])
+	if not sizes is Array or sizes.is_empty():
+		return 1
+	return maxi(1, int(sizes[clampi(position - 1, 0, sizes.size() - 1)]))
+
+func squad_spread(world: Node) -> float:
+	return maxf(0.0, float(world.data.spawns.get("squads", {}).get("spread", 0.0)))
+
+## 同一条边上的小队成员偏移：沿出生边排列，不是随机散布——
+## 队形协同要"看起来像一队"，随机散布会读成"同时刷了几只"。
+##
+## 边与轴向由 `position_for` 决定，所以这里只给一个沿边的标量偏移，由主控制器施加。
+func squad_offsets(count: int, spread: float) -> Array:
+	var result: Array = []
+	if count <= 1:
+		return [0.0]
+	var span: float = spread * float(count - 1)
+	for i in range(count):
+		result.append(float(i) * spread - span * 0.5)
+	return result
+
+## 上一次 choose_kind 是否被角色配额挡住（RunMetrics 用）。
+## 与 `last_block` 分开：配额挡和预算挡是**不同的修法**（改配额 vs 改预算）。
+var last_quota_block := ""

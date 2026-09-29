@@ -392,6 +392,10 @@ func _draw() -> void:
 	ensure_landmarks()
 	draw_landmarks()
 	draw_map_theme()
+	# 场地实体（障碍物 / 踩踏地块 / 风险收益点）：与机制预警同一层。
+	# 它们**是**玩法信息（要绕、要躲、要冒险去拿），因此必须画在陈设之上；
+	# 同时压在敌人之下——§1.6：Telegraph 层级高于环境，但不得遮住实体本身。
+	draw_terrain()
 	draw_rect(world.ARENA, Color("5b797c"), false, 2)
 	draw_ward_links()
 	for i in range(3):
@@ -519,6 +523,76 @@ func draw_ward_links() -> void:
 		draw_arc(to, 15.0, 0, TAU, 20, Color(0.45, 0.83, 0.69, 0.55), 2.0, true)
 
 ## 地图主题的地面与预警：冰面反光、灰潮圈（先预警后生效）、风道箭头。
+## 场地实体（v0.6.0）：障碍物、踩踏地块、风险收益点。
+##
+## 语汇纪律（§1.6，与 draw_dressing 同一条，但结论相反）：
+## 陈设**不得**用危险圈语汇，因为它是静态装饰；场地实体**必须**用可读的预警语汇，
+## 因为它是玩法信息。所以这里刻意分两套画法：
+##   · 障碍物 → **不规则多边形**（碎石堆 / 冰柱 / 栈桥桩）。它是"可绕行的实体"，
+##     画成圆会被读成"危险圈"或"落点"，那正是 §1.6 点名的误读。
+##   · 踩踏地块 → warn 用**扩张的闭合环 + 倒计时**（这是真实的落点预警，与 mire 同语汇），
+##     active 用半透明填充圆，cooldown 完全不画。
+##   · 风险收益点 → **菱形**（旋转 45° 的方块）+ 呼吸，与圆形的危险语汇区分开。
+func draw_terrain() -> void:
+	var terrain = world.map_theme.terrain
+	if terrain == null or not terrain.enabled:
+		return
+	for item in terrain.obstacles:
+		_draw_rubble(item.p, float(item.radius))
+	for zone in terrain.hazards:
+		var phase := str(zone.phase)
+		if phase == "idle" or phase == "cooldown":
+			continue
+		var p: Vector2 = zone.p
+		var r: float = float(zone.radius)
+		if phase == "warn":
+			# 收缩的环：环缩到落点大小就是生效时刻，与 mire 的"先亮边再涨潮"同一读法。
+			var progress: float = 1.0 - clampf(float(zone.timer) / 1.8, 0.0, 1.0)
+			var ring_r: float = r * (1.6 - 0.6 * progress)
+			draw_circle(p, r, Color(0.85, 0.45, 0.35, 0.14))
+			draw_arc(p, ring_r, 0, TAU, 40, Color(0.95, 0.55, 0.4, 0.75), 3, true)
+			draw_string(font, p + Vector2(-58, 6), "塌陷 %.1fs" % maxf(0.0, float(zone.timer)),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffc9a8"))
+		else:
+			draw_circle(p, r, Color(0.7, 0.32, 0.3, 0.28))
+			draw_arc(p, r, 0, TAU, 40, Color(0.95, 0.5, 0.4, 0.85), 3, true)
+	for item in terrain.rewards:
+		if bool(item.taken):
+			continue
+		# 菱形 + 呼吸：不画圆。圆形在本项目里已经是"危险/落点"的语汇。
+		var breathe: float = 1.0 + sin(float(item.timer) * 3.4) * 0.12
+		var s: float = 11.0 * breathe
+		var p2: Vector2 = item.p
+		draw_colored_polygon(PackedVector2Array([
+			p2 + Vector2(0, -s), p2 + Vector2(s, 0), p2 + Vector2(0, s), p2 + Vector2(-s, 0)]),
+			Color(0.62, 0.9, 0.8, 0.9))
+		draw_polyline(PackedVector2Array([
+			p2 + Vector2(0, -s), p2 + Vector2(s, 0), p2 + Vector2(0, s), p2 + Vector2(-s, 0),
+			p2 + Vector2(0, -s)]), Color(0.85, 1.0, 0.95, 0.8), 1.5)
+		if not world.map_theme.rewards_open():
+			# 灰潮退潮时结晶沉回水里：**看得见但拿不到**，
+			# 这正是"窗口"这条机制可读的关键——玩家要能预期它什么时候回来。
+			draw_string(font, p2 + Vector2(-40, -18), "退潮沉底", HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
+				Color(0.7, 0.85, 0.85, 0.7))
+
+## 障碍物的画法：不规则多边形（碎石 / 冰棱 / 桥桩的共用形状语言）。
+## 用**确定性**的顶点偏移（由位置派生），因此每帧一致、不会闪烁。
+func _draw_rubble(p: Vector2, radius: float) -> void:
+	var points := PackedVector2Array()
+	var segments := 7
+	for i in range(segments):
+		var angle: float = TAU * float(i) / float(segments)
+		# 顶点半径由角度的确定性函数给出（不用 rng）：同一个障碍物每帧必须同形。
+		var wobble: float = 0.78 + 0.22 * sin(angle * 3.0 + p.x * 0.017 + p.y * 0.011)
+		points.append(p + Vector2.RIGHT.rotated(angle) * radius * wobble)
+	draw_colored_polygon(points, Color(0.36, 0.38, 0.43, 0.92))
+	# 左上暖金主光（§1.2）：受光边让障碍物在 640 宽判读下也站得住（§1.8）。
+	var lit := PackedVector2Array()
+	for i in range(points.size()):
+		lit.append(points[i])
+	lit.append(points[0])
+	draw_polyline(lit, Color(0.78, 0.66, 0.46, 0.75), 2.0)
+
 func draw_map_theme() -> void:
 	var theme = world.map_theme
 	if not theme.active():

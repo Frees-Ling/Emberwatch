@@ -59,7 +59,9 @@ func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = fals
 		if is_instance_valid(kit):
 			kit.on_hit(world, enemy, distance)
 		world.audio.play_sfx("hit", -12, 0.08)
-		world.effects.text(enemy.position - Vector2(0, enemy.radius), ("暴击 " if critical else "") + str(roundi(amount)), Color("ffdb73") if critical else Color("f4ead6"), 23 if critical else 17)
+		# 伤害数字走**可合并**通道（v0.6.0）：高 DPS 下每帧都有命中，
+		# 逐次新增浮字会在几帧内填满 60 条上限，把暴击这类真正要读的信息淹掉。
+		world.effects.damage_number(enemy.position - Vector2(0, enemy.radius), amount, critical)
 		world.effects.burst(enemy.position, Color("ffdb73") if critical else Color("efcf92"), 10 if critical else 5)
 
 func hurt_player(world: Node, amount: float) -> void:

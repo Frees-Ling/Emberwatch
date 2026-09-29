@@ -19,6 +19,7 @@ const UI = preload("res://scripts/ui/game_ui.gd")
 const Grid = preload("res://scripts/systems/spatial_grid.gd")
 const Spawner = preload("res://scripts/systems/spawn_director.gd")
 const Inventory = preload("res://scripts/systems/run_inventory.gd")
+const ExperienceGems = preload("res://scripts/systems/experience_gems.gd")
 const Archive = preload("res://scripts/systems/story_archive.gd")
 const Achievements = preload("res://scripts/systems/achievement_system.gd")
 const Encounters = preload("res://scripts/systems/encounter_system.gd")
@@ -57,7 +58,33 @@ const MELEE_KINDS := ["crawler", "runner", "brute", "bomber", "boss"]
 ## 全局硬安全上限。与「每幕软上限」（director.current().cap，26~42）不是一回事：
 ## 软上限是设计参数，硬上限是性能/稳定护栏。频繁撞到硬上限是严重信号，
 ## 不该被当成难度曲线的一部分。RunMetrics 把两者分开记。
+##
+## v0.6.0：长夜纪要额外获得 swarm 加成（`hard_enemy_cap()`），因为廉价小怪的
+## 独立预算会把同屏数量推高到原来的 64 之上。**加成不是无条件的**：
+## 它是曲线里的一个显式数字（data/difficulty.json → swarm.hard_cap_bonus），
+## 可以随时调回 0，而旧三幕 / 猎场 / 无尽完全不受影响。
 const HARD_ENEMY_CAP := 64
+
+## 本局的硬上限。敌人数量是性能护栏，不是难度旋钮——这个函数只让**长夜纪事**
+## 拿到 swarm 加成，其它模式仍严格等于 HARD_ENEMY_CAP。
+func hard_enemy_cap() -> int:
+	if not director.is_chronicle():
+		return HARD_ENEMY_CAP
+	return HARD_ENEMY_CAP + curve.swarm_hard_cap_bonus()
+
+## 软上限闸门（v0.6.0 分层）：`act.cap` 从此只约束**威胁单位**。
+##
+## 为什么改口径：一个总上限下，廉价小怪与远程/爆燃会互相挤占——
+## 要么小怪把预警单位挤掉（屏幕变糊），要么小怪自己进不来（"后期加不了怪"）。
+## 拆开之后小怪由 swarm 预算单独供，`act.cap` 的语义变窄也更可解释：
+## 「同一时刻最多有几种需要你读预警的敌人」。
+func threat_count() -> int:
+	var counts: Dictionary = spawner.role_counts(self)
+	var total := 0
+	for role in counts:
+		if str(role) != "swarm":
+			total += int(counts[role])
+	return total
 const ALLY_HP := {"story": 84.0, "normal": 104.0, "nightmare": 140.0}
 # 版本号：v0.6.0（难度曲线 + 纵深玩法 + 教程体系 + 逐章关卡特色）。
 var version := "v0.6.0 · 长夜加压"
@@ -74,6 +101,7 @@ var vision: Vision
 var ground_light: Node2D
 var aim_override := Vector2.INF
 var shop_stock: Dictionary = {}
+var shop_return_state := "intermission"
 var rng := RandomNumberGenerator.new()
 var data: Data
 var player: Node2D
@@ -238,6 +266,9 @@ func _ready() -> void:
 	audio = Audio.new()
 	add_child(audio)
 	audio.setup()
+	# 连杀合并反馈的音效出口：EffectsSystem 不持有 audio 引用（保持可单测），
+	# 由主控制器在装配时注入这一个回调。
+	effects.combo_sfx = func(count: int): audio.play_sfx("kill", -7, 0.12)
 	vision = Vision.new()
 	add_child(vision)
 	ui = UI.new()
@@ -629,6 +660,7 @@ func start_run(mode: String = "story", seed_override: int = 0) -> void:
 	create_player()
 	inventory = Inventory.new()
 	shop_stock.clear()
+	shop_return_state = "intermission"
 	chapter_missions.clear()
 	chapter_rewarded.clear()
 	items.clear()
@@ -976,7 +1008,9 @@ func setup_map_theme(source: Dictionary) -> void:
 		return
 	for entry in data.maps.get("maps", []):
 		if str(entry.id) == wanted:
-			map_theme.setup(entry)
+			# 传入 self：场地实体（障碍/踩踏地块/风险收益点）的放置需要
+			# **玩家位置与任务目标**来排除禁区，否则会有几率把地块压在灯芯上。
+			map_theme.setup(entry, self)
 			if map_theme.active():
 				ui.toast("地图·%s：%s" % [map_theme.name, str(entry.get("description", ""))])
 			return
@@ -985,7 +1019,9 @@ func setup_map_theme(source: Dictionary) -> void:
 ## 把地图主题的效果装配到玩家身上（速度倍率/外力/惯性）；主循环与测试共用同一条路径。
 func apply_map_to_player() -> void:
 	player.speed_multiplier = map_theme.speed_multiplier(player.position)
-	player.external_push = map_theme.push_vector()
+	# 遮风：障碍物的**背风面**把推力打折。系数由 Terrain 按几何给出，
+	# 这里只做一次乘法——"站到掩体后面"因此是一条可读的走位规则。
+	player.external_push = map_theme.push_vector() * map_theme.wind_shield_at(player.position, map_theme.wind_dir)
 	player.inertia = map_theme.uses_inertia()
 	player.inertia_accel = map_theme.accel()
 	player.inertia_friction = map_theme.friction()
@@ -1248,6 +1284,8 @@ func field_status_parts() -> Array[String]:
 		ambient.append(oath_bell.status_text())
 	if map_theme.status_text() != "":
 		ambient.append(map_theme.status_text())
+	if map_theme.terrain.status_text() != "":
+		ambient.append(map_theme.terrain.status_text())
 	var result: Array[String] = []
 	for group in [urgent, actionable, ambient]:
 		for part in group:
@@ -1315,6 +1353,9 @@ func chapter_facts() -> Dictionary:
 	if is_instance_valid(altar):
 		for key in altar.facts():
 			facts[key] = altar.facts()[key]
+	if map_theme != null:
+		for key in map_theme.terrain.facts():
+			facts[key] = map_theme.terrain.facts()[key]
 	for key in map_theme.facts():
 		facts[key] = map_theme.facts()[key]
 	facts["character_id"] = character_id()
@@ -1544,6 +1585,8 @@ func simulate(dt: float) -> void:
 	blackout = maxf(0.0, blackout - dt)
 	apply_map_to_player()
 	player.tick(dt, ARENA, Input.get_vector("move_left", "move_right", "move_up", "move_down"))
+	# 玩家同样被障碍物推出（软推挤，不阻挡移动输入）。
+	player.position = map_theme.resolve(player.position, player.radius)
 	kit.tick(dt, self)
 	kit_near_controlled()
 	items.tick(dt, self)
@@ -1553,16 +1596,20 @@ func simulate(dt: float) -> void:
 		# 一次出怪机会 → 恰好一条终止记录（口径互斥，见 run_metrics.gd）。
 		# 三个闸门此前全是静默的，于是「被谁挡住」无从回答。
 		metrics.note_spawn_opportunity()
-		if enemies.size() >= int(director.current().cap):
+		if threat_count() >= int(director.current().cap):
 			metrics.note_spawn("director", Metrics.SPAWN_BLOCKED_SOFT_CAP)
 		else:
 			var kind: String = spawner.choose_kind(self)
 			if kind == "":
-				# choose_kind 会写明是预算买不起，还是池子本身为空。
-				metrics.note_spawn("director",
-					Metrics.SPAWN_BLOCKED_BUDGET if spawner.last_block == "budget"
-					else Metrics.SPAWN_NO_VALID_KIND)
-			elif spawn_enemy(kind, false, Vector2.INF, 1.0, "director") != null:
+				# choose_kind 会写明是配额挡住、预算买不起，还是池子本身为空。
+				# 三者是**不同的修法**，所以必须分开记，不能都算成"被挡住"。
+				var reason := Metrics.SPAWN_NO_VALID_KIND
+				if spawner.last_quota_block != "":
+					reason = Metrics.SPAWN_BLOCKED_QUOTA
+				elif spawner.last_block == "budget":
+					reason = Metrics.SPAWN_BLOCKED_BUDGET
+				metrics.note_spawn("director", reason)
+			elif spawn_director_batch(kind) > 0:
 				metrics.note_spawn("director", Metrics.SPAWN_SUCCESS, kind, spawner.last_combo)
 			# 返回 null 时，硬上限那条记录由 spawn_enemy **内部**写入，
 			# 这里不再补记——每次尝试只允许一条终止记录。
@@ -1575,6 +1622,8 @@ func simulate(dt: float) -> void:
 		# 地图主题对敌人同样生效：风道推动、灰潮圈内迟缓（冰面用速度系数近似）。
 		var push: Vector2 = map_theme.push_vector()
 		if push != Vector2.ZERO:
+			# 敌人同样吃遮风：障碍物对双方是对称的（AGENTS：场地机制不做单方面偏袒）。
+			push *= map_theme.wind_shield_at(enemy.position, map_theme.wind_dir)
 			enemy.position += push * 0.75 * dt
 		if map_theme.speed_multiplier(enemy.position) < 1.0:
 			enemy.slow_time = maxf(enemy.slow_time, 0.25)
@@ -1582,6 +1631,9 @@ func simulate(dt: float) -> void:
 		if enemy.phase == "approach":
 			enemy.position += grid.separation(enemy) * 45 * dt
 			enemy.position = enemy.position.clamp(ARENA.position + Vector2.ONE * enemy.radius, ARENA.end - Vector2.ONE * enemy.radius)
+		# 障碍物是**软推挤**而不是物理体：敌人照旧朝目标直线走，只是被推回来，
+		# 于是自然沿边滑过。本项目没有 StaticBody2D、不做寻路，这是"可绕行"的全部实现。
+		enemy.position = map_theme.resolve(enemy.position, enemy.radius)
 		if state != "playing": return
 	if is_instance_valid(beacon):
 		beacon.tick(dt)
@@ -1608,15 +1660,12 @@ func simulate(dt: float) -> void:
 		if state != "playing": return
 	combat.tick(dt, self)
 	if state != "playing": return
-	for i in range(gems.size() - 1, -1, -1):
-		var gem: Dictionary = gems[i]
-		if gem.p.distance_to(player.position) < player.magnet:
-			gem.p = gem.p.move_toward(player.position, 400 * dt)
-		if gem.p.distance_to(player.position) < 20:
-			player.xp += int(gem.value)
-			gems.remove_at(i)
-			effects.burst(player.position, Color("64dfce"), 2)
-			audio.play_sfx("pickup", -10, 0.08)
+	var collected: Dictionary = ExperienceGems.collect(gems, player.position, player.magnet, dt)
+	if int(collected.count) > 0:
+		player.xp += int(collected.xp)
+		# 同帧拾取再多结晶也只触发一组反馈，经验值仍逐颗求和。
+		effects.burst(player.position, Color("64dfce"), mini(8, 2 + int(collected.count)))
+		audio.play_sfx("pickup", -10, 0.08)
 	inventory.tick(dt, self)
 	if state != "playing": return
 	tick_mission_hazard(dt)
@@ -1713,7 +1762,7 @@ func on_surge_warning(warn_left: float) -> void:
 ## source 区分出怪来源：director / summoner / boss / altar / bell / story / debug。
 ## **debug 来源不计入平衡统计**——否则固定种子报告会被调试工具污染。
 func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = Vector2.INF, hp_scale: float = 1.0, source: String = "director") -> Node2D:
-	if enemies.size() >= HARD_ENEMY_CAP:
+	if enemies.size() >= hard_enemy_cap():
 		# 全局硬上限是安全护栏，不是难度曲线的一部分：频繁撞到它说明设计或性能有问题。
 		if source != "debug":
 			metrics.note_spawn(source, Metrics.SPAWN_BLOCKED_HARD_CAP)
@@ -1730,6 +1779,43 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 	enemies.append(enemy)
 	return enemy
 
+## 一次出怪机会实际放出几只。返回成功数（0 = 一只都没放下，例如撞到硬上限）。
+##
+## 成群入场（v0.6.0）：后期的一次机会不再只放一只，而是从**同一条边**放一小队。
+## 为什么不是"多抽几次 choose_kind"：那样每只都会重新挑边、重新挑种类，
+## 读起来是"同时刷了几只"而不是"一队压上来"——队形协同与压迫站位就没了。
+## 这里统一决定边与种类，成员只沿该边做**固定间距**偏移。
+func spawn_director_batch(kind: String) -> int:
+	var count := spawner.batch_size(self, kind)
+	if count <= 1:
+		return 1 if spawn_enemy(kind, false, Vector2.INF, 1.0, "director") != null else 0
+	var anchor := spawner.position_for(self, 20.0)
+	var offsets: Array = spawner.squad_offsets(count, spawner.squad_spread(self))
+	var spawned := 0
+	for offset in offsets:
+		if spawn_enemy(kind, false, _edge_offset(anchor, float(offset)), 1.0, "director") == null:
+			break
+		spawned += 1
+	return spawned
+
+## 把小队锚点沿**它所在的那条边**平移 offset 像素。
+##
+## 用"离哪条边最近"判定方向，而不是给 `position_for` 的四种构造再加一个返回值：
+## 后者要在两处各维护一套边编号，迟早漂移。这里只依赖一个事实——
+## 锚点一定贴着某一条边（`position_for` 就是这么构造的）。
+func _edge_offset(anchor: Vector2, offset: float) -> Vector2:
+	var point := anchor
+	var dx_left := absf(anchor.x - ARENA.position.x)
+	var dx_right := absf(anchor.x - ARENA.end.x)
+	var dy_top := absf(anchor.y - ARENA.position.y)
+	var dy_bottom := absf(anchor.y - ARENA.end.y)
+	var nearest: float = minf(minf(dx_left, dx_right), minf(dy_top, dy_bottom))
+	if is_equal_approx(nearest, dx_left) or is_equal_approx(nearest, dx_right):
+		point.y += offset
+	else:
+		point.x += offset
+	return point.clamp(ARENA.position + Vector2.ONE * 24, ARENA.end - Vector2.ONE * 24)
+
 func spawn_elite() -> void:
 	var kinds := ["runner", "brute", "caster", "sentinel"]
 	var kind: String = kinds[rng.randi_range(0, kinds.size() - 1)] if director.is_chronicle() else ("runner" if director.index == 0 else "brute")
@@ -1740,7 +1826,7 @@ func spawn_elite() -> void:
 func spawn_wave(pool: Array, count: int, text: String) -> void:
 	if state != "playing": return
 	for i in range(count):
-		if enemies.size() >= HARD_ENEMY_CAP: break
+		if enemies.size() >= hard_enemy_cap(): break
 		var kind := str(pool[rng.randi_range(0, maxi(0, pool.size() - 1))]) if not pool.is_empty() else "crawler"
 		spawn_enemy(kind)
 	ui.toast(text)
@@ -1807,6 +1893,11 @@ func on_act_finished(index: int, name: String) -> void:
 	audio.play_music("ambient")
 	audio.play_sfx("victory", -8, 0.25)
 	rest_offers = rests.roll(data.rests, rng, int(data.rests.get("offers", 3)))
+	show_rest_panel(index, name)
+
+## 从行商返回时重画同一组候选，避免重复抽奖和重复推进幕。
+func show_rest_panel(index: int, name: String) -> void:
+	state = "rest"
 	ui.display("幕间休整 · 第 %d/%d 幕完成" % [index + 1, director.act_count()],
 		"刚打完：%s\n这一章还有 %d 幕，后面会更重。" % [name, director.act_count() - index - 1])
 	# 这一幕改变了什么：数据里的 act.after / act.after_if。只读，不写旗标。
@@ -1821,6 +1912,7 @@ func on_act_finished(index: int, name: String) -> void:
 		var offer: Dictionary = rest_offers[i]
 		var preview := rest_preview(offer)
 		ui.button("%d  %s\n%s\n%s" % [i + 1, str(offer.get("name", "")), str(offer.get("detail", "")), preview], choose_rest.bind(i))
+	ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, show_shop)
 	ui.button("什么都不要 · 直接继续", choose_rest.bind(-1))
 
 ## 取某一幕"打完之后"的剧情节拍。只读数据，不写旗标、不改关系，
@@ -1997,15 +2089,14 @@ func on_enemy_died(enemy: Node2D) -> void:
 		achieve("elite_killed", {"enemy_kind": str(enemy.kind)})
 	if director.run_mode == "hunt": enemy.xp_value *= 2
 	audio.play_sfx("kill", -9, 0.08)
+	# 连杀合并（v0.6.0）：这里只**累加**，合并反馈由 EffectsSystem 按窗口播出一次。
+	# 后期一次涌潮能同时死十几只，逐个播完整死亡特效既糊又卡。
+	effects.note_kill(enemy.position, enemy.elite)
 	kills += 1
 	director.kills += 1
 	kit.on_kill(self)
 	effects.burst(enemy.position, enemy.fallback_color, 18 if enemy.elite or enemy.kind == "boss" else 8)
-	if gems.size() < 180:
-		gems.append({"p": enemy.position, "value": enemy.xp_value})
-	else:
-		# 上限时合并到现有结晶，保留经验总量。
-		gems[0].value += enemy.xp_value
+	ExperienceGems.deposit(gems, enemy.position, enemy.xp_value)
 	var was_duel: bool = enemy == duel_target
 	var was_warden: bool = enemy == warden
 	enemies.erase(enemy)
@@ -2049,6 +2140,11 @@ func stage_cleared() -> void:
 	# 幕间自动结算散落经验，避免选择剧情时丢失成长收益。
 	for gem in gems: player.xp += int(gem.value)
 	gems.clear()
+	show_stage_intermission()
+
+## 从行商返回只重画选择，不重复结算经验、成就或胜利音效。
+func show_stage_intermission() -> void:
+	state = "intermission"
 	ui.display("灯火重燃", director.current().outro.replace("岚", str(data.characters[selected_character].name).split(" · ")[0]) + "\n\n幕间选择：下一幕会保留当前构筑。")
 	ui.button("守护故城 · 回复 45 生命", choose_story.bind("protect"))
 	ui.button("追索真相 · 弹丸伤害 +8", choose_story.bind("seek"))
@@ -2180,16 +2276,30 @@ func show_build() -> void:
 	if previous == "paused":
 		ui.button("返回标题", show_menu)
 
+func shop_stock_key(id: String) -> String:
+	if director.is_chronicle():
+		return "chronicle:%s:%d:%s" % [story.current, director.act_index, id]
+	return "%d:%d:%s" % [director.cycle, director.index, id]
+
 func show_shop() -> void:
+	if state != "shop":
+		shop_return_state = "rest" if state == "rest" else "intermission"
 	state = "shop"
 	ui.display("行商 · 灰币补给", "持有%d灰币；每类每幕限购一次，携带上限3。\n灰币随敌人击败获得，仅本局有效。" % inventory.gold)
 	for id in ["heal", "barrier", "bomb"]:
-		var key := "%d:%d:%s" % [director.cycle, director.index, id]
+		var key := shop_stock_key(id)
 		if not shop_stock.has(key):
 			ui.button("%s · 12灰币（携带%d/3）" % [{"heal":"回复药 Q", "barrier":"护盾符 R", "bomb":"爆燃瓶 F"}[id], inventory.supplies[id]], buy_supply.bind(id))
 	for item in items.purchasable():
 		ui.button("道具 · %s — %s（%d 灰币）" % [str(item.name), str(item.description), int(item.price)], buy_item.bind(str(item.id)))
-	ui.button("返回幕间抉择", stage_cleared)
+	ui.button("返回休整" if shop_return_state == "rest" else "返回幕间抉择", return_from_shop)
+
+func return_from_shop() -> void:
+	if state != "shop": return
+	if shop_return_state == "rest":
+		show_rest_panel(director.act_index, director.act_name)
+	else:
+		show_stage_intermission()
 
 ## 行商购买主动道具：买下后占用第二个槽位（保留第一个槽的直觉），本局有效。
 func buy_item(id: String) -> void:
@@ -2203,7 +2313,7 @@ func buy_item(id: String) -> void:
 
 func buy_supply(id: String) -> void:
 	if state != "shop" or inventory.gold < 12 or inventory.supplies[id] >= 3: return
-	var key := "%d:%d:%s" % [director.cycle, director.index, id]
+	var key := shop_stock_key(id)
 	if shop_stock.has(key): return
 	inventory.gold -= 12
 	inventory.supplies[id] += 1

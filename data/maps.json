@@ -1,14 +1,39 @@
 {
   "version": 1,
-  "summary": "地图主题只改变走位方式、周期事件与出怪组合，不引入墙体与寻路；每个机制都必须有可读预警。",
+  "summary": "地图主题改变走位方式、周期事件、实体障碍与出怪组合。**v0.6.0 起有实体障碍物**，但它们仍是**软推挤**：没有 StaticBody2D、没有碰撞体、不做寻路——敌人照旧朝目标直线走，只是被推回来从而沿边滑过。每个机制都必须有可读预警。",
   "maps": [
     {
       "id": "plain",
       "name": "灰石广场",
-      "description": "标准战场：无额外场地机制，作为手感基准。",
+      "description": "标准战场：基础战场机制较少，作为手感基准。断灯城门的碎石堆可绕行、可掩身。",
       "tint": "ffffff",
       "mechanic": "none",
-      "params": {}
+      "params": {
+        "obstacles": {
+          "count": 3,
+          "radius": 44.0,
+          "wind_shield": 0.4,
+          "note": "碎石堆：可绕行、可掩身。半径 44、最多 3 个——刻意**不封路**（最小间距 2.6 倍半径，放置时排除出生边 120px）。"
+        },
+        "hazards": {
+          "count": 2,
+          "radius": 72.0,
+          "warn": 1.8,
+          "active": 3.0,
+          "rest": 6.0,
+          "interval": 10.0,
+          "first": 7.0,
+          "stagger": 2.5,
+          "damage_fraction": 0.1,
+          "note": "塌陷地缝：先亮预警圈 1.8 秒再生效。伤害 = 最大生命 ×10% ×难度系数，走 player.take_damage（自带 0.9 秒无敌 = 伤后无敌），且**一次进入只结算一次**。"
+        },
+        "reward": {
+          "count": 1,
+          "kind": "supply",
+          "value": 1,
+          "note": "风险收益点：放在两块地缝之间的窄道，走过去顺路拿；不额外造奖励通道，进的是既有补给背包（仍受恢复预算约束）。"
+        }
+      }
     },
     {
       "id": "frostfield",
@@ -19,13 +44,37 @@
       "params": {
         "player_accel": 5.2,
         "player_friction": 1.9,
-        "enemy_friction": 2.4
+        "enemy_friction": 2.4,
+        "obstacles": {
+          "count": 3,
+          "radius": 50.0,
+          "wind_shield": 0.5,
+          "note": "冰封灯柱：比碎石堆大，滑地上绕行的提前量更明显。"
+        },
+        "hazards": {
+          "count": 2,
+          "radius": 78.0,
+          "warn": 2.0,
+          "active": 3.2,
+          "rest": 6.0,
+          "interval": 11.0,
+          "first": 8.0,
+          "stagger": 3.0,
+          "damage_fraction": 0.11,
+          "note": "薄冰裂口：滑地上更难刹住，因此预警比灰石广场长 0.2 秒（补偿惯性）。"
+        },
+        "reward": {
+          "count": 1,
+          "kind": "gold",
+          "value": 20,
+          "note": "裂口旁的封存灰币。"
+        }
       }
     },
     {
       "id": "mire",
       "name": "灰潮浅沼",
-      "description": "周期涨落的灰潮：预警圈内移动变慢，潮退后恢复；圈会先亮边再涨潮。",
+      "description": "周期涨落的灰潮：**涨潮期**潮区减速并把地面踩成风险区，潮区里浮出灰潮结晶（走进去才拿得到）；**退潮窗口**里减速解除、结晶沉回，是补资源与重新站位的时机。",
       "tint": "e9e3c9",
       "mechanic": "mire",
       "params": {
@@ -33,20 +82,71 @@
         "grow": 2.4,
         "radius": 165.0,
         "slow": 0.55,
-        "zones": 3
+        "zones": 3,
+        "obstacles": {
+          "count": 2,
+          "radius": 46.0,
+          "wind_shield": 0.35,
+          "note": "半沉栈桥残桩。"
+        },
+        "hazards": {
+          "count": 2,
+          "radius": 70.0,
+          "warn": 1.8,
+          "active": 3.0,
+          "rest": 5.5,
+          "interval": 9.5,
+          "first": 6.0,
+          "stagger": 2.0,
+          "damage_fraction": 0.09,
+          "note": "沼气泡沼：与灰潮分开计时，避免'涨潮时同时踩两个坑'的不可解释叠加。"
+        },
+        "reward": {
+          "count": 2,
+          "kind": "supply",
+          "value": 1,
+          "note": "灰潮结晶：**只在涨潮期可拾取**（退潮后沉回）。这是'风险—奖励—窗口'里的奖励那一环。"
+        },
+        "lull_window": 6.0,
+        "lull_note": "退潮窗口：潮退后 6 秒内减速解除、结算暂停。玩家在这段时间补资源、重新站位。"
       }
     },
     {
       "id": "wind",
       "name": "钟楼风道",
-      "description": "钟楼风道周期性灌风：预警箭头出现后全场被推向一侧，双方都受影响。",
+      "description": "钟楼风道周期性灌风：预警箭头出现后整段吹动，双方都受影响。**站在障碍物的背风面可以遮掉一部分推力**——但要绕到下游一侧，那是一个有方向的走位决策。",
       "tint": "cfe6ff",
       "mechanic": "wind",
       "params": {
-        "interval": 8.0,
-        "warn": 1.6,
-        "blow": 2.6,
-        "strength": 120.0
+        "interval": 9.0,
+        "warn": 1.8,
+        "blow": 5.0,
+        "strength": 132.0,
+        "obstacles": {
+          "count": 3,
+          "radius": 48.0,
+          "wind_shield": 0.6,
+          "note": "倒下的风旗桅杆与石垛：遮风系数 0.6，是四个主题里最高的——风道主题里障碍物的**主要用途**就是掩身。"
+        },
+        "hazards": {
+          "count": 1,
+          "radius": 72.0,
+          "warn": 1.8,
+          "active": 3.0,
+          "rest": 7.0,
+          "interval": 10.0,
+          "first": 8.0,
+          "stagger": 0.0,
+          "damage_fraction": 0.1,
+          "note": "被风掏空的地基：风道主题只放 1 块，避免'被吹进坑里'的连锁惩罚叠加。"
+        },
+        "reward": {
+          "count": 1,
+          "kind": "gold",
+          "value": 22,
+          "note": "桅杆下的压舱灰币。"
+        },
+        "blow_note": "吹动时长从 v0.5.0 的 2.6 秒延到 5.0 秒，推力从 120 提到 132。原时长里玩家刚感觉到被推就已经结束，'风'读成了一次抖动而不是一个需要应对的阶段；HUD 现在在预警段与吹动段都给出剩余秒数。"
       }
     }
   ]

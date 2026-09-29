@@ -137,7 +137,22 @@ func run() -> void:
 	var snap: Dictionary = mm.snapshot(game)
 	check(snap.has("segment") and snap.has("spawn") and snap.has("population") and snap.has("attack"),
 		"snapshot 含四个分区")
-	check(int(snap["population"]["hard_cap"]) == 64, "snapshot 报告硬上限 64")
+	# 硬上限从 v0.6.0 起**分层**：长夜纪事在 64 之上叠加 swarm 加成（廉价小怪的独立预算
+	# 会把同屏数量推高），旧三幕 / 猎场 / 无尽仍严格等于 64。
+	# 断言因此不能写死一个常数——那会在调整加成时变成"改了数据就得改测试"，
+	# 而它真正要守的是**分层语义**：基数照旧，只有纪事拿加成。
+	check(int(snap["population"]["hard_cap"]) == game.hard_enemy_cap(),
+		"snapshot 报告的硬上限与 world.hard_enemy_cap() 一致（%d）" % int(snap["population"]["hard_cap"]))
+	check(game.director.is_chronicle() and game.hard_enemy_cap() > Metrics.HARD_CAP,
+		"长夜纪事的硬上限高于基数 %d（实际 %d）" % [Metrics.HARD_CAP, game.hard_enemy_cap()])
+	# 临时摘掉 mission 来观察"非纪事"的一侧，然后**原样放回**：
+	# 这一段之后还有出怪与攻击队列的断言，状态被改动会让它们测到别的东西。
+	var saved_mission: Dictionary = game.director.mission
+	game.director.mission = {}
+	check(game.hard_enemy_cap() == Metrics.HARD_CAP,
+		"非纪事模式的硬上限严格等于基数 %d，不吃 swarm 加成" % Metrics.HARD_CAP)
+	game.director.mission = saved_mission
+	check(game.hard_enemy_cap() > Metrics.HARD_CAP, "放回 mission 后重新吃加成（状态已还原）")
 	check(int(snap["population"]["soft_cap"]) > 0, "snapshot 报告本幕软上限")
 	check(float(snap["population"]["threat_budget"]) > 0.0, "snapshot 报告当时的威胁预算")
 

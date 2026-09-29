@@ -88,8 +88,8 @@ func advance_act_by_input(how: String) -> void:
 	check(game.state == "rest", "%s：幕达成后进入休整（实际 %s）" % [how, game.state])
 	check(rest_panel_showing(), "%s：休整态下面板可见" % how)
 	var buttons: Array[Button] = rest_buttons()
-	check(buttons.size() == game.rest_offers.size() + 1,
-		"%s：面板按钮数 = 候选数 + 跳过（%d vs %d）" % [how, buttons.size(), game.rest_offers.size()])
+	check(buttons.size() == game.rest_offers.size() + 2,
+		"%s：面板按钮数 = 候选数 + 行商 + 跳过（%d vs %d）" % [how, buttons.size(), game.rest_offers.size()])
 	match how:
 		"mouse_offer":
 			click(buttons[0])
@@ -233,6 +233,17 @@ func run() -> void:
 	for offer in game.rest_offers:
 		ids[str(offer.get("id", ""))] = true
 	check(ids.size() == game.rest_offers.size(), "候选不重复")
+	var saved_ids: Array = game.rest_offers.map(func(offer): return str(offer.get("id", "")))
+	game.inventory.supplies.barrier = 0
+	game.inventory.gold = 50
+	var first_stock_key: String = game.shop_stock_key("barrier")
+	game.show_shop()
+	check(game.state == "shop" and game.shop_return_state == "rest", "纪事幕间可以拜访行商")
+	game.buy_supply("barrier")
+	check(game.inventory.supplies.barrier == 1 and game.inventory.gold == 38 and game.shop_stock.has(first_stock_key), "购买与本幕库存生效")
+	game.return_from_shop()
+	check(game.state == "rest" and game.director.act_index == 0, "返回原幕休整而不推进")
+	check(game.rest_offers.map(func(offer): return str(offer.get("id", ""))) == saved_ids, "返回时不重抽休整奖励")
 	# 补给上限：连选三次"清点补给"，每种补给不得超过 3。
 	game.inventory.supplies.heal = 3
 	game.inventory.supplies.barrier = 3

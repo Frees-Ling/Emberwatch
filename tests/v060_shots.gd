@@ -167,4 +167,5 @@ func run() -> void:
 	game.queue_free()
 	await process_frame
 	await create_timer(0.5).timeout
+	print("PASS: v0.6.0 rendered screenshots")
 	quit(0)

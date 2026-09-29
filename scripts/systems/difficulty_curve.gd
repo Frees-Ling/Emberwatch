@@ -16,7 +16,7 @@ const DEFAULT_PATH := "res://data/difficulty.json"
 
 ## 数据缺字段时的缺省值：全部为 1.0，也就是"什么都不改"，保证缺数据也能跑。
 const FALLBACK := {
-	"hp": 1.0, "damage": 1.0, "budget": 1.0, "spawn": 1.0, "elite": 0,
+	"hp": 1.0, "damage": 1.0, "budget": 1.0, "spawn": 1.0, "elite": 0, "swarm": 1.0,
 	"warning": 1.0, "recovery": 1.0, "windup_cap": 2, "surge": 1.0
 }
 
@@ -86,6 +86,30 @@ func budget_multiplier(position: int, act_index: int, difficulty: String) -> flo
 	return curve_at("budget", position) * act_profile(act_index)
 
 ## 出怪间隔：压力 ∝ 1/间隔，所以 profile 与涌潮越大，间隔越小。
+## 廉价小怪的**独立预算**（v0.6.0）。
+##
+## 与 threat budget 分开的理由是一次实测结论，不是口味：C7/C8 两轮实测显示
+## 后期「加敌人无效」——威胁预算在末幕已饱和（late/nightmare 幕 6 有 101/104 次机会被挡）。
+## 一个池子里昂贵单位会把廉价单位一起挤出去，于是屏幕上既没有清场规模，
+## 也没有可读的压力分层。分开之后两条通道各自可调、互不挤占。
+##
+## 它走**自己的**章节曲线 `chapter_curve.swarm`（0.2→1.6），再乘 act_profile 与 surge。
+## 不复用 budget（1.0→1.4）：那条管的是"威胁单位能花多少"，只涨 40%，
+## 拿它当小怪曲线会让首章就堆满而终章只多四成——与需求方向相反（实测过一次）。
+func swarm_budget_base() -> float:
+	var cfg: Dictionary = data.get("swarm", {})
+	return maxf(0.0, float(cfg.get("base", 9.0)))
+
+## swarm 角色名单。取不到数据时回落到最廉价的两个种类（缺数据也能跑）。
+func swarm_kinds() -> Array:
+	var cfg: Dictionary = data.get("swarm", {})
+	var list = cfg.get("kinds", ["crawler", "runner"])
+	return list if list is Array else ["crawler", "runner"]
+
+func swarm_hard_cap_bonus() -> int:
+	var cfg: Dictionary = data.get("swarm", {})
+	return maxi(0, int(cfg.get("hard_cap_bonus", 0)))
+
 func spawn_multiplier(position: int, act_index: int, difficulty: String) -> float:
 	var profile := maxf(0.2, act_profile(act_index))
 	return curve_at("spawn", position) / profile
@@ -184,7 +208,7 @@ func validate() -> Array[String]:
 		return issues
 	var table: Dictionary = data.get("chapter_curve", {})
 	var n := positions()
-	for key in ["hp", "damage", "budget", "spawn", "elite"]:
+	for key in ["hp", "damage", "budget", "spawn", "elite", "swarm"]:
 		var list = table.get(key, null)
 		if not list is Array:
 			issues.append("chapter_curve.%s 缺失或不是数组" % key)
@@ -199,6 +223,12 @@ func validate() -> Array[String]:
 					issues.append("chapter_curve.spawn 在第 %d 位反弹（%.3f → %.3f）：出怪间隔必须单调不增" % [i + 1, previous, current])
 			elif current < previous - 0.0001:
 				issues.append("chapter_curve.%s 在第 %d 位回落（%.3f → %.3f）：必须单调不减" % [key, i + 1, previous, current])
+	# 小怪曲线必须比 budget 陡得多，否则"后期大幅增加刷怪"会变成"开局就堆满"。
+	# 实测过一次：用 budget 当小怪曲线时首章第 1 幕同屏从 6.3 翻到 12.6，终章只多 40%。
+	var swarm_ratio := float(curve_at("swarm", n)) / maxf(0.0001, float(curve_at("swarm", 1)))
+	var budget_ratio := float(curve_at("budget", n)) / maxf(0.0001, float(curve_at("budget", 1)))
+	if swarm_ratio < budget_ratio * 2.0:
+		issues.append("chapter_curve.swarm 的终章/首章比（%.2f）不足 budget 比（%.2f）的 2 倍：小怪增长不够陡，后期怪潮会退化成开局就满" % [swarm_ratio, budget_ratio])
 	# 终章必须显著高于第一章，否则"依次增长"只是名义上的。
 	if float(curve_at("damage", n)) < float(curve_at("damage", 1)) * 1.5:
 		issues.append("chapter_curve.damage 终章/首章 不足 1.5 倍：后期压力没有真正拉开")

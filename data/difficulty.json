@@ -3,28 +3,109 @@
   "summary": "难度曲线的唯一定义（v0.6.0）。三难度基线仍在 StageDirector.MODES（代码常量，v0.2 起就有的对外约定），本文件负责『基线之上如何随章节增长』『峰谷形状』『公平护栏』『恢复预算』。改这里就能改难度，不需要动代码。",
   "baseline_note": "modes_baseline 是 StageDirector.MODES 的镜像，只用于文档与一致性断言（tests/difficulty.gd 会逐项核对）；真正的运行时基线仍然读常量，避免与既有测试/存档约定冲突。",
   "modes_baseline": {
-    "story": {"name": "简单", "hp": 0.8, "damage": 0.65, "spawn": 1.2},
-    "normal": {"name": "复杂", "hp": 1.0, "damage": 1.0, "spawn": 1.0},
-    "nightmare": {"name": "炼狱", "hp": 1.5, "damage": 1.35, "spawn": 0.75}
+    "story": {
+      "name": "简单",
+      "hp": 0.8,
+      "damage": 0.65,
+      "spawn": 1.2
+    },
+    "normal": {
+      "name": "复杂",
+      "hp": 1.0,
+      "damage": 1.0,
+      "spawn": 1.0
+    },
+    "nightmare": {
+      "name": "炼狱",
+      "hp": 1.5,
+      "damage": 1.35,
+      "spawn": 0.75
+    }
   },
   "modes": {
-    "story": {"warning": 1.0, "recovery": 1.6, "windup_cap": 2, "surge": 0.85},
-    "normal": {"warning": 1.0, "recovery": 1.15, "windup_cap": 2, "surge": 1.0},
-    "nightmare": {"warning": 1.0, "recovery": 0.8, "windup_cap": 3, "surge": 1.2}
+    "story": {
+      "warning": 1.0,
+      "recovery": 1.6,
+      "windup_cap": 2,
+      "surge": 0.85
+    },
+    "normal": {
+      "warning": 1.0,
+      "recovery": 1.15,
+      "windup_cap": 2,
+      "surge": 1.0
+    },
+    "nightmare": {
+      "warning": 1.0,
+      "recovery": 0.8,
+      "windup_cap": 3,
+      "surge": 1.2
+    }
   },
   "modes_note": "warning 三档都写 1.0，是**有意的**：难度差异不由『压缩反应时间』体现（那是公平红线，也是 v0.5.0 手感里已经验证过的部分）。字段保留是为了以后可以给简单档更长预警（story 调到 1.1 即可），或给炼狱一点点收紧——但任何取值都必须满足 最短基础预警 × 系数 ≥ fairness.reaction_floor，tests/difficulty.gd 会逐个敌人断言。真正让后期变难的是 hp/damage/budget/spawn 与 elite，不是让人看不清。",
   "chapter_curve": {
     "positions": 6,
     "positions_note": "每条路线 7 个章节节点，但其中两个节点是同一章的两个分支（lan_4_together / lan_4_alone 等），所以路线里的**位置**只有 6 档。位置由 StoryGraph.position_of() 沿 next 链 BFS 解析，两条分支共享同一位置——难度只由剧情进度决定，不由走哪条分支决定。超过 6 的位置会夹到最后一档（见 difficulty_curve.curve_at），不会静默掉回第一章的难度。",
-    "hp": [1.0, 1.08, 1.17, 1.27, 1.38, 1.5],
-    "damage": [1.0, 1.12, 1.26, 1.42, 1.6, 1.8],
-    "budget": [1.0, 1.06, 1.13, 1.21, 1.3, 1.4],
-    "spawn": [1.0, 0.97, 0.94, 0.91, 0.88, 0.85],
-    "elite": [0, 0, 0, 1, 1, 1],
+    "hp": [
+      1.0,
+      1.08,
+      1.17,
+      1.27,
+      1.38,
+      1.5
+    ],
+    "damage": [
+      1.0,
+      1.12,
+      1.26,
+      1.42,
+      1.6,
+      1.8
+    ],
+    "budget": [
+      1.0,
+      1.06,
+      1.13,
+      1.21,
+      1.3,
+      1.4
+    ],
+    "spawn": [
+      1.0,
+      0.97,
+      0.94,
+      0.91,
+      0.88,
+      0.85
+    ],
+    "elite": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "swarm": [
+      0.35,
+      0.5,
+      0.7,
+      1.0,
+      1.35,
+      1.75
+    ],
+    "swarm_note": "廉价小怪数量的**专用增长曲线**，与 budget 分开。budget 那条只涨 1.4 倍（它管的是『威胁单位能花多少』），拿它当小怪的增长曲线会让首章就堆满小怪而终章只多 40%——方向正好相反。这条从 0.35 走到 1.75（5 倍），终章/首章比比 budget 那条陡。首章第 1 幕约 4 只（不会被清空），终章第 6 幕涌潮峰值约 40 只。它乘在 swarm.base 上，再乘幕内峰谷与涌潮。",
     "rationale": "damage 涨得比 hp 快（1.80 vs 1.50）：血量只决定打多久，伤害才决定能不能站着打；玩家有效生命的增长通道（生命火种、就地包扎）比 DPS 通道更失控，所以先压它。spawn 只收紧到 0.85：出怪间隔同时决定决策时间，压太狠会退化成没空看预警，数量压力交给 budget 与 elite。全部单调：hp/damage/budget 不减，spawn 不增，elite 不减。"
   },
   "act_profile": {
-    "shape": [0.86, 1.0, 0.88, 1.06, 1.18, 1.34],
+    "shape": [
+      0.86,
+      1.0,
+      0.88,
+      1.06,
+      1.18,
+      1.34
+    ],
     "rationale": "一章六幕的形状：起步 → 爬升 → 谷 → 再爬升 → 峰 → 守卫峰。第 3 幕刻意压低（0.88，是全章最低），给玩家一个能点灯/打断/补资源的窗口；没有谷就没有峰，一条只涨不落的曲线会让玩家把疲惫当成常态，峰值也就不再有信息量。乘在 authored 的幕数据之上：幕数据负责章内的大致走向，这里负责把形状纠正成峰谷。"
   },
   "surge": {
@@ -44,9 +125,28 @@
     "windup_bonus_per_positions": 3,
     "rationale": "预警时长只会被拉长，不会被压到 0.62 秒以下（最短的冲锋兵原始值是 0.7 秒，乘炼狱的 0.92 = 0.644，仍在下限之上）。同时蓄力上限随章节每 3 章放宽 1，但硬顶 4：后期允许更密集的威胁，不允许无预警齐射。"
   },
+  "swarm": {
+    "base": 14.0,
+    "kinds": [
+      "crawler",
+      "runner"
+    ],
+    "hard_cap_bonus": 32,
+    "rationale": "廉价小怪的**独立预算**。为什么必须与威胁预算分开（v0.6.0 实测）：C7/C8 两轮实测都指向同一件事——后期『加敌人无效』，因为威胁预算在末幕已经饱和（late/nightmare 幕 6 有 101/104 次出怪机会被预算挡掉）。同一个池子里，昂贵单位会把廉价单位一起挤出去，于是屏幕上既没有清场规模，也没有可读的压力分层。分开之后：swarm 池只买 crawler/runner，走自己的 chapter_curve.swarm 曲线（0.2→1.6，8 倍）；威胁池仍然只买远程/爆燃/支援/重型，额度不变。于是『后期大幅增加刷怪』不再等于『后期无预警齐射』。",
+    "cap_note": "swarm 敌人单独计数，不与威胁单位争抢 act.cap。act.cap 从此只约束**威胁单位**（远程/爆燃/支援/重型），语义更窄也更可解释。"
+  },
   "recovery": {
-    "per_act_fraction": {"story": 1.6, "normal": 1.15, "nightmare": 0.8},
-    "sources": ["kill_heal", "pickup", "supply", "rest"],
+    "per_act_fraction": {
+      "story": 1.6,
+      "normal": 1.15,
+      "nightmare": 0.8
+    },
+    "sources": [
+      "kill_heal",
+      "pickup",
+      "supply",
+      "rest"
+    ],
     "rationale": "所有恢复源共享一个『每幕恢复预算』，按最大生命比例计，换幕回满。用比例而不是固定值：玩家的最大生命会涨，固定值到后期会变成零头；按比例则回血价值随章节自动缩水，这正是反滚雪球要的效果。不计入预算的：生命上限提升带来的那部分（那是构筑不是恢复）、灯芯修补（那是任务目标）、剧情奖励的固定回血（叙事奖励不该被配给）。"
   },
   "model": {

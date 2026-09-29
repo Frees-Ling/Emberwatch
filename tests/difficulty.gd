@@ -503,20 +503,37 @@ func run() -> void:
 	game.selected_mode = game.data.mode_index("chronicle")
 
 	# ---------------------------------------------------------- 11 多幕跑测（机器人下限）
-	print("[difficulty] 11 机器人多幕跑测（下限参考，不是真人试玩）")
+	#
+	# **这一节必须重新固定种子**，否则"固定种子跑测"是假的——TEST-001 的真因。
+	#
+	# 事故链条与 BAL-016 同型，只是高了一层：第 204 行确实用
+	# `start_run("normal", FIXED_SEED)` 固定了种子，但第 500 行的旧三幕回归又调了一次
+	# `start_run("normal")`——**不带种子**，于是内部 `rng.randomize()` 把固定种子冲掉。
+	# 后果：第 11 节全部数字（逐幕同屏/受伤/威胁成本、章节对照）每跑一次都不一样，
+	# 「终章威胁成本更高」这类断言便表现为约 9% 的间歇失败。它看上去像"浮点噪声"，
+	# 实际是**探针根本没有可复现性**——而不可复现的测量不能作为调参依据。
+	game.start_run("normal", FIXED_SEED)
+	# 结构性守卫：探针**跑在固定种子上**这件事必须被断言，而不是靠注释保证。
+	# 上面那条事故（第 500 行不带种子的 start_run）正是没有任何断言拦住的类型——
+	# 它不会让套件变红，只会让所有数字悄悄变得不可复现。
+	check(int(game.rng.seed) == FIXED_SEED,
+		"第 11 节的探针跑在固定种子上（当前 seed=%d，期望 %d）" % [int(game.rng.seed), FIXED_SEED])
 	var chapter_stats := {}
 	for chapter_id in ["lan_1_gate", "lan_6_heart"]:
 		chapter_stats[chapter_id] = measure_chapter(chapter_id)
 	var act_stats: Array = measure_acts("lan_6_heart")
 	print("[difficulty]   多幕统计（机器人 · 每幕固定 40 秒 · 同一构筑）")
-	print("[difficulty]   幕 | 平均同屏 | 峰值同屏 | 受伤/秒 | 威胁成本 | 击杀 | 窗口长度 | 机器人续命")
+	print("[difficulty]   幕 | 平均同屏 | 峰值同屏 | 受伤/秒 | 威胁成本 | 击杀 | 窗口长度 | 机器人续命 | 截断")
 	var damage_per_second: Array[float] = []
+	var truncated_acts: Array = []
 	for i in range(act_stats.size()):
 		var row: Dictionary = act_stats[i]
 		damage_per_second.append(float(row.damage_per_second))
-		print("[difficulty]   %d  | %6.1f | %6d | %6.2f | %6.1f | %4d | %5.1f 秒 | 补血 %d 次" % [
+		if str(row.get("truncated", "")) != "":
+			truncated_acts.append("%d(%s)" % [i + 1, str(row.truncated)])
+		print("[difficulty]   %d  | %6.1f | %6d | %6.2f | %6.1f | %4d | %5.1f 秒 | 补血 %d 次 | %s" % [
 			i + 1, row.avg_alive, row.peak_alive, row.damage_per_second, row.spawn_cost, row.kills,
-			row.seconds, row.resets])
+			row.seconds, row.resets, str(row.get("truncated", "")) if str(row.get("truncated", "")) != "" else "—"])
 	# 章节对照：同一构筑、同一幕、只换章节 → 差异只可能来自难度曲线。
 	print("[difficulty]   章节对照（第 1 幕 · 40 秒 · 同一构筑）")
 	for chapter_id in chapter_stats:
@@ -533,9 +550,23 @@ func run() -> void:
 		"终章的同屏峰值不低于首章（%d vs %d）" % [late.peak_alive, early.peak_alive])
 	check(float(late.damage_per_second) > float(early.damage_per_second),
 		"终章每秒受伤更高（%.2f vs %.2f）" % [late.damage_per_second, early.damage_per_second])
-	# 峰谷：收尾幕的压力高于开场幕。
-	check(float(act_stats[act_stats.size() - 1].damage_per_second) >= float(act_stats[0].damage_per_second),
-		"收尾幕每秒受伤不低于开场幕（%.2f vs %.2f）" % [act_stats[act_stats.size() - 1].damage_per_second, act_stats[0].damage_per_second])
+	# 窗口截断必须先被看见，否则一切比较都建在沙子上。
+	#
+	# TEST-001 的真因就是"静默截断"：`relic` 状态不被识别 → 窗口提前结束 →
+	# 那一幕的受伤恒为 0。之前这条只会表现为"收尾幕断言偶发失败"，
+	# 而真正的原因（测量窗口不完整）没有任何地方记账。现在它是一条独立断言。
+	check(truncated_acts.is_empty(),
+		"多幕窗口没有被提前截断（截断的幕：%s）" % ("无" if truncated_acts.is_empty() else str(truncated_acts)))
+	# 峰谷：收尾幕的压力高于开场幕。只在**两端都跑满窗口**时比较——
+	# 拿一个 7 秒的残窗口去和一个 40 秒的满窗口比，比的不是难度而是测量事故。
+	var first_ok: bool = str(act_stats[0].get("truncated", "")) == ""
+	var last_row: Dictionary = act_stats[act_stats.size() - 1]
+	var last_ok: bool = str(last_row.get("truncated", "")) == ""
+	if first_ok and last_ok:
+		check(float(last_row.damage_per_second) >= float(act_stats[0].damage_per_second),
+			"收尾幕每秒受伤不低于开场幕（%.2f vs %.2f）" % [last_row.damage_per_second, act_stats[0].damage_per_second])
+	else:
+		check(false, "收尾幕/开场幕至少一端窗口被截断，峰谷比较不成立（这本身就是要修的）")
 	check(act_stats.size() == 6, "多幕统计覆盖 6 幕（实际 %d）" % act_stats.size())
 
 	# ---------------------------------------------------------- 12 确定性（BAL-016）
@@ -594,9 +625,45 @@ func reset_bot_build() -> void:
 	game.recovery.spent = 0.0
 	game.recovery.begin_act(game.curve.recovery_fraction(game.director.difficulty), game.player.max_hp, game.director.act_index)
 
+## 会**终止**一次测量窗口的状态：跑到这里说明这一局真的结束了，窗口不可继续。
+## 与"等待玩家确认"的状态（rest / upgrade / relic / paused / build）相对——
+## 后者必须由 settle_transient() 解掉而不是中止测量。
+const TERMINAL_STATES := ["lost", "won", "ending", "menu", "quitting", "help"]
+
+## 探针遇到"等待玩家确认"的状态时必须自己解掉，否则窗口会被**静默截断**。
+##
+## 真实事故（TEST-001 的真因之一，本轮查明）：遗物宝箱在 `director.elapsed >= 20` 时落地，
+## 机器人走过去就触发 `show_relics()`，把 `state` 切成 `"relic"`。
+## 而 `measure_window` 只认识 `rest`/`upgrade`，遇到 `"relic"` 直接 `break`——
+## 那一幕的窗口只剩几秒、受伤恒为 0。断言「收尾幕每秒受伤不低于开场幕」于是在
+## 第 6 幕被截断时失败、在第 1 幕被截断时假过，表现为约 9% 的间歇失败。
+##
+## 教训与 C9/C10 同一条：**静默的降级比报错更难发现**。
+## 这里返回终止原因（"" = 正常跑完），截断由调用方显式记账。
+func settle_transient() -> String:
+	match game.state:
+		"playing":
+			return ""
+		"rest":
+			game.choose_rest(-1)
+		"upgrade":
+			game.choose_upgrade(0)
+		"relic":
+			# **不领取**遗物：探针要的是同一构筑，发遗物会让两次测量不是同一件事。
+			game.resume()
+		"paused", "build":
+			game.resume()
+		_:
+			# 终态（lost / won / ending / menu）与未预期状态都交给调用方判断。
+			return game.state
+	return "" if game.state == "playing" else str(game.state)
+
 ## 跑一个固定时长的窗口，返回这段时间的统计。
 ## hp 低于 25% 时会被补满（并单独计一次），否则机器人会在窗口中途死掉、
 ## 两次测量就不是同一件事了。补满的部分不计入 damage_taken。
+##
+## 返回值里的 `truncated` 是**空串表示跑满整个窗口**；非空表示窗口被提前终止，
+## 那一行统计不可与跑满的行直接比较（这正是 TEST-001 的教训）。
 func measure_window(seconds: float) -> Dictionary:
 	var step := 1.0 / 30.0
 	var steps := int(seconds / step)
@@ -612,16 +679,10 @@ func measure_window(seconds: float) -> Dictionary:
 	var resets := 0
 	var deaths := 0
 	var simulated := 0.0
+	var truncated := ""
 	for i in range(steps):
-		if game.state == "rest":
-			game.choose_rest(-1)
-			if game.state == "rest":
-				break
-		if game.state == "upgrade":
-			game.choose_upgrade(0)
-			if game.state == "upgrade":
-				break
-		if game.state != "playing":
+		truncated = settle_transient()
+		if truncated != "":
 			break
 		game.player.xp = 0
 		var target = bot_target()
@@ -639,9 +700,14 @@ func measure_window(seconds: float) -> Dictionary:
 				seen_ids[enemy.get_instance_id()] = true
 				spawn_cost += float(game.spawner.COSTS.get(str(enemy.kind), 1.0)) * (1.5 if enemy.elite else 1.0)
 		alive_sum += game.enemies.size()
-		if game.state != "playing":
+		# 只有**终态**才终止窗口。等待玩家确认的状态（rest / upgrade / relic / paused）
+		# 交给下一轮循环顶部的 settle_transient() 解掉，窗口继续跑满——
+		# 这正是 TEST-001 的修法：以前这里对任何非 playing 状态都 break，
+		# 于是"宝箱被走过"这种可恢复事件会把整幕的测量变成一段残窗口。
+		if game.state != "playing" and game.state in TERMINAL_STATES:
 			if game.player.dead or game.state == "lost":
 				deaths += 1
+			truncated = str(game.state)
 			break
 		var lost: float = hp_before - game.player.hp
 		if lost > 0.0:
@@ -669,6 +735,7 @@ func measure_window(seconds: float) -> Dictionary:
 		"kills": game.kills - kills_before,
 		"resets": resets,
 		"deaths": deaths,
+		"truncated": truncated,
 	}
 
 ## 同一构筑下测某一章的第一幕。
@@ -753,6 +820,14 @@ func seed_signature(seed_value: int) -> String:
 		game.simulate(1.0 / 30.0)
 	var parts: Array[String] = []
 	for enemy in game.enemies:
-		parts.append("%d,%d" % [roundi(enemy.position.x), roundi(enemy.position.y)])
+		parts.append("%s@%d,%d" % [str(enemy.kind), roundi(enemy.position.x), roundi(enemy.position.y)])
 	parts.sort()
+	# **签名不能只有敌人位置**：v0.6.0 给廉价小怪加了独立预算之后，首章第 1 幕本来就只有
+	# 几只小怪，10 秒窗口完全可能采到"场上恰好没有敌人"的一刻——那时签名是空串，
+	# 「同种子两遍相同」会因为两边都空而**假过**，防空转断言反而先失败了。
+	# 因此把**确定性的过程量**一并写进签名：击杀数、出怪尝试数、累计时间。
+	# 它们由同一颗种子决定，且不依赖采样瞬间的巧合。
+	parts.append("kills=%d" % game.kills)
+	parts.append("attempts=%d" % game.metrics.spawn_attempts)
+	parts.append("t=%.2f" % game.elapsed)
 	return "|".join(parts)

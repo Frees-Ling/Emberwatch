@@ -97,6 +97,37 @@
       "note": "弹幕风暴：多种预警混合"
     }
   ],
+  "roles": {
+    "note": "角色分工（v0.6.0）。每个敌种归一个角色，角色各有**独立的同屏配额**——这是『把数量与威胁分层』的落点。理由：同一个总上限下，远程与爆燃会被廉价小怪挤出去或反过来挤掉小怪，两种结果都不可读。分开之后，后期可以放心加小怪（清场规模↑）而远程/爆燃/精英的并发数保持在玩家能逐条读预警的范围内。",
+    "assign": {
+      "crawler": "swarm",
+      "runner": "swarm",
+      "brute": "heavy",
+      "archer": "ranged",
+      "caster": "ranged",
+      "bomber": "bomber",
+      "summoner": "support",
+      "sentinel": "support",
+      "boss": "warden"
+    },
+    "quotas": {
+      "swarm": [0, 0, 0, 0, 0, 0],
+      "heavy": [4, 4, 5, 5, 6, 7],
+      "ranged": [4, 4, 5, 5, 6, 7],
+      "bomber": [3, 3, 3, 4, 4, 5],
+      "support": [2, 2, 3, 3, 3, 4],
+      "warden": [1, 1, 1, 1, 1, 1]
+    },
+    "quota_note": "按**章节位置**（1..6）取值，超出夹到最后一档。swarm 一列全 0 是**有意的**：小怪不占配额，它们由 data/difficulty.json 的 swarm 预算单独供（配额 0 在这里读作『不设配额』，由 `quota_allows()` 显式放行）。heavy/ranged/bomber/support 的额度随位置小幅放宽，但**远慢于** swarm 预算的增长——这正是『数量涨在廉价怪身上，威胁保持可读』的量化形式。"
+  },
+  "squads": {
+    "note": "成群入场（v0.6.0）。后期的一次出怪机会不再只放一只，而是从**同一条边**放一小队——目的是队形协同与压迫站位：一波从同一方向压上来，玩家必须选择往哪边闪，而不是面对一圈均匀刷新的敌人。这是对『高 DPS 玩家』的应对之一：密度不再只提高击杀数，还改变了走位决策。",
+    "from_position": 3,
+    "size": [0, 0, 0, 2, 3, 4],
+    "spread": 52.0,
+    "swarm_only": true,
+    "batch_note": "size 按章节位置取值。swarm_only=true 表示只有 swarm 角色（crawler/runner）成群入场——威胁单位永远单只入场，保证每一条预警都能被单独读到。spread 是同队成员沿出生边的像素间距。"
+  },
   "patience": {
     "max_concurrent_windups": 2,
     "nightmare_extra": 1,

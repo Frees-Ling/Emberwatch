@@ -18,7 +18,7 @@ extends RefCounted
 ##
 ## 口径（互斥，禁止一次尝试同时记两个失败原因）
 ##   一次出怪机会 → 恰好一条终止记录：
-##     success / blocked_soft_cap / blocked_hard_cap / blocked_budget / no_valid_kind
+##     success / blocked_soft_cap / blocked_hard_cap / blocked_budget / blocked_quota / no_valid_kind
 ##   `enemy_count` 与 `threat_cost` 是**两个不同量纲**，不可互相比较：
 ##     enemy_count 单位 = 敌人实体数（受 cap 约束）
 ##     threat_cost 单位 = Σ COSTS（受 threat_budget 约束）
@@ -31,9 +31,15 @@ const SPAWN_SUCCESS := "success"
 const SPAWN_BLOCKED_SOFT_CAP := "blocked_soft_cap"
 const SPAWN_BLOCKED_HARD_CAP := "blocked_hard_cap"
 const SPAWN_BLOCKED_BUDGET := "blocked_budget"
+## 角色配额挡住（v0.6.0 分层）。与 budget 分开记，因为修法不同：
+## 配额是"这一类同时最多几只"（改 data/spawns.json → roles.quotas），
+## 预算是"这一帧还买不买得起"（改 data/difficulty.json）。混在一起就答不出该改哪个。
+const SPAWN_BLOCKED_QUOTA := "blocked_quota"
 const SPAWN_NO_VALID_KIND := "no_valid_kind"
 
-## 硬安全上限，与 main.gd 的 `enemies.size() >= 64` 保持一致。
+## 硬安全上限的**基数**。长夜纪事会在其上叠加 swarm 加成，
+## 因此实际生效值以 `world.hard_enemy_cap()` 为准；这个常量是旧三幕/猎场的取值，
+## 也是 `snapshot()` 在拿不到 world 时的回落值。
 const HARD_CAP := 64
 ## 人口采样周期（秒）。固定值——不固定就没法比较两份报告。
 const SAMPLE_PERIOD := 0.5
@@ -58,6 +64,7 @@ var spawn_success := 0
 var spawn_blocked_soft_cap := 0
 var spawn_blocked_hard_cap := 0
 var spawn_blocked_budget := 0
+var spawn_blocked_quota := 0
 var spawn_no_valid_kind := 0
 var spawn_by_kind: Dictionary = {}
 var spawn_by_combo: Dictionary = {}
@@ -95,6 +102,7 @@ func reset() -> void:
 	spawn_blocked_soft_cap = 0
 	spawn_blocked_hard_cap = 0
 	spawn_blocked_budget = 0
+	spawn_blocked_quota = 0
 	spawn_no_valid_kind = 0
 	spawn_by_kind.clear()
 	spawn_by_combo.clear()
@@ -147,6 +155,7 @@ func note_spawn(source: String, outcome: String, kind: String = "", combo: Strin
 		SPAWN_BLOCKED_SOFT_CAP: spawn_blocked_soft_cap += 1
 		SPAWN_BLOCKED_HARD_CAP: spawn_blocked_hard_cap += 1
 		SPAWN_BLOCKED_BUDGET: spawn_blocked_budget += 1
+		SPAWN_BLOCKED_QUOTA: spawn_blocked_quota += 1
 		SPAWN_NO_VALID_KIND: spawn_no_valid_kind += 1
 
 
@@ -252,6 +261,7 @@ func snapshot(world: Node) -> Dictionary:
 			"blocked_soft_cap": spawn_blocked_soft_cap,
 			"blocked_hard_cap": spawn_blocked_hard_cap,
 			"blocked_budget": spawn_blocked_budget,
+			"blocked_quota": spawn_blocked_quota,
 			"no_valid_kind": spawn_no_valid_kind,
 			"by_kind": spawn_by_kind.duplicate(),
 			"by_combo": spawn_by_combo.duplicate(),
@@ -262,7 +272,7 @@ func snapshot(world: Node) -> Dictionary:
 			"threat_cost": current_threat_cost(world),
 			"threat_budget": world.spawner.threat_budget(world),
 			"soft_cap": int(world.director.current().cap),
-			"hard_cap": HARD_CAP,
+			"hard_cap": (world.hard_enemy_cap() if world != null and world.has_method("hard_enemy_cap") else HARD_CAP),
 			"peak_enemy_count": peak_enemy_count,
 			"peak_threat_cost": peak_threat_cost,
 			"peak_projectiles": peak_projectiles,

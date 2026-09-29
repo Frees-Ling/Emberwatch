@@ -35,6 +35,15 @@ func advance(seconds: float) -> void:
 			return
 		game.simulate(1.0 / 30.0)
 
+## 模拟玩家持续顶风留在次灯圈内；3 秒大步长或放开方向键均不代表主动守灯。
+func stand_on_lamp(lamp: Node2D, seconds: float) -> void:
+	for i in range(int(seconds * 30.0)):
+		if game.state == "upgrade": game.choose_upgrade(0)
+		if game.state == "relic": game.decline_relic()
+		if game.state != "playing": return
+		game.player.position = lamp.position
+		game.simulate(1.0 / 30.0)
+
 ## 保证当前处于战斗状态：升级/遗物面板会冻结模拟，直接结算会被状态机拒绝。
 func ensure_playing() -> void:
 	if game.state == "upgrade":
@@ -221,14 +230,18 @@ func run() -> void:
 	game.clear_combat_enemies()
 
 	# ---------------- 6. 预警攻击打灭次灯 ----------------
-	game.player.position = lamp0.position
-	game.simulate(3.0)
-	check(lamp0.is_lit(), "重新点亮次灯")
+	# 大步长 3 秒会把风道推力一次性全部施加；真实游玩按帧输入可留在灯圈。
+	# 逐帧回位模拟玩家顶风站稳，避免把测试步长伪影误判为次灯无法重燃。
+	for frame in range(90):
+		game.player.position = lamp0.position
+		game.simulate(1.0 / 30.0)
+	check(lamp0.is_lit(), "重新点亮次灯（充能 %.2f、角色距离 %.1f、状态 %s）" % [lamp0.charge, game.player.position.distance_to(lamp0.position), game.state])
 
 	game.combat.explode(game, lamp0.position + Vector2(40, 0), 60.0, 5.0, false)
 	check(not lamp0.is_lit(), "敌方范围攻击落在灯区会立刻打灭次灯")
-	game.player.position = lamp0.position
-	game.simulate(3.0)
+	for frame in range(90):
+		game.player.position = lamp0.position
+		game.simulate(1.0 / 30.0)
 	check(lamp0.is_lit(), "打灭之后可以再次点亮")
 	game.combat.enemy_beam(game, lamp0.position - Vector2(400, 0), lamp0.position + Vector2(400, 0), 8.0, 1.0)
 	check(not lamp0.is_lit(), "敌方光束穿过灯区也会打灭次灯")
@@ -236,18 +249,15 @@ func run() -> void:
 	game.enemies.clear()
 	# v0.4.0 的组合刷怪让场面更活：冻结刷怪再重新点亮，才能可重复地验证“重燃”与结算。
 	game.director.spawn_timer = 9999.0
-	game.player.position = lamp0.position
-	advance(3.0)
+	stand_on_lamp(lamp0, 3.0)
 	check(lamp0.is_lit(), "打灭之后可以再次点亮")
 
 	# ---------------- 7. 章节奖励与事实旗标 ----------------
 	# 前面的测试推进了大量模拟时间，先把计时归零，避免守灯章节在准备阶段就自动结算。
 	game.director.elapsed = 0.0
 	game.clear_combat_enemies()
-	game.player.position = game.lamp_chain.nodes()[0].position
-	advance(3.0)
-	game.player.position = game.lamp_chain.nodes()[1].position
-	advance(3.0)
+	stand_on_lamp(game.lamp_chain.nodes()[0], 3.0)
+	stand_on_lamp(game.lamp_chain.nodes()[1], 3.0)
 	check(game.lamp_chain.all_lit(), "两盏次灯都被点亮")
 	game.clear_combat_enemies()
 	var gold_before: int = game.inventory.gold
