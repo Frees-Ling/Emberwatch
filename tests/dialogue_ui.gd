@@ -17,6 +17,9 @@ var failures := 0
 var layer
 
 const Isolate = preload("res://tests/isolate_guard.gd")
+## 状态页的正文生成在 character_sheet.gd：'详细说明转移到已有界面' 的落点就是它，
+## 断言时必须问同一个来源，不能自己在测试里另拼一份。
+const Sheet = preload("res://scripts/ui/character_sheet.gd")
 func _initialize() -> void:
 	if not Isolate.require_sandbox("dialogue_ui"):
 		return
@@ -337,12 +340,24 @@ func run() -> void:
 	check(game.field_status_parts().size() <= 3, "最坏情况下场地行仍是 3 段")
 	check(game.field_status_text().length() <= 60,
 		"最坏情况下场地行不超过 60 字（实际 %d）：%s" % [game.field_status_text().length(), game.field_status_text()])
+	# 字数预算不等于宽度预算：60 个汉字在字号 14 下约 840px，远超中栏的 520px。
+	# 所以这里直接量宽度——场地行装的是"要玩家立刻反应"的信息（涌潮预警、祭坛充能），
+	# 被省略号吃掉就等于没提示。
+	var field_font: Font = load("res://assets/fonts/NotoSansSC-VF.ttf")
+	var worst_field: String = game.field_status_text()
+	var worst_field_w: float = field_font.get_string_size(worst_field, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	check(worst_field_w <= 520.0,
+		"最坏情况下场地行装得进中栏 520px：%.1f —— %s" % [worst_field_w, worst_field])
 	game.ui.hud.refresh()
 	await process_frame
 	check((hud.field_label as Label).text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS,
 		"场地行配了省略号兜底，超长不会压到相邻栏")
 	check((hud.changes_label as Label).text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS,
 		"幕说明行配了省略号兜底")
+	# 上面这条只证明"配了省略号"，**证明不了装得下**。两者的差别在实机截图上看得见：
+	# 省略号会把装不下的部分变成静默截断，玩家读到的是一句被切掉半截的说明，
+	# 而不是一个越界的框。用户 2026-09-29 的截图报的正是这件事。真正的口径是
+	# 「实际要显示的文字装得进本栏的盒子」——见 5d。
 	# 提示条（toast）不能压在顶部横幅的任何一行上：两段文字交织会变成看不懂的乱码。
 	var toast_rect := canvas_rect(game.ui.toast_panel)
 	for row in top_rows:
@@ -350,6 +365,131 @@ func run() -> void:
 		check(not toast_rect.intersects(rect),
 			"提示条不与 HUD 顶部行 %s 重叠（提示 y %.0f..%.0f / 行 y %.0f..%.0f）" % [
 				row[0], toast_rect.position.y, toast_rect.end.y, rect.position.y, rect.end.y])
+	game.state = "story"
+
+	# ---------------------------------------------------------- 5d. 零击杀目标与三栏长文本
+	# 用户 2026-09-29 的实机截图（1280×800）报了两件事，这一节把它们钉成断言：
+	#   中栏第二行「坚持 300 秒 · 击败 0 只 · 167/300 秒 · 185/0 只」——分母是 0；
+	#   右栏资源行的说明文字越过右边界（那条属于旧构建：说明当时还拼在资源行里）。
+	#
+	# 关于零击杀：数据用 kills:0 表示「本幕没有击杀要求」。这个读法由 objective_met()
+	# 自己印证——`kills >= 0` 恒真，所以 0 只能解读成"没有这条要求"，
+	# 不可能解读成"要击败 0 只"。因此修法不是把这一段整个删掉（那会把"本幕要干什么"
+	# 一起吞掉），而是换成不带分母的写法：目标行只说要活多久，进度行照报已击杀数。
+	print("[dialogue_ui] 5d 零击杀目标与三栏长文本")
+	game.state = "playing"
+	game.begin_chapter("lan_1_gate")
+	game.director._enter_act(2, true)
+	game.director.act_elapsed = 167.0
+	game.director.kills = 185
+	check(int(game.director.act_value("kills", -1)) == 0,
+		"前提：灯房废墟幕确实声明了零击杀目标（kills=0）")
+	var zero_line: String = game.objective_line()
+	check(not zero_line.contains("0 只"), "零击杀目标不出现『0 只』：" + zero_line)
+	check(not game.director.progress_text().contains("/0"), "进度行不给零分母：" + game.director.progress_text())
+	check(not zero_line.contains("击败 0"), "目标行不写『击败 0』：" + zero_line)
+	# 关键：修法必须是"换表述"，不是"删目标"。
+	check(zero_line.contains("300"), "关键目标（坚持 300 秒）仍在实时行里：" + zero_line)
+	check(zero_line.contains("坚持"), "目标行仍说清楚要做什么：" + zero_line)
+	check(zero_line.contains("185"), "已击杀数仍然报出，不被吞掉：" + zero_line)
+	# 有击杀要求的幕不能被这次改动改坏：分母必须原样保留。
+	game.director._enter_act(3, true)
+	game.director.act_elapsed = 40.0
+	game.director.kills = 12
+	check(int(game.director.act_value("kills", 0)) > 0, "前提：城门内侧幕有击杀要求")
+	check(game.director.progress_text().contains("/%d" % int(game.director.act_value("kills", 0))),
+		"有击杀要求时进度行仍带分母：" + game.director.progress_text())
+	check(game.objective_line().contains("击败"), "有击杀要求时目标行仍写『击败』：" + game.objective_line())
+
+	# 三栏长文本：只断言"配了省略号"是防不住越界的。这里用真实字体量**实际要显示的
+	# 文字**，并断言它装得进本栏的盒子。最坏情况从数据里扫全量，不是只测当前这一幕。
+	var hud_font: Font = load("res://assets/fonts/NotoSansSC-VF.ttf")
+	check(hud_font != null, "HUD 字体可加载，宽度断言才有意义")
+	var center_box := 520.0
+	var worst_center := 0.0
+	var worst_center_text := ""
+	var worst_acts := 0
+	var zero_kill_acts := 0
+	var kit_notes: Array = []
+	var data_dir := DirAccess.open("res://data")
+	for file in data_dir.get_files():
+		if not file.begins_with("story") or not file.ends_with(".json"):
+			continue
+		var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/" + file))
+		if not raw is Array:
+			continue
+		for chapter in raw:
+			# 注意：这里不能用 `get(k, {}) or {}` 兜底——GDScript 的 `or` 返回 bool，
+			# 赋值给 Dictionary 会直接 SCRIPT ERROR 并中断整个 run()。
+			var objective = chapter.get("objective")
+			if not objective is Dictionary:
+				continue
+			var acts = objective.get("acts")
+			if not acts is Array:
+				continue
+			# 章级的 objective_note 会拼在每一幕的说明行后面，必须一起计入宽度。
+			var chapter_note := str(objective.get("objective_note", ""))
+			for i in range(acts.size()):
+				var act: Dictionary = acts[i]
+				worst_acts += 1
+				var kind := str(act.get("kind", objective.get("kind", "")))
+				var target := int(act.get("kills", objective.get("kills", 0)))
+				if kind != "purge" and target <= 0:
+					zero_kill_acts += 1
+				var note := ""
+				var kit = act.get("kit")
+				if kit is Dictionary:
+					note = str(kit.get("note", ""))
+				if note != "" and not note in kit_notes:
+					kit_notes.append(note)
+				# 与 hud_layer.refresh() 的拼装方式保持一致：幕序 + 幕名 + 幕说明（+ 章级说明）。
+				var line := "第 %d/%d 幕 · %s" % [i + 1, acts.size(), str(act.get("name", ""))]
+				var brief := str(act.get("brief", ""))
+				if brief != "":
+					line += "　" + brief
+				if chapter_note != "":
+					line += "　·　" + chapter_note
+				var w: float = hud_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+				if w > worst_center:
+					worst_center = w
+					worst_center_text = line
+	check(worst_acts >= 20, "扫到了足够多的幕（%d），最坏宽度不是抽样" % worst_acts)
+	check(zero_kill_acts > 0, "数据里确实存在零击杀目标的幕（%d 个），5d 没有测了个空" % zero_kill_acts)
+	check(worst_center <= center_box,
+		"最长的幕说明行装得进中栏 %.0f：%.1f —— %s" % [center_box, worst_center, worst_center_text])
+	# 角色资源说明（余温上限提高…）属于"可查阅的详细说明"，已经挪到状态页；
+	# 它必须仍然存在，而不是被这次改动删掉。状态页只反映**当前幕**，
+	# 所以这里回到带说明的那一幕上问，而不是对所有章节的说明都断言。
+	check(kit_notes.size() > 0, "数据里的角色资源说明条数：%d" % kit_notes.size())
+	game.director._enter_act(2, true)
+	var current_note: String = game.kit_act_note()
+	check(current_note != "", "前提：灯房废墟幕带角色资源说明：" + current_note)
+	var sheet_text: String = Sheet.sheet_text(game)
+	check(sheet_text.contains(current_note), "状态页保留本幕资源说明，未被吞掉：" + current_note)
+
+	# 最坏的那一幕真的渲染一遍：数据侧的最坏宽度与实机渲染必须同时成立。
+	game.begin_chapter("lan_1_gate")
+	game.director._enter_act(2, true)
+	game.state = "playing"
+	game.ui.hud.refresh()
+	await process_frame
+	await process_frame
+	var rendered := canvas_rect(hud.changes_label)
+	check(rendered.position.x >= 380.0 - 0.5 and rendered.end.x <= 900.0 + 0.5,
+		"实机渲染下幕说明行留在中栏内（%.1f..%.1f）" % [rendered.position.x, rendered.end.x])
+	var rendered_w: float = hud_font.get_string_size(hud.changes_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	check(rendered_w <= center_box + 0.5,
+		"实机渲染的文字宽度装得进中栏：%.1f（%s）" % [rendered_w, hud.changes_label.text])
+	check(not hud.changes_label.text.contains("余温上限提高"),
+		"实时说明行不再背负角色资源说明（那是状态页的详细内容）：" + hud.changes_label.text)
+	# 左栏与右栏同样不能越界：角色名/身份这一行此前没有定宽，实测能长到 424，
+	# 压过中栏的 380 起点。定宽 + 省略号之后必须留在自己的栏里。
+	for column in [["name", hud.name_label, 368.0], ["status", hud.status_label, 368.0],
+			["kit", hud.kit_label, 1220.0], ["xp", hud.xp_label, 1220.0]]:
+		var control := column[1] as Label
+		var rect := canvas_rect(control)
+		check(rect.end.x <= float(column[2]) + 0.5,
+			"HUD %s 行不越过本栏右界 %.0f（右沿 %.1f）" % [column[0], float(column[2]), rect.end.x])
 	game.state = "story"
 
 	# 首页必须把战斗 HUD 收起来：v0.6.0 的截图里出现过 HUD 文字透过菜单面板的情形，

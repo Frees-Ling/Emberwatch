@@ -126,6 +126,13 @@ static func sheet_text(world: Node) -> String:
 	lines.append("　地图：%s（%s）" % [world.map_theme.name if world.map_theme.active() else "灰石广场", world.map_theme.status_text() if world.map_theme.status_text() != "" else "标准战场"])
 	lines.append("　章节目标：%s" % world.director.objective_text())
 	lines.append("　本章变化：%s" % (world.objective_note() if world.objective_note() != "" else "无"))
+	# 本幕的角色资源增益（数据里 act.kit.note，例如"余温上限提高：火环能覆盖更大的缺口"）。
+	# 它原先拼在 HUD 的实时说明行上；那一行只有 520px，实测拼进去 621px，
+	# 多出的部分被省略号静默截断成半句（2026-09-29 实机截图）。
+	# 规则细节属于"可查阅"，落在这里；HUD 只留"现在要做什么"。
+	var act_note: String = world.kit.act_note_text()
+	if act_note != "":
+		lines.append("　本幕资源：%s" % act_note)
 	if world.director.is_chronicle():
 		lines.append("　因果账本 %d 条旗标 · 本机回响 %d 条" % [world.story.ledger().size(), world.archive.echo_count()])
 	lines.append("")

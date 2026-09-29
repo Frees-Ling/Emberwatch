@@ -59,7 +59,10 @@ func setup(controller: Node) -> void:
 	top_bar.size = Vector2(1280, TOP_HEIGHT)
 	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top_bar)
-	name_label = make_label(Vector2(48, 14), 24, Color("ffdf9f"))
+	# 角色行同样定宽：此前它没有宽度上限，"岚 · 归城守夜人 · 机动 / 冲刺火环" 实测 376px，
+	# 右沿到 424，已经压过中栏的 380 起点。左栏是 48..368，超出的部分用省略号收掉。
+	name_label = make_label(Vector2(48, 14), 24, Color("ffdf9f"), HORIZONTAL_ALIGNMENT_LEFT, LEFT_COLUMN_W + 20.0)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hp_label = make_label(Vector2(48, 46), 17, Color("f2e7d6"))
 	hp_track = make_rect(Vector2(48, 72), Vector2(320, 16), Color("241a20", 0.9))
 	hp_fill = make_rect(Vector2(50, 74), Vector2(316, 12), Color("d96a72"))
@@ -152,9 +155,11 @@ func refresh() -> void:
 	var combined := act_line
 	if note != "":
 		combined = (combined + "　·　" if combined != "" else "") + note
-	var act_note: String = world.kit_act_note()
-	if act_note != "":
-		combined = (combined + "　·　" if combined != "" else "") + act_note
+	# 本幕的角色资源说明（"余温上限提高：火环能覆盖更大的缺口"）**不进这一行**。
+	# 实机截图（2026-09-29）量到：幕序 + 幕名 + 幕说明 + 资源说明拼起来 621px，
+	# 而中栏只有 520px——多出来的 101px 会被省略号静默切掉，玩家读到半句说明书。
+	# 实时状态行只留"现在要做什么"（幕序 + 幕名 + 幕说明），
+	# 可查阅的规则细节挪到状态页（C 键）的「场地与章节」里，见 character_sheet.gd。
 	changes_label.text = combined
 	changes_label.visible = combined != ""
 	# 场地机制与同伴指令：main 侧已经按紧急程度排好序并截断到 3 段。
@@ -164,8 +169,9 @@ func refresh() -> void:
 	xp_label.text = "Lv.%d · 经验 %d/%d · 击败 %d" % [player.level, player.xp, player.xp_needed(), world.kills]
 	xp_fill.size.x = 328.0 * clampf(float(player.xp) / maxf(1.0, float(player.xp_needed())), 0.0, 1.0)
 	# 角色资源（余温/弩势/灯愿）单独一行，方便一眼看到积攒进度。
-	# 本幕的资源增益说明（"余温积攒更快…"）属于"这一幕改了什么"，挂在第三行而不是资源行，
-	# 否则资源行会被撑到屏幕外（v0.6.0 实测截图抓到过）。
+	# 这一行**只放数值**。历史上它曾经把本幕资源增益说明一起拼进来，
+	# 结果整行被撑出屏幕右边界（2026-09-29 实机截图：金色文字越过右栏）。
+	# 说明先被挪到第三行，仍然塞不下（621px / 520px），最终落点是状态页，见上。
 	kit_label.text = world.kit_resource_text()
 	# 道具行：名称 + 冷却/引信；没有道具时隐藏，避免占位。
 	var item_text: String = world.items.status_text()

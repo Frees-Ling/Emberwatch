@@ -43,8 +43,9 @@ func ratio() -> float:
 	return clampf(value / resource_max, 0.0, 1.0)
 
 ## HUD 资源行：只有数值与上限。
-## 本幕的增益说明由 act_note_text() 单独给出，挂在"这一幕改了什么"那一行——
-## 合在一起会把资源行撑出屏幕（v0.6.0 实测截图抓到过）。
+## 本幕的增益说明由 act_note_text() 单独给出，**不进这一行**——
+## 合在一起会把资源行撑出屏幕（2026-09-29 实机截图：金色文字越过右栏边界）。
+## 说明的落点是状态页（C 键）的「场地与章节」，HUD 只留数值。
 func text() -> String:
 	if kit == "none":
 		return ""

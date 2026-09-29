@@ -359,32 +359,66 @@ func fail_mission(reason: String) -> void:
 	phase = "failed"
 	mission_failed.emit(reason)
 
+## 本幕的击杀要求。**0 表示「本幕没有击杀要求」**，不是一个"要击败 0 只"的目标。
+##
+## 这个读法由 objective_met() 自己印证：`kills >= 0` 恒真，所以 0 只可能是"没有这条要求"。
+## 数据里 lan_1_gate 的第 3、6 幕就是这么写的——纯生存幕，只要求活满时长。
+##
+## 为什么必须单独有这个口径（2026-09-29 实机截图）：把 0 当普通数值塞进格式化字符串，
+## 会印出「坚持 300 秒 · 击败 0 只 · 167/300 秒 · 185/0 只」。分母为 0 在玩家看来
+## 不是"无要求"，是一个坏掉的数字——而"击败 0 只"读起来甚至像"一个都别杀"。
+func kill_target() -> int:
+	return maxi(0, int(act_value("kills", 0)))
+
+## 本幕是否要求击杀。HUD 与文案都走它，避免各处自己解释 0 的含义。
+func needs_kills() -> bool:
+	return kill_target() > 0
+
 func objective_text() -> String:
 	if not is_chronicle():
 		return str(current().get("goal", ""))
 	var name := str(mission.get("warden_name", "守卫"))
 	match act_kind():
 		"purge":
-			return "肃清：击败 %d 只敌人" % int(act_value("kills", 0))
+			# 肃清幕没有击杀数就不是肃清（数据错），但仍然不能印出「击败 0 只敌人」。
+			if not needs_kills():
+				return "肃清：清空场上敌人"
+			return "肃清：击败 %d 只敌人" % kill_target()
 		"defend":
 			return "守灯：守住%s %d 秒" % [str(mission.get("beacon_name", "灯芯")), int(act_value("duration", 0.0))]
 		"duel":
 			return "决斗：击败 %s" % str((mission.get("target", {}) as Dictionary).get("name", name))
 		_:
-			return "坚持 %d 秒 · 击败 %d 只" % [int(act_value("duration", 0.0)), int(act_value("kills", 0))]
+			# 纯生存幕的目标就是"活满时长"。击杀那一句整条不写，而不是写成「击败 0 只」：
+			# 这是"没有这条要求"，说成 0 反而把目标讲反了。
+			if not needs_kills():
+				return "坚持 %d 秒" % int(act_value("duration", 0.0))
+			return "坚持 %d 秒 · 击败 %d 只" % [int(act_value("duration", 0.0)), kill_target()]
 
 func progress_text() -> String:
 	if not is_chronicle():
-		return "时间 %d/%d 秒 · 击败 %d/%d" % [elapsed, int(current().duration), kills, int(current().kills)]
+		# 旧三幕/猎场的当前数据里 kills 都大于 0，但口径要与纪事一致：
+		# 0 是"无要求"，不能格式化成 `击杀 12/0`。
+		var stage: Dictionary = current()
+		var stage_target := maxi(0, int(stage.get("kills", 0)))
+		if stage_target <= 0:
+			return "时间 %d/%d 秒 · 击杀 %d" % [elapsed, int(stage.get("duration", 0.0)), kills]
+		return "时间 %d/%d 秒 · 击败 %d/%d" % [elapsed, int(stage.duration), kills, stage_target]
 	match act_kind():
 		"defend":
 			return "%d/%d 秒 · 击杀 %d" % [int(act_elapsed), int(act_value("duration", 0.0)), kills]
 		"purge":
-			return "%d/%d 只 · 时间 %d 秒" % [kills, int(act_value("kills", 0)), int(act_elapsed)]
+			if not needs_kills():
+				return "时间 %d 秒 · 击杀 %d" % [int(act_elapsed), kills]
+			return "%d/%d 只 · 时间 %d 秒" % [kills, kill_target(), int(act_elapsed)]
 		"duel":
 			return "目标已倒下 · 击杀 %d" % kills if target_down else "目标仍在 · 击杀 %d" % kills
 		_:
-			return "%d/%d 秒 · %d/%d 只" % [int(act_elapsed), int(act_value("duration", 0.0)), kills, int(act_value("kills", 0))]
+			# 没有击杀要求时只报"已经击杀多少"，**不给分母**。
+			# 击杀数本身照报：它是玩家的实际战果，不是目标，删掉才是真的吞信息。
+			if not needs_kills():
+				return "%d/%d 秒 · 击杀 %d" % [int(act_elapsed), int(act_value("duration", 0.0)), kills]
+			return "%d/%d 秒 · %d/%d 只" % [int(act_elapsed), int(act_value("duration", 0.0)), kills, kill_target()]
 
 func warden_requested() -> bool:
 	return boss_active
