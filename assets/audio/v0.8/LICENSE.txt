@@ -1,0 +1,3 @@
+Emberwatch v0.8 original procedural audio
+
+Created by tools/create_campaign_audio.py in this repository. No third-party recordings, samples or existing melodies are inputs. The generator and original PCM files are included for reproducibility. Distributed for use with this project; no third-party license or commercial exclusivity is asserted. Existing audio elsewhere keeps its respective attribution and license.
