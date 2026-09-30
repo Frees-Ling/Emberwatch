@@ -20,3 +20,6 @@ var/
 # Claude Code：.claude/settings.json 与 hooks 属团队共享，入库；
 # 个人本机覆盖（路径、临时放行）不入库。
 .claude/settings.local.json
+
+# 未采用的素材候选仍保留原图；Godot为它们生成的本机导入描述不进入发布来源。
+/assets/generated/candidates/**/*.import
