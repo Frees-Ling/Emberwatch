@@ -1,7 +1,7 @@
 # 代码手册 · 卷 5：测试与工具
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-10-01T04:26:20+08:00 ｜ 基线提交：`b50e102`（**有未提交改动**，本手册反映的是工作树内容。）
+> 生成时间：2026-10-01T04:53:13+08:00 ｜ 基线提交：`2f45fdf`（**有未提交改动**，本手册反映的是工作树内容。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -22,7 +22,7 @@
 
 ## 测试套件 `tests/`
 
-共 45 个文件、269 个函数。
+共 46 个文件、273 个函数。
 
 运行方式（隔离沙盒，绝不写真实存档）：
 
@@ -59,6 +59,7 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/overlay.gd` | 303 | 12 | `SceneTree` | 其他 |
 | `tests/pacing.gd` | 419 | 14 | `SceneTree` | 其他 |
 | `tests/perf_probe.gd` | 222 | 6 | `SceneTree` | 其他 |
+| `tests/player_feedback.gd` | 55 | 4 | `SceneTree` | 其他 |
 | `tests/progression.gd` | 66 | 3 | `SceneTree` | 其他 |
 | `tests/quit_smoke.gd` | 20 | 2 | `SceneTree` | 其他 |
 | `tests/repro.gd` | 156 | 7 | `SceneTree` | 其他 |

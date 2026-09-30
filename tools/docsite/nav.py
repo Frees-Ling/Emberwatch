@@ -342,6 +342,7 @@ for category in CATEGORIES:
         ]))
     elif category.key == "plans":
         category.sections.insert(0, Section("当前开发与维护", [
+            _e("玩家意见与修正记录", "docs/development/玩家意见与修正记录.md", "全部当前及后续反馈、方案、状态、验证和版本。", "record"),
             _e("v0.8.0 完整实现清单", "docs/plans/v0.8.0-完整实现清单.md", "需求、完成状态、验证范围与后续人工安排。", "record", version="v0.8.0"),
             _e("v0.8.0 续作与完成记录", "docs/development/v0.8.0-续作交接.md", "工作区、提交、发布与剩余人工验证。", "record", version="v0.8.0"),
             _e("版本编号规则", "docs/development/版本编号规则.md", "巨大更新、功能更新、Bug修复的编号。", "reference"),

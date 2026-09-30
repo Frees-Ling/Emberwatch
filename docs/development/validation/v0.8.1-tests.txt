@@ -1,8 +1,16 @@
-[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-6yq2pi78
-[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-042548-43636
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-3ci440ga
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-045017-48040
 [import] 二次导入错误行：0
-[smoke] OK  exit=0 script_errors=0 errors=0 3.0s | 189 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
-[expansion] OK  exit=0 script_errors=0 errors=0 5.4s | 114 expansion checks
-[tutorial] OK  exit=0 script_errors=0 errors=0 1.5s | 303 tutorial checks
+[smoke] OK  exit=0 script_errors=0 errors=0 2.3s | 189 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+[expansion] OK  exit=0 script_errors=0 errors=0 5.0s | 114 expansion checks
+[tutorial] OK  exit=0 script_errors=0 errors=0 1.4s | 303 tutorial checks
+[interwoven] OK  exit=0 script_errors=0 errors=0 1.4s | interwoven 116 checks, 0 failures
+[campaign_v08] OK  exit=0 script_errors=0 errors=0 2.0s | 54 campaign_v08 checks, failures 0
+[art_ground] OK  exit=0 script_errors=0 errors=0 0.3s | 345 art-ground checks
+[player_feedback] OK  exit=0 script_errors=0 errors=0 2.0s | player feedback 28 checks, failures 0
+[campaign_flow_v08] OK  exit=0 script_errors=0 errors=0 3.6s | 737 campaign_flow_v08 checks
+[hud_regression] OK  exit=0 script_errors=0 errors=0 2.8s | 14 HUD checks
+[runtime_freeze] OK  exit=0 script_errors=0 errors=0 3.5s | 60 runtime-freeze checks; defend card, story, pause, upgrade, chapter change, death restart (real SceneTree frames)
+[campaign_perf_v08] OK  exit=0 script_errors=0 errors=0 6.3s | campaign real-render performance sample, no state/error failure; timings descriptive
 [isolate] 真实 user:// 哈希前后一致：未被触碰
 RESULT: PASS

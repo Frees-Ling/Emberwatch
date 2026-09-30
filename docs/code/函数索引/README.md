@@ -1,176 +1,178 @@
 # 函数索引（从当前源码生成）
 
-> **自动生成，请勿手改。** 生成时间：2026-10-01T04:26:20+08:00 ｜ 基线提交：`b50e102`。
-> 共 **126** 个文件、**1296** 个函数。
+> **自动生成，请勿手改。** 生成时间：2026-10-01T04:53:13+08:00 ｜ 基线提交：`2f45fdf`。
+> 共 **127** 个文件、**1301** 个函数。
 >
 > 这是**行号级**索引；带完整说明的版本见同目录其余各卷。
 > 网页端可在「函数索引」页按名称搜索：`python3 tools/serve_docs.py` 后打开 `/funcindex`。
 
 
-## scripts/ — 1 个文件、158 个函数
+## scripts/ — 1 个文件、160 个函数
 
-### `scripts/main.gd`（2583 行，158 个函数）
+### `scripts/main.gd`（2605 行，160 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
 | `hard_enemy_cap` | 70 | `—` | `int` | 1 |
 | `threat_count` | 81 | `—` | `int` | 2 |
-| `_ready` | 207 | `—` | `void` | 13 |
-| `load_portraits` | 324 | `—` | `void` | 4 |
-| `speaker_info` | 339 | `name: String` | `Dictionary` | 1 |
-| `setup_inputs` | 344 | `—` | `void` | 4 |
-| `create_player` | 354 | `—` | `void` | 2 |
-| `heal_gate` | 377 | `amount: float` | `float` | 1 |
-| `health_gate_active` | 383 | `—` | `bool` | 0 |
-| `clear_combat` | 387 | `—` | `void` | 10 |
-| `mode_id` | 433 | `—` | `String` | 0 |
-| `mode_name` | 436 | `—` | `String` | 0 |
-| `character_id` | 439 | `—` | `String` | 0 |
-| `show_menu` | 442 | `—` | `void` | 5 |
-| `route_progress_text` | 488 | `route_id: String` | `String` | 6 |
-| `show_update_notice` | 503 | `—` | `void` | 2 |
-| `acknowledge_update` | 512 | `—` | `void` | 1 |
-| `select_character` | 519 | `index: int` | `void` | 0 |
-| `select_mode` | 523 | `index: int` | `void` | 0 |
-| `select_difficulty` | 527 | `index: int` | `void` | 0 |
-| `remember_overlay` | 532 | `—` | `void` | 1 |
-| `show_map` | 537 | `—` | `void` | 1 |
-| `close_map` | 544 | `—` | `void` | 0 |
-| `restore_overlay` | 550 | `—` | `void` | 1 |
-| `open_pause_menu` | 573 | `—` | `void` | 2 |
-| `show_achievements` | 589 | `—` | `void` | 1 |
-| `close_achievements` | 597 | `—` | `void` | 0 |
-| `show_codex` | 600 | `—` | `void` | 14 |
-| `show_settings` | 654 | `—` | `void` | 1 |
-| `show_credits` | 670 | `—` | `void` | 0 |
-| `toggle_mute` | 681 | `—` | `void` | 0 |
-| `toggle_effects` | 685 | `—` | `void` | 0 |
-| `launch_run` | 691 | `—` | `void` | 0 |
-| `start_run` | 705 | `mode: String, seed_override: int` | `void` | 3 |
-| `start_chronicle` | 750 | `—` | `void` | 0 |
-| `restart_chronicle` | 757 | `—` | `void` | 0 |
-| `begin_chapter` | 761 | `chapter_id: String` | `void` | 8 |
-| `briefing_data` | 814 | `source: Dictionary` | `Dictionary` | 1 |
-| `briefing_key` | 821 | `source: Dictionary` | `String` | 0 |
-| `briefing_texts` | 829 | `source: Dictionary, kind_override: String` | `Dictionary` | 5 |
-| `briefing_card_hint` | 862 | `source: Dictionary` | `String` | 0 |
-| `open_chapter_briefing` | 866 | `then: Callable` | `void` | 2 |
-| `mark_briefings_seen` | 885 | `—` | `void` | 1 |
-| `show_chapter_briefing` | 890 | `forced: bool` | `bool` | 4 |
-| `show_help` | 913 | `section_id: String` | `bool` | 1 |
-| `close_help` | 922 | `—` | `void` | 1 |
-| `validate_tutorial_keys` | 928 | `—` | `Array[String]` | 0 |
-| `tutorial_hint` | 937 | `key: String, text: String` | `void` | 1 |
-| `setup_mission_actors` | 946 | `—` | `void` | 8 |
-| `spawn_altar` | 978 | `data: Dictionary` | `void` | 2 |
-| `apply_boon` | 993 | `boon: Dictionary, source_name: String` | `String` | 5 |
-| `_update_resonance` | 1039 | `—` | `void` | 4 |
-| `resonance_damage_multiplier` | 1055 | `—` | `float` | 1 |
-| `resonance_halo_multiplier` | 1061 | `—` | `float` | 0 |
-| `setup_map_theme` | 1065 | `source: Dictionary` | `void` | 4 |
-| `apply_map_to_player` | 1081 | `—` | `void` | 0 |
-| `pressure_index` | 1100 | `—` | `int` | 1 |
-| `enemy_speed_multiplier` | 1108 | `—` | `float` | 1 |
-| `spawn_ally` | 1113 | `ally_id: String` | `void` | 0 |
-| `on_ally_downed` | 1121 | `_node: Node2D` | `void` | 0 |
-| `on_beacon_destroyed` | 1128 | `_node: Node2D` | `void` | 1 |
-| `on_mission_failed` | 1132 | `reason: String` | `void` | 1 |
-| `chronicle_failed` | 1137 | `title: String, detail: String` | `void` | 1 |
-| `restart_chapter` | 1150 | `—` | `void` | 2 |
-| `chapter_cleared` | 1161 | `—` | `void` | 6 |
-| `after_chapter_outcome` | 1199 | `—` | `void` | 2 |
-| `reopen_choice` | 1207 | `—` | `void` | 0 |
-| `choose_story_option` | 1212 | `option_id: String` | `void` | 3 |
-| `advance_story` | 1223 | `—` | `void` | 2 |
-| `show_ending` | 1233 | `ending_data: Dictionary` | `void` | 3 |
-| `render_ending` | 1255 | `—` | `void` | 1 |
-| `quit_flow` | 1268 | `—` | `void` | 1 |
-| `has_ally` | 1272 | `—` | `bool` | 0 |
-| `toggle_ally_order` | 1277 | `—` | `bool` | 6 |
-| `guard_label` | 1305 | `—` | `String` | 1 |
-| `ally_order_text` | 1313 | `—` | `String` | 1 |
-| `field_status_text` | 1319 | `—` | `String` | 0 |
-| `field_status_parts` | 1327 | `—` | `Array[String]` | 12 |
-| `surge_status_text` | 1364 | `—` | `String` | 1 |
-| `kit_text` | 1372 | `—` | `String` | 0 |
-| `kit_act_note` | 1376 | `—` | `String` | 0 |
-| `kit_resource_text` | 1380 | `—` | `String` | 0 |
-| `mechanic_line` | 1384 | `—` | `String` | 1 |
-| `chapter_facts` | 1390 | `—` | `Dictionary` | 9 |
-| `apply_rewards` | 1427 | `rewards: Dictionary` | `void` | 3 |
-| `achieve` | 1443 | `event: String, extra: Dictionary` | `Array[String]` | 1 |
-| `drain_story_achievements` | 1452 | `—` | `void` | 2 |
-| `report_unlocks` | 1461 | `gained: Array` | `void` | 3 |
-| `begin_stage` | 1471 | `index: int` | `void` | 0 |
-| `speaker_lines` | 1494 | `block: String` | `Array` | 4 |
-| `resume` | 1508 | `—` | `void` | 6 |
-| `open_debug_overlay` | 1530 | `—` | `void` | 1 |
-| `leave_debug_overlay` | 1537 | `—` | `void` | 1 |
-| `force_play_state` | 1545 | `—` | `void` | 2 |
-| `clear_combat_enemies` | 1553 | `—` | `void` | 1 |
-| `_unhandled_key_input` | 1561 | `event: InputEvent` | `void` | 41 |
-| `use_skill` | 1626 | `—` | `bool` | 2 |
-| `_physics_process` | 1639 | `dt: float` | `void` | 4 |
-| `simulate` | 1658 | `dt: float` | `void` | 41 |
-| `kit_near_controlled` | 1785 | `—` | `void` | 5 |
-| `damage_beacon` | 1801 | `dt: float` | `void` | 6 |
-| `enemy_focus` | 1813 | `enemy: Node2D` | `Vector2` | 2 |
-| `can_begin_attack` | 1819 | `actor: Node2D` | `bool` | 7 |
-| `windup_seconds` | 1853 | `base: float` | `float` | 0 |
-| `on_surge_warning` | 1857 | `warn_left: float` | `void` | 1 |
-| `spawn_enemy` | 1865 | `kind: String, elite: bool, forced_position: Vector2, hp_scale: float, source: String` | `Node2D` | 10 |
-| `spawn_director_batch` | 1906 | `kind: String` | `int` | 3 |
-| `_edge_offset` | 1924 | `anchor: Vector2, offset: float` | `Vector2` | 2 |
-| `spawn_elite` | 1937 | `—` | `void` | 0 |
-| `spawn_wave` | 1944 | `pool: Array, count: int, text: String` | `void` | 3 |
-| `on_act_started` | 1954 | `index: int, name: String, brief: String` | `void` | 2 |
-| `apply_act_environment` | 1968 | `—` | `void` | 5 |
-| `reset_act_field` | 1993 | `act: Dictionary` | `void` | 2 |
-| `spawn_duel_target` | 2001 | `—` | `void` | 3 |
-| `on_act_finished` | 2014 | `index: int, name: String` | `void` | 1 |
-| `show_rest_panel` | 2024 | `index: int, name: String` | `void` | 6 |
-| `act_after_lines` | 2048 | `index: int` | `Array` | 3 |
-| `act_after_variants` | 2059 | `index: int` | `Array` | 5 |
-| `rest_preview` | 2072 | `offer: Dictionary` | `String` | 2 |
-| `choose_rest` | 2103 | `index: int` | `void` | 4 |
-| `tick_mission_hazard` | 2130 | `dt: float` | `void` | 2 |
-| `handle_event` | 2145 | `event: Dictionary` | `void` | 6 |
-| `spawn_boss` | 2170 | `—` | `void` | 5 |
-| `apply_character_upgrade` | 2196 | `effects: Dictionary` | `void` | 3 |
-| `on_enemy_died` | 2217 | `enemy: Node2D` | `void` | 13 |
-| `on_player_died` | 2262 | `_actor: Node2D` | `void` | 1 |
-| `stage_cleared` | 2269 | `—` | `void` | 3 |
-| `show_stage_intermission` | 2291 | `—` | `void` | 0 |
-| `choose_story` | 2298 | `choice: String` | `void` | 3 |
-| `level_up` | 2305 | `—` | `void` | 1 |
-| `reopen_upgrade` | 2318 | `—` | `void` | 1 |
-| `choose_upgrade` | 2326 | `index: int` | `void` | 1 |
-| `finish` | 2334 | `won: bool` | `void` | 3 |
-| `render_result` | 2349 | `—` | `void` | 2 |
-| `request_quit` | 2368 | `—` | `void` | 3 |
-| `_notification` | 2382 | `what: int` | `void` | 1 |
-| `on_achievement_unlocked` | 2386 | `_definition: Dictionary` | `void` | 0 |
-| `show_relics` | 2390 | `—` | `void` | 2 |
-| `choose_relic` | 2401 | `id: String` | `void` | 1 |
-| `decline_relic` | 2407 | `—` | `void` | 1 |
-| `show_build` | 2412 | `—` | `void` | 4 |
-| `shop_stock_key` | 2439 | `id: String` | `String` | 1 |
-| `show_shop` | 2444 | `—` | `void` | 7 |
-| `return_from_shop` | 2465 | `—` | `void` | 3 |
-| `buy_item` | 2473 | `id: String` | `void` | 4 |
-| `supply_price` | 2486 | `—` | `int` | 0 |
-| `buy_supply` | 2490 | `id: String` | `void` | 3 |
-| `aim_position` | 2500 | `—` | `Vector2` | 0 |
-| `objective_line` | 2505 | `—` | `String` | 2 |
-| `objective_note` | 2513 | `—` | `String` | 1 |
-| `_draw` | 2517 | `—` | `void` | 5 |
-| `show_depth_relics` | 2534 | `—` | `void` | 1 |
-| `reopen_relic` | 2541 | `—` | `void` | 4 |
-| `choose_depth_relic` | 2554 | `id: String` | `void` | 1 |
-| `setup_depth_assets` | 2561 | `—` | `void` | 4 |
-| `_exit_tree` | 2576 | `—` | `void` | 1 |
-| `save_run` | 2579 | `—` | `void` | 0 |
-| `restore_run` | 2582 | `—` | `void` | 1 |
+| `_ready` | 208 | `—` | `void` | 13 |
+| `load_portraits` | 330 | `—` | `void` | 4 |
+| `speaker_info` | 345 | `name: String` | `Dictionary` | 1 |
+| `setup_inputs` | 350 | `—` | `void` | 4 |
+| `create_player` | 360 | `—` | `void` | 2 |
+| `heal_gate` | 383 | `amount: float` | `float` | 1 |
+| `health_gate_active` | 389 | `—` | `bool` | 0 |
+| `clear_combat` | 393 | `—` | `void` | 10 |
+| `mode_id` | 439 | `—` | `String` | 0 |
+| `mode_name` | 442 | `—` | `String` | 0 |
+| `character_id` | 445 | `—` | `String` | 0 |
+| `show_menu` | 448 | `—` | `void` | 4 |
+| `show_mode_guide` | 486 | `—` | `void` | 1 |
+| `show_menu_records` | 497 | `—` | `void` | 0 |
+| `route_progress_text` | 507 | `route_id: String` | `String` | 6 |
+| `show_update_notice` | 522 | `—` | `void` | 2 |
+| `acknowledge_update` | 531 | `—` | `void` | 1 |
+| `select_character` | 538 | `index: int` | `void` | 0 |
+| `select_mode` | 542 | `index: int` | `void` | 0 |
+| `select_difficulty` | 546 | `index: int` | `void` | 0 |
+| `remember_overlay` | 551 | `—` | `void` | 1 |
+| `show_map` | 556 | `—` | `void` | 1 |
+| `close_map` | 563 | `—` | `void` | 0 |
+| `restore_overlay` | 569 | `—` | `void` | 1 |
+| `open_pause_menu` | 592 | `—` | `void` | 2 |
+| `show_achievements` | 608 | `—` | `void` | 1 |
+| `close_achievements` | 616 | `—` | `void` | 0 |
+| `show_codex` | 619 | `—` | `void` | 14 |
+| `show_settings` | 673 | `—` | `void` | 1 |
+| `show_credits` | 689 | `—` | `void` | 0 |
+| `toggle_mute` | 700 | `—` | `void` | 0 |
+| `toggle_effects` | 704 | `—` | `void` | 0 |
+| `launch_run` | 710 | `—` | `void` | 0 |
+| `start_run` | 724 | `mode: String, seed_override: int` | `void` | 3 |
+| `start_chronicle` | 769 | `—` | `void` | 0 |
+| `restart_chronicle` | 776 | `—` | `void` | 0 |
+| `begin_chapter` | 780 | `chapter_id: String` | `void` | 8 |
+| `briefing_data` | 833 | `source: Dictionary` | `Dictionary` | 1 |
+| `briefing_key` | 840 | `source: Dictionary` | `String` | 0 |
+| `briefing_texts` | 848 | `source: Dictionary, kind_override: String` | `Dictionary` | 5 |
+| `briefing_card_hint` | 881 | `source: Dictionary` | `String` | 0 |
+| `open_chapter_briefing` | 885 | `then: Callable` | `void` | 2 |
+| `mark_briefings_seen` | 904 | `—` | `void` | 1 |
+| `show_chapter_briefing` | 909 | `forced: bool` | `bool` | 4 |
+| `show_help` | 932 | `section_id: String` | `bool` | 1 |
+| `close_help` | 941 | `—` | `void` | 1 |
+| `validate_tutorial_keys` | 947 | `—` | `Array[String]` | 0 |
+| `tutorial_hint` | 956 | `key: String, text: String` | `void` | 1 |
+| `setup_mission_actors` | 965 | `—` | `void` | 8 |
+| `spawn_altar` | 997 | `data: Dictionary` | `void` | 2 |
+| `apply_boon` | 1012 | `boon: Dictionary, source_name: String` | `String` | 5 |
+| `_update_resonance` | 1058 | `—` | `void` | 4 |
+| `resonance_damage_multiplier` | 1074 | `—` | `float` | 1 |
+| `resonance_halo_multiplier` | 1080 | `—` | `float` | 0 |
+| `setup_map_theme` | 1084 | `source: Dictionary` | `void` | 4 |
+| `apply_map_to_player` | 1100 | `—` | `void` | 0 |
+| `pressure_index` | 1119 | `—` | `int` | 1 |
+| `enemy_speed_multiplier` | 1127 | `—` | `float` | 1 |
+| `spawn_ally` | 1132 | `ally_id: String` | `void` | 0 |
+| `on_ally_downed` | 1140 | `_node: Node2D` | `void` | 0 |
+| `on_beacon_destroyed` | 1147 | `_node: Node2D` | `void` | 1 |
+| `on_mission_failed` | 1151 | `reason: String` | `void` | 1 |
+| `chronicle_failed` | 1156 | `title: String, detail: String` | `void` | 1 |
+| `restart_chapter` | 1169 | `—` | `void` | 2 |
+| `chapter_cleared` | 1180 | `—` | `void` | 6 |
+| `after_chapter_outcome` | 1218 | `—` | `void` | 2 |
+| `reopen_choice` | 1226 | `—` | `void` | 0 |
+| `choose_story_option` | 1231 | `option_id: String` | `void` | 3 |
+| `advance_story` | 1242 | `—` | `void` | 2 |
+| `show_ending` | 1252 | `ending_data: Dictionary` | `void` | 3 |
+| `render_ending` | 1274 | `—` | `void` | 1 |
+| `quit_flow` | 1287 | `—` | `void` | 1 |
+| `has_ally` | 1291 | `—` | `bool` | 0 |
+| `toggle_ally_order` | 1296 | `—` | `bool` | 6 |
+| `guard_label` | 1324 | `—` | `String` | 1 |
+| `ally_order_text` | 1332 | `—` | `String` | 1 |
+| `field_status_text` | 1338 | `—` | `String` | 0 |
+| `field_status_parts` | 1346 | `—` | `Array[String]` | 12 |
+| `surge_status_text` | 1383 | `—` | `String` | 1 |
+| `kit_text` | 1391 | `—` | `String` | 0 |
+| `kit_act_note` | 1395 | `—` | `String` | 0 |
+| `kit_resource_text` | 1399 | `—` | `String` | 0 |
+| `mechanic_line` | 1403 | `—` | `String` | 1 |
+| `chapter_facts` | 1409 | `—` | `Dictionary` | 9 |
+| `apply_rewards` | 1446 | `rewards: Dictionary` | `void` | 3 |
+| `achieve` | 1462 | `event: String, extra: Dictionary` | `Array[String]` | 1 |
+| `drain_story_achievements` | 1471 | `—` | `void` | 2 |
+| `report_unlocks` | 1480 | `gained: Array` | `void` | 3 |
+| `begin_stage` | 1490 | `index: int` | `void` | 0 |
+| `speaker_lines` | 1513 | `block: String` | `Array` | 4 |
+| `resume` | 1527 | `—` | `void` | 6 |
+| `open_debug_overlay` | 1549 | `—` | `void` | 1 |
+| `leave_debug_overlay` | 1556 | `—` | `void` | 1 |
+| `force_play_state` | 1564 | `—` | `void` | 2 |
+| `clear_combat_enemies` | 1572 | `—` | `void` | 1 |
+| `_unhandled_key_input` | 1580 | `event: InputEvent` | `void` | 41 |
+| `use_skill` | 1645 | `—` | `bool` | 2 |
+| `_physics_process` | 1658 | `dt: float` | `void` | 4 |
+| `simulate` | 1678 | `dt: float` | `void` | 41 |
+| `kit_near_controlled` | 1805 | `—` | `void` | 5 |
+| `damage_beacon` | 1821 | `dt: float` | `void` | 6 |
+| `enemy_focus` | 1833 | `enemy: Node2D` | `Vector2` | 2 |
+| `can_begin_attack` | 1839 | `actor: Node2D` | `bool` | 7 |
+| `windup_seconds` | 1873 | `base: float` | `float` | 0 |
+| `on_surge_warning` | 1877 | `warn_left: float` | `void` | 1 |
+| `spawn_enemy` | 1885 | `kind: String, elite: bool, forced_position: Vector2, hp_scale: float, source: String` | `Node2D` | 11 |
+| `spawn_director_batch` | 1928 | `kind: String` | `int` | 3 |
+| `_edge_offset` | 1946 | `anchor: Vector2, offset: float` | `Vector2` | 2 |
+| `spawn_elite` | 1959 | `—` | `void` | 0 |
+| `spawn_wave` | 1966 | `pool: Array, count: int, text: String` | `void` | 3 |
+| `on_act_started` | 1976 | `index: int, name: String, brief: String` | `void` | 2 |
+| `apply_act_environment` | 1990 | `—` | `void` | 5 |
+| `reset_act_field` | 2015 | `act: Dictionary` | `void` | 2 |
+| `spawn_duel_target` | 2023 | `—` | `void` | 3 |
+| `on_act_finished` | 2036 | `index: int, name: String` | `void` | 1 |
+| `show_rest_panel` | 2046 | `index: int, name: String` | `void` | 6 |
+| `act_after_lines` | 2070 | `index: int` | `Array` | 3 |
+| `act_after_variants` | 2081 | `index: int` | `Array` | 5 |
+| `rest_preview` | 2094 | `offer: Dictionary` | `String` | 2 |
+| `choose_rest` | 2125 | `index: int` | `void` | 4 |
+| `tick_mission_hazard` | 2152 | `dt: float` | `void` | 2 |
+| `handle_event` | 2167 | `event: Dictionary` | `void` | 6 |
+| `spawn_boss` | 2192 | `—` | `void` | 5 |
+| `apply_character_upgrade` | 2218 | `effects: Dictionary` | `void` | 3 |
+| `on_enemy_died` | 2239 | `enemy: Node2D` | `void` | 13 |
+| `on_player_died` | 2284 | `_actor: Node2D` | `void` | 1 |
+| `stage_cleared` | 2291 | `—` | `void` | 3 |
+| `show_stage_intermission` | 2313 | `—` | `void` | 0 |
+| `choose_story` | 2320 | `choice: String` | `void` | 3 |
+| `level_up` | 2327 | `—` | `void` | 1 |
+| `reopen_upgrade` | 2340 | `—` | `void` | 1 |
+| `choose_upgrade` | 2348 | `index: int` | `void` | 1 |
+| `finish` | 2356 | `won: bool` | `void` | 3 |
+| `render_result` | 2371 | `—` | `void` | 2 |
+| `request_quit` | 2390 | `—` | `void` | 3 |
+| `_notification` | 2404 | `what: int` | `void` | 1 |
+| `on_achievement_unlocked` | 2408 | `_definition: Dictionary` | `void` | 0 |
+| `show_relics` | 2412 | `—` | `void` | 2 |
+| `choose_relic` | 2423 | `id: String` | `void` | 1 |
+| `decline_relic` | 2429 | `—` | `void` | 1 |
+| `show_build` | 2434 | `—` | `void` | 4 |
+| `shop_stock_key` | 2461 | `id: String` | `String` | 1 |
+| `show_shop` | 2466 | `—` | `void` | 7 |
+| `return_from_shop` | 2487 | `—` | `void` | 3 |
+| `buy_item` | 2495 | `id: String` | `void` | 4 |
+| `supply_price` | 2508 | `—` | `int` | 0 |
+| `buy_supply` | 2512 | `id: String` | `void` | 3 |
+| `aim_position` | 2522 | `—` | `Vector2` | 0 |
+| `objective_line` | 2527 | `—` | `String` | 2 |
+| `objective_note` | 2535 | `—` | `String` | 1 |
+| `_draw` | 2539 | `—` | `void` | 5 |
+| `show_depth_relics` | 2556 | `—` | `void` | 1 |
+| `reopen_relic` | 2563 | `—` | `void` | 4 |
+| `choose_depth_relic` | 2576 | `id: String` | `void` | 1 |
+| `setup_depth_assets` | 2583 | `—` | `void` | 4 |
+| `_exit_tree` | 2598 | `—` | `void` | 1 |
+| `save_run` | 2601 | `—` | `void` | 0 |
+| `restore_run` | 2604 | `—` | `void` | 1 |
 
 ## scripts/actors/ — 14 个文件、56 个函数
 
@@ -300,7 +302,7 @@
 | `apply_character` | 159 | `profile: Dictionary, texture: Texture2D` | `void` | 2 |
 | `animation_name` | 177 | `moving: bool` | `String` | 1 |
 
-## scripts/systems/ — 51 个文件、599 个函数
+## scripts/systems/ — 51 个文件、601 个函数
 
 ### `scripts/systems/achievement_system.gd`（330 行，24 个函数）
 
@@ -353,7 +355,7 @@
 | `frames` | 4 | `kind: String` | `SpriteFrames` | 5 |
 | `boss_frames` | 26 | `id: String` | `SpriteFrames` | 5 |
 
-### `scripts/systems/arena_view.gd`（664 行，24 个函数）
+### `scripts/systems/arena_view.gd`（668 行，24 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
@@ -375,12 +377,12 @@
 | `_landmark_pier` | 308 | `—` | `void` | 1 |
 | `_landmark_mast` | 331 | `—` | `void` | 0 |
 | `draw_landmarks` | 359 | `—` | `void` | 3 |
-| `_draw` | 370 | `—` | `void` | 41 |
-| `draw_ward_links` | 519 | `—` | `void` | 3 |
-| `draw_terrain` | 543 | `—` | `void` | 10 |
-| `_draw_rubble` | 587 | `p: Vector2, radius: float` | `void` | 2 |
-| `draw_map_theme` | 603 | `—` | `void` | 7 |
-| `draw_home` | 633 | `—` | `void` | 7 |
+| `_draw` | 370 | `—` | `void` | 44 |
+| `draw_ward_links` | 523 | `—` | `void` | 3 |
+| `draw_terrain` | 547 | `—` | `void` | 10 |
+| `_draw_rubble` | 591 | `p: Vector2, radius: float` | `void` | 2 |
+| `draw_map_theme` | 607 | `—` | `void` | 7 |
+| `draw_home` | 637 | `—` | `void` | 7 |
 
 ### `scripts/systems/audio_cues.gd`（9 行，2 个函数）
 
@@ -555,12 +557,14 @@
 | `combat_actions` | 627 | `—` | `Array` | 0 |
 | `combat_action_label` | 649 | `action_id: String` | `String` | 2 |
 
-### `scripts/systems/depth_view.gd`（115 行，2 个函数）
+### `scripts/systems/depth_view.gd`（122 行，4 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
-| `_draw` | 8 | `—` | `void` | 48 |
-| `field` | 113 | `row: int, state: int, point: Vector2, size: float` | `void` | 1 |
+| `_draw` | 9 | `—` | `void` | 3 |
+| `draw_ground` | 14 | `—` | `void` | 22 |
+| `draw_overlay` | 65 | `—` | `void` | 26 |
+| `field` | 120 | `row: int, state: int, point: Vector2, size: float` | `void` | 1 |
 
 ### `scripts/systems/difficulty_curve.gd`（253 行，21 个函数）
 
@@ -1156,7 +1160,7 @@
 | `ledger` | 145 | `world: Node` | `String` | 3 |
 | `rebuild_routes` | 152 | `—` | `void` | 1 |
 
-## scripts/ui/ — 14 个文件、213 个函数
+## scripts/ui/ — 14 个文件、210 个函数
 
 ### `scripts/ui/achievement_page.gd`（255 行，10 个函数）
 
@@ -1303,20 +1307,17 @@
 | `_alpha_region` | 130 | `image: Image` | `Rect2i` | 5 |
 | `_draw_fallback` | 160 | `—` | `void` | 3 |
 
-### `scripts/ui/equipment_page.gd`（97 行，10 个函数）
+### `scripts/ui/equipment_page.gd`（77 行，7 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
-| `open` | 6 | `world: Node, previous: String` | `void` | 9 |
-| `equip` | 28 | `world: Node, id: String, slot: int` | `void` | 1 |
-| `equip_item` | 30 | `world: Node, id: String, slot: int` | `void` | 3 |
-| `close` | 37 | `world: Node` | `void` | 6 |
-| `codex` | 46 | `world: Node` | `void` | 4 |
-| `craft` | 63 | `world: Node, previous: String` | `void` | 1 |
-| `grid` | 66 | `world: Node, previous: String` | `void` | 8 |
-| `restock` | 87 | `world: Node, previous: String` | `void` | 0 |
-| `move_relic` | 89 | `world: Node, id: String, target: String, index: int, previous: String` | `void` | 1 |
-| `cell` | 91 | `world: Node, parent: Control, data: Dictionary, target: String, index: int, previous: String, caption: String` | `void` | 1 |
+| `open` | 6 | `world: Node, previous: String` | `void` | 0 |
+| `close` | 17 | `world: Node` | `void` | 6 |
+| `codex` | 26 | `world: Node` | `void` | 4 |
+| `craft` | 43 | `world: Node, previous: String` | `void` | 1 |
+| `grid` | 46 | `world: Node, previous: String` | `void` | 5 |
+| `restock` | 64 | `world: Node, previous: String` | `void` | 0 |
+| `cell` | 66 | `world: Node, parent: Control, data: Dictionary, target: String, index: int, previous: String, caption: String` | `void` | 4 |
 
 ### `scripts/ui/game_ui.gd`（652 行，53 个函数）
 
@@ -1441,7 +1442,7 @@
 | `_unhandled_input` | 108 | `event: InputEvent` | `void` | 3 |
 | `flash` | 118 | `on_mid: Callable` | `void` | 1 |
 
-## tests/ — 45 个文件、269 个函数
+## tests/ — 46 个文件、273 个函数
 
 ### `tests/achievements.gd`（475 行，9 个函数）
 
@@ -1729,6 +1730,15 @@
 | `apply_load` | 72 | `—` | `Dictionary` | 3 |
 | `measure` | 94 | `label: String` | `Dictionary` | 3 |
 | `run` | 136 | `—` | `void` | 5 |
+
+### `tests/player_feedback.gd`（55 行，4 个函数）
+
+| 函数 | 行 | 形参 | 返回 | 分支 |
+| --- | ---: | --- | --- | ---: |
+| `_initialize` | 7 | `—` | `—` | 1 |
+| `check` | 10 | `ok: bool, text: String` | `—` | 1 |
+| `buttons` | 13 | `node: Node` | `Array` | 2 |
+| `run` | 19 | `—` | `—` | 2 |
 
 ### `tests/progression.gd`（66 行，3 个函数）
 

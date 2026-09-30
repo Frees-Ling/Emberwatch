@@ -7,33 +7,13 @@ static func open(world: Node, previous: String) -> void:
 	world.equipment_return=previous
 	world.state="equipment"
 	world.ui.display("守夜行囊", "八格背包 · 双武器 · 四格遗物。战斗中只可切换已装备武器；完整换装要等安全点。")
-	var text := "武器 A：%s  /  B：%s\n当前：%s；%s 即时切换。\n\n行囊 %d/8\n" % [world.weapons.catalog[world.weapons.slots[0]].name,world.weapons.catalog[world.weapons.slots[1]].name,world.weapons.current().name,Keymap.label_for("weapon_switch"),Backpack.entries(world).size()]
-	for id in world.weapons.pack: text+="· "+str(world.weapons.catalog[id].name)+"："+str(world.weapons.catalog[id].description)+"\n"
-	for id in world.weapons.cargo: text+="· 剧情/契约："+id+"\n"
-	text+="\n遗物 %d/4\n" % world.weapons.relics.size()
-	for id in world.weapons.relics: text+="· "+str(world.weapons.relic_catalog[id].name)+"："+str(world.weapons.relic_catalog[id].description)+"\n"
-	text+="\n构筑：冰霜 %d/3 · 爆燃 %d/3 · 雷雨 %d/3\n" % [int(world.weapons.routes.get("ice",0)),int(world.weapons.routes.get("fire",0)),int(world.weapons.routes.get("storm",0))]
-	text+=world.weapons.ledger(world)
+	world.ui.label("当前武器：%s · %s切换\n构筑：冰霜%d/3 · 爆燃%d/3 · 雷雨%d/3" % [world.weapons.current().name,Keymap.label_for("weapon_switch"),int(world.weapons.routes.get("ice",0)),int(world.weapons.routes.get("fire",0)),int(world.weapons.routes.get("storm",0))])
 	grid(world,previous)
-	world.ui.document(text)
-	if world.weapons.can_equip(previous):
-		for id in world.weapons.pack.duplicate():
-			for slot in range(2): world.ui.button("装备 %s → 槽 %s" % [world.weapons.catalog[id].name,"A" if slot==0 else "B"],equip.bind(world,id,slot))
-		for entry in world.items.catalog:
-			if world.items.owns(str(entry.id)):
-				for slot in range(2): world.ui.button("%s → 主动槽 %d" % [entry.name,slot+1],equip_item.bind(world,str(entry.id),slot))
-	world.ui.button("查看守夜档案",codex.bind(world))
-	world.ui.button("返回",close.bind(world))
+	world.ui.action_row([
+		{"label":"查看守夜档案","callback":codex.bind(world)},
+		{"label":"返回","callback":close.bind(world)},
+	],2)
 
-static func equip(world: Node,id: String,slot: int) -> void:
-	if world.weapons.equip(id,slot,world.equipment_return): open(world,world.equipment_return)
-static func equip_item(world: Node,id: String,slot: int) -> void:
-	if not world.weapons.can_equip(world.equipment_return): return
-	if not world.items.owns(id) or slot>=world.items.slots.size(): return
-	var other:=1-slot
-	if world.items.slots[other]==id: return
-	world.items.slots[slot]=id
-	open(world,world.equipment_return)
 static func close(world: Node) -> void:
 	var previous: String=world.equipment_return
 	world.state=previous
@@ -59,12 +39,12 @@ static func codex(world: Node) -> void:
 	world.ui.document(text)
 	world.ui.button("返回行囊",open.bind(world,world.equipment_return))
 
-## 分类网格与拖放；键盘/点击按钮保留，无法拖动时仍然可以完整操作。
+## 物品格与装备槽直接拖放，取消重复的逐物品装备按钮。
 static func craft(world: Node,previous: String) -> void:
 	if world.cargo.craft(world,previous): open(world,previous)
 
 static func grid(world: Node, previous: String) -> void:
-	world.ui.label("安全点可拖动到装备槽；剧情物不可丢弃。战斗中行囊只读。")
+	world.ui.label("拖动物品到对应装备槽；拖回行囊可卸下。悬停查看说明。" if world.weapons.can_equip(previous) else "战斗中行囊只读，休整或商店可拖拽换装。")
 	var layout := GridContainer.new(); layout.columns=4
 	layout.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	world.ui.box.add_child(layout)
@@ -81,17 +61,17 @@ static func grid(world: Node, previous: String) -> void:
 	if world.weapons.can_equip(previous):
 		world.ui.button("从储备补满携行",restock.bind(world,previous))
 		world.ui.button("制作回复药＋护盾符（灰烬碎片3）",craft.bind(world,previous))
-		for id in world.weapons.relics.duplicate(): world.ui.button("卸下 "+Backpack.name_of(world,{"kind":"relic","id":id}),move_relic.bind(world,id,"pack",0,previous))
-		for id in world.weapons.relic_pack.duplicate():
-			for i in range(4): world.ui.button("装备 "+Backpack.name_of(world,{"kind":"relic","id":id})+" → 遗物"+str(i+1),move_relic.bind(world,id,"relic",i,previous))
 static func restock(world: Node,previous: String) -> void:
 	world.inventory.restock();open(world,previous)
-static func move_relic(world: Node,id: String,target: String,index: int,previous: String) -> void:
-	if Backpack.move(world,{"kind":"relic","id":id},target,index,previous): open(world,previous)
 static func cell(world: Node,parent: Control,data: Dictionary,target: String,index: int,previous: String,caption: String) -> void:
 	var button := Slot.new();button.world=world;button.payload=data;button.target=target;button.slot=index;button.previous=previous
 	button.text=caption+"\n"+Backpack.name_of(world,data);button.custom_minimum_size=Vector2(120,62)
 	if world.depth_view.icons.has(str(data.get("id",""))): button.icon=world.depth_view.icons[str(data.id)];button.expand_icon=true
+	button.tooltip_text=Backpack.name_of(world,data)
+	var kind:=str(data.get("kind","")); var id:=str(data.get("id",""))
+	if kind=="weapon" and world.weapons.catalog.has(id): button.tooltip_text+="\n"+str(world.weapons.catalog[id].description)
+	elif kind=="relic" and world.weapons.relic_catalog.has(id): button.tooltip_text+="\n"+str(world.weapons.relic_catalog[id].description)
+	if kind=="active": button.tooltip_text+="\n"+str(world.items.definition(id).get("description",""))
 	button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	button.transferred.connect(open.bind(world,previous))
 	parent.add_child(button)

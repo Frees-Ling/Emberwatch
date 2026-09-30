@@ -53,5 +53,7 @@
     "sentinel": 2.3,
     "boss": 72
   },
-  "act_growth": 0.06
+  "act_growth": 0.06,
+  "common_enemy_hp_multiplier": 3.5,
+  "common_enemy_hp_note": "F008用户要求提高250%，即v0.8.0实际生成血量的3.5倍；仅完整主线的非首领，首领不变。"
 }

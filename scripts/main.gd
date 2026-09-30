@@ -103,6 +103,7 @@ const AudioCues=preload("res://scripts/systems/audio_cues.gd")
 var audio_cues:=AudioCues.new()
 var weapons := Weapons.new()
 var expedition := Expedition.new()
+var depth_ground: Node2D
 var depth_view: Node2D
 var depth_enabled := false
 var equipment_return := "playing"
@@ -280,6 +281,11 @@ func _ready() -> void:
 	view = View.new()
 	view.world = self
 	add_child(view)
+	depth_ground = DepthView.new()
+	depth_ground.world = self
+	depth_ground.ground_only = true
+	depth_ground.z_index = 0
+	add_child(depth_ground)
 	depth_view = DepthView.new()
 	depth_view.world = self
 	depth_view.z_index = 1
@@ -455,34 +461,47 @@ func show_menu() -> void:
 	# 应该无条件回到干净状态的动作，不该依赖调用顺序。
 	ui.cancel_transient()
 	ui.hide_map()
-	ui.display("余烬守夜人", "交织篇章：双武器、行囊、续局与章节首领。三名守夜人各自的长线。局内抉择会写下旗标、改变人物关系、改写下一章的目标与敌群，并推导出圆满、平淡或悲剧结局。")
+	ui.display("余烬守夜人", "首次游玩推荐长夜纪事完整篇章。选择角色与难度即可开始；其他玩法集中在玩法选择页，有明确说明。")
 	ui.hero_layout()
-	if run_save.exists(self): ui.button("继续上次交织篇章",restore_run)
+	if run_save.exists(self): ui.button("继续上次长夜纪事",restore_run)
 	# 教程入口放在滚动区**最上面**：首页右侧是可滚动的，把它排在几个次级入口后面
 	# 会让"随时可查的教程"需要滚动才看得到（截图评审时发现第一屏看不到它）。
 	ui.button("怎么玩 · 按键与机制速查（F1）", func(): show_help())
+	ui.button("选择玩法 · 查看推荐与区别",show_mode_guide)
 	ui.section("选择角色与路线")
 	var character_items: Array = []
 	for i in range(data.characters.size()):
 		var profile: Dictionary = data.characters[i]
 		character_items.append({"label": "%s · %s" % [profile.name, str(profile.role)], "detail": route_progress_text(str(profile.id))})
 	ui.cards(character_items, selected_character, select_character)
-	ui.section("玩法")
-	var mode_items: Array = []
-	for mode in data.modes:
-		mode_items.append({"label": str(mode.name), "detail": ""})
-	ui.cards(mode_items, selected_mode, select_mode, 2)
-	ui.subtitle(str(data.modes[clampi(selected_mode, 0, data.modes.size() - 1)].description))
-	ui.button("点亮灯塔 · 开始游戏", launch_run, true)
+	ui.label("当前玩法："+mode_name()+"\n"+str(data.modes[selected_mode].get("home_hint",data.modes[selected_mode].description)))
+	ui.button("开始游戏 · "+mode_name(), launch_run, true)
 	var difficulties := ["story", "normal", "nightmare"]
 	var difficulty_items: Array = []
 	for id in difficulties:
 		difficulty_items.append({"label": str(director.MODES[id].name), "detail": ""})
 	ui.cards(difficulty_items, difficulties.find(selected_difficulty), select_difficulty, 3, true)
-	var totals: Dictionary = achievements.totals()
-	ui.button("成就 · 已解锁 %d/%d" % [totals.unlocked, totals.total], show_achievements)
-	ui.button("章节图 · 因果账本", show_map)
-	ui.button("设置与手记", show_settings)
+	ui.button("档案与设置",show_menu_records)
+
+func show_mode_guide() -> void:
+	state="menu"
+	ui.display("选择适合你的玩法","第一次玩或想体验最新内容：选推荐的完整篇章。想快速试操作：选猎场；追求连续挑战：选无尽。")
+	for id in ["interwoven","hunt","campaign","endless","chronicle"]:
+		var index: int=data.mode_index(id)
+		var entry: Dictionary=data.modes[index]
+		ui.section(("推荐 · " if id=="interwoven" else "")+str(entry.name))
+		ui.label(str(entry.guide))
+		ui.button(("当前选择 · " if index==selected_mode else "选择 · ")+str(entry.name),select_mode.bind(index))
+	ui.button("保持当前选择 · 返回",show_menu,true)
+
+func show_menu_records() -> void:
+	state="menu"
+	ui.display("守夜档案与设置","剧情记录、成就和设置集中在这里。返回即可开始主线。")
+	var totals: Dictionary=achievements.totals()
+	ui.button("成就 · 已解锁 %d/%d" % [totals.unlocked,totals.total],show_achievements)
+	ui.button("章节图 · 因果账本",show_map)
+	ui.button("设置与手记",show_settings)
+	ui.button("返回主界面",show_menu)
 
 ## 首页摘要：本机档案里的路线进度、结局与回响，不用打开二级菜单。
 func route_progress_text(route_id: String) -> String:
@@ -1652,6 +1671,7 @@ func _physics_process(dt: float) -> void:
 	vision.refresh(self)
 	view.queue_redraw()
 	depth_view.queue_redraw()
+	depth_ground.queue_redraw()
 	# 注意：受光层不在这里重绘。它自己走 `_process`（见 ground_light.gd 的注释）——
 	# 挂在这里的话，截图脚本 `set_physics_process(false)` 一冻结，它就永远不画。
 
@@ -1890,7 +1910,9 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 		if enemy is ChapterBoss: enemy.configure_identity(campaign_world.boss_id(),campaign_world.boss_entry(),self)
 		var minimum: float=campaign_balance.hp_floor(kind,director.story_position,director.act_index,float(director.MODES[director.difficulty].hp),elite)
 		if kind=="boss": minimum*=float(campaign_world.boss_entry().get("hp",1.0))
-		enemy.max_hp=maxf(enemy.max_hp,minimum);enemy.hp=enemy.max_hp
+		enemy.max_hp=maxf(enemy.max_hp,minimum)
+		if kind!="boss": enemy.max_hp*=float(campaign_balance.data.get("common_enemy_hp_multiplier",1.0))
+		enemy.hp=enemy.max_hp
 	enemy.died.connect(on_enemy_died)
 	actors.add_child(enemy)
 	enemies.append(enemy)

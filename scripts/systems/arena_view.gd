@@ -376,7 +376,10 @@ func _draw() -> void:
 	var tint := Color(world.director.current().tint)
 	var region_art: Texture2D=preload("res://scripts/systems/scene_art.gd").region(str(world.campaign_world.entry.get("region","gate"))) if world.depth_enabled else null
 	if region_art!=null:
-		draw_texture_rect(region_art,world.ARENA,false,Color(.62,.62,.62))
+		for x in range(48,1232,320):
+			for y in range(126,730,320):
+				var size:=Vector2(mini(320,1232-x),mini(320,730-y))
+				draw_texture_rect_region(region_art,Rect2(Vector2(x,y),size),Rect2(Vector2.ZERO,Vector2(region_art.get_size())*size/320.0),Color(.58,.58,.58))
 	elif world.depth_enabled and world.textures.has("depth_floor"):
 		draw_texture_rect(world.textures.depth_floor,world.ARENA,false)
 	elif world.textures.has("floor"):
@@ -394,8 +397,9 @@ func _draw() -> void:
 	ensure_dressing()
 	draw_dressing()
 	# 地标压在碎屑之上（建筑是不透明的），但仍在地机制预警与敌人之下。
-	ensure_landmarks()
-	draw_landmarks()
+	if not world.depth_enabled or region_art==null:
+		ensure_landmarks()
+		draw_landmarks()
 	draw_map_theme()
 	# 场地实体（障碍物 / 踩踏地块 / 风险收益点）：与机制预警同一层。
 	# 它们**是**玩法信息（要绕、要躲、要冒险去拿），因此必须画在陈设之上；

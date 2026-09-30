@@ -3,12 +3,17 @@ extends Node2D
 const SceneArt=preload("res://scripts/systems/scene_art.gd")
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 const FONT = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+var ground_only := false
 var world: Node
 var icons: Dictionary = {}
 func _draw() -> void:
 	if not is_instance_valid(world) or not world.depth_enabled or world.state in ["menu","ending","won","lost"]: return
+	if ground_only: draw_ground()
+	else: draw_overlay()
+
+func draw_ground() -> void:
 	for wall in world.campaign_world.walls:
-		draw_rect(wall,Color("314652"));draw_rect(wall,world.campaign_world.region_color(),false,2)
+		if SceneArt.prop(0)==null: draw_rect(wall,Color("314652"))
 	if world.campaign_world.gate.size!=Vector2.ZERO and not world.campaign_world.opened:
 		draw_rect(world.campaign_world.gate,Color(1,.6,.2,.25));draw_string(FONT,world.campaign_world.gate.position+Vector2(-30,-15),"落闸 %.1f秒"%maxf(0,world.campaign_world.gate_left),HORIZONTAL_ALIGNMENT_LEFT,130,15,Color("ffcf86"))
 	if is_instance_valid(world.warden) and world.warden is ChapterBoss:
@@ -56,6 +61,8 @@ func _draw() -> void:
 		draw_arc(h.p,h.radius,0,TAU,40,Color("ef657b"),3)
 		draw_string(FONT,h.p+Vector2(-20,0),"%.1f"%h.left,HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("ef657b"))
 	for f in world.weapons.fields: draw_circle(f.p,45,Color(1,.35,.1,.18))
+
+func draw_overlay() -> void:
 	for enemy in world.enemies:
 		if enemy.dead: continue
 		var tags: Dictionary=world.weapons.react.states.get(enemy.get_instance_id(),{})
