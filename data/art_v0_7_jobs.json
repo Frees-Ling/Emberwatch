@@ -1,0 +1,52 @@
+[
+  {
+    "id": "frost",
+    "name": "寒霜剑",
+    "path": "assets/generated/v0.7/weapons/frost.png",
+    "prompt": "Use case: stylized-concept. Asset type: original 2D top-down dark fantasy game weapon icon / inventory / world pickup. Hand-painted pixel-like rendering, coarse crisp silhouette, limited flat color steps, three-quarter overhead orthographic camera, top-left light, centered complete object, no perspective distortion, readable at 48 pixels. True transparent RGBA, no ground, no shadow plane, no checkerboard, no frame, no labels, no UI, no text or watermark. Canvas 512x512 with generous transparent margins. Subject: a short broad ice sword with chipped cyan crystal blade and wrapped dark leather hilt.",
+    "source_artifact": "exec-1ff67376-2146-4639-90fc-7c3f1d408f63.png"
+  },
+  {
+    "id": "ember",
+    "name": "余烬杖",
+    "path": "assets/generated/v0.7/weapons/ember.png",
+    "prompt": "Use case: stylized-concept. Asset type: original 2D top-down dark fantasy game weapon icon / inventory / world pickup. Hand-painted pixel-like rendering, coarse crisp silhouette, limited flat color steps, three-quarter overhead orthographic camera, top-left light, centered complete object, no perspective distortion, readable at 48 pixels. True transparent RGBA, no ground, no shadow plane, no checkerboard, no frame, no labels, no UI, no text or watermark. Canvas 512x512 with generous transparent margins. Subject: an ember staff with black wrought iron cage holding a small amber fire crystal.",
+    "source_artifact": "exec-4a0d4d6a-778b-47cd-abc2-3a6c00d3ef4f.png"
+  },
+  {
+    "id": "thunder",
+    "name": "誓雷锤",
+    "path": "assets/generated/v0.7/weapons/thunder.png",
+    "prompt": "Use case: stylized-concept. Asset type: original 2D top-down dark fantasy game weapon icon / inventory / world pickup. Hand-painted pixel-like rendering, coarse crisp silhouette, limited flat color steps, three-quarter overhead orthographic camera, top-left light, centered complete object, no perspective distortion, readable at 48 pixels. True transparent RGBA, no ground, no shadow plane, no checkerboard, no frame, no labels, no UI, no text or watermark. Canvas 512x512 with generous transparent margins. Subject: a squat oath hammer of worn iron with violet lightning runes, large readable head.",
+    "source_artifact": "exec-f97af1d6-419c-4679-84c7-88a2f2efd35c.png"
+  },
+  {
+    "id": "wind",
+    "name": "风弩",
+    "path": "assets/generated/v0.7/weapons/wind.png",
+    "prompt": "Use case: stylized-concept. Asset type: original 2D top-down dark fantasy game weapon icon / inventory / world pickup. Hand-painted pixel-like rendering, coarse crisp silhouette, limited flat color steps, three-quarter overhead orthographic camera, top-left light, centered complete object, no perspective distortion, readable at 48 pixels. True transparent RGBA, no ground, no shadow plane, no checkerboard, no frame, no labels, no UI, no text or watermark. Canvas 512x512 with generous transparent margins. Subject: a compact wind crossbow of dark wood and patinated brass with two pale teal feathers.",
+    "source_artifact": "exec-f66ef249-5a57-473c-a0df-df87a8531cc7.png"
+  },
+  {
+    "id": "relics",
+    "path": "assets/generated/v0.7/relic-atlas.png",
+    "transparent": true,
+    "prompt": "Use case: stylized-concept. Asset type: original dark fantasy 2D roguelite relic icon atlas. A single 4 columns by 3 rows evenly spaced icon sheet on true transparent RGBA background, twelve distinct icons centered inside equal square cells with generous empty margins. Row one: small cyan frost bell; cracked ice oath crystal; red blood encased in ice; black boot with orange embers. Row two: smoldering twig; red blood-flame pendant; purple lightning chain; pale blue rain vial. Row three: purple charged crystal; warm amber lantern spark; silver curved counterattack charm; violet black tide contract scroll. Crisp chunky hand painted pixel-like outlines, limited color steps, top-left light, unified scale, each silhouette readable at 32 pixels. No text, numbers, borders, grid lines, checkerboard, background scenery, or watermark. All twelve objects must be complete and isolated. Square canvas 1536x1536.",
+    "source_artifact": "exec-5b1ceb47-fa8c-49ca-be79-753d9cc9d851.png"
+  },
+  {
+    "id": "region",
+    "path": "assets/generated/v0.7/ruined-watchhouse.png",
+    "transparent": false,
+    "prompt": "Use case: stylized-concept. Asset type: original 2D overhead dark fantasy roguelite arena environment background. Wide 3:2 composition, orthographic three-quarter top-down view of an abandoned watchhouse courtyard, dark charcoal worn stone paving, pale ash cracks, ruined low walls only along outer edges, a broken clock tower silhouette outside upper boundary, scattered small low-contrast rubble at edges, central 80 percent open walkable and uncluttered. Hand-painted pixel-like coarse stone shapes, muted charcoal slate and desaturated teal, minimal gradients, top-left moonlight. No characters, enemies, HUD, glowing hazard circles, arrows, crosshair shapes, text, labels, watermark, or floor shadows resembling enemies. All props are decorative and low contrast; logical collision and danger markers will be drawn by game code separately. Landscape 1536x1024.",
+    "source_artifact": "exec-13020eaf-3647-4524-a4c6-16ad3fbaf542.png"
+  },
+  {
+    "id": "items",
+    "path": "assets/generated/v0.7/item-atlas-final.png",
+    "transparent": true,
+    "prompt": "Original 2D dark fantasy hand painted game six icon atlas. Exact 3 columns by 2 rows, isolated flat objects with true transparent RGBA empty space. Top row ice sword, round iron timed bomb, stake flare lantern. Bottom row violet shock lantern, blue rain vial, amber ember seed. Crisp solid limited flat color steps, bold silhouette, no diffuse glow, bloom, soft gradients, fog, scene, checkerboard, text, frame, watermark. Equal rectangular cells, centered complete icons, generous empty margins. Canvas 1536x1024.",
+    "source_artifact": "exec-c446e153-ae08-4ff0-a3db-c939a979fa83.png",
+    "prompt_status": "重建的复现要求，不是原始工具调用的逐字记录"
+  }
+]

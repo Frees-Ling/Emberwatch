@@ -23,19 +23,20 @@ import subprocess
 import sys
 import tempfile
 import time
+import threading
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ## sandbox_guard 放在最前：它断言的是「隔离判定本身」是否仍然成立，
 ## 其它套件全部跑在它保护的前提下。纯断言，不启动游戏，开销可忽略。
 DEFAULT_SUITES = ["sandbox_guard", "art_ground", "state_vocab", "smoke", "expansion", "progression", "gems", "terrain", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040",
-                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "ttk", "metrics", "quit_smoke"]
+                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "ttk", "metrics", "interwoven", "interwoven_soak", "quit_smoke"]
 CAPTURE_SUITES = ["capture", "theme_shots", "shots"]
 # 需要真实渲染的套件：--headless 的 dummy 渲染器不会发出 frame_post_draw，
 # 截图脚本会永久等待。自动检查类套件仍然走 headless（更快、更接近 CI）。
 # 注意：本列表同时决定**哪些套件产出的 PNG 会被回写仓库**（截图是交付物）。
 # `theme_shots` 必须在两处都出现：在 CAPTURE_SUITES 里才会被 --capture 带上，
 # 在 RENDER_SUITES 里才会用真实渲染器跑、并把四张主题图回写。
-RENDER_SUITES = ["repro", "repro_rest", "v041_shots", "v060_shots", "theme_shots", "perf_probe", "drop_perf", "hud_regression"]
+RENDER_SUITES = ["repro", "repro_rest", "v041_shots", "v060_shots", "theme_shots", "perf_probe", "drop_perf", "hud_regression", "interwoven_shots"]
 # 性能探针**必须**用真实渲染器：--headless 的 dummy 驱动下绘制调用与显存全是 0。
 # 诊断脚本：记录几何与截图，自己声明"不代表修复结论"，因此不产出 PASS 行。
 # 它们不参与 PASS 判定，但仍然**按错误判定**——崩溃或 ERROR 一样算失败。
@@ -43,7 +44,7 @@ DIAGNOSTIC_SUITES = ["repro", "repro_rest"]
 COPY_DIRS = ["scripts", "scenes", "data", "shaders", "assets", "tests"]
 COPY_FILES = ["project.godot", "icon.svg", "icon.svg.import", "export_presets.cfg"]
 REAL_USER_DIR = pathlib.Path.home() / "Library/Application Support/Godot/app_userdata/余烬守夜人 · Emberwatch"
-REAL_FILES = ["story.cfg", "achievements.cfg", "audio.cfg", "updates.cfg"]
+REAL_FILES = ["story.cfg", "achievements.cfg", "audio.cfg", "updates.cfg", "discovery.cfg"]
 
 def find_godot() -> str:
     configured = os.environ.get("EMBERWATCH_GODOT")
@@ -113,8 +114,29 @@ def run_suite(godot: str, project: pathlib.Path, suite: str) -> dict:
     command = [godot, "--path", str(project), "--script", script]
     if suite not in RENDER_SUITES and suite != "capture":
         command.insert(1, "--headless")
-    result = subprocess.run(command,
-                            cwd=project, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
+    # 脚本错误会中断测试协程，却不退出Godot。实时收集并终止此套件，避免空等15分钟。
+    process = subprocess.Popen(command, cwd=project, text=True, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT)
+    lines = []
+    script_failed = threading.Event()
+    def drain():
+        for line in process.stdout:
+            lines.append(line)
+            if "SCRIPT ERROR:" in line:
+                script_failed.set()
+    reader = threading.Thread(target=drain, daemon=True)
+    reader.start()
+    while process.poll() is None:
+        if script_failed.wait(0.05) or time.time() - started > 900:
+            process.terminate()
+            break
+    try:
+        process.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+    reader.join(timeout=5)
+    result = subprocess.CompletedProcess(command, process.returncode, "".join(lines))
     output = result.stdout
     script_errors = len(re.findall(r"SCRIPT ERROR", output))
     errors = len(re.findall(r"^ERROR", output, re.M))
@@ -216,6 +238,9 @@ def main() -> int:
                     shutil.copy2(produced, ROOT / "docs" / name)
                     print(f"[capture] 回写 docs/{name}")
     finally:
+        soak = project / "docs/interwoven-soak-v0.7.0.json"
+        if soak.exists():
+            shutil.copy2(soak, ROOT / "docs" / soak.name)
         after = hash_real_user_data()
         if before == after:
             print("[isolate] 真实 user:// 哈希前后一致：未被触碰")

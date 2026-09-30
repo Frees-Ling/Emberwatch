@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "weapons": [
+    {
+      "id": "frost",
+      "name": "寒霜剑",
+      "kind": "melee",
+      "element": "ice",
+      "radius": 145,
+      "arc": 0.45,
+      "power": 2.2,
+      "interval": 1.65,
+      "description": "宽弧斩击附加冰缓；切到重锤触发碎裂。",
+      "icon": "res://assets/generated/v0.7/weapons/frost.png"
+    },
+    {
+      "id": "ember",
+      "name": "余烬杖",
+      "kind": "ranged",
+      "element": "fire",
+      "power": 0.72,
+      "interval": 1.05,
+      "description": "火弹积累灼烧；切到风弩扩散火势。",
+      "icon": "res://assets/generated/v0.7/weapons/ember.png"
+    },
+    {
+      "id": "thunder",
+      "name": "誓雷锤",
+      "kind": "melee",
+      "element": "heavy",
+      "radius": 112,
+      "arc": -0.3,
+      "power": 3.4,
+      "interval": 2.35,
+      "description": "重击破冰，击退；切换后第一击附加感电。",
+      "icon": "res://assets/generated/v0.7/weapons/thunder.png"
+    },
+    {
+      "id": "wind",
+      "name": "风弩",
+      "kind": "ranged",
+      "element": "wind",
+      "power": 0.6,
+      "interval": 0.72,
+      "description": "快速穿透风矢，扩散燃烧；切换蓄势。",
+      "icon": "res://assets/generated/v0.7/weapons/wind.png"
+    }
+  ],
+  "backpack_capacity": 8,
+  "relic_capacity": 4,
+  "choice_levels": 5,
+  "reaction_radius": 130,
+  "relics": [
+    {
+      "id": "third_frost",
+      "name": "第三声钟",
+      "description": "每第三次武器攻击附加冻结。",
+      "family": "ice"
+    },
+    {
+      "id": "shatter_chain",
+      "name": "碎誓",
+      "description": "碎裂可波及邻近两名敌人。",
+      "family": "ice"
+    },
+    {
+      "id": "cold_blood",
+      "name": "冰血契约",
+      "description": "低血时武器更强，恢复效率降低25%。",
+      "family": "ice"
+    },
+    {
+      "id": "ember_path",
+      "name": "踏火",
+      "description": "冲刺留下三段火径，追击者被灼烧。",
+      "family": "fire"
+    },
+    {
+      "id": "fire_spread",
+      "name": "余火余生",
+      "description": "燃烧扩散额外波及两名敌人。",
+      "family": "fire"
+    },
+    {
+      "id": "bloodflame",
+      "name": "血焰契",
+      "description": "武器击中施加流血；火击可转为血焰。",
+      "family": "fire"
+    },
+    {
+      "id": "storm_link",
+      "name": "同雷",
+      "description": "雷链额外连接两个目标。",
+      "family": "storm"
+    },
+    {
+      "id": "rain_oath",
+      "name": "雨誓",
+      "description": "切换武器令附近敌人潮湿。",
+      "family": "storm"
+    },
+    {
+      "id": "storm_charge",
+      "name": "蓄雷",
+      "description": "每第三次武器攻击感电。",
+      "family": "storm"
+    },
+    {
+      "id": "last_ember",
+      "name": "不熄",
+      "description": "低血时角色资源不衰减。",
+      "family": "risk"
+    },
+    {
+      "id": "perfect_echo",
+      "name": "回身",
+      "description": "冲刺擦过敌弹获得一次反击，需离开危险后再触发。",
+      "family": "risk"
+    },
+    {
+      "id": "black_contract",
+      "name": "逆燃契约",
+      "description": "武器击中施加黑潮；余烬击中逆燃，首领追加黑潮招式。",
+      "family": "risk"
+    }
+  ]
+}

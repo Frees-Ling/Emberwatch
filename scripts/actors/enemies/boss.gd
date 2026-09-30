@@ -4,6 +4,8 @@ var pattern := 0
 var enraged := false
 ## 阶段（v0.4.0 C33）：1 环射/砸圈交替；2 加入扫射与召唤；3 狂暴。
 ## 阶段只由血量阈值驱动，切换时给一次可读的长预警，不会在无敌帧外秒杀玩家。
+var depth_exposure := 0.0
+var depth_hazard_clock := 5.0
 var stage := 1
 var stage_flash := 0.0
 const STAGE_THRESHOLD_2 := 0.66
@@ -40,12 +42,16 @@ func next_attack_kind() -> String:
 ## 阶段切换：清场式环波（有预警）＋ 一次明确的文字与音效反馈。
 func enter_stage(world: Node, next_stage: int) -> void:
 	stage = next_stage
+	if world.depth_enabled:
+		depth_exposure=2.5
+		world.effects.text(position-Vector2(0,95),"誓约裂开 · 弱点2.5秒",Color("97e7ff"),18)
+		world.audio.play_music("depth_boss")
 	stage_flash = 0.8
 	pattern = 0
 	world.effects.ring(position, 140 + stage * 40, Color("ff9b8d"))
 	world.effects.text(position - Vector2(0, radius + 26), "第 %d 阶段" % stage, Color("ffdf9f"), 20)
 	world.audio.play_sfx("boss", -4, 0.4, 0.7)
-	world.ui.toast("守卫进入第 %d 阶段：招式组合变化，注意新的预警" % stage)
+	world.ui.toast(("守卫进入第 %d 阶段：招式组合变化，注意新的预警" % stage)+("；返城灯每6.5秒护佑近旁" if world.depth_enabled and world.expedition.rescued else ""))
 	world.achieve("boss_stage", {"stage": stage, "enemy_kind": kind})
 	# 短暂停顿给玩家反应时间：用攻击计时器而不是 channel —— channel 归誓言钟管理，
 	# 谁都能写就会互相打架（这里曾经把 Boss 永久冻住）。
@@ -53,6 +59,16 @@ func enter_stage(world: Node, next_stage: int) -> void:
 	phase = "approach"
 	clear_warning()
 func tick(dt: float, world: Node) -> void:
+	depth_exposure=maxf(0,depth_exposure-dt)
+	if world.depth_enabled and stage>=2:
+		depth_hazard_clock-=dt
+		if depth_hazard_clock<=0:
+			depth_hazard_clock=6.5
+			if (world.expedition.contract or world.weapons.owns("black_contract")) and world.encounters.hazards.size()<6:
+				world.encounters.hazards.append({"p":world.player.position,"radius":85.0,"delay":1.8})
+				world.ui.toast("黑潮借据兑现：离开预警落点。")
+			if world.expedition.rescued and world.player.position.distance_to(world.expedition.center)<140:
+				world.player.invulnerable=maxf(world.player.invulnerable,.5)
 	attack_timer -= dt
 	stage_flash = maxf(0.0, stage_flash - dt)
 	enraged = hp < max_hp * 0.5
@@ -85,7 +101,7 @@ func tick(dt: float, world: Node) -> void:
 							world.combat.enemy_shot(world, position, Vector2.RIGHT.rotated(TAU * i / count2), 185, contact_damage * 0.6)
 					else:
 						# 召唤：受敌人上限与预算约束（不会无限增兵）。
-						for add_kind in ["runner", "crawler"]:
+						for add_kind in (["crawler"] if world.depth_enabled and world.expedition.rescued else ["runner", "crawler"]):
 							if world.enemies.size() >= int(world.director.current().cap):
 								world.metrics.note_spawn("boss", Metrics.SPAWN_BLOCKED_SOFT_CAP)
 								break

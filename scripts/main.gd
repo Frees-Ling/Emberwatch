@@ -87,7 +87,19 @@ func threat_count() -> int:
 	return total
 const ALLY_HP := {"story": 84.0, "normal": 104.0, "nightmare": 140.0}
 # 版本号：v0.6.0（难度曲线 + 纵深玩法 + 教程体系 + 逐章关卡特色）。
-var version := "v0.6.0 · 长夜加压"
+var version := "v0.7.0 · 交织构筑"
+const Weapons = preload("res://scripts/systems/weapon_system.gd")
+const Expedition = preload("res://scripts/systems/expedition_system.gd")
+const DepthView = preload("res://scripts/systems/depth_view.gd")
+const EquipmentPage = preload("res://scripts/ui/equipment_page.gd")
+var weapons := Weapons.new()
+var expedition := Expedition.new()
+var depth_view: Node2D
+var depth_enabled := false
+var equipment_return := "playing"
+var depth_relic_offers: Array[String] = []
+const Discovery = preload("res://scripts/systems/discovery_archive.gd")
+var discovery := Discovery.new()
 var inventory: Inventory
 var archive: Archive
 var achievements: Achievements
@@ -253,6 +265,14 @@ func _ready() -> void:
 	view = View.new()
 	view.world = self
 	add_child(view)
+	depth_view = DepthView.new()
+	depth_view.world = self
+	depth_view.z_index = 1
+	add_child(depth_view)
+	for entry in data.builds.weapons:
+		if ResourceLoader.exists(str(entry.icon)): depth_view.icons[str(entry.id)] = load(str(entry.icon))
+	weapons.setup(data.builds, character_id())
+	setup_depth_assets()
 	# 动态受光层夹在场地与角色之间：画在陈设与地标之上、角色之下。
 	# 顺序是有意义的——光躺在地上，角色站在光里（§1.5：动态受光不烘焙进 floor）。
 	ground_light = GroundLight.new()
@@ -308,7 +328,7 @@ func speaker_info(name: String) -> Dictionary:
 
 func setup_inputs() -> void:
 	# F12 是调试侧边栏的主键；部分 Mac 键盘需要 Fn+F12，因此同时映射 F10 作为后备。
-	var mapping := {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M], "ally_order":[KEY_G], "item_1":[KEY_Z], "item_2":[KEY_X], "briefing":[KEY_H], "help":[KEY_F1], "dialogue_advance":[KEY_SPACE, KEY_ENTER, KEY_RIGHT], "debug_menu":[KEY_F12, KEY_F10]}
+	var mapping := {"weapon_switch":[KEY_V], "backpack":[KEY_I], "interact":[KEY_J], "move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M], "ally_order":[KEY_G], "item_1":[KEY_Z], "item_2":[KEY_X], "briefing":[KEY_H], "help":[KEY_F1], "dialogue_advance":[KEY_SPACE, KEY_ENTER, KEY_RIGHT], "debug_menu":[KEY_F12, KEY_F10]}
 	for action in mapping:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 		for code in mapping[action]:
@@ -325,7 +345,7 @@ func create_player() -> void:
 	player.setup(textures.get("player"), profile)
 	player.apply_character(profile, textures.get("player_" + str(profile.id), textures.get("player")))
 	# 长夜纪事的经验曲线按本局模式注入；旧三幕/猎场/无尽保持原手感。
-	if mode_id() == "chronicle":
+	if mode_id() in ["chronicle", "interwoven"]:
 		player.xp_curve = (data.progression.get("chronicle_xp", {}) as Dictionary).duplicate()
 	kit.setup(profile)
 	player.position = ARENA.get_center()
@@ -342,7 +362,7 @@ func create_player() -> void:
 func heal_gate(amount: float) -> float:
 	if not health_gate_active():
 		return amount
-	return recovery.request(amount)
+	return recovery.request(amount * (.75 if depth_enabled and weapons.owns("cold_blood") else 1.0))
 
 ## 恢复预算此刻是否生效。守卫条件集中在这里，避免"界面按 A 判断、结算按 B 判断"。
 func health_gate_active() -> bool:
@@ -350,6 +370,7 @@ func health_gate_active() -> bool:
 
 ## 清理战斗对象：敌人、弹丸、场地、同行者、灯芯与守卫引用一起回收，避免跨章残留。
 func clear_combat() -> void:
+	weapons.clear_field()
 	for enemy in enemies:
 		actors.remove_child(enemy)
 		enemy.queue_free()
@@ -513,15 +534,18 @@ func restore_overlay() -> void:
 	var target := overlay_return
 	overlay_return = ""
 	match target:
+		"equipment": EquipmentPage.open(self, equipment_return)
+		"expedition_choice": expedition.render_choice(self)
 		"paused": open_pause_menu()
 		"build": show_build()
 		"shop": show_shop()
+		"relic": reopen_relic()
 		"upgrade": reopen_upgrade()
 		"choice": reopen_choice()
 		"lost", "won": render_result()
 		"ending": render_ending()
 		"settings", "codex", "credits": show_settings()
-		"playing", "story", "intermission", "relic":
+		"playing", "story", "intermission":
 			# 没有面板的战斗/过场状态：回到原状态即可继续，面板保持隐藏。
 			state = target
 			ui.panel.hide()
@@ -673,7 +697,12 @@ func start_run(mode: String = "story", seed_override: int = 0) -> void:
 	if seed_override != 0:
 		rng.seed = seed_override
 	director.cycle = 0
-	director.run_mode = mode_id()
+	depth_enabled = mode_id() == "interwoven"
+	director.run_mode = "chronicle" if depth_enabled else mode_id()
+	weapons.setup(data.builds, character_id())
+	weapons.seen = discovery.kills.duplicate()
+	expedition.reset_run()
+	director.objective_gate = expedition.complete if depth_enabled else Callable()
 	director.difficulty = mode if director.MODES.has(mode) else "story"
 	recovery.setup(curve, director.difficulty)
 	# 新的一局：RunMetrics 完整重置，不读上一局。
@@ -687,7 +716,7 @@ func start_run(mode: String = "story", seed_override: int = 0) -> void:
 	choices.clear()
 	gem_timer = 0
 	next_stage = 0
-	if mode_id() == "chronicle":
+	if mode_id() in ["chronicle","interwoven"]:
 		start_chronicle()
 	else:
 		director.set_mission({})
@@ -1459,7 +1488,7 @@ func resume() -> void:
 		ui.skip_briefing()
 		return
 	state = "playing"
-	audio.play_music("battle")
+	audio.play_music("depth_battle" if depth_enabled else "battle")
 	ui.panel.hide()
 	if player.xp >= player.xp_needed(): level_up()
 
@@ -1509,6 +1538,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if ui.help_open(): close_help()
 		else: show_help()
 		return
+	if depth_enabled and event.is_action_pressed("backpack"):
+		if state == "equipment": EquipmentPage.close(self)
+		elif state in ["playing","paused","rest","shop","build"]: EquipmentPage.open(self,state)
+		return
 	if ui.map_open() or ui.achievements_open() or ui.briefing_open() or ui.help_open(): return
 	if ui.playing_dialogue(): return
 	# H：随时重看本章机制说明（战斗中打开会冻结模拟，关掉后原样继续）。
@@ -1537,6 +1570,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if state == "playing": show_build()
 		elif state == "build": resume()
 	if state == "playing":
+		if depth_enabled:
+			if event.is_action_pressed("weapon_switch"):
+				if elapsed >= 45: weapons.swap(self)
+				else: ui.toast("先学会移动与冲刺；45秒后开放双武器。")
+			if event.is_action_pressed("interact"): expedition.interact(self)
+			if state != "playing": return
 		if event.is_action_pressed("item_1"): items.use_slot(self, 0)
 		if event.is_action_pressed("item_2"): items.use_slot(self, 1)
 		if event.is_action_pressed("ally_order"): toggle_ally_order()
@@ -1546,6 +1585,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if event.is_action_pressed("dash") and player.dash():
 			effects.burst(player.position, Color("ffcf86"), 10)
 			audio.play_sfx("dash", -5)
+			if depth_enabled: weapons.on_dash(self)
 			if player.dash_burst: combat.explode(self, player.position, 95, player.damage * 0.9, true)
 		if event.is_action_pressed("skill"): use_skill()
 
@@ -1576,12 +1616,25 @@ func _physics_process(dt: float) -> void:
 	ui.refresh()
 	vision.refresh(self)
 	view.queue_redraw()
+	depth_view.queue_redraw()
 	# 注意：受光层不在这里重绘。它自己走 `_process`（见 ground_light.gd 的注释）——
 	# 挂在这里的话，截图脚本 `set_physics_process(false)` 一冻结，它就永远不画。
 
 func simulate(dt: float) -> void:
 	if state != "playing": return
+	if depth_enabled and weapons.impact > 0:
+		weapons.impact = maxf(0, weapons.impact-dt)
+		dt *= .2
 	elapsed += dt
+	if depth_enabled:
+		expedition.tick(dt,self)
+		if state != "playing": return
+		discovery.tick(dt,archive.persist and not debug.session_active)
+		weapons.tick(dt,self)
+		if state != "playing": return
+		var music_key := "depth_boss" if is_instance_valid(warden) and warden.kind=="boss" else ("depth_danger" if player.hp<player.max_hp*.35 else "depth_battle")
+		audio.play_music(music_key)
+		if elapsed >= 45: tutorial_hint("depth_unlock","%s 切换双武器，切换后的首击获得蓄势。安全点按 %s 换装。"%[Keymap.label_for("weapon_switch"),Keymap.label_for("backpack")])
 	# 人口采样固定 0.5 秒一次（不逐帧记录）。峰值始终记；时间序列只在
 	# EMBERWATCH_METRICS=1 时累积，且环形缓冲有上限。
 	metrics.sample(dt, self)
@@ -1590,12 +1643,15 @@ func simulate(dt: float) -> void:
 	player.tick(dt, ARENA, Input.get_vector("move_left", "move_right", "move_up", "move_down"))
 	# 玩家同样被障碍物推出（软推挤，不阻挡移动输入）。
 	player.position = map_theme.resolve(player.position, player.radius)
+	var kit_before: float = kit.value
 	kit.tick(dt, self)
+	if depth_enabled and weapons.owns("last_ember") and player.hp<player.max_hp*.35: kit.value=maxf(kit.value,kit_before)
 	kit_near_controlled()
 	items.tick(dt, self)
 	map_theme.tick(dt, self)
 	audio.footsteps(dt, player.velocity.length() > 5, player.dash_time > 0)
-	if director.tick(dt):
+	var should_spawn: bool = director.tick(dt)
+	if should_spawn and not (depth_enabled and expedition.blocks_spawn()):
 		# 一次出怪机会 → 恰好一条终止记录（口径互斥，见 run_metrics.gd）。
 		# 三个闸门此前全是静默的，于是「被谁挡住」无从回答。
 		metrics.note_spawn_opportunity()
@@ -1630,7 +1686,7 @@ func simulate(dt: float) -> void:
 			enemy.position += push * 0.75 * dt
 		if map_theme.speed_multiplier(enemy.position) < 1.0:
 			enemy.slow_time = maxf(enemy.slow_time, 0.25)
-		enemy.tick(dt, self)
+		if not (depth_enabled and weapons.react.has(enemy,"frozen")): enemy.tick(dt, self)
 		if enemy.phase == "approach":
 			enemy.position += grid.separation(enemy) * 45 * dt
 			enemy.position = enemy.position.clamp(ARENA.position + Vector2.ONE * enemy.radius, ARENA.end - Vector2.ONE * enemy.radius)
@@ -1656,7 +1712,7 @@ func simulate(dt: float) -> void:
 	grid.rebuild(enemies)
 	if player.shot_timer <= 0 and (not enemies.is_empty() or director.difficulty != "story"):
 		combat.fire(self)
-		player.shot_timer = player.interval
+		player.shot_timer = weapons.interval(self) if depth_enabled else player.interval
 	if player.aura > 0 and player.aura_timer <= 0:
 		player.aura_timer = 1.8
 		combat.explode(self, player.position, 95 + player.aura * 15, player.aura * 13, true)
@@ -1765,6 +1821,7 @@ func on_surge_warning(warn_left: float) -> void:
 ## source 区分出怪来源：director / summoner / boss / altar / bell / story / debug。
 ## **debug 来源不计入平衡统计**——否则固定种子报告会被调试工具污染。
 func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = Vector2.INF, hp_scale: float = 1.0, source: String = "director") -> Node2D:
+	if depth_enabled and expedition.blocks_spawn() and kind != "boss": return null
 	if enemies.size() >= hard_enemy_cap():
 		# 全局硬上限是安全护栏，不是难度曲线的一部分：频繁撞到它说明设计或性能有问题。
 		if source != "debug":
@@ -1777,9 +1834,16 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 	var texture = textures.get(str(stats.asset), textures.get(str(stats.get("fallback", ""))))
 	enemy.setup(kind, stats, texture, float(director.current().scale) * director.hp_scale() * director.mission_hp_scale() * hp_scale, elite)
 	enemy.position = spawner.position_for(self, enemy.radius) if forced_position == Vector2.INF else forced_position
+	if depth_enabled and kind in ["summoner","sentinel","caster"]:
+		enemy.max_hp *= 2.0 + .25*director.story_position
+		enemy.hp = enemy.max_hp
+	if depth_enabled and kind=="boss":
+		enemy.max_hp *= 3.0
+		enemy.hp = enemy.max_hp
 	enemy.died.connect(on_enemy_died)
 	actors.add_child(enemy)
 	enemies.append(enemy)
+	if depth_enabled: discovery.observe(kind)
 	return enemy
 
 ## 一次出怪机会实际放出几只。返回成功数（0 = 一只都没放下，例如撞到硬上限）。
@@ -1851,6 +1915,10 @@ func on_act_started(index: int, name: String, brief: String) -> void:
 ## 灯芯与次灯是章节级的场上对象，不在幕间重建 —— 中途换对象正是 AGENTS.md 里
 ## 反复出问题的那类清理路径，收益也小于风险。
 func apply_act_environment() -> void:
+	if depth_enabled:
+		expedition.setup(director.act_index)
+		weapons.clear_field()
+		if expedition.blocks_spawn(): clear_combat_enemies()
 	var act: Dictionary = director.current_act()
 	setup_map_theme({"map": str(act.get("map", chapter_mission.get("map", "")))})
 	hazard_timer = HAZARD_FIRST
@@ -1900,6 +1968,7 @@ func on_act_finished(index: int, name: String) -> void:
 
 ## 从行商返回时重画同一组候选，避免重复抽奖和重复推进幕。
 func show_rest_panel(index: int, name: String) -> void:
+	if depth_enabled: audio.play_music("depth_rest")
 	state = "rest"
 	ui.display("幕间休整 · 第 %d/%d 幕完成" % [index + 1, director.act_count()],
 		"刚打完：%s\n这一章还有 %d 幕，后面会更重。" % [name, director.act_count() - index - 1])
@@ -1916,6 +1985,7 @@ func show_rest_panel(index: int, name: String) -> void:
 		var preview := rest_preview(offer)
 		ui.button("%d  %s\n%s\n%s" % [i + 1, str(offer.get("name", "")), str(offer.get("detail", "")), preview], choose_rest.bind(i))
 	ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, show_shop)
+	if depth_enabled: ui.button("整理行囊 · 武器与主动槽", EquipmentPage.open.bind(self,"rest"))
 	ui.button("什么都不要 · 直接继续", choose_rest.bind(-1))
 
 ## 取某一幕"打完之后"的剧情节拍。只读数据，不写旗标、不改关系，
@@ -2058,6 +2128,7 @@ func spawn_boss() -> void:
 		if kind == "boss" and not director.is_chronicle():
 			warden.max_hp *= 0.75 if director.index == 0 else (1.0 if director.index == 1 else 1.25)
 			warden.hp = warden.max_hp
+		if depth_enabled: audio.play_music("depth_boss")
 		audio.play_sfx("boss", -3, 0.3, 0.65)
 		effects.ring(warden.position, 100, Color("d04f63"))
 		effects.text(Vector2(510, 170), label, Color("ff9b8d"))
@@ -2086,6 +2157,9 @@ func apply_character_upgrade(effects: Dictionary) -> void:
 			_: pass
 
 func on_enemy_died(enemy: Node2D) -> void:
+	if depth_enabled:
+		discovery.observe(str(enemy.kind),true)
+		weapons.seen = discovery.kills.duplicate()
 	inventory.on_kill(self, enemy)
 	achieve("enemy_killed", {"enemy_kind": str(enemy.kind)})
 	if enemy.elite:
@@ -2164,6 +2238,10 @@ func level_up() -> void:
 	player.xp -= player.xp_needed()
 	player.level += 1
 	audio.play_sfx("upgrade", -5, 0.3)
+	if depth_enabled and player.level % 5 != 0:
+		player.damage += 1
+		effects.text(player.position,"成长 +1 · Lv.%d" % player.level,Color("95dccc"))
+		return
 	upgrades.roll(data.upgrades, player, rng, character_id())
 	reopen_upgrade()
 
@@ -2222,6 +2300,7 @@ func render_result() -> void:
 func request_quit() -> void:
 	if state == "quitting": return
 	state = "quitting"
+	discovery.flush(archive.persist and not debug.session_active)
 	ui.panel.hide()
 	if is_instance_valid(audio):
 		audio.shutdown()
@@ -2241,6 +2320,9 @@ func on_achievement_unlocked(_definition: Dictionary) -> void:
 
 func show_relics() -> void:
 	state = "relic"
+	if depth_enabled:
+		show_depth_relics()
+		return
 	var offers: Array = inventory.roll(data.relics, rng, player)
 	ui.display("封存遗物", "遗物只在本局生效。同一遗物不会重复出现，取舍会改变你的构筑。")
 	for item in offers:
@@ -2263,6 +2345,12 @@ func show_build() -> void:
 	state = "build"
 	# 角色完整状态由 CharacterSheet 生成：main 只负责流程，数值展示属于界面层。
 	var detail: String = Sheet.sheet_text(self)
+	if depth_enabled:
+		detail += "\n\n" + weapons.ledger(self)
+		ui.display("角色状态 · 守夜回响", "%s 返回；%s 查看行囊。"%[Keymap.label_for("build"),Keymap.label_for("backpack")])
+		ui.document(detail)
+		ui.button("继续守夜",resume)
+		return
 	if director.is_chronicle():
 		detail += "\n\n本章任务：" + director.objective_text()
 		detail += "\n本章变化：" + (str(chapter_mission.get("objective_note", "")) if str(chapter_mission.get("objective_note", "")) != "" else "无")
@@ -2289,10 +2377,12 @@ func show_shop() -> void:
 		shop_return_state = "rest" if state == "rest" else "intermission"
 	state = "shop"
 	ui.display("行商 · 灰币补给", "持有%d灰币；每类每幕限购一次，携带上限3。\n灰币随敌人击败获得，仅本局有效。" % inventory.gold)
+	if depth_enabled and expedition.rescued:
+		ui.label("弥的回信带来行商援助：三类补给每份降为9灰币。")
 	for id in ["heal", "barrier", "bomb"]:
 		var key := shop_stock_key(id)
 		if not shop_stock.has(key):
-			ui.button("%s · 12灰币（携带%d/3）" % [{"heal":"回复药 Q", "barrier":"护盾符 R", "bomb":"爆燃瓶 F"}[id], inventory.supplies[id]], buy_supply.bind(id))
+			ui.button("%s · %d灰币（携带%d/3）" % [{"heal":"回复药 "+Keymap.label_for("heal"), "barrier":"护盾符 "+Keymap.label_for("barrier"), "bomb":"爆燃瓶 "+Keymap.label_for("bomb")}[id], supply_price(), inventory.supplies[id]], buy_supply.bind(id))
 	for item in items.purchasable():
 		ui.button("道具 · %s — %s（%d 灰币）" % [str(item.name), str(item.description), int(item.price)], buy_item.bind(str(item.id)))
 	ui.button("返回休整" if shop_return_state == "rest" else "返回幕间抉择", return_from_shop)
@@ -2314,11 +2404,14 @@ func buy_item(id: String) -> void:
 	ui.toast("获得道具：%s（%s 使用）" % [str(entry.name), items.key_label_for(id)])
 	show_shop()
 
+func supply_price() -> int:
+	return 9 if depth_enabled and expedition.rescued else 12
+
 func buy_supply(id: String) -> void:
-	if state != "shop" or inventory.gold < 12 or inventory.supplies[id] >= 3: return
+	if state != "shop" or id not in inventory.supplies or inventory.gold < supply_price() or inventory.supplies[id] >= 3: return
 	var key := shop_stock_key(id)
 	if shop_stock.has(key): return
-	inventory.gold -= 12
+	inventory.gold -= supply_price()
 	inventory.supplies[id] += 1
 	shop_stock[key] = true
 	show_shop()
@@ -2356,3 +2449,48 @@ func _draw() -> void:
 			draw_texture_rect(load(path), Rect2(point.x - point.z / 2, point.y - point.z / 2, point.z, point.z), false)
 	draw_rect(ARENA, Color("5b797c"), false, 2)
 	draw_string(load("res://assets/fonts/NotoSansSC-VF.ttf"), Vector2(48, 82), "余烬守夜人 / 长夜纪事章节图 / F5 开始", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffcf86"))
+
+func show_depth_relics() -> void:
+	depth_relic_offers.clear()
+	var candidates: Array=data.builds.relics.filter(func(e): return not weapons.owns(str(e.id)))
+	while not candidates.is_empty() and depth_relic_offers.size()<3:
+		depth_relic_offers.append(str(candidates.pop_at(rng.randi_range(0,candidates.size()-1)).id))
+	reopen_relic()
+
+func reopen_relic() -> void:
+	state="relic"
+	if not depth_enabled:
+		ui.display("封存遗物", "遗物只在本局生效。返回说明不会重抽候选。")
+		for item in inventory.offers: ui.button(item.name+" — "+item.description,choose_relic.bind(str(item.id)))
+		ui.button("留下遗物 · 回复20生命",decline_relic)
+		return
+	ui.display("构筑回响", "行为遗物最多四件。三件同系遗物让武器成型；选择前看清组合。")
+	for id in depth_relic_offers:
+		var entry: Dictionary=weapons.relic_catalog[id]
+		if weapons.relics.size()<4: ui.button(str(entry.name)+" · "+str(entry.description),choose_depth_relic.bind(str(entry.id)))
+	ui.button("保留空位 · 继续",resume)
+
+func choose_depth_relic(id: String) -> void:
+	if state!="relic" or id not in depth_relic_offers or not weapons.acquire(id): return
+	depth_relic_offers.clear()
+	effects.ring(player.position,100,Color("ffd990"))
+	audio.play_sfx("build_complete" if weapons.routes.values().has(3) else "upgrade",-6,.2)
+	resume()
+
+func setup_depth_assets() -> void:
+	for source in [{"path":"res://assets/generated/v0.7/relic-atlas.png","columns":4,"rows":3,"ids":data.builds.relics.map(func(e):return str(e.id))},{"path":"res://assets/generated/v0.7/item-atlas-final.png","columns":3,"rows":2,"ids":data.items.items.map(func(e):return str(e.id))}]:
+		if not ResourceLoader.exists(source.path): continue
+		var atlas: Texture2D=load(source.path)
+		var cell:=Vector2(atlas.get_width()/float(source.columns),atlas.get_height()/float(source.rows))
+		for i in range(source.ids.size()):
+			var icon:=AtlasTexture.new()
+			icon.atlas=atlas
+			icon.filter_clip=true
+			icon.region=Rect2(Vector2(i%int(source.columns),i/int(source.columns))*cell,cell)
+			depth_view.icons[str(source.ids[i])]=icon
+	var region:="res://assets/generated/v0.7/ruined-watchhouse.png"
+	if ResourceLoader.exists(region): textures["depth_floor"]=load(region)
+
+## 场景被编辑器或流程直接移除时，同样停止音频，避免混音线程持有旧资源。
+func _exit_tree() -> void:
+	if is_instance_valid(audio): audio.shutdown()

@@ -1,0 +1,260 @@
+{
+  "date": "2026-09-30",
+  "images": [
+    {
+      "id": "frost",
+      "path": "assets/generated/v0.7/weapons/frost.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "4ae5f077397d7a424eb28cdbf2a8819c1d193825e8b7ea923276bc0bd6354ba8",
+      "transparent_requested": true,
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "source_bytes_identical": true,
+      "source_artifact": "exec-1ff67376-2146-4639-90fc-7c3f1d408f63.png"
+    },
+    {
+      "id": "ember",
+      "path": "assets/generated/v0.7/weapons/ember.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "6a5decf896d49fccf37e9f549454952f6f12798e84db194ab550209a6212efb5",
+      "transparent_requested": true,
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "source_bytes_identical": true,
+      "source_artifact": "exec-4a0d4d6a-778b-47cd-abc2-3a6c00d3ef4f.png"
+    },
+    {
+      "id": "thunder",
+      "path": "assets/generated/v0.7/weapons/thunder.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "13d807d8ff5562903dd3aa12644c1bc880e997d6f03f3e8bc34f71f4eee5a420",
+      "transparent_requested": true,
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "source_bytes_identical": true,
+      "source_artifact": "exec-f97af1d6-419c-4679-84c7-88a2f2efd35c.png"
+    },
+    {
+      "id": "wind",
+      "path": "assets/generated/v0.7/weapons/wind.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "593452bac03b69e3e5fd18b8212ba351e79915fc2ee57a378fe74df59c962a8b",
+      "transparent_requested": true,
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "source_bytes_identical": true,
+      "source_artifact": "exec-f66ef249-5a57-473c-a0df-df87a8531cc7.png"
+    },
+    {
+      "id": "relics",
+      "path": "assets/generated/v0.7/relic-atlas.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "78eaf70504b7acea3e754167d8db1886d6473ead4a21ef49beed4b01e624225a",
+      "transparent_requested": true,
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "source_bytes_identical": true,
+      "source_artifact": "exec-5b1ceb47-fa8c-49ca-be79-753d9cc9d851.png"
+    },
+    {
+      "id": "region",
+      "path": "assets/generated/v0.7/ruined-watchhouse.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "sha256": "636e62f4b74eb134fad5cb5d69ebab9070f257445d7881794aeefd7325c4bfa8",
+      "transparent_requested": false,
+      "corner_alpha": null,
+      "alpha_extrema": null,
+      "source_bytes_identical": true,
+      "source_artifact": "exec-13020eaf-3647-4524-a4c6-16ad3fbaf542.png"
+    },
+    {
+      "id": "items",
+      "path": "assets/generated/v0.7/item-atlas-final.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "49eaad0e568c7b0b2f676d50bbc5b4655e47792748053500ffacd4022f5a759b",
+      "transparent_requested": true,
+      "corner_alpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha_extrema": [
+        0,
+        254
+      ],
+      "source_bytes_identical": true,
+      "source_artifact": "exec-c446e153-ae08-4ff0-a3db-c939a979fa83.png"
+    }
+  ],
+  "audio": [
+    {
+      "path": "assets/audio/v0.7/build_complete.wav",
+      "seconds": 0.65,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "f6e49206c2135731bfa2e755e3cdfd1ce0834fc1574cb30b54876ac99dcd5298"
+    },
+    {
+      "path": "assets/audio/v0.7/depth_battle.wav",
+      "seconds": 17.778,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "06f9055b46845c397478412c5bc23445b0945c70a2a7b328d8bb20ccbec3cbb2"
+    },
+    {
+      "path": "assets/audio/v0.7/depth_boss.wav",
+      "seconds": 13.913,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "2c698d744c2bc7a726fdc180751ad960f1fd020be3d0415a0db3b9aa58bb0319"
+    },
+    {
+      "path": "assets/audio/v0.7/depth_danger.wav",
+      "seconds": 15.238,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "9f99ebcac8deee8ca190d8b768bc1b0c50690bd881b9d9e1d6c5f4a497254b4b"
+    },
+    {
+      "path": "assets/audio/v0.7/depth_rest.wav",
+      "seconds": 26.667,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "362894b9753aa135601a0a21ce0fa6a810fce36b570092cfd194e5f6b700623b"
+    },
+    {
+      "path": "assets/audio/v0.7/reaction.wav",
+      "seconds": 0.28,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "0ccdc263ad283672d6232b1bec9444cc9c8eb5492bda7dd1691ad8b94fa4cf5e"
+    },
+    {
+      "path": "assets/audio/v0.7/shield_break.wav",
+      "seconds": 0.28,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "8e4572d3028b46119bb3bfa43cccd013681141d0dbeeed4bb8632dc45bff0763"
+    },
+    {
+      "path": "assets/audio/v0.7/weapon_ember.wav",
+      "seconds": 0.28,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "f34459bedc04f72433275a88e357f14c096888e8aacc95b14b7322af06d6f337"
+    },
+    {
+      "path": "assets/audio/v0.7/weapon_frost.wav",
+      "seconds": 0.28,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "24f05dc5cfbca820cf92dd2326b0fcbe03d30f9fcf98ddc5d426b8e5b4416230"
+    },
+    {
+      "path": "assets/audio/v0.7/weapon_switch.wav",
+      "seconds": 0.28,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "e919e229b790ea027956926506589bc3e4a8d05617f2b1e31562784340b5918b"
+    },
+    {
+      "path": "assets/audio/v0.7/weapon_thunder.wav",
+      "seconds": 0.28,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "a244ac2688c8a17249f9afc90f0861061e4b1f97cbe30a99f4895bff57ff1466"
+    },
+    {
+      "path": "assets/audio/v0.7/weapon_wind.wav",
+      "seconds": 0.28,
+      "channels": 1,
+      "sample_bytes": 2,
+      "hz": 22050,
+      "sha256": "3fa79356fce6500262b8f62d35c8ee05c58a5fe6016c0baa9c2914385c671893"
+    }
+  ],
+  "limitations": [
+    "只验证文件与透明技术状态，不代表动画/一致性/真人识别验收。",
+    "武器与遗物实际1254画布，不等于提示词请求的512/1536；通过Godot缩放与切片使用，不修改原图。"
+  ]
+}

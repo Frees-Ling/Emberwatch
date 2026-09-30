@@ -292,3 +292,12 @@ achieve("chapter_cleared", chapter_facts())   # 含 chapter_id/route/objective/b
   真实进度重置必须二次确认并先备份到 `user://debug-backup/`。
 - **导出**：`export_presets.cfg` 已指向 `Emberwatch-v0.4.0-macos.dmg` 与 `Emberwatch-v0.4.0-windows-x64.exe`；
   `python3 tools/build.py` 会先跑隔离测试再导出。
+
+
+## v0.7.0新增系统如何阅读与导出
+
+玩法选择器选交织篇章；默认按键45秒后V切换、I查看行囊、J活动、Tab状态、F1帮助。完整新函数讲解见[交织手册](docs/code/交织构筑函数手册-v0.7.0.md)，讨论原稿与本期差异见[执行映射](docs/development/讨论包执行映射-v0.7.0.md)。
+
+先运行`python3 tools/test_isolated.py`，技术检查完成并提交清洁源码后，运行`python3 tools/build.py --export-only`导出已验收的版本，避免重复跑整套测试。首次需要安装Godot导出模板。产物为`builds/macos/Emberwatch-v0.7.0-macos.dmg`和`builds/windows/Emberwatch-v0.7.0-windows-x64.exe`，builds/manifest.json记录实际提交、dirty状态与SHA256SUMS。dirty必须为false才作为发布来源。
+
+macOS发布前需要核对DMG挂载和应用版本；Windows在macOS交叉导出能生成EXE，但不能据此宣称Windows实机通过。正式公证仍需开发者签名资格。当前包为开发预发布。

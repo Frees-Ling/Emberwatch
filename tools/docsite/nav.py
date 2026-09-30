@@ -67,7 +67,7 @@ def _e(title: str, path: str, desc: str = "", kind: str = "guide",
 CATEGORIES: list[Category] = [
     Category("start", "快速入门", "🚀", "第一次打开项目、跑起来、看懂它是怎么组织的。", [
         Section("从这里开始", [
-            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.6.0"),
+            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.7.0"),
             _e("文档总入口（Markdown）", "docs/README.md", "全部分类的手写索引，与本站导航一一对应。", "guide"),
             _e("创意与迭代工作台", "创意与迭代.md", "唯一的创意入口：每一轮的目标、取舍、证据与验证状态。", "record"),
             _e("Godot 制作教程", "Godot游戏制作教程.md", "面向零基础的 Godot 4 操作教程。", "guide"),
@@ -75,6 +75,11 @@ CATEGORIES: list[Category] = [
             _e("目录与主场景节点树", "docs/learning/02-目录与主场景节点树.md", "找到场景、脚本和数据的归属。", "guide"),
         ]),
         Section("当前版本", [
+            _e("v0.7.0 交织构筑", "docs/releases/v0.7.0.md", "开发预发布：双武器与剧情后果。", "record", version="v0.7.0"),
+            _e("v0.7.0 技术验收", "docs/release-v0.7.0.md", "运行证据与真人验证边界。", "record", version="v0.7.0"),
+            _e("讨论包执行映射", "docs/development/讨论包执行映射-v0.7.0.md", "22篇讨论原稿的本期成果与后续项。", "plan", version="v0.7.0"),
+            _e("交织构筑玩法与数值", "docs/design/交织构筑-v0.7.0.md", "实际规则、参数、边界。", "design", version="v0.7.0"),
+            _e("交织构筑逐函数手册", "docs/code/交织构筑函数手册-v0.7.0.md", "每个新函数的参数、原理、入口、状态与副作用。", "reference", version="v0.7.0"),
             _e("v0.6.0 发布说明", "docs/releases/v0.6.0.md", "难度曲线、纵深玩法、教程体系与逐章关卡特色。", "record", version="v0.6.0"),
             _e("v0.6.0 本地验收记录", "docs/release-v0.6.0.md", "隔离套件、截图清单与未验证边界。", "record", version="v0.6.0"),
             _e("更新日志", "CHANGELOG.md", "逐版本变更流水。", "record"),

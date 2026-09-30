@@ -62,6 +62,32 @@
       "damage": 55.0,
       "slow": 1.6,
       "price": 30
+    },
+    {
+      "id": "rain_vial",
+      "name": "雨誓瓶",
+      "kind": "rain",
+      "radius": 190,
+      "damage": 15,
+      "cooldown": 12,
+      "start_owned": false,
+      "price": 32,
+      "icon": "",
+      "description": "半径内敌人潮湿，清除敌弹；与感电武器联动。",
+      "detail": "半径190；潮湿4秒；冷却12秒。"
+    },
+    {
+      "id": "ember_seed",
+      "name": "逆燃种",
+      "kind": "ember",
+      "radius": 170,
+      "damage": 42,
+      "cooldown": 10,
+      "start_owned": false,
+      "price": 38,
+      "icon": "",
+      "description": "附加余烬，逆燃黑潮；清理契约标记。",
+      "detail": "半径170；余烬4秒；冷却10秒。"
     }
   ]
 }

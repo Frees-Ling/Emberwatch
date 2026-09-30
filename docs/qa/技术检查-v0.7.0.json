@@ -1,0 +1,172 @@
+{
+  "version": "v0.7.0",
+  "date": "2026-09-30",
+  "result": "PASS technical suites; final human acceptance pending",
+  "suite_count": 32,
+  "suites": [
+    {
+      "suite": "sandbox_guard",
+      "seconds": 0.3,
+      "summary": "15 sandbox-guard checks"
+    },
+    {
+      "suite": "art_ground",
+      "seconds": 0.3,
+      "summary": "345 art-ground checks"
+    },
+    {
+      "suite": "state_vocab",
+      "seconds": 0.3,
+      "summary": "5 state-vocab checks"
+    },
+    {
+      "suite": "smoke",
+      "seconds": 2.6,
+      "summary": "182 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak"
+    },
+    {
+      "suite": "expansion",
+      "seconds": 4.2,
+      "summary": "114 expansion checks"
+    },
+    {
+      "suite": "progression",
+      "seconds": 1.2,
+      "summary": "22 progression checks"
+    },
+    {
+      "suite": "gems",
+      "seconds": 0.3,
+      "summary": "6 gem checks"
+    },
+    {
+      "suite": "terrain",
+      "seconds": 1.3,
+      "summary": "12 terrain checks"
+    },
+    {
+      "suite": "story",
+      "seconds": 1.5,
+      "summary": "142 story checks"
+    },
+    {
+      "suite": "achievements",
+      "seconds": 2.4,
+      "summary": "306 achievement checks"
+    },
+    {
+      "suite": "runtime",
+      "seconds": 3.2,
+      "summary": "52 runtime checks, 11 freeze probes"
+    },
+    {
+      "suite": "runtime_freeze",
+      "seconds": 1.8,
+      "summary": "58 runtime-freeze checks; defend card, story, pause, upgrade, chapter change, death restart (real SceneTree frames)"
+    },
+    {
+      "suite": "debug",
+      "seconds": 1.9,
+      "summary": "197 debug checks"
+    },
+    {
+      "suite": "field",
+      "seconds": 1.6,
+      "summary": "99 field checks"
+    },
+    {
+      "suite": "warnings",
+      "seconds": 1.3,
+      "summary": "56 warning lifecycle checks"
+    },
+    {
+      "suite": "v040",
+      "seconds": 1.2,
+      "summary": "136 v040 checks"
+    },
+    {
+      "suite": "pacing",
+      "seconds": 2.6,
+      "summary": "905 pacing checks"
+    },
+    {
+      "suite": "acts",
+      "seconds": 1.3,
+      "summary": "2451 acts checks"
+    },
+    {
+      "suite": "dialogue_ui",
+      "seconds": 7.6,
+      "summary": "532 dialogue_ui checks"
+    },
+    {
+      "suite": "overlay",
+      "seconds": 1.3,
+      "summary": "151 overlay checks"
+    },
+    {
+      "suite": "tutorial",
+      "seconds": 1.4,
+      "summary": "284 tutorial checks"
+    },
+    {
+      "suite": "difficulty",
+      "seconds": 6.0,
+      "summary": "292 difficulty checks"
+    },
+    {
+      "suite": "ttk",
+      "seconds": 28.4,
+      "summary": "33 ttk checks"
+    },
+    {
+      "suite": "metrics",
+      "seconds": 1.6,
+      "summary": "45 metrics checks"
+    },
+    {
+      "suite": "interwoven",
+      "seconds": 1.2,
+      "summary": "interwoven 116 checks, 0 failures"
+    },
+    {
+      "suite": "interwoven_soak",
+      "seconds": 21.4,
+      "summary": "interwoven soak {\"end_queue\":0,\"end_states\":37,\"evidence\":\"automated invulnerable stress, not human gameplay\",\"failures\":0,\"kills\":292,\"logic_seconds\":1800.05999999945,\"peak_enemies\":42,\"seed\":9007}"
+    },
+    {
+      "suite": "quit_smoke",
+      "seconds": 1.2,
+      "summary": "graceful exit; double close is idempotent; audio stopped"
+    },
+    {
+      "suite": "interwoven_shots",
+      "seconds": 3.0,
+      "summary": "interwoven screenshots 4"
+    },
+    {
+      "suite": "drop_perf",
+      "seconds": 4.0,
+      "summary": "drop perf timing self-consistency"
+    },
+    {
+      "suite": "capture",
+      "seconds": 3.6,
+      "summary": "captured v0.3 interface screenshots"
+    },
+    {
+      "suite": "theme_shots",
+      "seconds": 2.3,
+      "summary": "四主题战场截图 4 张（固定构图，仅主题不同）"
+    },
+    {
+      "suite": "shots",
+      "seconds": 0.3,
+      "summary": "36 screenshot checks"
+    }
+  ],
+  "real_user_hash_unchanged": true,
+  "human_playtest": false,
+  "windows_runtime": false,
+  "source_commit": "See matching release manifest.json"
+}

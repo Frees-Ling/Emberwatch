@@ -26,7 +26,7 @@ func run() -> void:
 	check(game.data.mode_index("chronicle") == 0 and game.data.mode_index("campaign") == 1, "长夜纪事为默认入口且旧模式保留")
 	check(game.story.order.size() == 21 and game.story.validate().is_empty(), "章节图随游戏加载并通过校验")
 	game.selected_mode = game.data.mode_index("campaign")
-	check(game.audio.sounds.size() == 16 and game.audio.tracks.size() == 2, "licensed audio assets loaded")
+	check(game.audio.sounds.size() == 16 and game.audio.tracks.size() == 6, "licensed audio assets loaded")
 	check(game.audio.voices.size() == 16 and game.audio.music.size() == 2, "bounded audio pools")
 	game.audio.play_sfx("click", -10, 10)
 	var click_count: int = game.audio.played_events.get("click", 0)
@@ -38,7 +38,9 @@ func run() -> void:
 	game.audio.set_volume(old_volume, "Music", false)
 	check(game.audio.current_track == "ambient", "menu music")
 	for stream in game.audio.sounds.values(): check(stream.get_length() > 0, "SFX duration")
-	for stream in game.audio.tracks.values(): check(stream.loop and stream.get_length() > 1, "music looping/duration")
+	for stream in game.audio.tracks.values():
+		var looped: bool=stream.loop_mode==AudioStreamWAV.LOOP_FORWARD if stream is AudioStreamWAV else stream.loop
+		check(looped and stream.get_length()>1,"music looping/duration")
 	game.start_run()
 	check(game.state == "story", "intro freezes combat")
 	game.simulate(1.0)

@@ -3,6 +3,7 @@ extends Node
 var banks: Dictionary = {}
 var current_bank := "story"
 var sounds: Dictionary = {}
+var depth_sounds: Dictionary = {}
 var tracks: Dictionary = {}
 var voices: Array[AudioStreamPlayer] = []
 var music: Array[AudioStreamPlayer] = []
@@ -23,10 +24,14 @@ func setup() -> void:
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
 	var config = JSON.parse_string(FileAccess.get_file_as_string("res://data/audio.json"))
 	banks = config.banks
+	for key in config.get("depth_sfx",{}): depth_sounds[key]=load(config.depth_sfx[key])
 	set_difficulty("story")
 	for key in config.music:
-		var stream: AudioStreamOggVorbis = load(config.music[key])
-		stream.loop = true
+		var stream: AudioStream = load(config.music[key])
+		if stream is AudioStreamOggVorbis: stream.loop = true
+		elif stream is AudioStreamWAV:
+			stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
+			stream.loop_end=stream.data.size()/2
 		tracks[key] = stream
 	for i in range(16):
 		var voice := AudioStreamPlayer.new()
@@ -67,7 +72,7 @@ func save_settings() -> void:
 	settings.save("user://audio.cfg")
 
 func play_sfx(key: String, gain_db: float = 0.0, cooldown: float = 0.06, pitch: float = 1.0) -> void:
-	if not sounds.has(key): return
+	if not sounds.has(key) and not depth_sounds.has(key): return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(last_played.get(key, -100.0)) < cooldown: return
 	var voice: AudioStreamPlayer = null
@@ -77,7 +82,7 @@ func play_sfx(key: String, gain_db: float = 0.0, cooldown: float = 0.06, pitch: 
 			break
 	if voice == null: return
 	last_played[key] = now
-	voice.stream = sounds[key]
+	voice.stream = depth_sounds[key] if depth_sounds.has(key) else sounds[key]
 	voice.volume_db = gain_db
 	voice.pitch_scale = pitch
 	voice.play()
@@ -117,6 +122,7 @@ func shutdown() -> void:
 		player.stop()
 		player.stream = null
 	sounds.clear()
+	depth_sounds.clear()
 	tracks.clear()
 
 func _exit_tree() -> void:

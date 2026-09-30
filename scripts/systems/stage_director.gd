@@ -317,7 +317,10 @@ func has_warden() -> bool:
 	# 如果这里回落到章级，每一幕都会被当成守卫幕，前面几幕永远打不完。
 	return str(current_act().get("warden_kind", "none")) != "none"
 
+var objective_gate: Callable
+
 func objective_met() -> bool:
+	if objective_gate.is_valid() and not objective_gate.call(): return false
 	if is_chronicle() == false:
 		return elapsed >= float(current().duration) and kills >= int(current().kills)
 	match act_kind():

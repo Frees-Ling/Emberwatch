@@ -374,7 +374,9 @@ func _draw() -> void:
 		draw_home()
 		return
 	var tint := Color(world.director.current().tint)
-	if world.textures.has("floor"):
+	if world.depth_enabled and world.textures.has("depth_floor"):
+		draw_texture_rect(world.textures.depth_floor,world.ARENA,false)
+	elif world.textures.has("floor"):
 		# 原图保留不动；每块缩到 256x256，避免 1254px 纹理产生巨大石砖。
 		var texture: Texture2D = world.textures.floor
 		for x in range(48, 1232, 256):
@@ -486,6 +488,8 @@ func _draw() -> void:
 		var remaining: float = clampf(float(bullet.get("life", 1.0)) / maxf(0.05, float(bullet.get("life_total", 1.0))), 0.0, 1.0)
 		if bullet.friendly:
 			var color := Color("ffda72") if bullet.critical else (Color("ff9b73") if bullet.pattern == "split" else (Color("a9e9e4") if bullet.pattern == "wave" else (Color("c9a6f0") if bullet.pattern == "return" else Color("ffcf86"))))
+			if world.depth_enabled and not bullet.critical:
+				color=world.weapons.react.COLORS.get(bullet.element,color)
 			# 剩余寿命越短越淡：让“弹丸会过期”这件事在画面上看得见。
 			var fade: float = clampf(0.35 + 0.65 * remaining, 0.0, 1.0)
 			draw_line(bullet.p - bullet.v.normalized() * 20, bullet.p, Color(color.r, color.g, color.b, 0.4 * fade), 7 if bullet.critical else 5, true)

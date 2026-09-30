@@ -327,7 +327,12 @@ def check_interaction(base: str) -> None:
     status, body = fetch(base, "/decisions")
     text = body.decode("utf-8", "replace")
     choose_buttons = len(re.findall(r'data-choose="', text))
-    if choose_buttons >= 2:
+    _, records_body = fetch(base, "/api/decisions")
+    existing = json.loads(records_body.decode("utf-8"))["records"]
+    open_choices = [r for r in existing if r.get("status", "open") == "open"]
+    if not open_choices and choose_buttons == 0:
+        ok("空待决策集合正常显示", "没有未决事项时不伪造选择；下方新建探针继续验证按钮")
+    elif choose_buttons >= 2:
         ok("待决策页给出可选方案按钮", f"找到 {choose_buttons} 个「选它」按钮")
     else:
         bad("待决策页给出可选方案按钮",
@@ -341,7 +346,7 @@ def check_interaction(base: str) -> None:
     if dec_id:
         status, listed = fetch(base, "/decisions")
         page_text = listed.decode("utf-8", "replace")
-        if f'data-choose="{dec_id}"' in page_text:
+        if len(re.findall(r'data-choose="'+re.escape(dec_id)+r'"', page_text)) >= 2:
             ok("新建的待决策立刻可被选定", f"{dec_id} 出现在待决策页且带选择按钮")
         else:
             bad("新建的待决策立刻可被选定", f"{dec_id} 没有选择按钮")

@@ -19,7 +19,11 @@
   },
   "music": {
     "ambient": "res://assets/audio/music/dark.ogg",
-    "battle": "res://assets/audio/music/battle.ogg"
+    "battle": "res://assets/audio/music/battle.ogg",
+    "depth_battle": "res://assets/audio/v0.7/depth_battle.wav",
+    "depth_boss": "res://assets/audio/v0.7/depth_boss.wav",
+    "depth_danger": "res://assets/audio/v0.7/depth_danger.wav",
+    "depth_rest": "res://assets/audio/v0.7/depth_rest.wav"
   },
   "banks": {
     "story": {
@@ -76,5 +80,15 @@
       "warning": "res://assets/audio/sfx/nightmare/warning.ogg",
       "enemy_shot": "res://assets/audio/sfx/nightmare/enemy_shot.ogg"
     }
+  },
+  "depth_sfx": {
+    "weapon_frost": "res://assets/audio/v0.7/weapon_frost.wav",
+    "weapon_ember": "res://assets/audio/v0.7/weapon_ember.wav",
+    "weapon_thunder": "res://assets/audio/v0.7/weapon_thunder.wav",
+    "weapon_wind": "res://assets/audio/v0.7/weapon_wind.wav",
+    "weapon_switch": "res://assets/audio/v0.7/weapon_switch.wav",
+    "reaction": "res://assets/audio/v0.7/reaction.wav",
+    "shield_break": "res://assets/audio/v0.7/shield_break.wav",
+    "build_complete": "res://assets/audio/v0.7/build_complete.wav"
   }
 }

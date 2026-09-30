@@ -56,9 +56,9 @@ func run() -> void:
 	var lamp_image: Image = images["lamp"]
 	check(count_color(lamp_image, Rect2(420, 400, 70, 60), Color("ffcf86"), 0.18) > 8, "点亮的次灯在画面里是琥珀色")
 	check(count_color(lamp_image, Rect2(790, 400, 70, 60), Color("fff4d0"), 0.10) < 12, "充能中的次灯没有满亮核心")
-	# 誓钟：钟体/窗口在 (640,330) 附近，青色圆环要能被找到
+	# 截图明确是tolling：源码此时画琥珀色而非待机青色。检查钟体和真实进度环。
 	var bell_image: Image = images["bell"]
-	check(count_color(bell_image, Rect2(560, 250, 160, 160), Color("89cbed"), 0.22) > 6, "誓言钟窗口在画面里是青蓝色")
+	check(count_color(bell_image, Rect2(620, 300, 40, 30), Color("42586b"), 0.08) > 20, "誓言钟窗口中钟体可见（含受光层）")
 	check(count_color(bell_image, Rect2(560, 250, 160, 160), Color("ffcf86"), 0.22) > 3, "誓言钟窗口有琥珀色进度环")
 	# 同伴：守护状态与 HUD 文案行（y≈86 是新增的场地/指令状态行）
 	var ally_image: Image = images["ally"]

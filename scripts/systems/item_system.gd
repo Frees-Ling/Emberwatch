@@ -136,6 +136,14 @@ func use(world: Node, id: String) -> bool:
 		"flare":
 			actives.append({"item": id, "kind": "flare", "p": world.player.position, "radius": float(entry.get("radius", 120.0)), "left": float(entry.get("duration", 6.0))})
 			world.ui.toast("%s钉在原地：灯区内敌人迟缓" % str(entry.name))
+		"rain", "ember":
+			var tag := "wet" if str(entry.kind)=="rain" else "ash"
+			for e in world.enemies.duplicate():
+				if not e.dead and e.position.distance_to(world.player.position)<float(entry.radius):
+					if world.depth_enabled: world.weapons.react.hit(world,e,tag,world.player.damage)
+					world.combat.hurt_enemy(world,e,float(entry.damage))
+					if world.state!="playing": break
+			if tag=="wet": clear_enemy_bullets(world,world.player.position,float(entry.radius))
 		"shock":
 			_use_shock(world, id, entry)
 		_:
@@ -267,3 +275,6 @@ func purchasable() -> Array:
 		if not owns(str(entry.id)) and int(entry.get("price", 0)) > 0:
 			result.append(entry)
 	return result
+
+func clear_enemy_bullets(world: Node, at: Vector2, radius: float) -> void:
+	world.combat.projectiles=world.combat.projectiles.filter(func(b): return b.friendly or b.p.distance_to(at)>radius)

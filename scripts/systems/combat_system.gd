@@ -4,6 +4,9 @@ var projectiles: Array[Dictionary] = []
 const MAX_PROJECTILES := 240
 
 func fire(world: Node) -> void:
+	if world.depth_enabled:
+		world.weapons.fire(world)
+		return
 	var target: Node2D = null
 	for enemy in world.enemies:
 		if not enemy.dead and (target == null or world.player.position.distance_squared_to(enemy.position) < world.player.position.distance_squared_to(target.position)):
@@ -26,14 +29,17 @@ func add_projectile(p: Vector2, v: Vector2, damage: float, friendly: bool, pierc
 		# 弹丸寿命（C40）：默认友方 1.8 秒 / 敌方 4.0 秒；样式与道具可以覆盖。
 		# life_total 用来画“临近过期”的淡出，因此必须与 life 同时写入。
 		var life := float(style.get("life", 1.8 if friendly else 4.0))
-		projectiles.append({"p": p, "v": v, "damage": damage, "friendly": friendly, "age":0.0, "guidance":style.get("guidance", "none"), "pattern":style.get("pattern", "straight"), "bounces":int(style.get("bounces", 0)), "target_id":int(style.get("target_id", 0)), "remaining":pierce + 1, "hit_ids":[], "frost":frost, "critical":bool(style.get("critical", false)), "split_done":false, "life": life, "life_total": maxf(0.05, life), "radius": 4.0 if friendly else 7.0})
+		projectiles.append({"element":str(style.get("element","")), "p": p, "v": v, "damage": damage, "friendly": friendly, "age":0.0, "guidance":style.get("guidance", "none"), "pattern":style.get("pattern", "straight"), "bounces":int(style.get("bounces", 0)), "target_id":int(style.get("target_id", 0)), "remaining":pierce + 1, "hit_ids":[], "frost":frost, "critical":bool(style.get("critical", false)), "split_done":false, "life": life, "life_total": maxf(0.05, life), "radius": 4.0 if friendly else 7.0})
 
 func enemy_shot(_world: Node, p: Vector2, direction: Vector2, speed: float, damage: float) -> void:
 	_world.audio.play_sfx("enemy_shot", -10, 0.1)
 	add_projectile(p, direction * speed, damage, false)
 
-func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = false) -> void:
+func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = false, element: String = "") -> void:
+	if enemy.dead: return
+	if world.depth_enabled and element != "": world.weapons.hit(world,enemy,element,amount)
 	# 被誓言钟震退的目标在短窗口内承受更高伤害（打断的奖励，不是对玩家的惩罚）。
+	if world.depth_enabled and enemy.kind=="boss" and enemy.depth_exposure>0: amount*=1.4
 	if enemy.stagger > 0.0:
 		amount *= 1.25
 	# 角色循环：砚对被标印的目标造成额外伤害（其它角色为 1.0）。
@@ -69,7 +75,12 @@ func hurt_player(world: Node, amount: float) -> void:
 	# 因此它不会绕过无敌帧——玩家仍然可以靠冲刺取消掉这一下。
 	if is_instance_valid(world.altar):
 		amount *= world.altar.damage_taken_multiplier()
-	if world.player.take_damage(amount):
+	var shield_before: int=world.player.shield_charges
+	var accepted: bool=world.player.take_damage(amount)
+	if world.depth_enabled and shield_before>world.player.shield_charges:
+		world.audio.play_sfx("shield_break",-6,.2)
+		world.effects.ring(world.player.position,36,Color("88dced"))
+	if accepted:
 		world.audio.play_sfx("hurt", -4, 0.12)
 		world.effects.text(world.player.position, "-%d" % amount, Color("ff8b89"))
 		world.effects.burst(world.player.position, Color("ff8b89"), 10)
@@ -108,7 +119,7 @@ func tick(dt: float, world: Node) -> void:
 		if bullet.friendly and bullet.pattern == "split" and bullet.age >= 0.45 and not bullet.split_done:
 			bullet.split_done = true
 			for angle in [-0.52, 0.52]:
-				add_projectile(bullet.p, bullet.v.rotated(angle) * 0.9, bullet.damage * 0.55, true, 0, bullet.frost, {"guidance":bullet.guidance, "target_id":bullet.target_id, "critical":bullet.critical})
+				add_projectile(bullet.p, bullet.v.rotated(angle) * 0.9, bullet.damage * 0.55, true, 0, bullet.frost, {"element":bullet.element, "guidance":bullet.guidance, "target_id":bullet.target_id, "critical":bullet.critical})
 			world.effects.burst(bullet.p, Color("ffab77"), 5)
 		if bullet.pattern == "wave":
 			bullet.p += bullet.v.normalized().orthogonal() * cos(bullet.age * 10) * 240 * dt
@@ -135,7 +146,7 @@ func tick(dt: float, world: Node) -> void:
 				if enemy.dead: continue
 				bullet.hit_ids.append(enemy.get_instance_id())
 				if bullet.frost: enemy.slow_time = maxf(enemy.slow_time, 1.5)
-				hurt_enemy(world, enemy, bullet.damage, bullet.critical)
+				hurt_enemy(world, enemy, bullet.damage, bullet.critical, str(bullet.get("element","")))
 				if world.state != "playing": return
 				bullet.remaining -= 1
 				if bullet.remaining <= 0:

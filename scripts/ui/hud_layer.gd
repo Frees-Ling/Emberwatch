@@ -192,3 +192,23 @@ func refresh() -> void:
 	mechanic_label.visible = mechanic != ""
 	# 速查行由 InputMap 生成：改键后 HUD 会跟着变，不可能出现"提示说按 E、实际要按别的"。
 	hint_label.text = Keymap.hint_line(HINT_ACTIONS)
+	if world.depth_enabled: refresh_depth()
+	else:
+		for label in [name_label,status_label,hint_label]: label.visible=true
+		supply_label.position=Vector2(48,742)
+		cooldown_label.position=Vector2(760,742)
+		cooldown_label.size.x=472
+
+func refresh_depth() -> void:
+	for label in [name_label,status_label,changes_label,field_label,hint_label,item_label,mechanic_label]: label.visible=false
+	title_label.text=str(world.director.current_act().get("name",""))
+	var objective: String=world.expedition.target_text()
+	objective_label.text=objective if objective!="" else world.director.progress_text()
+	xp_label.text="Lv.%d · %d/%d"%[world.player.level,world.player.xp,world.player.xp_needed()]
+	supply_label.position=Vector2(475,750)
+	supply_label.size.x=360
+	supply_label.text="%s 药%d  %s 盾%d  %s 炸%d · %s 行囊"%[Keymap.label_for("heal"),world.inventory.supplies.heal,Keymap.label_for("barrier"),world.inventory.supplies.barrier,Keymap.label_for("bomb"),world.inventory.supplies.bomb,Keymap.label_for("backpack")]
+	cooldown_label.position=Vector2(850,710)
+	cooldown_label.size.x=375
+	cooldown_label.text="%s 冲刺%s · %s 技能%s · %s 切换 · %s 交互"%[Keymap.label_for("dash"),"%.1f"%world.player.dash_cd if world.player.dash_cd>0 else "",Keymap.label_for("skill"),"%.1f"%world.player.skill_cd if world.player.skill_cd>0 else "",Keymap.label_for("weapon_switch"),Keymap.label_for("interact")]
+	cooldown_label.add_theme_font_size_override("font_size",14)
