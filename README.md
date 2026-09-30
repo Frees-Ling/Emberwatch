@@ -2,7 +2,7 @@
 
 **v0.8.0 完整篇章 · 开发预发布**：21章因果、逐幕七类首领、地图导航碰撞、八格拖拽行囊与备份续局；完整动作图集、原创分层音乐和中文代码教程。
 
-[本期设计](docs/design/完整篇章-v0.8.0.md) ｜ [逐函数手册](docs/code/完整篇章函数手册-v0.8.0.md) ｜ [完整清单](docs/plans/v0.8.0-完整实现清单.md) ｜ [技术验收](docs/release-v0.8.0.md) ｜ [版本说明](docs/releases/v0.8.0.md)。
+[下载 v0.8.0 安装包与源码](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.8.0) ｜ [本期设计](docs/design/完整篇章-v0.8.0.md) ｜ [逐函数手册](docs/code/完整篇章函数手册-v0.8.0.md) ｜ [完整清单](docs/plans/v0.8.0-完整实现清单.md) ｜ [技术验收](docs/release-v0.8.0.md) ｜ [版本说明](docs/releases/v0.8.0.md)。
 
 以下保留v0.6.0对照基线说明。
 

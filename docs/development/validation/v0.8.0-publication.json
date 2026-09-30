@@ -1,0 +1,59 @@
+{
+  "status": "published_verified",
+  "release_id": 400328087,
+  "draft": false,
+  "prerelease": true,
+  "url": "https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.8.0",
+  "published_at": "2026-09-30T18:38:50Z",
+  "source_commit": "6b73b65f641c3275a51c1e7020ed74cd27eaa25e",
+  "assets": [
+    {
+      "file": "Emberwatch-v0.8.0-macos.dmg",
+      "size": 148578303,
+      "sha256": "d1b4e9b1868def23207ec37a4f1822982fcff7b8e5355628fb9ae76e8f1ce051",
+      "asset_id": 601552026,
+      "cloud_digest": "sha256:d1b4e9b1868def23207ec37a4f1822982fcff7b8e5355628fb9ae76e8f1ce051",
+      "verified": true
+    },
+    {
+      "file": "Emberwatch-v0.8.0-windows-x64.exe",
+      "size": 193897640,
+      "sha256": "5b40b0149cb406b3580fb391f600c81e0cdb08ad06216a034d3ac97617089d4f",
+      "asset_id": 601552040,
+      "cloud_digest": "sha256:5b40b0149cb406b3580fb391f600c81e0cdb08ad06216a034d3ac97617089d4f",
+      "verified": true
+    },
+    {
+      "file": "Emberwatch-v0.8.0-source.zip",
+      "size": 201401765,
+      "sha256": "b60e536573552dbdaea473ffd73d6639075ab8a041303b930bb400bc152377d8",
+      "asset_id": 601552027,
+      "cloud_digest": "sha256:b60e536573552dbdaea473ffd73d6639075ab8a041303b930bb400bc152377d8",
+      "verified": true
+    },
+    {
+      "file": "Release-report-v0.8.0.md",
+      "size": 4227,
+      "sha256": "f11d18eda948302df326bc38419c1e6cd7ca822338c75ef5308fe7b386e89340",
+      "asset_id": 601561933,
+      "cloud_digest": "sha256:f11d18eda948302df326bc38419c1e6cd7ca822338c75ef5308fe7b386e89340",
+      "verified": true
+    },
+    {
+      "file": "manifest.json",
+      "size": 1837,
+      "sha256": "df10f7a72a93b887256e9047fc4a2cf9c32cd803358431e1d8b43fa85e184b94",
+      "asset_id": 601561931,
+      "cloud_digest": "sha256:df10f7a72a93b887256e9047fc4a2cf9c32cd803358431e1d8b43fa85e184b94",
+      "verified": true
+    },
+    {
+      "file": "SHA256SUMS.txt",
+      "size": 460,
+      "sha256": "27f58f3602c5a0b0d0771ea22a3b93561cec6576d5c1b82ceca43829fd679afa",
+      "asset_id": 601561932,
+      "cloud_digest": "sha256:27f58f3602c5a0b0d0771ea22a3b93561cec6576d5c1b82ceca43829fd679afa",
+      "verified": true
+    }
+  ]
+}

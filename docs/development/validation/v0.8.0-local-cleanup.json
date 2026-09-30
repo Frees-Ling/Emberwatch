@@ -1,0 +1,21 @@
+{
+  "deleted_release_copies": [
+    {
+      "file": "builds/macos/Emberwatch-v0.8.0-macos.dmg",
+      "bytes": 148578303,
+      "cloud_verified": true
+    },
+    {
+      "file": "builds/windows/Emberwatch-v0.8.0-windows-x64.exe",
+      "bytes": 193897640,
+      "cloud_verified": true
+    },
+    {
+      "file": "builds/Emberwatch-v0.8.0-source.zip",
+      "bytes": 201401765,
+      "cloud_verified": true
+    }
+  ],
+  "kept": "development sources, original images, tests, documentation, small manifests and logs",
+  "bytes_reclaimed": 543877708
+}
