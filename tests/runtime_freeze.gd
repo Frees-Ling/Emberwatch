@@ -55,6 +55,11 @@ func to_playing() -> void:
 		game.ui.skip_transition()
 		game.resume()
 
+func check_advances(actor: Node,label: String) -> void:
+	var before: float=actor.pose_clock
+	await frames(2)
+	check(actor.pose_clock>before and actor.animation.speed_scale==0,label)
+
 func run() -> void:
 	for path in SAVE_FILES:
 		hashes_before[path] = file_md5(path)
@@ -106,7 +111,7 @@ func run() -> void:
 	check(game.state == "playing", "剧情跳过后回到战斗")
 	await frames(3)
 	check(game.beacon.elapsed > beacon_card_start, "战斗中灯芯正常 tick")
-	check(probe.speed_scale == 1.0, "战斗中角色动画恢复播放")
+	await check_advances(game.player,"战斗中角色动作由模拟推进")
 
 	# ---------------------------------------------------------------- 3. 暂停
 	# 敌人探针加在灯芯之后：修复前循环会在灯芯处中断，灯芯之后的节点不会被冻结。
@@ -117,20 +122,23 @@ func run() -> void:
 	enemy_probe.sprite_frames = SpriteFrames.new()
 	last_enemy.animation = enemy_probe
 	await frames(2)
-	check(enemy_probe.speed_scale == 1.0, "战斗中敌人动画播放")
+	await check_advances(last_enemy,"战斗中敌人动作由模拟推进")
+	var freeze_pose: float=game.player.pose_clock
 	var freeze_elapsed: float = game.elapsed
 	var freeze_beacon: float = game.beacon.elapsed
 	game.open_pause_menu()
 	check(game.state == "paused", "暂停面板打开")
 	await frames(4)
 	check(game.elapsed == freeze_elapsed, "暂停期间模拟不推进")
+	check(game.player.pose_clock==freeze_pose,"暂停期间动作时钟不推进")
 	check(game.beacon.elapsed == freeze_beacon, "暂停期间灯芯不 tick")
 	check(probe.speed_scale == 0.0, "暂停期间角色动画停帧")
 	check(enemy_probe.speed_scale == 0.0, "暂停期间敌人（灯芯之后入容器）动画停帧")
 	game.resume()
 	check(game.state == "playing", "暂停恢复回到战斗")
 	await frames(2)
-	check(probe.speed_scale == 1.0 and enemy_probe.speed_scale == 1.0, "暂停恢复后动画播放速度还原")
+	await check_advances(game.player,"暂停恢复后角色动作推进")
+	await check_advances(last_enemy,"暂停恢复后敌人动作推进")
 
 	# ---------------------------------------------------------------- 4. 升级
 	game.player.xp = game.player.xp_needed()
@@ -145,7 +153,7 @@ func run() -> void:
 	game.choose_upgrade(0)
 	check(game.state == "playing", "选择升级后回到战斗")
 	await frames(2)
-	check(probe.speed_scale == 1.0, "升级结束后动画播放速度还原")
+	await check_advances(game.player,"升级结束后动作推进")
 
 	# ---------------------------------------------------------------- 5. 换章
 	var old_beacon = game.beacon
@@ -192,7 +200,7 @@ func run() -> void:
 	to_playing()
 	check(game.state == "playing", "重燃后可以再次回到战斗")
 	await frames(2)
-	check(probe.speed_scale == 1.0, "重燃后动画播放速度还原")
+	await check_advances(game.player,"重燃后动作推进")
 
 	# ---------------------------------------------------------------- 7. 清理与存档核对
 	# 探针是测试自建的 AnimatedSprite2D：显式释放，避免引擎在退出时报告资源泄漏。

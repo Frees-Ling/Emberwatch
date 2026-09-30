@@ -42,7 +42,9 @@ func goal_point(world: Node) -> Vector2:
 func tick(dt: float, world: Node) -> void:
 	elapsed += dt
 	shot_timer -= dt
+	var before: Vector2=position
 	var goal: Vector2 = goal_point(world)
+	if world.depth_enabled: goal=world.campaign_world.navigation.waypoint(get_instance_id(),position,goal)
 	var distance := position.distance_to(goal)
 	if distance > 6.0:
 		var speed_now := speed * (2.6 if distance > 220 else 1.0)
@@ -51,6 +53,7 @@ func tick(dt: float, world: Node) -> void:
 		position = position.clamp(world.ARENA.position + Vector2.ONE * radius, world.ARENA.end - Vector2.ONE * radius)
 	else:
 		velocity = Vector2.ZERO
+	if world.depth_enabled: position=world.campaign_world.navigation.resolve(before,position,radius)
 	if shot_timer <= 0.0 and world.state == "playing":
 		shot_timer = interval
 		fire(world)

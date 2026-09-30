@@ -1,4 +1,5 @@
 extends RefCounted
+const Backpack=preload("res://scripts/systems/backpack_system.gd")
 const Keymap=preload("res://scripts/systems/keymap_text.gd")
 ## 本章并行目标与三种可取舍活动。不自行处理输入/节点/存档。
 var mode := ""
@@ -81,7 +82,7 @@ func render_choice(world: Node) -> void:
 	var id:=str(waiting.id)
 	var titles := {"rescue":"这盏灯还能带谁回家？","rift":"黑潮愿意借你一口火","cache":"只带走你真正需要的"}
 	world.ui.display(titles[id],"时间冻结。接受与放弃都会留下不同后果。")
-	var blocked: bool=id=="rift" and world.weapons.relics.size()>=4 and not world.weapons.owns("black_contract")
+	var blocked: bool=id=="rift" and world.weapons.relics.size()>=4 and Backpack.entries(world).size()>=8 and not world.weapons.has_relic("black_contract")
 	if blocked: world.ui.label("四格遗物已满，无法带走契约；可以选择离开。")
 	var accept_button=world.ui.button("接受："+{"rescue":"救援同伴，获得补给，首领召唤减弱","rift":"契约遗物（已持有则8灰币），首领在二阶段降下黑潮","cache":"随机行为遗物；满格则雨誓瓶，已拥有则8灰币"}[id],resolve.bind(world,true))
 	accept_button.disabled=blocked
@@ -90,7 +91,7 @@ func render_choice(world: Node) -> void:
 func resolve(world: Node, accept: bool) -> void:
 	if world.state!="expedition_choice" or waiting.is_empty(): return
 	var id:=str(waiting.id)
-	if accept and id=="rift" and world.weapons.relics.size()>=4 and not world.weapons.owns("black_contract"):
+	if accept and id=="rift" and world.weapons.relics.size()>=4 and Backpack.entries(world).size()>=8 and not world.weapons.has_relic("black_contract"):
 		world.ui.toast("遗物格已满；本次没有扣除资源或施加诅咒，请选择离开。")
 		return
 	waiting.clear()
@@ -99,16 +100,20 @@ func resolve(world: Node, accept: bool) -> void:
 		match id:
 			"rescue":
 				rescued=true
-				if "弥的返城信" not in world.weapons.cargo: world.weapons.cargo.append("弥的返城信")
-				world.inventory.supplies.heal=mini(3,world.inventory.supplies.heal+1)
+				if "弥的返城信" not in world.weapons.cargo: world.cargo.award(world,"弥的返城信")
+				world.inventory.stock("heal",1)
 			"rift":
+				# 奖励先入库，再登记故事物；避免仅剩一格时收据占格吞掉遗物。
+				if world.weapons.has_relic("black_contract"): world.inventory.gold+=8
+				elif not world.weapons.acquire("black_contract",world):
+					world.state="playing";world.ui.panel.hide();world.ui.toast("奖励无法入库，契约未生效。")
+					return
 				contract=true
-				if "黑潮借据" not in world.weapons.cargo: world.weapons.cargo.append("黑潮借据")
-				if world.weapons.owns("black_contract"): world.inventory.gold+=8
-				else: world.weapons.acquire("black_contract")
+				if "黑潮借据" not in world.weapons.cargo: world.cargo.award(world,"黑潮借据")
 			"cache":
-				var candidates: Array=world.data.builds.relics.filter(func(e): return not world.weapons.owns(str(e.id)))
-				if world.weapons.relics.size()<4 and not candidates.is_empty(): world.weapons.acquire(str(candidates[world.rng.randi_range(0,candidates.size()-1)].id))
-				elif not world.items.grant("rain_vial"): world.inventory.gold+=8
+				world.cargo.unlock_cache(world)
+				var candidates: Array=world.data.builds.relics.filter(func(e): return not world.weapons.has_relic(str(e.id)))
+				if (world.weapons.relics.size()<4 or Backpack.entries(world).size()<8) and not candidates.is_empty(): world.weapons.acquire(str(candidates[world.rng.randi_range(0,candidates.size()-1)].id),world)
+				elif Backpack.entries(world).size()>=8 or not world.items.grant("rain_vial"): world.inventory.gold+=8
 	world.state="playing"; world.ui.panel.hide()
 	world.ui.toast("弥：你伸出的手，会在以后的路上回来。" if accept else "弥：我记下了这次绕路。不是每一盏灯都能救。")

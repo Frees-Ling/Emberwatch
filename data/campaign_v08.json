@@ -1,0 +1,514 @@
+{
+  "schema": 1,
+  "chapters": {
+    "lan_1_gate": {
+      "region": "gate",
+      "boss": "gate",
+      "consequences": []
+    },
+    "lan_2_tower": {
+      "region": "tower",
+      "boss": "tower",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "lan_mi_carried"
+            ]
+          },
+          "text": "因果 · 弥的返城信：你在城门背过她，她把剩余灯线交到你手中。",
+          "cargo": "返城灯线",
+          "ally": "mi"
+        }
+      ]
+    },
+    "lan_3_yin": {
+      "region": "tower",
+      "boss": "tower",
+      "consequences": []
+    },
+    "lan_4_together": {
+      "region": "tower",
+      "boss": "loom",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "lan_truth_public"
+            ]
+          },
+          "text": "因果 · 公开旧事：有人愿意带路，砚来到钟楼与你一同面对。",
+          "ally": "yin"
+        }
+      ]
+    },
+    "lan_4_alone": {
+      "region": "ash",
+      "boss": "ash",
+      "consequences": []
+    },
+    "lan_5_gate_of_ash": {
+      "region": "heart",
+      "boss": "heart",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "lan_memory_kept"
+            ]
+          },
+          "text": "因果 · 保留记忆：弥没有遗忘创伤，也留下了破解闸门的针。",
+          "cargo": "织灯针"
+        }
+      ]
+    },
+    "lan_6_heart": {
+      "region": "heart",
+      "boss": "heart",
+      "consequences": []
+    },
+    "yin_1_list": {
+      "region": "tower",
+      "boss": "list",
+      "consequences": []
+    },
+    "yin_2_rope": {
+      "region": "tower",
+      "boss": "tower",
+      "consequences": []
+    },
+    "yin_3_suo": {
+      "region": "ash",
+      "boss": "ash",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "yin_rope_truth"
+            ]
+          },
+          "text": "因果 · 承认剪绳：你说出了自己的那一刀，朔愿意听你的下一句话。",
+          "cargo": "断索结"
+        }
+      ]
+    },
+    "yin_4_wake": {
+      "region": "heart",
+      "boss": "loom",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "yin_suo_trusted"
+            ]
+          },
+          "text": "因果 · 唤醒朔：他带伤赶来；同行并不等于过去已经被原谅。",
+          "ally": "suo",
+          "loss": true
+        }
+      ]
+    },
+    "yin_4_leave": {
+      "region": "ash",
+      "boss": "ash",
+      "consequences": []
+    },
+    "yin_5_names": {
+      "region": "tower",
+      "boss": "list",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "yin_list_kept"
+            ]
+          },
+          "text": "因果 · 保留名单：真实名字成为巡簿者无法抹去的物证。",
+          "cargo": "有名字的名单"
+        }
+      ]
+    },
+    "yin_6_arrow": {
+      "region": "heart",
+      "boss": "heart",
+      "consequences": []
+    },
+    "suo_1_awake": {
+      "region": "ash",
+      "boss": "loom",
+      "consequences": []
+    },
+    "suo_2_lan": {
+      "region": "gate",
+      "boss": "gate",
+      "consequences": []
+    },
+    "suo_3_together": {
+      "region": "gate",
+      "boss": "loom",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "suo_lan_trusted"
+            ]
+          },
+          "text": "因果 · 相信岚：她留下了一条绕过旧誓碑的灯路。",
+          "ally": "lan"
+        }
+      ]
+    },
+    "suo_3_oath": {
+      "region": "ash",
+      "boss": "oath",
+      "consequences": []
+    },
+    "suo_4_memory": {
+      "region": "heart",
+      "boss": "oath",
+      "consequences": []
+    },
+    "suo_5_repair": {
+      "region": "gate",
+      "boss": "loom",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "suo_oath_rewritten"
+            ]
+          },
+          "text": "因果 · 改写誓言：修炉者带来了拆解手册，你不再只能守在原地。",
+          "cargo": "修炉手册"
+        }
+      ]
+    },
+    "suo_6_light": {
+      "region": "heart",
+      "boss": "heart",
+      "consequences": [
+        {
+          "if": {
+            "flags": [
+              "suo_village_led"
+            ]
+          },
+          "text": "因果 · 带村民走：活人把归路送进炉心，交还灯钥匙。",
+          "cargo": "归路灯钥匙"
+        }
+      ]
+    }
+  },
+  "regions": {
+    "gate": {
+      "name": "断灯城门",
+      "color": "668999",
+      "walls": [
+        [
+          320,
+          220,
+          26,
+          170
+        ],
+        [
+          880,
+          470,
+          26,
+          165
+        ]
+      ]
+    },
+    "tower": {
+      "name": "钟楼回廊",
+      "color": "817a9f",
+      "walls": [
+        [
+          270,
+          300,
+          200,
+          26
+        ],
+        [
+          825,
+          490,
+          170,
+          26
+        ]
+      ]
+    },
+    "ash": {
+      "name": "灰渡旧堤",
+      "color": "a27c69",
+      "walls": [
+        [
+          330,
+          500,
+          190,
+          28
+        ],
+        [
+          825,
+          235,
+          28,
+          175
+        ]
+      ]
+    },
+    "heart": {
+      "name": "余烬炉心",
+      "color": "ba775e",
+      "walls": [
+        [
+          265,
+          275,
+          28,
+          190
+        ],
+        [
+          975,
+          425,
+          28,
+          190
+        ]
+      ]
+    }
+  },
+  "bosses": {
+    "gate": {
+      "name": "断链门卫",
+      "color": "d99b5b",
+      "hp": 1.05,
+      "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+      "moves": [
+        {
+          "kind": "charge",
+          "warning": "line",
+          "radius": 320,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "area",
+          "warning": "area",
+          "radius": 100,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "fan",
+          "warning": "fan",
+          "radius": 140,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "count": 3
+        }
+      ]
+    },
+    "tower": {
+      "name": "失声钟匠",
+      "color": "ac95db",
+      "hp": 1.1,
+      "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+      "moves": [
+        {
+          "kind": "ring",
+          "warning": "ring",
+          "radius": 140,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "count": 10
+        },
+        {
+          "kind": "echo",
+          "warning": "area",
+          "radius": 100,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "area",
+          "warning": "area",
+          "radius": 120,
+          "windup": 1.4,
+          "recovery": 2.8
+        }
+      ]
+    },
+    "list": {
+      "name": "无名巡簿者",
+      "color": "82c7cd",
+      "hp": 1.08,
+      "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+      "moves": [
+        {
+          "kind": "summon",
+          "warning": "summon",
+          "radius": 120,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "pool": [
+            "caster",
+            "sentinel"
+          ]
+        },
+        {
+          "kind": "fan",
+          "warning": "fan",
+          "radius": 160,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "count": 5
+        },
+        {
+          "kind": "ring",
+          "warning": "ring",
+          "radius": 130,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "count": 8
+        }
+      ]
+    },
+    "oath": {
+      "name": "不动誓碑",
+      "color": "96aab6",
+      "hp": 1.2,
+      "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+      "moves": [
+        {
+          "kind": "charge",
+          "warning": "line",
+          "radius": 360,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "tide",
+          "warning": "area",
+          "radius": 170,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "area",
+          "warning": "area",
+          "radius": 135,
+          "windup": 1.4,
+          "recovery": 2.8
+        }
+      ]
+    },
+    "ash": {
+      "name": "灰渡摆舟人",
+      "color": "c18472",
+      "hp": 1.1,
+      "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+      "moves": [
+        {
+          "kind": "tide",
+          "warning": "area",
+          "radius": 150,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "echo",
+          "warning": "area",
+          "radius": 120,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "fan",
+          "warning": "fan",
+          "radius": 130,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "count": 5
+        }
+      ]
+    },
+    "loom": {
+      "name": "缄灯织母",
+      "color": "93b491",
+      "hp": 1.15,
+      "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+      "moves": [
+        {
+          "kind": "summon",
+          "warning": "summon",
+          "radius": 140,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "pool": [
+            "summoner",
+            "archer"
+          ]
+        },
+        {
+          "kind": "echo",
+          "warning": "area",
+          "radius": 120,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "ring",
+          "warning": "ring",
+          "radius": 140,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "count": 12
+        }
+      ]
+    },
+    "heart": {
+      "name": "借火的旧王",
+      "color": "ec7964",
+      "hp": 1.5,
+      "counter": "三阶段轮换锁线、落潮、环射；救援可削弱召唤，契约会追加黑潮。",
+      "moves": [
+        {
+          "kind": "charge",
+          "warning": "line",
+          "radius": 380,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "ring",
+          "warning": "ring",
+          "radius": 150,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "count": 10
+        },
+        {
+          "kind": "tide",
+          "warning": "area",
+          "radius": 170,
+          "windup": 1.4,
+          "recovery": 2.8
+        },
+        {
+          "kind": "summon",
+          "warning": "summon",
+          "radius": 150,
+          "windup": 1.4,
+          "recovery": 2.8,
+          "pool": [
+            "brute",
+            "caster"
+          ]
+        },
+        {
+          "kind": "echo",
+          "warning": "area",
+          "radius": 140,
+          "windup": 1.4,
+          "recovery": 2.8
+        }
+      ]
+    }
+  }
+}

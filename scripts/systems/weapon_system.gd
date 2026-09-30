@@ -7,6 +7,7 @@ var slots: Array[String] = ["frost","ember"]
 var active := 0
 var pack: Array[String] = ["thunder","wind"]
 var relics: Array[String] = []
+var relic_pack: Array[String] = []
 var hits := 0
 var switch_cd := 0.0
 var empowered := false
@@ -25,7 +26,7 @@ func setup(source: Dictionary, character: String) -> void:
 	pack.clear()
 	for id in catalog:
 		if id not in slots: pack.append(str(id))
-	cargo.clear(); active=0; relics.clear(); hits=0; switch_cd=0; empowered=false; echo_ready=true; routes.clear(); seen.clear()
+	cargo.clear(); relic_pack.clear(); active=0; relics.clear(); hits=0; switch_cd=0; empowered=false; echo_ready=true; routes.clear(); seen.clear()
 	clear_field()
 
 func clear_field() -> void:
@@ -41,15 +42,21 @@ func equip(id: String, slot: int, state: String) -> bool:
 	pack.erase(id); pack.append(old); slots[slot]=id
 	return true
 
-func acquire(id: String) -> bool:
-	if not relic_catalog.has(id) or owns(id) or relics.size()>=4: return false
+func has_relic(id: String) -> bool: return owns(id) or id in relic_pack
+
+func acquire(id: String,world: Node=null) -> bool:
+	if not relic_catalog.has(id) or has_relic(id): return false
+	if relics.size()>=4:
+		if world==null or preload("res://scripts/systems/backpack_system.gd").entries(world).size()>=8: return false
+		relic_pack.append(id);world.ui.toast("遗物装备已满，新遗物放进行囊；安全点可交换。")
+		return true
 	relics.append(id)
 	var family := str(relic_catalog[id].family)
 	routes[family] = int(routes.get(family,0))+1
 	return true
 
 func swap(world: Node) -> bool:
-	if world.state != "playing" or switch_cd>0: return false
+	if world.state != "playing" or switch_cd>0 or (world.depth_enabled and not world.campaign_world.switch_allowed()): return false
 	active=1-active; switch_cd=.75; empowered=true
 	world.player.shot_timer=minf(world.player.shot_timer,.1)
 	world.effects.ring(world.player.position,95,Color("86dce8"))
@@ -141,3 +148,9 @@ func ledger(world: Node) -> String:
 	if world.expedition.rescued: lines.append("已兑现：获救者重开行商道路，首领召唤被削弱。")
 	if world.expedition.contract: lines.append("已兑现：裂隙契约带来稀有奖励，也唤醒首领更强招式。")
 	return "\n".join(lines)
+
+func rebuild_routes() -> void:
+	routes.clear()
+	for id in relics:
+		var family := str(relic_catalog[id].family)
+		routes[family]=int(routes.get(family,0))+1

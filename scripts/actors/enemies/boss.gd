@@ -12,11 +12,7 @@ const STAGE_THRESHOLD_2 := 0.66
 const STAGE_THRESHOLD_3 := 0.33
 
 func stage_for_ratio(ratio: float) -> int:
-	if ratio <= STAGE_THRESHOLD_3:
-		return 3
-	if ratio <= STAGE_THRESHOLD_2:
-		return 2
-	return 1
+	return preload("res://scripts/systems/boss_phase.gd").for_ratio(ratio)
 
 
 ## 本次 windup 结束后**实际**会执行的招式类型，供预警使用。

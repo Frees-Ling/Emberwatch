@@ -124,8 +124,9 @@ func run() -> void:
 	game._physics_process(1.0 / 60.0)
 	check(probe_anim.speed_scale == 0.0, "暂停时静态图动作被冻结")
 	game.resume()
+	var clock_before: float=game.player.pose_clock
 	game._physics_process(1.0 / 60.0)
-	check(probe_anim.speed_scale == 1.0, "恢复战斗后静态图动作解冻")
+	check(game.player.pose_clock>clock_before and probe_anim.speed_scale==0, "恢复战斗后模拟驱动动作推进，节点不自行播放")
 	game.player.animation = null
 	probe_anim.queue_free()
 	game.open_pause_menu()

@@ -374,7 +374,10 @@ func _draw() -> void:
 		draw_home()
 		return
 	var tint := Color(world.director.current().tint)
-	if world.depth_enabled and world.textures.has("depth_floor"):
+	var region_art: Texture2D=preload("res://scripts/systems/scene_art.gd").region(str(world.campaign_world.entry.get("region","gate"))) if world.depth_enabled else null
+	if region_art!=null:
+		draw_texture_rect(region_art,world.ARENA,false,Color(.62,.62,.62))
+	elif world.depth_enabled and world.textures.has("depth_floor"):
 		draw_texture_rect(world.textures.depth_floor,world.ARENA,false)
 	elif world.textures.has("floor"):
 		# 原图保留不动；每块缩到 256x256，避免 1254px 纹理产生巨大石砖。
@@ -542,7 +545,7 @@ func draw_terrain() -> void:
 	if terrain == null or not terrain.enabled:
 		return
 	for item in terrain.obstacles:
-		_draw_rubble(item.p, float(item.radius))
+		if not world.depth_enabled: _draw_rubble(item.p, float(item.radius))
 	for zone in terrain.hazards:
 		var phase := str(zone.phase)
 		if phase == "idle" or phase == "cooldown":

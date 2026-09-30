@@ -56,7 +56,7 @@ func apply(world: Node, entry: Dictionary, source: Dictionary) -> String:
 				notes.append("资源上限 +%d%%" % roundi(value))
 			"supply":
 				for id in ["heal", "barrier", "bomb"]:
-					world.inventory.supplies[id] = mini(max_supply, int(world.inventory.supplies[id]) + int(value))
+					world.inventory.stock(id,int(value))
 				notes.append("三类补给 +%d" % int(value))
 			"ally_heal_fraction":
 				if world.has_ally():

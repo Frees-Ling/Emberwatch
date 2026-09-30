@@ -1,0 +1,116 @@
+extends "res://scripts/actors/enemies/enemy_base.gd"
+const Phase=preload("res://scripts/systems/boss_phase.gd")
+var pattern:=0
+var stage:=1
+var stage_flash:=0.0
+var depth_exposure:=0.0
+var depth_hazard_clock:=6.5
+var charges_spent:=0
+## 七种首领通过招式数据组合，预警与结算共用已锁定的attack字典，不会说谎。
+var identity := "gate"
+var title := "断链门卫"
+var moves: Array=[]
+var attack: Dictionary={}
+var weak_spots: Array[Vector2]=[]
+var weak_hits:=0
+var guard_active:=false
+var add_charge:=0
+func configure_identity(id: String,profile: Dictionary,world: Node) -> void:
+	identity=id;title=str(profile.get("name",id));moves=profile.get("moves",[]).duplicate(true)
+	add_charge=world.campaign_world.tolls
+	var frames: SpriteFrames=AnimationAtlas.boss_frames(id)
+	if frames!=null:
+		if animation==null:
+			animation=AnimatedSprite2D.new();animation.material=hit_material;visual.add_child(animation)
+		animation.sprite_frames=frames;animation.speed_scale=0;animation.play("idle");sprite.hide()
+		var first:=frames.get_frame_texture("idle",0)
+		animation.scale=Vector2.ONE*radius*3.4/maxf(first.get_width(),first.get_height())
+	fallback_color=Color(profile.get("color","d04f63"));sprite.modulate=fallback_color
+	max_hp*=float(profile.get("hp",1));hp=max_hp
+	weak_spots.assign([Vector2(280,270),Vector2(1000,580)])
+	world.ui.toast(title+"："+str(profile.get("counter","观察预警后反击")))
+func stage_for_ratio(ratio: float) -> int: return Phase.for_ratio(ratio)
+func enter_stage(world: Node,next_stage: int) -> void:
+	stage=next_stage;stage_flash=.8;pattern=0;depth_exposure=2.5
+	attack_timer=1.0;phase="approach";clear_warning()
+	world.effects.ring(position,140+stage*40,Color("ff9b8d"))
+	world.effects.text(position-Vector2(0,95),"第%d阶段 · 弱点2.5秒"%stage,Color("97e7ff"),18)
+	world.ui.toast(title+"进入第%d阶段；弱点窗口开启，观察下一次起手。"%stage)
+	world.achieve("boss_stage",{"stage":stage,"enemy_kind":kind})
+
+func next_attack_kind() -> String:
+	return str(attack.get("warning",KIND_AREA))
+func tick(dt: float,world: Node) -> void:
+	depth_exposure=maxf(0,depth_exposure-dt)
+	if stage>=2 and world.expedition.rescued:
+		depth_hazard_clock-=dt
+		if depth_hazard_clock<=0:
+			depth_hazard_clock=6.5
+			if world.player.position.distance_to(world.expedition.center)<140: world.player.invulnerable=maxf(.5,world.player.invulnerable)
+	stage_flash=maxf(0,stage_flash-dt);attack_timer-=dt
+	var next:=stage_for_ratio(hp/maxf(1,max_hp))
+	if next!=stage:
+		enter_stage(world,next);world.audio.play_sfx("boss_phase",-4,.6)
+		world.audio.play_music("boss_phase2" if stage==2 else "boss_phase3")
+	guard_active=identity=="gate" and phase=="approach" and depth_exposure<=0
+	if phase=="windup":
+		velocity=Vector2.ZERO;windup-=dt
+		if windup<=0:
+			execute(world);pattern+=1;phase="approach";clear_warning();attack_pose=.3
+			attack_timer=maxf(1.2,float(attack.get("recovery",2.8))-.22*(stage-1))
+			depth_exposure=1.5 if weak_hits>0 else .8
+	else:
+		move_to(world.player.position,speed*(.8+.12*stage),dt)
+		if attack_timer<=0 and world.can_begin_attack(self) and not moves.is_empty():
+			attack=moves[pattern%moves.size()].duplicate(true)
+			if stage>=2 and identity=="heart": attack=moves[(pattern+stage)%moves.size()].duplicate(true)
+			phase="windup";begin_windup(world,maxf(1.0,float(attack.get("windup",1.4))))
+			aim=(world.player.position-position).normalized()
+			warning_kind=str(attack.get("warning",KIND_AREA));warning_line=warning_kind in ["line","fan"]
+			warning_position=world.player.position if warning_kind==KIND_AREA else position
+			warning_radius=float(attack.get("radius",110))
+			world.audio.play_sfx("warning",-7,.3)
+	for p in weak_spots:
+		if phase=="windup" and world.player.position.distance_to(p)<42:
+			weak_hits=mini(2,weak_hits+1);depth_exposure=3;world.effects.text(p,"场地锁印已碎",Color("86dfcc"));world.achieve("boss_lock_broken",{"identity":identity});weak_spots.erase(p);break
+	contact(world);animate_tick(dt)
+func execute(world: Node) -> void:
+	var amount:=contact_damage*(1+.12*(stage-1))
+	match str(attack.get("kind","area")):
+		"area": world.combat.explode(world,warning_position,warning_radius,amount,false)
+		"ring":
+			var count:=int(attack.get("count",8))+2*(stage-1)
+			for i in range(count): world.combat.enemy_shot(world,position,Vector2.RIGHT.rotated(TAU*i/count+pattern*.19),165+stage*15,amount*.65)
+		"fan":
+			var count:=int(attack.get("count",3))+2*(stage-1)
+			for i in range(count): world.combat.enemy_shot(world,position,aim.rotated((i-(count-1)*.5)*.18),230,amount*.7)
+		"charge":
+			# 连续扫掠线段距离，伤害范围与锁线一致；落点由地图碰撞裁剪。
+			var end: Vector2=world.campaign_world.navigation.resolve(position,position+aim*warning_radius,radius)
+			var point: Vector2=Geometry2D.get_closest_point_to_segment(world.player.position,position,end)
+			if point.distance_to(world.player.position)<radius+world.player.radius: world.combat.hurt_player(world,amount)
+			position=end;world.effects.ring(position,55,fallback_color)
+		"summon":
+			var adds: Array=attack.get("pool",["runner"])
+			var count:=mini(4,stage-(1 if world.expedition.rescued else 0))
+			for i in range(maxi(1,count)):
+				if world.enemies.size()<int(world.director.current().cap): world.spawn_enemy(str(adds[i%adds.size()]),false,Vector2.INF,1,"boss")
+		"tide":
+			for i in range(mini(3,stage)):
+				if world.encounters.hazards.size()>=6: break
+				world.encounters.hazards.append({"p":warning_position+Vector2(i*90-90,0),"radius":80.0,"delay":1.6})
+		"echo":
+			for i in range(2):
+				if world.encounters.hazards.size()<6: world.encounters.hazards.append({"p":world.player.position+Vector2(-110 if i==0 else 110,0),"radius":90.0,"delay":2.0})
+	if charges_spent<add_charge and stage>=2 and world.encounters.hazards.size()<6:
+		charges_spent+=1
+		world.encounters.hazards.append({"p":world.player.position,"radius":75.0,"delay":2.4})
+		world.ui.toast("血价兑现：追加落点已锁定，2.4秒后爆发。")
+	world.effects.burst(position,fallback_color,18)
+	if world.expedition.contract or world.weapons.owns("black_contract"):
+		if stage>=2 and world.encounters.hazards.size()<6: world.encounters.hazards.append({"p":world.player.position,"radius":72.0,"delay":2.0})
+func incoming_multiplier(world: Node) -> float:
+	if guard_active:
+		var angle: Vector2=(world.player.position-position).normalized()
+		if angle.dot(facing_direction)>.25: return .45
+	return 1.4 if depth_exposure>0 else 1.0

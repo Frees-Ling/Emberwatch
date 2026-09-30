@@ -1,5 +1,6 @@
 extends RefCounted
 ## 统一伤害与弹丸管理。每发弹丸记录发射时伤害，升级不改变飞行中弹丸。
+const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 var projectiles: Array[Dictionary] = []
 const MAX_PROJECTILES := 240
 
@@ -39,7 +40,9 @@ func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = fals
 	if enemy.dead: return
 	if world.depth_enabled and element != "": world.weapons.hit(world,enemy,element,amount)
 	# 被誓言钟震退的目标在短窗口内承受更高伤害（打断的奖励，不是对玩家的惩罚）。
-	if world.depth_enabled and enemy.kind=="boss" and enemy.depth_exposure>0: amount*=1.4
+	if enemy is ChapterBoss: amount*=enemy.incoming_multiplier(world)
+	elif world.depth_enabled and enemy.kind=="boss" and enemy.depth_exposure>0: amount*=1.4
+	if enemy.affix=="armored": amount*=.75
 	if enemy.stagger > 0.0:
 		amount *= 1.25
 	# 角色循环：砚对被标印的目标造成额外伤害（其它角色为 1.0）。
@@ -78,7 +81,7 @@ func hurt_player(world: Node, amount: float) -> void:
 	var shield_before: int=world.player.shield_charges
 	var accepted: bool=world.player.take_damage(amount)
 	if world.depth_enabled and shield_before>world.player.shield_charges:
-		world.audio.play_sfx("shield_break",-6,.2)
+		world.audio.play_sfx("shield_absorb",-6,.2)
 		world.effects.ring(world.player.position,36,Color("88dced"))
 	if accepted:
 		world.audio.play_sfx("hurt", -4, 0.12)

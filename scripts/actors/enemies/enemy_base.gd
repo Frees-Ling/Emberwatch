@@ -1,5 +1,9 @@
 extends "res://scripts/actors/actor_base.gd"
 ## 子类只决定攻击模式；伤害、弹丸和特效由 world.combat 处理。
+var navigation: RefCounted
+var navigation_id := 0
+var affix := ""
+var facing_direction := Vector2.RIGHT
 var slow_time := 0.0
 ## 场地机制（誓言钟）用的通用字段：channel > 0 时不能移动、不能起手；
 ## stagger > 0 时受到的伤害提高（被打断后的追击窗口）。其它敌人不用它。
@@ -96,7 +100,9 @@ func move_to(target: Vector2, move_speed: float, dt: float) -> void:
 		# 唱钟/被震退期间不能移动；由誓言钟负责倒计时。
 		velocity = Vector2.ZERO
 		return
-	velocity = (target - position).normalized() * move_speed * aura_speed * (0.5 if slow_time > 0 else 1.0)
+	var destination: Vector2=navigation.waypoint(navigation_id,position,target) if navigation!=null else target
+	facing_direction=(destination-position).normalized()
+	velocity = (destination - position).normalized() * move_speed * aura_speed * (0.5 if slow_time > 0 else 1.0)
 	position += velocity * dt
 
 ## 接触伤害：精英光环的增伤在这里生效（远程弹丸走的是 spawn 时算好的 contact_damage，
@@ -144,3 +150,7 @@ func _draw() -> void:
 		var brass := Color(0.79, 0.54, 0.29, 0.8)
 		for i in range(segments):
 			draw_arc(Vector2.ZERO, radius + 9, i * step, i * step + step * 0.55, 8, brass, 1.5, true)
+
+func animation_name(moving: bool) -> String:
+	if phase=="windup" and not dead and hit_flash<=0: return "special"
+	return super.animation_name(moving)

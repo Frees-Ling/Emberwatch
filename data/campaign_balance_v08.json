@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "evidence": "设计假设；固定章节预算，不读取当前玩家数值；测试是自动尺子，非真人平衡结论",
+  "expected_power": [
+    {
+      "damage": 18,
+      "power": 0.72,
+      "shots": 1,
+      "focus": 1,
+      "interval": 0.5
+    },
+    {
+      "damage": 28,
+      "power": 0.72,
+      "shots": 2,
+      "focus": 0.55,
+      "interval": 0.38
+    },
+    {
+      "damage": 38,
+      "power": 0.72,
+      "shots": 3,
+      "focus": 0.55,
+      "interval": 0.3
+    },
+    {
+      "damage": 50,
+      "power": 0.72,
+      "shots": 4,
+      "focus": 0.55,
+      "interval": 0.24
+    },
+    {
+      "damage": 62,
+      "power": 0.72,
+      "shots": 5,
+      "focus": 0.55,
+      "interval": 0.2
+    },
+    {
+      "damage": 74,
+      "power": 0.72,
+      "shots": 5,
+      "focus": 0.55,
+      "interval": 0.18
+    }
+  ],
+  "role_seconds": {
+    "brute": 1.8,
+    "archer": 1.4,
+    "caster": 1.7,
+    "summoner": 2.7,
+    "sentinel": 2.3,
+    "boss": 72
+  },
+  "act_growth": 0.06
+}

@@ -2,6 +2,7 @@ extends RefCounted
 ## 本局独立库存：遗物不重复，补给有限，宝箱在每幕只触发一次。
 var relics: Array[String] = []
 var supplies := {"heal":1, "barrier":1, "bomb":1}
+var reserve := {"heal":0, "barrier":0, "bomb":0}
 var offers: Array = []
 var pickups: Array[Dictionary] = []
 var gold := 0
@@ -90,10 +91,12 @@ func tick(dt: float, world: Node) -> void:
 		if pickup.p.distance_to(world.player.position) > 28: continue
 		pickups.remove_at(i)
 		if pickup.kind == "chest":
+			world.audio.play_sfx("rare_pickup",-7,.3)
 			world.show_relics()
 			return
 		else:
-			supplies[pickup.kind] = mini(3, supplies[pickup.kind] + 1)
+			var overflow := stock(str(pickup.kind))
+			if overflow>0: world.ui.toast("携行与储备已满：补给折为%d灰币。"%(overflow*2))
 			world.audio.play_sfx("pickup", -8)
 			world.effects.text(world.player.position, "获得补给", Color("86dfcc"))
 
@@ -103,3 +106,18 @@ func on_kill(world: Node, enemy: Node2D) -> void:
 	if pickups.size() < 24 and enemy.kind != "boss" and world.rng.randf() < 0.12:
 		var ids := ["heal", "barrier", "bomb"]
 		pickups.append({"kind":ids[world.rng.randi_range(0, 2)], "p":enemy.position})
+
+## 储备不参与战斗快捷键，在安全点转移；两处总量不凭空增加。
+func stock(id: String, amount: int = 1) -> int:
+	if not supplies.has(id) or amount<=0: return 0
+	var carry := mini(amount,3-int(supplies[id]))
+	supplies[id]+=carry
+	var stored := mini(12-int(reserve[id]),amount-carry)
+	reserve[id]+=stored
+	var overflow := amount-carry-stored
+	gold+=overflow*2
+	return overflow
+func restock() -> void:
+	for id in supplies:
+		var amount := mini(3-int(supplies[id]),int(reserve[id]))
+		supplies[id]+=amount; reserve[id]-=amount

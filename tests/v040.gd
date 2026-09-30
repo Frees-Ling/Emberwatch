@@ -362,6 +362,8 @@ func run() -> void:
 	var offers: Array = game.upgrades.roll(game.data.upgrades, game.player, game.rng, "lan")
 	check(offers.size() > 0, "升级候选非空")
 	var preview: String = Sheet.upgrade_preview(game, offers[0])
+	for offer in game.data.upgrades:
+		check(Sheet.upgrade_preview(game,offer).contains("→"),"每类升级都有当前/之后："+str(offer.id))
 	check(preview.contains("→"), "升级候选显示“当前 → 之后”的增量：" + preview.substr(0, 40))
 	var damage_before: float = game.player.damage
 	var damage_upgrade := {"id": "damage", "effects": {"damage": 6}}

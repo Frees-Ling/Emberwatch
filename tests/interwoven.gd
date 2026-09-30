@@ -1,4 +1,5 @@
 extends SceneTree
+const Backpack=preload("res://scripts/systems/backpack_system.gd")
 const Isolate = preload("res://tests/isolate_guard.gd")
 const Equipment = preload("res://scripts/ui/equipment_page.gd")
 var game
@@ -137,6 +138,7 @@ func run() -> void:
 	game.discovery.flush(true);check(FileAccess.file_exists("user://discovery.cfg"),"discovery persists in sandbox")
 	game.weapons.setup(game.data.builds,"lan")
 	for id in ["third_frost","shatter_chain","cold_blood","rain_oath"]:game.weapons.acquire(id)
+	while Backpack.entries(game).size()<8: game.weapons.cargo.append("容量探针"+str(game.weapons.cargo.size()))
 	game.expedition.contract=false;game.expedition.events.assign([{"id":"rift","p":game.player.position,"left":65.0}]);game.expedition.interact(game)
 	game.expedition.resolve(game,true)
 	check(game.state=="expedition_choice" and not game.expedition.contract,"full relic slots cannot incur unrewarded curse")
@@ -144,12 +146,12 @@ func run() -> void:
 	game.expedition.contract=true
 	game.clear_combat_enemies();var boss=game.spawn_enemy("boss",false,game.player.position+Vector2(250,0));boss.hp=boss.max_hp*.6;boss.tick(.1,game)
 	check(boss.stage==2 and boss.depth_exposure>0,"boss phase and exposure")
-	boss.depth_hazard_clock=0;boss.tick(.1,game);check(not game.encounters.hazards.is_empty(),"contract changes actual boss attack")
+	boss.attack=boss.moves[0].duplicate();boss.execute(game);check(not game.encounters.hazards.is_empty(),"contract changes actual boss attack")
 	boss.hp=boss.max_hp*.2;boss.tick(.1,game);check(boss.stage==3,"boss reaches final phase")
 	game.weapons.react.apply(boss,"frozen",.7)
 	check(float(game.weapons.react.states[boss.get_instance_id()].frozen)<=.12,"boss resists permanent ice lock")
 	game.expedition.contract=false;game.weapons.setup(game.data.builds,"lan");game.weapons.acquire("black_contract")
-	var hazards_before: int=game.encounters.hazards.size();boss.depth_hazard_clock=0;boss.tick(.1,game)
+	var hazards_before: int=game.encounters.hazards.size();boss.execute(game)
 	check(game.encounters.hazards.size()>hazards_before,"reward-acquired contract also changes boss attacks")
 	game.state="paused";var timers: float=game.weapons.switch_cd;game.simulate(1);check(game.weapons.switch_cd==timers,"paused new systems frozen")
 	game.state="playing";game.start_run("story",7007);ready_game();check(not game.expedition.contract and not game.expedition.rescued and game.weapons.cargo.is_empty(),"run reset removes consequences and cargo")

@@ -39,6 +39,11 @@ var _cap_warned := false
 
 func setup(items_data: Variant, slot_count: int = 2) -> void:
 	catalog = []
+	cooldowns.clear()
+	history.clear()
+	cap_blocked = 0
+	_cap_warned = false
+	clear()
 	if items_data is Dictionary:
 		catalog = items_data.get("items", [])
 	elif items_data is Array:

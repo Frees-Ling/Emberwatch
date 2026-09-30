@@ -774,6 +774,48 @@
       "min_context": {
         "spent": 4
       }
+    },
+    {
+      "id": "camp_weaver",
+      "name": "余灰也能护人",
+      "description": "在安全点使用三片灰烬制作补给。",
+      "category": "explore",
+      "kind": "counter",
+      "event": "camp_crafted",
+      "target": 1,
+      "context": {}
+    },
+    {
+      "id": "lamp_cache",
+      "name": "灯库夹层",
+      "description": "使用灯库钥匙开启物资夹层。",
+      "category": "explore",
+      "kind": "counter",
+      "event": "cache_key_used",
+      "target": 1,
+      "context": {}
+    },
+    {
+      "id": "break_lock",
+      "name": "破锁者",
+      "description": "利用首领场地锁印打开反击窗口。",
+      "category": "explore",
+      "kind": "counter",
+      "event": "boss_lock_broken",
+      "target": 1,
+      "context": {}
+    },
+    {
+      "id": "old_king",
+      "name": "借火不借命",
+      "description": "击败借火的旧王。",
+      "category": "combat",
+      "kind": "counter",
+      "event": "chapter_boss_defeated",
+      "target": 1,
+      "context": {
+        "identity": "heart"
+      }
     }
   ]
 }

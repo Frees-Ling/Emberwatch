@@ -29,14 +29,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ## sandbox_guard 放在最前：它断言的是「隔离判定本身」是否仍然成立，
 ## 其它套件全部跑在它保护的前提下。纯断言，不启动游戏，开销可忽略。
 DEFAULT_SUITES = ["sandbox_guard", "art_ground", "state_vocab", "smoke", "expansion", "progression", "gems", "terrain", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040",
-                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "ttk", "metrics", "interwoven", "interwoven_soak", "quit_smoke"]
+                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "ttk", "metrics", "interwoven", "interwoven_soak", "quit_smoke", "campaign_v08", "campaign_flow_v08", "campaign_ttk_v08"]
 CAPTURE_SUITES = ["capture", "theme_shots", "shots"]
 # 需要真实渲染的套件：--headless 的 dummy 渲染器不会发出 frame_post_draw，
 # 截图脚本会永久等待。自动检查类套件仍然走 headless（更快、更接近 CI）。
 # 注意：本列表同时决定**哪些套件产出的 PNG 会被回写仓库**（截图是交付物）。
 # `theme_shots` 必须在两处都出现：在 CAPTURE_SUITES 里才会被 --capture 带上，
 # 在 RENDER_SUITES 里才会用真实渲染器跑、并把四张主题图回写。
-RENDER_SUITES = ["repro", "repro_rest", "v041_shots", "v060_shots", "theme_shots", "perf_probe", "drop_perf", "hud_regression", "interwoven_shots"]
+RENDER_SUITES = ["repro", "repro_rest", "v041_shots", "v060_shots", "theme_shots", "perf_probe", "drop_perf", "hud_regression", "interwoven_shots", "campaign_v08_shots", "campaign_perf_v08"]
 # 性能探针**必须**用真实渲染器：--headless 的 dummy 驱动下绘制调用与显存全是 0。
 # 诊断脚本：记录几何与截图，自己声明"不代表修复结论"，因此不产出 PASS 行。
 # 它们不参与 PASS 判定，但仍然**按错误判定**——崩溃或 ERROR 一样算失败。
@@ -44,7 +44,7 @@ DIAGNOSTIC_SUITES = ["repro", "repro_rest"]
 COPY_DIRS = ["scripts", "scenes", "data", "shaders", "assets", "tests"]
 COPY_FILES = ["project.godot", "icon.svg", "icon.svg.import", "export_presets.cfg"]
 REAL_USER_DIR = pathlib.Path.home() / "Library/Application Support/Godot/app_userdata/余烬守夜人 · Emberwatch"
-REAL_FILES = ["story.cfg", "achievements.cfg", "audio.cfg", "updates.cfg", "discovery.cfg"]
+REAL_FILES = ["story.cfg", "achievements.cfg", "audio.cfg", "updates.cfg", "discovery.cfg", "run-v08.save", "run-v08.save.bak", "run-v08.save.tmp"]
 
 def find_godot() -> str:
     configured = os.environ.get("EMBERWATCH_GODOT")

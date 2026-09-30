@@ -173,3 +173,7 @@ func apply_character(profile: Dictionary, texture: Texture2D = null) -> void:
 	sprite.modulate = fallback_color
 	if sprite.texture:
 		sprite.scale = Vector2.ONE * radius * 4.5 / maxf(sprite.texture.get_width(), sprite.texture.get_height())
+
+func animation_name(moving: bool) -> String:
+	if dash_time>0 and not dead and hit_flash<=0: return "dash"
+	return super.animation_name(moving)

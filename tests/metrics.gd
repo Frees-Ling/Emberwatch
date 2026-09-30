@@ -111,10 +111,11 @@ func run() -> void:
 	game.tutorial.persist = false
 	game.selected_mode = game.data.mode_index("chronicle")
 	game.selected_character = 0
-	game.start_run("normal")
+	game.start_run("normal",806011)
 	game.begin_chapter("lan_1_gate")
 	fast_forward()
 	check(game.state == "playing", "进入 lan_1_gate 战斗状态（实际 %s）" % game.state)
+	game.player.shot_timer=60 # 保留敌人足够久以观察真实攻击起手，避免随机清场令统计断言漂移。
 	check(game.metrics.spawn_attempts == 0, "刚进章还没跑模拟时无出怪记录")
 
 	for i in range(600):        # 约 20 秒

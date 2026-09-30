@@ -1,5 +1,6 @@
 extends Node2D
 const TEXT_FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+var death_echoes: Array[Dictionary]=[]
 var particles: Array[Dictionary] = []
 var rings: Array[Dictionary] = []
 var labels: Array[Dictionary] = []
@@ -114,7 +115,15 @@ func flush_combo(sfx: Callable = Callable()) -> int:
 func combo_pending() -> int:
 	return combo_count
 
+func death_echo(actor: Node2D) -> void:
+	if actor.animation==null or not actor.animation.sprite_frames.has_animation("death"): return
+	if death_echoes.size()>=24: death_echoes.pop_front()
+	death_echoes.append({"p":actor.position,"frames":actor.animation.sprite_frames,"age":0.0,"size":actor.radius*3.4,"flip":actor.sprite.flip_h})
+
 func tick(dt: float) -> void:
+	for i in range(death_echoes.size()-1,-1,-1):
+		death_echoes[i].age+=dt
+		if death_echoes[i].age>=.65: death_echoes.remove_at(i)
 	for i in range(particles.size() - 1, -1, -1):
 		particles[i].p += particles[i].v * dt
 		particles[i].v *= exp(-4 * dt)
@@ -144,6 +153,7 @@ func tick(dt: float) -> void:
 var combo_sfx := Callable()
 
 func clear() -> void:
+	death_echoes.clear()
 	particles.clear()
 	rings.clear()
 	labels.clear()
@@ -153,6 +163,14 @@ func clear() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	for echo in death_echoes:
+		var frames: SpriteFrames=echo.frames
+		var frame:=mini(frames.get_frame_count("death")-1,int(echo.age*12))
+		var texture:=frames.get_frame_texture("death",frame)
+		var at: Vector2=echo.p
+		var size:=Vector2.ONE*float(echo.size)
+		if echo.flip: size.x=-size.x
+		draw_texture_rect(texture,Rect2(at-size*.5,size),false,Color(1,1,1,1-float(echo.age)/.65))
 	if not reduced_motion:
 		for particle in particles:
 			var c: Color = particle.color

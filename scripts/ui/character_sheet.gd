@@ -33,6 +33,9 @@ static func format_value(key: String, value: float) -> String:
 static func upgrade_preview(world: Node, offer: Dictionary) -> String:
 	var effects: Dictionary = offer.get("effects", {})
 	if effects.is_empty():
+		var id: String=str(offer.get("id",""))
+		if id in ["wave","return","split"]:
+			return "%s：%s → 已解锁｜%s"%[str(offer.get("name",id)),"已解锁" if id in world.player.unlocked_patterns else "未解锁",str(offer.get("description",""))]
 		return str(offer.get("description", ""))
 	var p = world.player
 	var lines: Array[String] = []
@@ -86,9 +89,9 @@ static func upgrade_preview(world: Node, offer: Dictionary) -> String:
 			"mark_bonus":
 				lines.append("标印增伤 %d%% → %d%%" % [roundi(float(world.kit.params.get("mark_bonus", 1.15)) * 100.0 - 100.0), roundi((float(world.kit.params.get("mark_bonus", 1.15)) + delta) * 100.0 - 100.0)])
 			"skill_power":
-				lines.append("技能强度 +%d%%（余温系数）" % roundi(delta * 100.0))
+				lines.append("技能强度 %d%% → %d%%（余温系数）"%[roundi(p.skill_power*100),roundi((p.skill_power+delta)*100)])
 			"shield_per_vow":
-				lines.append("护盾：每 2 灯愿 +%d 层" % int(delta))
+				lines.append("每2灯愿额外护盾 %d → %d 层"%[p.shield_per_vow,int(delta)])
 			_:
 				lines.append(str(key) + " %+.2f" % delta)
 	return "｜".join(lines)
@@ -104,7 +107,9 @@ static func sheet_text(world: Node) -> String:
 	lines.append("— 战斗数值（Tab 打开，Tab 关闭）")
 	for entry in FIELD_LABELS:
 		lines.append("　%s：%s" % [str(entry[1]), format_value(str(entry[0]), field_value(world, str(entry[0])))])
-	lines.append("　每秒理论伤害：%.1f（攻击 %s × 弹丸 %d，未计暴击与穿透）" % [_dps(world), _num(p.damage), p.shots])
+	if world.depth_enabled:
+		lines.append("　每秒理论伤害：%.1f（%s，含武器倍率；近战不乘弹数，未计暴击、反应与穿透）"%[_dps(world),str(world.weapons.current().name)])
+	else: lines.append("　每秒理论伤害：%.1f（攻击 %s × 弹丸 %d，未计暴击与穿透）" % [_dps(world), _num(p.damage), p.shots])
 	lines.append("　受伤减速：%s（剩余 %.1fs，减速 %d%%）" % ["生效中" if p.slow_time > 0.0 else "无", p.slow_time, roundi((1.0 - p.slow_factor) * 100.0)])
 	lines.append("")
 	lines.append("— 角色循环：%s" % world.kit.resource_name)
@@ -142,7 +147,11 @@ static func sheet_text(world: Node) -> String:
 	if world.director.is_chronicle():
 		lines.append("　因果账本 %d 条旗标 · 本机回响 %d 条" % [world.story.ledger().size(), world.archive.echo_count()])
 	lines.append("")
-	lines.append("— 遗物（%d/6）与补给" % world.inventory.relics.size())
+	lines.append("— 遗物与补给")
+	if world.depth_enabled:
+		lines.append("　交织遗物装备%d/4，备用%d："%[world.weapons.relics.size(),world.weapons.relic_pack.size()])
+		for id in world.weapons.relics: lines.append("　"+str(world.weapons.relic_catalog[id].name)+"："+str(world.weapons.relic_catalog[id].description))
+	else: lines.append("　旧模式遗物%d/6"%world.inventory.relics.size())
 	for item in world.data.relics:
 		if str(item.id) in world.inventory.relics:
 			lines.append("　%s：%s" % [str(item.name), str(item.description)])
@@ -157,6 +166,9 @@ static func sheet_text(world: Node) -> String:
 
 static func _dps(world: Node) -> float:
 	var p = world.player
+	if world.depth_enabled:
+		var weapon: Dictionary=world.weapons.current()
+		return p.damage*float(weapon.power)*(p.shots if weapon.kind=="ranged" else 1)/maxf(.01,world.weapons.interval(world))
 	return p.damage * p.shots * (1.0 / maxf(0.01, p.interval))
 
 static func _num(value: float) -> String:

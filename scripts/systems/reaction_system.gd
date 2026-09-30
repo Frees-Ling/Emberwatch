@@ -49,7 +49,9 @@ func hit(world: Node, enemy: Node2D, tag: String, damage: float) -> void:
 		if queued.size() < 24:
 			queued.append({"target":enemy.get_instance_id(),"p":enemy.position,"damage":damage*.85,"spread":spread,"tag":"fire" if reaction == "扩散" else ""})
 		world.weapons.impact = .035
-	if tag in COLORS and reaction!="逆燃": apply(enemy,tag)
+	if tag in COLORS and reaction!="逆燃":
+		if not has(enemy,tag) and tag in ["ice","fire"]: world.audio.play_sfx("freeze" if tag=="ice" else "burn",-13,.3)
+		apply(enemy,tag)
 
 func tick(dt: float, world: Node) -> void:
 	var alive: Dictionary = {}

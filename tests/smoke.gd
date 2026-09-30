@@ -23,10 +23,10 @@ func run() -> void:
 	# 测试不得写真实成就档：此前 smoke 会推进本机 achievements.cfg（如精英击杀计数）。
 	game.achievements.persist = false
 	check(game.state == "menu", "title")
-	check(game.data.mode_index("chronicle") == 0 and game.data.mode_index("campaign") == 1, "长夜纪事为默认入口且旧模式保留")
+	check(game.selected_mode==game.data.mode_index("interwoven") and game.data.mode_index("chronicle") == 0 and game.data.mode_index("campaign") == 1, "交织篇章为默认入口且旧模式保留")
 	check(game.story.order.size() == 21 and game.story.validate().is_empty(), "章节图随游戏加载并通过校验")
 	game.selected_mode = game.data.mode_index("campaign")
-	check(game.audio.sounds.size() == 16 and game.audio.tracks.size() == 6, "licensed audio assets loaded")
+	check(game.audio.sounds.size() == 16 and game.audio.tracks.size() >= 13, "original and licensed audio assets loaded")
 	check(game.audio.voices.size() == 16 and game.audio.music.size() == 2, "bounded audio pools")
 	game.audio.play_sfx("click", -10, 10)
 	var click_count: int = game.audio.played_events.get("click", 0)

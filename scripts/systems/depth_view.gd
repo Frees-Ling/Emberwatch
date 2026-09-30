@@ -1,11 +1,44 @@
 extends Node2D
 ## 功能型视觉层；只绘制，不结算伤害。颜色之外用形状区分资源/危险。
+const SceneArt=preload("res://scripts/systems/scene_art.gd")
+const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 const FONT = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 var world: Node
 var icons: Dictionary = {}
 func _draw() -> void:
 	if not is_instance_valid(world) or not world.depth_enabled or world.state in ["menu","ending","won","lost"]: return
+	for wall in world.campaign_world.walls:
+		draw_rect(wall,Color("314652"));draw_rect(wall,world.campaign_world.region_color(),false,2)
+	if world.campaign_world.gate.size!=Vector2.ZERO and not world.campaign_world.opened:
+		draw_rect(world.campaign_world.gate,Color(1,.6,.2,.25));draw_string(FONT,world.campaign_world.gate.position+Vector2(-30,-15),"落闸 %.1f秒"%maxf(0,world.campaign_world.gate_left),HORIZONTAL_ALIGNMENT_LEFT,130,15,Color("ffcf86"))
+	if is_instance_valid(world.warden) and world.warden is ChapterBoss:
+		for point in world.warden.weak_spots: draw_arc(point,40,0,TAU,32,Color("86dfcc"),3)
+	for wall in world.campaign_world.walls:
+		var tile: Texture2D=SceneArt.prop(0)
+		if tile!=null:
+			var vertical: bool=wall.size.y>wall.size.x
+			var length: float=wall.size.y if vertical else wall.size.x
+			var count:=maxi(1,int(ceil(length/48)))
+			for i in range(count):
+				var at: Vector2=wall.position+(Vector2(wall.size.x*.5,(i+.5)*length/count) if vertical else Vector2((i+.5)*length/count,wall.size.y*.5))
+				draw_texture_rect(tile,Rect2(at-Vector2(25,27),Vector2(50,54)),false)
+	if world.campaign_world.gate.size!=Vector2.ZERO:
+		field(5,(2 if world.campaign_world.walls.has(world.campaign_world.gate) else 3) if world.campaign_world.opened else 1,world.campaign_world.gate.get_center(),70)
+	for obstacle in world.map_theme.terrain.obstacles:
+		var rubble: Texture2D=SceneArt.prop(1)
+		if rubble!=null:
+			var size: float=float(obstacle.radius)*2
+			draw_texture_rect(rubble,Rect2(obstacle.p-Vector2(size*.5,size*.65),Vector2(size,size*1.1)),false)
+	for zone in world.map_theme.terrain.hazards:
+		var phase: int=["idle","warn","active","cooldown"].find(str(zone.phase))
+		field(3,maxi(0,phase),zone.p,float(zone.radius)*1.5)
+	if is_instance_valid(world.oath_bell): field(1,3 if world.oath_bell.finished else (1 if world.oath_bell.phase=="tolling" else 0),world.oath_bell.position,75)
+	if is_instance_valid(world.altar): field(2,3 if world.altar.spent else (2 if world.altar.charging else 0),world.altar.position,95)
+	if world.state in ["rest","shop","equipment"]:
+		var stand: Texture2D=SceneArt.prop(6 if world.state=="shop" else 7)
+		if stand!=null: draw_texture_rect(stand,Rect2(70,560,120,110),false)
 	var ex=world.expedition
+	if ex.mode=="escort": field(0,2 if ex.complete() else 1,ex.center,90)
 	if ex.mode!="" and not ex.complete():
 		var color:=Color("6cdcc8") if ex.mode!="ritual" else Color("b99add")
 		draw_arc(ex.center,90 if ex.mode=="ritual" else 140,0,TAU,48,color,2)
@@ -29,9 +62,20 @@ func _draw() -> void:
 		var n:=0
 		for tag in tags:
 			var color: Color=world.weapons.react.COLORS.get(tag,Color.WHITE)
-			draw_rect(Rect2(enemy.position+Vector2(n*9-18,-enemy.radius-16),Vector2(7,7)),color)
+			var icon: Texture2D=SceneArt.status("frozen" if tag=="ice" else str(tag))
+			if icon!=null: draw_texture_rect(icon,Rect2(enemy.position+Vector2(n*15-18,-enemy.radius-24),Vector2(14,14)),false)
+			else: draw_rect(Rect2(enemy.position+Vector2(n*9-18,-enemy.radius-16),Vector2(7,7)),color)
 			n+=1
 	var p=world.player
+	var status: Array[String]=[]
+	if p.shield_charges>0: status.append("shield")
+	if p.hp<p.max_hp*.35: status.append("low")
+	if p.slow_time>0: status.append("slow")
+	if p.invulnerable>0: status.append("invulnerable")
+	if "seal" in world.campaign_world.current_rules: status.append("seal")
+	for i in range(status.size()):
+		var icon: Texture2D=SceneArt.status(status[i])
+		if icon!=null: draw_texture_rect(icon,Rect2(p.position+Vector2(-40+i*21,-58),Vector2(20,20)),false)
 	if p.shield_charges>0 or p.invulnerable>0: draw_arc(p.position,p.radius+12,0,TAU,40,Color("88dced"),2)
 	if p.hp<p.max_hp*.35: draw_arc(p.position,p.radius+16,0,TAU,40,Color("f17b6f"),3)
 	# 攻击用几何表达实际方向；不把危险预警和友方斩击画成同一种圆。
@@ -59,7 +103,13 @@ func _draw() -> void:
 	for i in range(world.items.slots.size()):
 		var id: String=world.items.slots[i]
 		var at:=Vector2(860+i*178,746)
+		if id=="":
+			draw_string(FONT,at+Vector2(0,22),"主动槽空缺",HORIZONTAL_ALIGNMENT_LEFT,130,14,Color("c2dedf"));continue
 		if icons.has(id): draw_texture_rect(icons[id],Rect2(at,Vector2(38,38)),false)
 		draw_string(FONT,at+Vector2(42,22),world.items.key_label_for(id)+" "+str(world.items.definition(id).name),HORIZONTAL_ALIGNMENT_LEFT,130,14,Color("c2dedf"))
 		var left: float=world.items.cooldown_left(id)
 		if left>0: draw_arc(at+Vector2(19,19),20,-PI/2,TAU*clampf(left/float(world.items.definition(id).cooldown),0,1)-PI/2,24,Color("e5b466"),3)
+
+func field(row: int,state: int,point: Vector2,size: float) -> void:
+	var texture: Texture2D=SceneArt.object(row,state)
+	if texture!=null: draw_texture_rect(texture,Rect2(point-Vector2.ONE*size*.5,Vector2.ONE*size),false)

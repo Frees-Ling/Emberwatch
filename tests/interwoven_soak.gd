@@ -42,6 +42,6 @@ func run() -> void:
 		if step%100==0: await process_frame
 	if simulated<1800:push_error("FAIL: soak did not reach 1800 logic seconds");failures+=1
 	var report:={"seed":9007,"logic_seconds":simulated,"kills":game.kills,"peak_enemies":peak_enemies,"end_states":game.weapons.react.states.size(),"end_queue":game.weapons.react.queued.size(),"failures":failures,"evidence":"automated invulnerable stress, not human gameplay"}
-	var file:=FileAccess.open("res://docs/interwoven-soak-v0.7.0.json",FileAccess.WRITE);file.store_string(JSON.stringify(report,"  "));file.close()
+	var file:=FileAccess.open("res://docs/interwoven-soak-v0.8.0.json",FileAccess.WRITE);file.store_string(JSON.stringify(report,"  "));file.close()
 	print("PASS: interwoven soak "+JSON.stringify(report))
 	game.audio.shutdown();await create_timer(.35).timeout;game.queue_free();await process_frame;quit(1 if failures else 0)

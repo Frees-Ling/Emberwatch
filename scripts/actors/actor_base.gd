@@ -14,6 +14,11 @@ var sprite: Sprite2D
 var visual: Node2D
 var fallback_color := Color("efcf92")
 var kind := "actor"
+const AnimationAtlas=preload("res://scripts/systems/animation_atlas.gd")
+var pose_clock := 0.0
+var last_pose := ""
+var cast_pose := 0.0
+var interact_pose := 0.0
 var animation: AnimatedSprite2D
 var hit_material: ShaderMaterial
 
@@ -35,9 +40,10 @@ func configure(stats: Dictionary, texture: Texture2D, color: Color) -> void:
 	visual.add_child(sprite)
 	# 可选 SpriteFrames 资源：idle/walk/attack/hurt 四个动画，缺失时使用程序动画。
 	var path := "res://assets/animations/%s.tres" % kind
-	if ResourceLoader.exists(path):
+	var atlas_frames: SpriteFrames=AnimationAtlas.frames(kind)
+	if atlas_frames!=null or ResourceLoader.exists(path):
 		animation = AnimatedSprite2D.new()
-		animation.sprite_frames = load(path)
+		animation.sprite_frames = atlas_frames if atlas_frames!=null else load(path)
 		animation.material = hit_material
 		animation.speed_scale = 0
 		visual.add_child(animation)
@@ -68,10 +74,11 @@ func take_damage(amount: float) -> bool:
 func set_animation_frozen(frozen: bool) -> void:
 	if animation == null:
 		return
-	animation.speed_scale = 0.0 if frozen else 1.0
+	animation.speed_scale = 0.0 # 帧由主循环推进，暂停时不会由节点自行播放。
 
 func animate_tick(dt: float) -> void:
 	anim_time += dt
+	cast_pose=maxf(0,cast_pose-dt);interact_pose=maxf(0,interact_pose-dt)
 	hit_flash = maxf(0, hit_flash - dt)
 	attack_pose = maxf(0, attack_pose - dt)
 	var moving := velocity.length() > 5
@@ -84,11 +91,18 @@ func animate_tick(dt: float) -> void:
 	if velocity.x != 0:
 		sprite.flip_h = velocity.x < 0
 	if animation:
-		animation.speed_scale = 1
+		visual.position=Vector2.ZERO;visual.rotation=0;visual.scale=Vector2.ONE
+		animation.speed_scale = 0
 		animation.flip_h = sprite.flip_h
-		var name := "hurt" if hit_flash > 0 else ("attack" if attack_pose > 0 else ("walk" if moving else "idle"))
+		var name := animation_name(moving)
 		if animation.sprite_frames.has_animation(name) and animation.animation != name:
 			animation.play(name)
+			pose_clock=0;last_pose=name
+		pose_clock+=dt
+		var clip:=animation.animation;var count:=animation.sprite_frames.get_frame_count(clip)
+		if count>0:
+			var frame:=int(pose_clock*animation.sprite_frames.get_animation_speed(clip))
+			animation.set_frame_and_progress(frame%count if animation.sprite_frames.get_animation_loop(clip) else mini(frame,count-1),0)
 	queue_redraw()
 
 func _draw() -> void:
@@ -102,3 +116,12 @@ func _draw() -> void:
 	if hp < max_hp and not dead:
 		draw_rect(Rect2(-radius, -radius - 14, radius * 2, 4), Color("412c39"))
 		draw_rect(Rect2(-radius, -radius - 14, radius * 2 * hp / max_hp, 4), fallback_color)
+
+## 子类覆写专属动作，不通过属性探测猜实体类型。
+func animation_name(moving: bool) -> String:
+	if dead: return "death"
+	if hit_flash>0: return "hurt"
+	if cast_pose>0: return "cast"
+	if interact_pose>0: return "interact"
+	if attack_pose>0: return "attack"
+	return "walk" if moving else "idle"
