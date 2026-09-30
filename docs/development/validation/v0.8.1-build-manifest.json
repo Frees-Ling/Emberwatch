@@ -1,0 +1,50 @@
+{
+  "version": "0.8.1",
+  "commit": "61146adb747204eae57dd1b9f9437fd7058a5dc6",
+  "dirty": false,
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "macos_signing": "ad-hoc; not notarized",
+  "windows_signing": "unsigned",
+  "windows_runtime_test": "not performed on macOS",
+  "tests": "skipped (--export-only)",
+  "assets": [
+    {
+      "file": "Emberwatch-v0.8.1-macos.dmg",
+      "size": 148577451,
+      "sha256": "50c53dfb5b87eb4d6229cf0ea7acb932c3c0f21be65571856b11cfc5660136be"
+    },
+    {
+      "file": "Emberwatch-v0.8.1-windows-x64.exe",
+      "size": 193932712,
+      "sha256": "930c682eb4c3a32aef4621e087909b749494dfc1d795a5ac6c769748493c8cd8"
+    },
+    {
+      "file": "Emberwatch-v0.8.1-source.zip",
+      "size": 204767761,
+      "sha256": "f0840a152f6ebe46f6a1847c2baccc93d9c5ad46738222f98d8ce5272db0104a"
+    },
+    {
+      "file": "Release-report-v0.8.1.md",
+      "size": 1700,
+      "sha256": "e7387474d9eb631303216b0429dbd1cd0a9d2c471dc37ad504f889bec8d2b0a3"
+    }
+  ],
+  "acceptance": {
+    "suites": 11,
+    "docsite_checks": 33,
+    "feedback_checks": 28,
+    "unregistered_markdown": 0,
+    "source_logs": "docs/development/validation/v0.8.1-*",
+    "baseline_full_acceptance": "v0.8.0 35 suites; not rerun as 35 in this patch",
+    "native_macos": {
+      "version": "0.8.1",
+      "exit": 0,
+      "errors": 0,
+      "quit_event_return": 1,
+      "quit_event_message": "72:76: execution error: “余烬守夜人 · Emberwatch”遇到一个错误：用户已取消。 (-128)",
+      "native_log": "sandbox_extension_issue_file_to_process failed for /tmp/emberwatch-v081-mount/余烬守夜人 · Emberwatch.app: 1 (Operation not permitted)\nGodot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org\nOpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4\n\n"
+    },
+    "windows_real_device": "pending",
+    "human_long_play": "pending"
+  }
+}

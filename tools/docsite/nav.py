@@ -75,7 +75,7 @@ CATEGORIES: list[Category] = [
             _e("目录与主场景节点树", "docs/learning/02-目录与主场景节点树.md", "找到场景、脚本和数据的归属。", "guide"),
         ]),
         Section("当前版本", [
-            _e("v0.8.1 工程与文档入口修正", "docs/releases/v0.8.1.md", "最新补丁：版本统一、教程精简、文档完整归类。", "record", version="v0.8.1"),
+            _e("v0.8.1 游玩指引与体验修正", "docs/releases/v0.8.1.md", "最新补丁：玩法指引、拖拽行囊、场景分层、小怪血量与发布验收。", "record", version="v0.8.1"),
             _e("v0.8.0 完整篇章更新日志", "docs/releases/v0.8.0.md", "当前发布的功能、操作及下载。", "record", version="v0.8.0"),
             _e("v0.8.0 发布与验收", "docs/release-v0.8.0.md", "安装包、源码、附件哈希与验证范围。", "record", version="v0.8.0"),
             _e("完整篇章逐函数手册", "docs/code/完整篇章函数手册-v0.8.0.md", "当前新增函数、调用链、参数和原理。", "reference", version="v0.8.0"),
