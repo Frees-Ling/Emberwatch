@@ -1,0 +1,30 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-jrjhnune
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-021338-9612
+[import] 二次导入错误行：0
+---- v040 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] v040 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-021338-9612
+PASS: 158 v040 checks
+V040-CLEAN: checks=158 failures=0
+
+---- 输出结束 ----
+[v040] OK  exit=0 script_errors=0 errors=0 1.3s | 158 v040 checks
+---- campaign_v08 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] campaign_v08 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-021338-9612
+PASS: 54 campaign_v08 checks, failures 0
+
+---- 输出结束 ----
+[campaign_v08] OK  exit=0 script_errors=0 errors=0 2.0s | 54 campaign_v08 checks, failures 0
+---- interwoven_soak 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] interwoven_soak 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-021338-9612
+PASS: interwoven soak {"end_queue":0,"end_states":20,"evidence":"automated invulnerable stress, not human gameplay","failures":0,"kills":343,"logic_seconds":1800.07999999945,"peak_enemies":42,"seed":9007}
+
+---- 输出结束 ----
+[interwoven_soak] OK  exit=0 script_errors=0 errors=0 27.5s | interwoven soak {"end_queue":0,"end_states":20,"evidence":"automated invulnerable stress, not human gameplay","failures":0,"kills":343,"logic_seconds":1800.07999999945,"peak_enemies":42,"seed":9007}
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

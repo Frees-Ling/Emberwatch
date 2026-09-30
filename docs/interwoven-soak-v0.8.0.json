@@ -1,0 +1,10 @@
+{
+  "end_queue": 0,
+  "end_states": 20,
+  "evidence": "automated invulnerable stress, not human gameplay",
+  "failures": 0,
+  "kills": 343,
+  "logic_seconds": 1800.07999999945,
+  "peak_enemies": 42,
+  "seed": 9007
+}

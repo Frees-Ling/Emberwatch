@@ -133,14 +133,14 @@ def release_info() -> dict:
         title = str(value.get("title", ""))
     except (OSError, ValueError, KeyError, TypeError):
         return {"version": "版本未知", "title": "更新元数据不可读取", "development": ""}
-    development = "v0.8.0（开发中，尚未发布）" if (_ROOT / "docs/plans/v0.8.0-完整实现清单.md").is_file() else ""
+    development = "v0.8.0（开发中，尚未发布）" if version != "v0.8.0" and (_ROOT / "docs/plans/v0.8.0-完整实现清单.md").is_file() else ""
     return {"version": version, "title": title, "development": development}
 
 
 def version_notice() -> str:
     info = release_info()
     development = f" ｜ 下一版：{html.escape(info['development'])}" if info["development"] else ""
-    return (f'<div class="page-note version-notice">已发布：<strong>{html.escape(info["version"])}</strong>'
+    return (f'<div class="page-note version-notice">当前工程版本：<strong>{html.escape(info["version"])}</strong>'
             f'{development} ｜ v0.6.0标记的资料是历史基线；代码索引读取当前本地源码。</div>')
 
 

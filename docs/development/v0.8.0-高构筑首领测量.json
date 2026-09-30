@@ -1,0 +1,86 @@
+[
+  {
+    "dead": true,
+    "evidence": "fixed high build; no skills, no crit; automated single target, not human balance",
+    "hp": 61538.4,
+    "identity": "gate",
+    "phases": [
+      1,
+      2,
+      3
+    ],
+    "seconds": 22.8833333333333
+  },
+  {
+    "dead": true,
+    "evidence": "fixed high build; no skills, no crit; automated single target, not human balance",
+    "hp": 64468.8,
+    "identity": "tower",
+    "phases": [
+      1,
+      2,
+      3
+    ],
+    "seconds": 20.9166666666668
+  },
+  {
+    "dead": true,
+    "evidence": "fixed high build; no skills, no crit; automated single target, not human balance",
+    "hp": 63296.64,
+    "identity": "list",
+    "phases": [
+      1,
+      2,
+      3
+    ],
+    "seconds": 20.5333333333334
+  },
+  {
+    "dead": true,
+    "evidence": "fixed high build; no skills, no crit; automated single target, not human balance",
+    "hp": 70329.6,
+    "identity": "oath",
+    "phases": [
+      1,
+      2,
+      3
+    ],
+    "seconds": 22.95
+  },
+  {
+    "dead": true,
+    "evidence": "fixed high build; no skills, no crit; automated single target, not human balance",
+    "hp": 64468.8,
+    "identity": "ash",
+    "phases": [
+      1,
+      2,
+      3
+    ],
+    "seconds": 20.9166666666668
+  },
+  {
+    "dead": true,
+    "evidence": "fixed high build; no skills, no crit; automated single target, not human balance",
+    "hp": 67399.2,
+    "identity": "loom",
+    "phases": [
+      1,
+      2,
+      3
+    ],
+    "seconds": 22.1333333333334
+  },
+  {
+    "dead": true,
+    "evidence": "fixed high build; no skills, no crit; automated single target, not human balance",
+    "hp": 87912.0,
+    "identity": "heart",
+    "phases": [
+      1,
+      2,
+      3
+    ],
+    "seconds": 29.5666666666663
+  }
+]

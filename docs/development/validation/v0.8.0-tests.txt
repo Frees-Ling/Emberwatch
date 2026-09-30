@@ -1,0 +1,491 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-wds8c6qv
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[import] 二次导入错误行：0
+---- sandbox_guard 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] sandbox_guard 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 15 sandbox-guard checks
+SANDBOX-GUARD-CLEAN: checks=15 failures=0
+
+---- 输出结束 ----
+[sandbox_guard] OK  exit=0 script_errors=0 errors=0 0.3s | 15 sandbox-guard checks
+---- art_ground 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] art_ground 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 345 art-ground checks
+ART-GROUND-CLEAN: checks=345 failures=0 specs=10
+
+---- 输出结束 ----
+[art_ground] OK  exit=0 script_errors=0 errors=0 0.3s | 345 art-ground checks
+---- state_vocab 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] state_vocab 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[state_vocab] 写入 24 种 / 读取 21 种 / 幽灵 0 种
+PASS: 5 state-vocab checks
+STATE-VOCAB-CLEAN: checks=5 failures=0
+
+---- 输出结束 ----
+[state_vocab] OK  exit=0 script_errors=0 errors=0 0.3s | 5 state-vocab checks
+---- smoke 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] smoke 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 189 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+
+---- 输出结束 ----
+[smoke] OK  exit=0 script_errors=0 errors=0 2.1s | 189 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+---- expansion 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] expansion 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 114 expansion checks
+
+---- 输出结束 ----
+[expansion] OK  exit=0 script_errors=0 errors=0 5.3s | 114 expansion checks
+---- progression 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] progression 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 22 progression checks
+
+---- 输出结束 ----
+[progression] OK  exit=0 script_errors=0 errors=0 1.4s | 22 progression checks
+---- gems 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] gems 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 6 gem checks
+
+---- 输出结束 ----
+[gems] OK  exit=0 script_errors=0 errors=0 0.3s | 6 gem checks
+---- terrain 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] terrain 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 12 terrain checks
+
+---- 输出结束 ----
+[terrain] OK  exit=0 script_errors=0 errors=0 1.2s | 12 terrain checks
+---- story 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] story 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[story] 1 章节图校验
+[story]   可达性搜索：路径 3049 条、可达章节 21 个、可达结局 9 种、触顶=false、超深=false
+[story] 2 条件语义
+[story] 3 未声明旗标
+[story] 4 抉择后果
+[story] 5 实际流程
+[story] 6 决斗与肃清
+[story] 7 章节事件
+[story] 8 同行者
+[story] 9 结局路径
+[story]   path lan -> lan_complete
+[story]   path lan -> lan_tragedy
+[story]   path lan -> lan_quiet
+[story]   path yin -> yin_complete
+[story]   path yin -> yin_tragedy
+[story]   path yin -> yin_quiet
+[story]   path suo -> suo_complete
+[story]   path suo -> suo_tragedy
+[story]   path suo -> suo_quiet
+[story] 10 状态上限
+[story] 11 回响
+[story] 12 界面层
+[story] 13 旧模式
+[story] 14 缺图回退
+PASS: 142 story checks
+
+---- 输出结束 ----
+[story] OK  exit=0 script_errors=0 errors=0 1.6s | 142 story checks
+---- achievements 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] achievements 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 314 achievement checks
+
+---- 输出结束 ----
+[achievements] OK  exit=0 script_errors=0 errors=0 2.4s | 314 achievement checks
+---- runtime 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] runtime 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 52 runtime checks, 11 freeze probes
+RUNTIME-CLEAN: probes=11 checks=52 failures=0
+
+---- 输出结束 ----
+[runtime] OK  exit=0 script_errors=0 errors=0 3.3s | 52 runtime checks, 11 freeze probes
+---- runtime_freeze 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] runtime_freeze 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 60 runtime-freeze checks; defend card, story, pause, upgrade, chapter change, death restart (real SceneTree frames)
+
+---- 输出结束 ----
+[runtime_freeze] OK  exit=0 script_errors=0 errors=0 2.8s | 60 runtime-freeze checks; defend card, story, pause, upgrade, chapter change, death restart (real SceneTree frames)
+---- debug 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] debug 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 197 debug checks
+DEBUG-CLEAN: checks=197 failures=0
+
+---- 输出结束 ----
+[debug] OK  exit=0 script_errors=0 errors=0 2.1s | 197 debug checks
+---- field 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] field 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 99 field checks
+FIELD-CLEAN: checks=99 failures=0
+
+---- 输出结束 ----
+[field] OK  exit=0 script_errors=0 errors=0 1.8s | 99 field checks
+---- warnings 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] warnings 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 56 warning lifecycle checks
+WARNINGS-CLEAN: checks=56 failures=0
+
+---- 输出结束 ----
+[warnings] OK  exit=0 script_errors=0 errors=0 1.3s | 56 warning lifecycle checks
+---- v040 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] v040 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 136 v040 checks
+V040-CLEAN: checks=136 failures=0
+
+---- 输出结束 ----
+[v040] OK  exit=0 script_errors=0 errors=0 1.4s | 136 v040 checks
+---- pacing 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] pacing 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[pacing] 1 幕结构与理论时长
+[pacing] 2 路线合计与战斗占比
+[pacing]   lan 战斗 186 分钟 · 章节合计 3.6 小时
+[pacing]   yin 战斗 187 分钟 · 章节合计 3.6 小时
+[pacing]   suo 战斗 187 分钟 · 章节合计 3.5 小时
+[pacing] 3 守卫语义（收尾战必须真的发生）
+[pacing] 4 幕推进与后期压力
+[pacing] 5 机器人下限跑测（自动瞄准、站桩、无升级；不是真人试玩）
+[pacing]   机器人只跑第一章的第一幕，不是全章实测
+[pacing] 6 章节装配
+PASS: 905 pacing checks
+PACING-CLEAN: checks=905 failures=0
+
+---- 输出结束 ----
+[pacing] OK  exit=0 script_errors=0 errors=0 2.8s | 905 pacing checks
+---- acts 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] acts 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[acts] 1 幕结构
+[acts] 1b 幕间节拍：逐章专属、只读、可跳过
+[acts] 2 幕间休整是有限资源
+[acts] 2b 休整面板随状态收起（真实鼠标 / 数字键 / 跳过）
+[acts] 3 幕切换时的现场复位
+[acts] 4 固定种子下的休整候选
+[acts] 5 收尾幕与守卫
+[acts] 6 幕级角色能力协同
+PASS: 2703 acts checks
+ACTS-CLEAN: checks=2703 failures=0
+
+---- 输出结束 ----
+[acts] OK  exit=0 script_errors=0 errors=0 1.5s | 2703 acts checks
+---- dialogue_ui 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] dialogue_ui 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[dialogue_ui] 1 说话人信息层与旁白状态
+[dialogue_ui] 2 立绘载入与缺图回退
+[dialogue_ui] 3 布局几何
+[dialogue_ui] 4 长文本与滚动
+[dialogue_ui] 5 窄画布
+[dialogue_ui] 5b 战斗 HUD 底部行不互相覆盖
+[dialogue_ui] 5c 战斗 HUD 顶部行不越界、场地行有上限
+[dialogue_ui] 5d 零击杀目标与三栏长文本
+[dialogue_ui] 6 对话数据校验
+[dialogue_ui] 7 旧三幕台词拆分
+PASS: 532 dialogue_ui checks
+DIALOGUE-UI-CLEAN: checks=532 failures=0
+
+---- 输出结束 ----
+[dialogue_ui] OK  exit=0 script_errors=0 errors=0 7.6s | 532 dialogue_ui checks
+---- overlay 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] overlay 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[overlay] 1 结局页 → 章节图 → 返回
+[overlay] 2 返回后按钮可用性
+[overlay] 3 失败页 → 章节图 → 返回
+[overlay] 4 暂停与战斗中的章节图往返
+[overlay] 5 成就页与章节图互跳
+[overlay] 6 章节图右栏排版
+PASS: 151 overlay checks
+OVERLAY-CLEAN: checks=151 failures=0
+
+---- 输出结束 ----
+[overlay] OK  exit=0 script_errors=0 errors=0 1.4s | 151 overlay checks
+---- tutorial 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] tutorial 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[tutorial] 1 说明数据与代码一致性
+[tutorial] 2 首次进入守灯章：进场前自动说明
+[tutorial] 3 再次进入守灯章：不再自动弹
+[tutorial] 4 H 键 / 暂停菜单随时重看
+[tutorial] 5 战斗中的语境提示
+[tutorial] 6 存档隔离
+[tutorial] 7 教程页：入口 / 冻结 / 版式 / 重看
+PASS: 300 tutorial checks
+TUTORIAL-CLEAN: checks=300 failures=0
+
+---- 输出结束 ----
+[tutorial] OK  exit=0 script_errors=0 errors=0 1.4s | 300 tutorial checks
+---- difficulty 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] difficulty 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[difficulty] 1 曲线单调性与自检
+[difficulty] 2 公平反应时间（预警下限）
+[difficulty]   story 最短预警 0.700 秒
+[difficulty]   normal 最短预警 0.700 秒
+[difficulty]   nightmare 最短预警 0.700 秒
+[difficulty] 3 恢复预算（反滚雪球）
+[difficulty] 4 关卡个性（逐章场地差异）
+[difficulty] 5 运行期：曲线接通
+[difficulty] 6 幕内涌潮
+[difficulty] 7 余烬祭坛（风险换收益）
+[difficulty] 7b 事实汇总的接线（每个 facts() 都要被接上）
+[difficulty] 8 祭司护佑（怪物协同）
+[difficulty] 9 灯链共鸣（场地互动）
+[difficulty] 10 每幕恢复预算
+[difficulty]   多幕统计（机器人 · 每幕固定 40 秒 · 同一构筑）
+[difficulty]   幕 | 平均同屏 | 峰值同屏 | 受伤/秒 | 威胁成本 | 击杀 | 窗口长度 | 机器人续命 | 截断
+[difficulty]   1  |   22.9 |     32 |  12.54 |   51.2 |   22 |  40.0 秒 | 补血 9 次 | —
+[difficulty]   2  |   23.1 |     32 |  17.05 |   72.7 |   18 |  40.0 秒 | 补血 10 次 | —
+[difficulty]   3  |   26.1 |     37 |  16.28 |   62.8 |   19 |  40.0 秒 | 补血 10 次 | —
+[difficulty]   4  |   28.7 |     37 |  18.77 |   77.9 |   14 |  40.0 秒 | 补血 10 次 | —
+[difficulty]   5  |   35.5 |     47 |  20.46 |   74.3 |   14 |  40.0 秒 | 补血 10 次 | —
+[difficulty]   6  |   39.6 |     49 |  22.07 |   85.6 |   12 |  40.0 秒 | 补血 10 次 | —
+[difficulty]   章节对照（第 1 幕 · 40 秒 · 同一构筑）
+[difficulty]   lan_1_gate | 平均同屏 1.4 | 峰值 4 | 受伤/秒 0.00 | 威胁成本 41.1 | 40.0 秒 | 续命 0
+[difficulty]   lan_6_heart | 平均同屏 15.9 | 峰值 23 | 受伤/秒 12.42 | 威胁成本 53.4 | 40.0 秒 | 续命 8
+[difficulty] 12 确定性（固定种子真的生效吗）
+[difficulty] 12 清理与冻结
+PASS: 292 difficulty checks
+DIFFICULTY-CLEAN: checks=292 failures=0
+
+---- 输出结束 ----
+[difficulty] OK  exit=0 script_errors=0 errors=0 6.2s | 292 difficulty checks
+---- ttk 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] ttk 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+[ttk] 1 反推 v0.5.0 实机截图的高 DPS 构筑
+[ttk]   弹丸伤害 57 ｜ 间隔 0.1763 秒（界面显示 0.18）｜ 每次 5 弹 ｜ 穿透 2
+[ttk]   生命上限 130 ｜ 余温上限 200 ｜ 每秒理论伤害 1616.4
+[ttk] 2 单只敌人存活时间（固定种子 20260929 · 玩家站定持续开火 · 不暴击）
+[ttk]   2a 满构筑（截图那一身，57 伤害 × 5 弹 / 0.176 秒 = 1616.4 DPS）——回答『是不是出生即死』
+[ttk]   章节位置 | 难度 | crawler | runner | brute | archer | caster | bomber | sentinel | summoner
+[ttk]   early    | story     |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   early    | normal    |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   early    | nightmare |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   mid      | story     |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   mid      | normal    |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   mid      | nightmare |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   late     | story     |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   late     | normal    |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   late     | nightmare |  0.47 |  0.45 |  0.47 |  0.47 |  0.47 |  0.43 |  0.48 |  0.48
+[ttk]   满构筑下最慢的一只也只活了 0.48 秒；弹丸飞行时间就有 0.54 秒。
+[ttk]   → 几乎所有敌人都倒在第 1 轮齐射，TTK 与血量无关。这就是用户说的『怪出生即死』。
+[ttk]   2a-2 Lv71 截图终点压力（103×5÷0.15≈3433.3 DPS；终章复杂档）
+[ttk]   crawler   血量     52 | 击杀 0.47 秒 | 命中 1 发 | 齐射 3 轮
+[ttk]   runner    血量     45 | 击杀 0.45 秒 | 命中 0 发 | 齐射 3 轮
+[ttk]   brute     血量    172 | 击杀 0.47 秒 | 命中 2 发 | 齐射 3 轮
+[ttk]   archer    血量     72 | 击杀 0.47 秒 | 命中 1 发 | 齐射 3 轮
+[ttk]   caster    血量     83 | 击杀 0.47 秒 | 命中 1 发 | 齐射 3 轮
+[ttk]   bomber    血量     65 | 击杀 0.43 秒 | 命中 1 发 | 齐射 3 轮
+[ttk]   sentinel  血量    129 | 击杀 0.48 秒 | 命中 1 发 | 齐射 3 轮
+[ttk]   summoner  血量    155 | 击杀 0.48 秒 | 命中 2 发 | 齐射 3 轮
+[ttk]   2b 基准构筑（出厂 18 伤害 / 0.55 秒 / 1 发）——回答『敌人本身随章节变肉了多少』
+[ttk]   章节位置 | 难度 | crawler | runner | brute | archer | caster | bomber | sentinel | summoner
+[ttk]   early    | story     |  0.97 |  0.45 |  2.05 |  1.02 |  1.02 |  0.92 |  1.60 |  2.18
+[ttk]   early    | normal    |  0.97 |  0.93 |  2.58 |  1.02 |  1.58 |  0.92 |  2.17 |  2.18
+[ttk]   early    | nightmare |  0.97 |  0.93 |  3.65 |  1.58 |  2.15 |  1.38 |  2.70 |  3.32
+[ttk]   mid      | story     |  0.97 |  0.93 |  2.58 |  1.02 |  1.58 |  0.92 |  2.17 |  2.75
+[ttk]   mid      | normal    |  0.97 |  0.93 |  3.12 |  1.58 |  1.58 |  1.38 |  2.70 |  3.32
+[ttk]   mid      | nightmare |  1.48 |  1.48 |  4.72 |  2.15 |  2.72 |  1.87 |  3.80 |  4.45
+[ttk]   late     | story     |  1.48 |  0.93 |  4.18 |  2.15 |  2.15 |  1.38 |  3.25 |  8.08
+[ttk]   late     | normal    |  1.48 |  1.48 |  5.28 |  2.72 |  2.72 |  1.87 |  4.33 |  5.02
+[ttk]   late     | nightmare |  2.50 |  1.92 |  7.95 |  3.85 |  3.85 |  2.92 |  5.97 |  7.27
+[ttk] 3 敌人攻击机会（6 只围攻 · 玩家不还手 · 30 秒）
+[ttk]   格式：起手次数/分钟 / 死了几只；末尾 ! 表示场上还有非本次投放的敌人（该格不可按 6 只读）
+[ttk]   章节位置 | 难度 | crawler | runner | brute | archer | caster | bomber | sentinel | summoner
+[ttk]   early    | story     |   0/0  |  84/0  | 104/0  | 104/0  | 104/0  |  12/6  |  72/0  |  48/0 !
+[ttk]   early    | normal    |   0/0  |  84/0  | 104/0  | 104/0  | 104/0  |  12/6  |  72/0  |  48/0 !
+[ttk]   early    | nightmare |   0/0  |  84/0  | 108/0  | 108/0  | 108/0  |  12/6  |  72/0  |  48/0 !
+[ttk]   mid      | story     |  10/0 ! |  88/0 ! | 110/0 ! | 110/0 ! | 110/0 ! |  24/6  |  82/0 ! |  54/0 !
+[ttk]   mid      | normal    |  10/0 ! |  88/0 ! | 110/0 ! | 110/0 ! | 110/0 ! |  24/6  |  82/0 ! |  54/0 !
+[ttk]   mid      | nightmare |  10/0 ! |  94/0 ! | 114/0 ! | 114/0 ! | 114/0 ! |  22/6  |  82/0 ! |  58/0 !
+[ttk]   late     | story     |   0/0  |  84/0  | 108/0  | 108/0  | 108/0  |  12/6  |  72/0  |  48/0 !
+[ttk]   late     | normal    |   0/0  |  84/0  | 108/0  | 108/0  | 108/0  |  12/6  |  72/0  |  48/0 !
+[ttk]   late     | nightmare |   0/0  |  84/0  | 108/0  | 108/0  | 108/0  |  20/6  |  72/0  |  48/0 !
+[ttk] 4 击杀密度与补给掉落（复杂档 · 每格 40 秒 · 同一满构筑）
+[ttk]   章节 | 幕 | 击杀 | 击杀/秒 | 同屏峰值 | 拾取件数
+[ttk]   lan_1_gate  | 1 |   33 |    0.82 |      3 |    8
+[ttk]   lan_3_yin   | 3 |   50 |    1.25 |      7 |    8
+[ttk]   lan_6_heart | 1 |  114 |    2.85 |      9 |   21
+[ttk]   lan_6_heart | 6 |  223 |    5.57 |     39 |   22
+TTK-CLEAN: checks=33 failures=0
+PASS: 33 ttk checks
+
+---- 输出结束 ----
+[ttk] OK  exit=0 script_errors=0 errors=0 28.1s | 33 ttk checks
+---- metrics 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] metrics 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 45 metrics checks
+METRICS-CLEAN: checks=45 failures=0
+
+---- 输出结束 ----
+[metrics] OK  exit=0 script_errors=0 errors=0 1.4s | 45 metrics checks
+---- interwoven 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] interwoven 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: interwoven 116 checks, 0 failures
+
+---- 输出结束 ----
+[interwoven] OK  exit=0 script_errors=0 errors=0 1.2s | interwoven 116 checks, 0 failures
+---- interwoven_soak 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] interwoven_soak 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: interwoven soak {"end_queue":0,"end_states":20,"evidence":"automated invulnerable stress, not human gameplay","failures":0,"kills":343,"logic_seconds":1800.07999999945,"peak_enemies":42,"seed":9007}
+
+---- 输出结束 ----
+[interwoven_soak] OK  exit=0 script_errors=0 errors=0 26.6s | interwoven soak {"end_queue":0,"end_states":20,"evidence":"automated invulnerable stress, not human gameplay","failures":0,"kills":343,"logic_seconds":1800.07999999945,"peak_enemies":42,"seed":9007}
+---- quit_smoke 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] quit_smoke 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: graceful exit; double close is idempotent; audio stopped
+
+---- 输出结束 ----
+[quit_smoke] OK  exit=0 script_errors=0 errors=0 1.9s | graceful exit; double close is idempotent; audio stopped
+---- campaign_v08 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] campaign_v08 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 54 campaign_v08 checks, failures 0
+
+---- 输出结束 ----
+[campaign_v08] OK  exit=0 script_errors=0 errors=0 2.0s | 54 campaign_v08 checks, failures 0
+---- campaign_flow_v08 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] campaign_flow_v08 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 737 campaign_flow_v08 checks
+
+---- 输出结束 ----
+[campaign_flow_v08] OK  exit=0 script_errors=0 errors=0 3.5s | 737 campaign_flow_v08 checks
+---- campaign_ttk_v08 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] campaign_ttk_v08 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+CAMPAIGN-TTK: [{"dead":true,"evidence":"fixed high build; no skills, no crit; automated single target, not human balance","hp":61538.4,"identity":"gate","phases":[1,2,3],"seconds":22.8833333333333},{"dead":true,"evidence":"fixed high build; no skills, no crit; automated single target, not human balance","hp":64468.8,"identity":"tower","phases":[1,2,3],"seconds":20.9166666666668},{"dead":true,"evidence":"fixed high build; no skills, no crit; automated single target, not human balance","hp":63296.64,"identity":"list","phases":[1,2,3],"seconds":20.5333333333334},{"dead":true,"evidence":"fixed high build; no skills, no crit; automated single target, not human balance","hp":70329.6,"identity":"oath","phases":[1,2,3],"seconds":22.95},{"dead":true,"evidence":"fixed high build; no skills, no crit; automated single target, not human balance","hp":64468.8,"identity":"ash","phases":[1,2,3],"seconds":20.9166666666668},{"dead":true,"evidence":"fixed high build; no skills, no crit; automated single target, not human balance","hp":67399.2,"identity":"loom","phases":[1,2,3],"seconds":22.1333333333334},{"dead":true,"evidence":"fixed high build; no skills, no crit; automated single target, not human balance","hp":87912.0,"identity":"heart","phases":[1,2,3],"seconds":29.5666666666663}]
+PASS: 21 campaign_ttk_v08 checks
+
+---- 输出结束 ----
+[campaign_ttk_v08] OK  exit=0 script_errors=0 errors=0 6.3s | 21 campaign_ttk_v08 checks
+---- hud_regression 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] hud_regression 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PASS: 14 HUD checks
+
+---- 输出结束 ----
+[hud_regression] OK  exit=0 script_errors=0 errors=0 2.4s | 14 HUD checks
+---- campaign_v08_shots 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] campaign_v08_shots 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+SHOT: interwoven-battle-v0.8.0 window=(1280, 800) viewport=(1280, 800)
+SHOT: interwoven-backpack-v0.8.0 window=(1280, 800) viewport=(1280, 800)
+SHOT: interwoven-backpack-720-v0.8.0 window=(1280, 720) viewport=(1152, 720)
+SHOT: interwoven-battle-1080-v0.8.0 window=(1920, 1080) viewport=(1728, 1080)
+SHOT: campaign-boss-v0.8.0 window=(1920, 1080) viewport=(1728, 1080)
+PASS: campaign v08 screenshots 5
+
+---- 输出结束 ----
+[campaign_v08_shots] OK  exit=0 script_errors=0 errors=0 3.9s | campaign v08 screenshots 5
+[capture] 回写 docs/campaign-boss-v0.8.0.png
+[capture] 回写 docs/interwoven-backpack-720-v0.8.0.png
+[capture] 回写 docs/interwoven-backpack-v0.8.0.png
+[capture] 回写 docs/interwoven-battle-1080-v0.8.0.png
+[capture] 回写 docs/interwoven-battle-v0.8.0.png
+---- drop_perf 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] drop_perf 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+DROP-PERF-JSON: {"consistent":true,"draw_calls":299.0,"label":"round1_0","p50_ms":3.165,"p95_ms":4.538,"wall_ms":410.539}
+DROP-PERF-JSON: {"consistent":true,"draw_calls":300.0,"label":"round1_180","p50_ms":2.689,"p95_ms":3.794,"wall_ms":326.641}
+DROP-PERF-JSON: {"consistent":true,"draw_calls":299.0,"label":"round2_0","p50_ms":2.208,"p95_ms":3.727,"wall_ms":294.47}
+DROP-PERF-JSON: {"consistent":true,"draw_calls":300.0,"label":"round2_180","p50_ms":2.429,"p95_ms":4.319,"wall_ms":324.312}
+DROP-PERF-JSON: {"consistent":true,"draw_calls":299.0,"label":"round3_0","p50_ms":2.679,"p95_ms":3.999,"wall_ms":332.269}
+DROP-PERF-JSON: {"consistent":true,"draw_calls":300.0,"label":"round3_180","p50_ms":2.411,"p95_ms":3.894,"wall_ms":313.293}
+DROP-PERF-DELTA: 180颗相对0颗 p50 -0.250 ms（各3轮中位；单机非受控）
+DROP-PERF-NOTE: 测隔离重绘，不包括拾取、怪物、弹幕；这些负载须另测
+PASS: drop perf timing self-consistency
+
+---- 输出结束 ----
+[drop_perf] OK  exit=0 script_errors=0 errors=0 4.0s | drop perf timing self-consistency
+---- perf_probe 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] perf_probe 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+PERF-NOTE: 负载 = 敌人 80（硬上限 64）/ 特效环 32 / 受光层光池 33
+PERF-JSON: {"draw_calls":427.0,"frame_max_ms":18.266,"frame_p50_ms":3.174,"frame_p95_ms":6.545,"frames":180,"label":"round1_on","loop_wall_ms":650.919,"object_count":2718.0,"objects_in_frame":1272.0,"primitives":8953.0,"self_consistent":true,"static_mem_mb":74.59202003479,"sum_frame_ms":650.919,"texture_mem_mb":271.81122303009,"video_mem_mb":278.088494300842}
+PERF-JSON: {"draw_calls":426.0,"frame_max_ms":7.816,"frame_p50_ms":2.235,"frame_p95_ms":5.128,"frames":180,"label":"round1_off","loop_wall_ms":502.803,"object_count":2700.0,"objects_in_frame":1271.0,"primitives":8765.0,"self_consistent":true,"static_mem_mb":74.5776424407959,"sum_frame_ms":502.802,"texture_mem_mb":271.81122303009,"video_mem_mb":278.0847864151}
+PERF-JSON: {"draw_calls":424.0,"frame_max_ms":7.376,"frame_p50_ms":2.627,"frame_p95_ms":5.695,"frames":180,"label":"round2_on","loop_wall_ms":549.648,"object_count":2700.0,"objects_in_frame":1282.0,"primitives":8645.0,"self_consistent":true,"static_mem_mb":74.5760440826416,"sum_frame_ms":549.647,"texture_mem_mb":271.81122303009,"video_mem_mb":278.082314491272}
+PERF-JSON: {"draw_calls":430.0,"frame_max_ms":6.733,"frame_p50_ms":2.408,"frame_p95_ms":4.931,"frames":180,"label":"round2_off","loop_wall_ms":509.966,"object_count":2702.0,"objects_in_frame":1305.0,"primitives":9045.0,"self_consistent":true,"static_mem_mb":74.5853290557861,"sum_frame_ms":509.965,"texture_mem_mb":271.81122303009,"video_mem_mb":278.089730262756}
+PERF-JSON: {"draw_calls":425.0,"frame_max_ms":5.588,"frame_p50_ms":2.305,"frame_p95_ms":5.194,"frames":180,"label":"round3_on","loop_wall_ms":520.637,"object_count":2702.0,"objects_in_frame":1272.0,"primitives":8811.0,"self_consistent":true,"static_mem_mb":74.5838451385498,"sum_frame_ms":520.636,"texture_mem_mb":271.81122303009,"video_mem_mb":278.086022377014}
+PERF-JSON: {"draw_calls":423.0,"frame_max_ms":6.458,"frame_p50_ms":2.317,"frame_p95_ms":4.844,"frames":180,"label":"round3_off","loop_wall_ms":510.579,"object_count":2702.0,"objects_in_frame":1270.0,"primitives":8807.0,"self_consistent":true,"static_mem_mb":74.5840282440186,"sum_frame_ms":510.579,"texture_mem_mb":271.81122303009,"video_mem_mb":278.086022377014}
+PERF-JSON: {"draw_calls":424.0,"frame_max_ms":6.818,"frame_p50_ms":2.573,"frame_p95_ms":5.032,"frames":180,"label":"round4_on","loop_wall_ms":524.72,"object_count":2702.0,"objects_in_frame":1271.0,"primitives":8809.0,"self_consistent":true,"static_mem_mb":74.5845928192139,"sum_frame_ms":524.719,"texture_mem_mb":271.81122303009,"video_mem_mb":278.086022377014}
+PERF-JSON: {"draw_calls":420.0,"frame_max_ms":7.015,"frame_p50_ms":2.251,"frame_p95_ms":4.997,"frames":180,"label":"round4_off","loop_wall_ms":506.336,"object_count":2702.0,"objects_in_frame":1267.0,"primitives":8801.0,"self_consistent":true,"static_mem_mb":74.5847949981689,"sum_frame_ms":506.335,"texture_mem_mb":271.81122303009,"video_mem_mb":278.086022377014}
+PERF-JSON: {"draw_calls":449.0,"frame_max_ms":7.084,"frame_p50_ms":2.435,"frame_p95_ms":5.635,"frames":180,"label":"round5_on","loop_wall_ms":543.776,"object_count":2703.0,"objects_in_frame":1396.0,"primitives":9106.0,"self_consistent":true,"static_mem_mb":74.6083602905273,"sum_frame_ms":543.776,"texture_mem_mb":271.81122303009,"video_mem_mb":278.088665962219}
+PERF-JSON: {"draw_calls":448.0,"frame_max_ms":7.188,"frame_p50_ms":2.403,"frame_p95_ms":5.304,"frames":180,"label":"round5_off","loop_wall_ms":534.055,"object_count":2703.0,"objects_in_frame":1423.0,"primitives":9160.0,"self_consistent":true,"static_mem_mb":74.6169624328613,"sum_frame_ms":534.053,"texture_mem_mb":271.81122303009,"video_mem_mb":278.088665962219}
+PERF-DELTA: 受光层 帧 p50 +0.256 ms（开 2.573 / 关 2.317，5 轮取中位）
+PERF-DELTA: 受光层 帧 p95 +0.638 ms（开 5.635 / 关 4.997，5 轮取中位）
+PERF-NOISE: 跨轮次极差 0.869 ms（p50）；受光层 |delta| 0.256 ms → 低于噪声底，**本方法量不出这层的成本**
+PERF-VERDICT: 帧时间 p95 5.635 ms vs 60fps 预算 16.67 ms（未越过）
+PERF-NOTE: 单机计时、非受控基准；只看同一次运行内的相对差与数量级
+PASS: 5 perf checks
+PERF-PROBE-CLEAN: checks=5 failures=0
+
+---- 输出结束 ----
+[perf_probe] OK  exit=0 script_errors=0 errors=0 8.2s | 5 perf checks
+---- campaign_perf_v08 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] campaign_perf_v08 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-020508-6956
+CAMPAIGN-PERF: {"enemies":80,"evidence":"single-machine real render with simulation; not controlled benchmark or Windows evidence","frames":180,"gems":230,"navigation_searches":28,"p50_ms":12.535,"p95_ms":14.318}
+PASS: campaign real-render performance sample, no state/error failure; timings descriptive
+
+---- 输出结束 ----
+[campaign_perf_v08] OK  exit=0 script_errors=0 errors=0 6.2s | campaign real-render performance sample, no state/error failure; timings descriptive
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

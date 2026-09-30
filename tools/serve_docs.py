@@ -20,16 +20,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from docsite import app, codeindex, config, seed  # noqa: E402
+from docsite import app, codeindex, codemanual, config, seed  # noqa: E402
 
 
-def build(verbose: bool = True) -> None:
+def build(verbose: bool = True, manual: bool = False) -> None:
     """重建代码索引与代码手册。任何一步失败都不应让文档站无法启动。"""
     try:
         path = codeindex.write_index()
+        if manual:
+            pages = codemanual.generate()
+            if verbose: print(f"中文逐函数手册已重建：{len(pages)}页",flush=True)
         if verbose:
             print(f"代码索引已重建：{path}", flush=True)
     except Exception as error:  # noqa: BLE001
+        if manual: raise
         print(f"代码索引重建失败（继续启动）：{error}", flush=True)
 
 
@@ -39,7 +43,7 @@ def main() -> None:
     parser.add_argument("--host", default=config.DEFAULT_HOST,
                         help="默认 127.0.0.1；改成别的地址会把文档暴露到网络，请谨慎")
     parser.add_argument("--no-browser", action="store_true")
-    parser.add_argument("--build", action="store_true", help="只重建索引，不启动服务")
+    parser.add_argument("--build", action="store_true", help="重建索引与逐函数手册，不启动服务")
     parser.add_argument("--no-build", action="store_true", help="跳过启动时的索引重建")
     parser.add_argument("--seed", action="store_true",
                         help="写入待决策种子（仅在该集合为空时写入，不会覆盖你的决定）")
@@ -49,7 +53,7 @@ def main() -> None:
         print(f"警告：{args.host} 不是回环地址，文档将可被局域网访问。", flush=True)
 
     if not args.no_build:
-        build()
+        build(manual=args.build)
     if args.seed:
         print("写入待决策种子：", flush=True)
         seed.run()

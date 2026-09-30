@@ -301,3 +301,16 @@ achieve("chapter_cleared", chapter_facts())   # 含 chapter_id/route/objective/b
 先运行`python3 tools/test_isolated.py`，技术检查完成并提交清洁源码后，运行`python3 tools/build.py --export-only`导出已验收的版本，避免重复跑整套测试。首次需要安装Godot导出模板。产物为`builds/macos/Emberwatch-v0.7.0-macos.dmg`和`builds/windows/Emberwatch-v0.7.0-windows-x64.exe`，builds/manifest.json记录实际提交、dirty状态与SHA256SUMS。dirty必须为false才作为发布来源。
 
 macOS发布前需要核对DMG挂载和应用版本；Windows在macOS交叉导出能生成EXE，但不能据此宣称Windows实机通过。正式公证仍需开发者签名资格。当前包为开发预发布。
+
+
+## v0.8.0完整篇章：验收和导出
+
+新增教程见[完整篇章开发实践](docs/learning/12-完整篇章系统与开发实践.md)，新API见[函数手册](docs/code/完整篇章函数手册-v0.8.0.md)。当前版本从data/release_notes.json、main.version、export_presets与tools/build.py同步读取；历史示例仍保留旧版本。
+
+1. 完成所有功能后运行`python3 tools/test_isolated.py`及截图/性能、文档站检查，扫描零SCRIPT ERROR与零ERROR，记录实际边界。
+2. 只提交源码、原素材、数据、文档和测试。固定干净提交，记录其哈希，不提交builds或.godot。
+3. Godot 4.7.2安装同版本官方导出模板；在macOS准备可用命令行开发工具后，运行`python3 tools/build.py --export-only`。这是复用此前完整验收，不表示没验收。
+4. 得到`builds/macos/Emberwatch-v0.8.0-macos.dmg`、`builds/windows/Emberwatch-v0.8.0-windows-x64.exe`及manifest/SHA256SUMS；manifest.dirty必须为false。
+5. 启动macOS包并正常退出，检查EXE格式；Windows实机未做时必须写明。macOS为ad-hoc签名，未公证，不能写成已公证。
+6. 将两个包、源码和验收记录上传GitHub草稿；比较云端附件SHA256与本地，再公开发布。云端失败保留本地文件等待重试，不发布残缺页面。
+7. 云端文件确认可下载后，可以移除本地大型发布副本；保留开发源码和小型验收记录。正式发布工具只允许main，标签不得指向不同提交。

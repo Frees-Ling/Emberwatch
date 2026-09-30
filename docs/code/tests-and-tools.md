@@ -1,7 +1,7 @@
 # 代码手册 · 卷 5：测试与工具
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-09-29T22:40:43+08:00 ｜ 代码版本：`ffd5433`（**有未提交改动**，本手册反映的是工作树内容。）
+> 生成时间：2026-10-01T02:24:37+08:00 ｜ 基线提交：`9cb9f54`（**有未提交改动**，本手册反映的是工作树内容。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -9,7 +9,7 @@
 
 ## 怎么读这一卷
 
-每个函数固定给出八项：位置、用途、参数、返回值、调用时机、静态调用方、
+每个函数固定给出十项：位置、用途、参数、返回值、调用时机、静态调用方、
 关键算法与控制流、状态变化、边界条件、相关测试。其中：
 
 - **用途**取自源码中紧邻函数定义的注释块。**源码没写注释的，这里如实写"源码未写注释"**，
@@ -22,7 +22,7 @@
 
 ## 测试套件 `tests/`
 
-共 37 个文件、243 个函数。
+共 45 个文件、269 个函数。
 
 运行方式（隔离沙盒，绝不写真实存档）：
 
@@ -36,6 +36,11 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/achievements.gd` | 475 | 9 | `SceneTree` | 其他 |
 | `tests/acts.gd` | 467 | 11 | `SceneTree` | 其他 |
 | `tests/art_ground.gd` | 375 | 8 | `SceneTree` | 其他 |
+| `tests/campaign_flow_v08.gd` | 45 | 3 | `SceneTree` | 其他 |
+| `tests/campaign_perf_v08.gd` | 33 | 2 | `SceneTree` | 其他 |
+| `tests/campaign_ttk_v08.gd` | 43 | 3 | `SceneTree` | 其他 |
+| `tests/campaign_v08.gd` | 109 | 4 | `SceneTree` | 其他 |
+| `tests/campaign_v08_shots.gd` | 35 | 3 | `SceneTree` | 其他 |
 | `tests/capture.gd` | 219 | 5 | `SceneTree` | 其他 |
 | `tests/debug.gd` | 328 | 5 | `SceneTree` | 其他 |
 | `tests/dialogue_ui.gd` | 584 | 9 | `SceneTree` | 其他 |
@@ -45,8 +50,11 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/field.gd` | 576 | 9 | `SceneTree` | 其他 |
 | `tests/gems.gd` | 39 | 3 | `SceneTree` | 其他 |
 | `tests/hud_regression.gd` | 71 | 4 | `SceneTree` | 其他 |
+| `tests/interwoven.gd` | 160 | 5 | `SceneTree` | 其他 |
+| `tests/interwoven_shots.gd` | 30 | 3 | `SceneTree` | 其他 |
+| `tests/interwoven_soak.gd` | 47 | 2 | `SceneTree` | 其他 |
 | `tests/isolate_guard.gd` | 61 | 3 | `RefCounted` | 其他 |
-| `tests/metrics.gd` | 211 | 5 | `SceneTree` | 其他 |
+| `tests/metrics.gd` | 212 | 5 | `SceneTree` | 其他 |
 | `tests/metrics_probe.gd` | 279 | 9 | `SceneTree` | 其他 |
 | `tests/overlay.gd` | 303 | 12 | `SceneTree` | 其他 |
 | `tests/pacing.gd` | 419 | 14 | `SceneTree` | 其他 |
@@ -55,18 +63,18 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/quit_smoke.gd` | 20 | 2 | `SceneTree` | 其他 |
 | `tests/repro.gd` | 156 | 7 | `SceneTree` | 其他 |
 | `tests/repro_rest.gd` | 165 | 10 | `SceneTree` | 其他 |
-| `tests/runtime.gd` | 263 | 7 | `SceneTree` | 其他 |
-| `tests/runtime_freeze.gd` | 216 | 6 | `SceneTree` | 其他 |
+| `tests/runtime.gd` | 264 | 7 | `SceneTree` | 其他 |
+| `tests/runtime_freeze.gd` | 224 | 7 | `SceneTree` | 其他 |
 | `tests/sandbox_guard.gd` | 107 | 4 | `SceneTree` | 其他 |
 | `tests/shots.gd` | 111 | 7 | `SceneTree` | 其他 |
-| `tests/smoke.gd` | 253 | 4 | `SceneTree` | 其他 |
+| `tests/smoke.gd` | 255 | 4 | `SceneTree` | 其他 |
 | `tests/state_vocab.gd` | 145 | 5 | `SceneTree` | 其他 |
 | `tests/story.gd` | 419 | 10 | `SceneTree` | 其他 |
 | `tests/terrain.gd` | 76 | 3 | `SceneTree` | 其他 |
 | `tests/theme_shots.gd` | 82 | 3 | `SceneTree` | 其他 |
 | `tests/ttk.gd` | 559 | 14 | `SceneTree` | 其他 |
 | `tests/tutorial.gd` | 411 | 10 | `SceneTree` | 其他 |
-| `tests/v040.gd` | 414 | 4 | `SceneTree` | 其他 |
+| `tests/v040.gd` | 416 | 4 | `SceneTree` | 其他 |
 | `tests/v041_shots.gd` | 129 | 5 | `SceneTree` | 其他 |
 | `tests/v060_shots.gd` | 171 | 4 | `SceneTree` | 其他 |
 | `tests/warnings.gd` | 205 | 3 | `SceneTree` | 其他 |

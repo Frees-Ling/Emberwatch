@@ -29,8 +29,8 @@ VOLUMES: list[dict] = [
             "> 主协调器：生命周期、状态流转、系统连接。不实现具体敌人攻击或绘图。\n\n"
             "因此这一卷里绝大多数函数是**编排类**函数：读别的系统的状态、按顺序调用它们、"
             "或把状态翻译成界面。真正的算法在 `scripts/systems/` 与 `scripts/actors/` 里。\n\n"
-            "`_ready()`（第 184 行起）按固定顺序装配全部系统，`simulate(dt)`（第 1582 行起）"
-            "是唯一的玩法推进点；两者合起来约 200 行，是本文件最需要先读的部分。"
+            "`_ready()`按固定顺序装配全部系统，`simulate(dt)`"
+            "是唯一的玩法推进点；两者是本文件最需要先读的入口；精确行号见本页生成索引。"
         ),
     },
     {
@@ -52,7 +52,7 @@ VOLUMES: list[dict] = [
         "match": lambda p: p.startswith("scripts/ui/"),
         "intro": (
             "界面层全部是 `Control` 或 `CanvasLayer` 子类，由 `game_ui.gd` 统一编排。"
-            "`game_ui.setup()`（第 39 行起）按层级顺序挂载各子层，顺序即绘制顺序。\n\n"
+            "`game_ui.setup()`按层级顺序挂载各子层，顺序即绘制顺序。\n\n"
             "一个例外：`character_sheet.gd` 虽然放在 `ui/` 目录，却 `extends RefCounted`，"
             "是纯数据计算（状态表与升级增量预览），不是节点。"
         ),
@@ -241,7 +241,7 @@ def _volume_header(title: str, intro: str, head: str, dirty: bool) -> str:
     return f"""# {title}
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：{config.now_iso()} ｜ 代码版本：`{head}`（{dirty_note}）
+> 生成时间：{config.now_iso()} ｜ 基线提交：`{head}`（{dirty_note}）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -335,7 +335,7 @@ def _write_function_index(index: dict, head: str, dirty: bool) -> Path:
     """按文件列出全部函数的一行式索引，便于快速跳转。"""
     parts = [f"""# 函数索引（从当前源码生成）
 
-> **自动生成，请勿手改。** 生成时间：{config.now_iso()} ｜ 代码版本：`{head}`。
+> **自动生成，请勿手改。** 生成时间：{config.now_iso()} ｜ 基线提交：`{head}`。
 > 共 **{index['file_count']}** 个文件、**{index['function_count']}** 个函数。
 >
 > 这是**行号级**索引；带完整说明的版本见同目录其余各卷。
@@ -388,7 +388,7 @@ def _write_readme(index: dict, head: str, dirty: bool) -> Path:
 
     body = f"""# 中文代码手册
 
-> **自动生成，请勿手改。** 生成时间：{config.now_iso()} ｜ 代码版本：`{head}`
+> **自动生成，请勿手改。** 生成时间：{config.now_iso()} ｜ 基线提交：`{head}`
 > （{'有未提交改动，反映工作树内容' if dirty else '工作树干净'}）。
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
@@ -396,7 +396,7 @@ def _write_readme(index: dict, head: str, dirty: bool) -> Path:
 这套手册**从当前工作树的源码机械提取**，不是誊抄旧的文档。为什么不直接用手写索引：
 `docs/learning/全函数索引/` 那套是 v0.6.0 期间手写的，卷首自述扫描自旧工作树
 `97e44c0`、且当时 `scripts/main.gd` 正在被改动。实测已经漂移——手写索引称 `main.gd`
-有 146 个函数，当前源码是 **150** 个。手写索引仍保留作历史记录，但**以本手册为准**。
+有 146 个函数，当前源码规模见下方实时扫描统计。手写索引仍保留作历史记录，但**以本手册为准**。
 
 ## 规模
 

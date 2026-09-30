@@ -1,7 +1,7 @@
 # 代码手册 · 卷 2：系统层 scripts/systems/
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-09-29T22:40:43+08:00 ｜ 代码版本：`ffd5433`（**有未提交改动**，本手册反映的是工作树内容。）
+> 生成时间：2026-10-01T02:24:37+08:00 ｜ 基线提交：`9cb9f54`（**有未提交改动**，本手册反映的是工作树内容。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -11,7 +11,7 @@
 
 ## 怎么读这一卷
 
-每个函数固定给出八项：位置、用途、参数、返回值、调用时机、静态调用方、
+每个函数固定给出十项：位置、用途、参数、返回值、调用时机、静态调用方、
 关键算法与控制流、状态变化、边界条件、相关测试。其中：
 
 - **用途**取自源码中紧邻函数定义的注释块。**源码没写注释的，这里如实写"源码未写注释"**，
@@ -22,7 +22,7 @@
 
 ---
 
-本卷覆盖 **36** 个文件、**500** 个函数。
+本卷覆盖 **51** 个文件、**599** 个函数。
 
 ---
 
@@ -46,118 +46,118 @@
 #### `_init`
 
 - **位置**：`scripts/systems/achievement_system.gd:27`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`source`：Variant（默认 `[]`）、`path`：String（默认 `"user://achievements.cfg"`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：对象构造时调用
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `_load_definitions`、`_load_save`、`evaluate_meta`
 - **状态变化**：`save_path`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_load_definitions`
 
 - **位置**：`scripts/systems/achievement_system.gd:33`（成员函数，函数体 23 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`source`：Variant
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_init`（scripts/systems/achievement_system.gd:27）
 - **关键算法/控制流**：7 个分支判断；调用 `get`、`has`、`push_warning`、`duplicate`、`maxi`、`append`
 - **状态变化**：`categories`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_load_save`
 
 - **位置**：`scripts/systems/achievement_system.gd:58`（成员函数，函数体 33 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 67 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_init`（scripts/systems/achievement_system.gd:27）
 - **关键算法/控制流**：12 个分支判断；调用 `new`、`get_value`、`clampi`、`target_of`、`size`、`get`、`maxi`、`bool`、`has_section`、`get_section_keys` 等 11 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `target_of`
 
 - **位置**：`scripts/systems/achievement_system.gd:95`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`definition`：Dictionary
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 96 行 `return maxi(1, int(definition.get("target", 1)))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_load_save`（scripts/systems/achievement_system.gd:58）、`progress_text`（scripts/systems/achievement_system.gd:129）、`progress_ratio`（scripts/systems/achievement_system.gd:141）、`record`（scripts/systems/achievement_system.gd:172）、`grant`（scripts/systems/achievement_system.gd:213） 等 6 处
 - **关键算法/控制流**：0 个分支判断；调用 `maxi`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `count`
 
 - **位置**：`scripts/systems/achievement_system.gd:98`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 99 行 `return int(progress.get(id, 0))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_update_resonance`（scripts/main.gd:981）、`chapter_cleared`（scripts/main.gd:1103）、`toggle_ally_order`（scripts/main.gd:1218）、`progress_text`（scripts/systems/achievement_system.gd:129）、`progress_ratio`（scripts/systems/achievement_system.gd:141） 等 16 处
+- **静态调用方**：`_update_resonance`（scripts/main.gd:1038）、`chapter_cleared`（scripts/main.gd:1160）、`toggle_ally_order`（scripts/main.gd:1276）、`progress_text`（scripts/systems/achievement_system.gd:129）、`progress_ratio`（scripts/systems/achievement_system.gd:141） 等 18 处
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/debug.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_flow_v08.gd`、`tests/campaign_v08.gd`、`tests/debug.gd`
 
 #### `is_unlocked`
 
 - **位置**：`scripts/systems/achievement_system.gd:101`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 102 行 `return bool(unlocked_ids.get(id, false))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`is_spoiler_locked`（scripts/systems/achievement_system.gd:114）、`progress_text`（scripts/systems/achievement_system.gd:129）、`progress_ratio`（scripts/systems/achievement_system.gd:141）、`totals`（scripts/systems/achievement_system.gd:161）、`record`（scripts/systems/achievement_system.gd:172） 等 15 处
 - **关键算法/控制流**：0 个分支判断；调用 `bool`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/field.gd`、`tests/v040.gd`
 
 #### `distinct_values`
 
 - **位置**：`scripts/systems/achievement_system.gd:104`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 105 行 `return sets.get(id, {}).size()`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `unlocked_date`
 
 - **位置**：`scripts/systems/achievement_system.gd:107`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 108 行 `return str(unlocked_at.get(id, ""))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`progress_text`（scripts/systems/achievement_system.gd:129）、`write`（scripts/systems/achievement_system.gd:311）、`run`（tests/achievements.gd:20）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 #### `definition`
 
 - **位置**：`scripts/systems/achievement_system.gd:110`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 111 行 `return definition_by_id.get(id, {})`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`report_unlocks`（scripts/main.gd:1402）、`buy_item`（scripts/main.gd:2308）、`is_spoiler_locked`（scripts/systems/achievement_system.gd:114）、`display_name`（scripts/systems/achievement_system.gd:118）、`display_description`（scripts/systems/achievement_system.gd:123） 等 14 处
+- **静态调用方**：`report_unlocks`（scripts/main.gd:1460）、`buy_item`（scripts/main.gd:2472）、`is_spoiler_locked`（scripts/systems/achievement_system.gd:114）、`display_name`（scripts/systems/achievement_system.gd:118）、`display_description`（scripts/systems/achievement_system.gd:123） 等 15 处
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `is_spoiler_locked`
@@ -170,98 +170,98 @@
 - **静态调用方**：`display_name`（scripts/systems/achievement_system.gd:118）、`display_description`（scripts/systems/achievement_system.gd:123）、`build_row`（scripts/ui/achievement_page.gd:156）、`run`（tests/achievements.gd:20）
 - **关键算法/控制流**：0 个分支判断；调用 `definition`、`bool`、`get`、`is_unlocked`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 #### `display_name`
 
 - **位置**：`scripts/systems/achievement_system.gd:118`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 120 行 `return "？？？"`；第 121 行 `return str(definition(id).get("name", id))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`build_row`（scripts/ui/achievement_page.gd:156）、`run`（tests/achievements.gd:20）
 - **关键算法/控制流**：1 个分支判断；调用 `is_spoiler_locked`、`definition`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 #### `display_description`
 
 - **位置**：`scripts/systems/achievement_system.gd:123`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 126 行 `return str(entry.get("hint", "尚未解锁的剧透成就。"))`；第 127 行 `return str(entry.get("description", ""))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`build_row`（scripts/ui/achievement_page.gd:156）、`run`（tests/achievements.gd:20）
 - **关键算法/控制流**：1 个分支判断；调用 `definition`、`is_spoiler_locked`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 #### `progress_text`
 
 - **位置**：`scripts/systems/achievement_system.gd:129`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 4 处 `return`：第 132 行 `return "已达成" + (" · " + when if when != "" else "")`；第 136 行 `return "总目标 · 未达成"`；第 138 行 `return "未达成"`；第 139 行 `return "%d / %d" % [count(id), target_of(entry)]`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`objective_line`（scripts/main.gd:2331）、`build_row`（scripts/ui/achievement_page.gd:156）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）
+- **静态调用方**：`objective_line`（scripts/main.gd:2504）、`build_row`（scripts/ui/achievement_page.gd:156）、`refresh_depth`（scripts/ui/hud_layer.gd:202）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）
 - **关键算法/控制流**：3 个分支判断；调用 `is_unlocked`、`unlocked_date`、`definition`、`get`、`target_of`、`count`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/dialogue_ui.gd`
 
 #### `progress_ratio`
 
 - **位置**：`scripts/systems/achievement_system.gd:141`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `float`；函数体有 2 处 `return`：第 143 行 `return 1.0`；第 144 行 `return clampf(float(count(id)) / float(target_of(definition(id))), 0.0, 1.0)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`build_row`（scripts/ui/achievement_page.gd:156）
 - **关键算法/控制流**：1 个分支判断；调用 `is_unlocked`、`clampf`、`count`、`target_of`、`definition`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `category_name`
 
 - **位置**：`scripts/systems/achievement_system.gd:146`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`category_id`：String
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 149 行 `return str(entry.get("name", category_id))`；第 150 行 `return category_id`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`refresh_header`（scripts/ui/achievement_page.gd:147）、`build_row`（scripts/ui/achievement_page.gd:156）
 - **关键算法/控制流**：2 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `in_category`
 
 - **位置**：`scripts/systems/achievement_system.gd:152`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`category_id`：String
 - **返回值**：声明为 `Array`；函数体有 2 处 `return`：第 154 行 `return definitions.duplicate()`；第 159 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`totals`（scripts/systems/achievement_system.gd:161）、`rebuild_list`（scripts/ui/achievement_page.gd:132）、`refresh_header`（scripts/ui/achievement_page.gd:147）、`run`（tests/achievements.gd:20）
 - **关键算法/控制流**：3 个分支判断；调用 `duplicate`、`get`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 #### `totals`
 
 - **位置**：`scripts/systems/achievement_system.gd:161`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`category_id`：String（默认 `""`）
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 167 行 `return {"unlocked": done, "total": pool.size(), "ratio": float(done) / maxf(1.0, float(pool.size()))}`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_menu`（scripts/main.gd:406）、`show_codex`（scripts/main.gd:556）、`real_progress_summary`（scripts/systems/debug_director.gd:598）、`sandbox_progress_summary`（scripts/systems/debug_director.gd:611）、`rebuild_filters`（scripts/ui/achievement_page.gd:98） 等 7 处
+- **静态调用方**：`show_menu`（scripts/main.gd:441）、`show_codex`（scripts/main.gd:599）、`real_progress_summary`（scripts/systems/debug_director.gd:598）、`sandbox_progress_summary`（scripts/systems/debug_director.gd:611）、`rebuild_filters`（scripts/ui/achievement_page.gd:98） 等 7 处
 - **关键算法/控制流**：2 个分支判断；调用 `in_category`、`is_unlocked`、`size`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 #### `record`
@@ -271,10 +271,10 @@
 - **参数**：`event`：String、`context`：Dictionary（默认 `{}`）
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 210 行 `return gained`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chronicle_failed`（scripts/main.gd:1079）、`show_ending`（scripts/main.gd:1175）、`achieve`（scripts/main.gd:1384）、`stage_cleared`（scripts/main.gd:2127）、`finish`（scripts/main.gd:2188） 等 11 处
+- **静态调用方**：`chronicle_failed`（scripts/main.gd:1136）、`show_ending`（scripts/main.gd:1232）、`achieve`（scripts/main.gd:1442）、`stage_cleared`（scripts/main.gd:2268）、`finish`（scripts/main.gd:2333） 等 11 处
 - **关键算法/控制流**：14 个分支判断；调用 `get`、`is_unlocked`、`_context_matches`、`count`、`has`、`size`、`mini`、`target_of`、`_mark_unlocked`、`append` 等 16 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/capture.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `grant`
@@ -284,11 +284,11 @@
 - **参数**：`id`：String
 - **返回值**：声明为 `bool`；函数体有 3 处 `return`：第 216 行 `return false`；第 218 行 `return false`；第 227 行 `return fresh`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`drain_story_achievements`（scripts/main.gd:1393）、`buy_item`（scripts/main.gd:2308）、`run`（tests/achievements.gd:20）、`run`（tests/capture.gd:21）、`run`（tests/debug.gd:29）
+- **静态调用方**：`drain_story_achievements`（scripts/main.gd:1451）、`buy_item`（scripts/main.gd:2472）、`resolve`（scripts/systems/expedition_system.gd:91）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_v08.gd:16） 等 8 处
 - **关键算法/控制流**：4 个分支判断；调用 `has`、`push_warning`、`is_unlocked`、`definition`、`get`、`target_of`、`_mark_unlocked`、`evaluate_meta`、`is_empty`、`write` 等 11 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/capture.gd`、`tests/debug.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_v08.gd`、`tests/capture.gd`、`tests/debug.gd`
 
 #### `_mark_unlocked`
 
@@ -300,7 +300,7 @@
 - **静态调用方**：`record`（scripts/systems/achievement_system.gd:172）、`grant`（scripts/systems/achievement_system.gd:213）、`evaluate_meta`（scripts/systems/achievement_system.gd:240）
 - **关键算法/控制流**：1 个分支判断；调用 `is_unlocked`、`get`、`get_date_string_from_system`、`maxi`、`count`、`target_of`、`definition`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `evaluate_meta`
@@ -313,46 +313,46 @@
 - **静态调用方**：`_init`（scripts/systems/achievement_system.gd:27）、`record`（scripts/systems/achievement_system.gd:172）、`grant`（scripts/systems/achievement_system.gd:213）
 - **关键算法/控制流**：6 个分支判断；调用 `get`、`is_unlocked`、`_meta_ready`、`_mark_unlocked`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_meta_ready`
 
 - **位置**：`scripts/systems/achievement_system.gd:259`（成员函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`definition`：Dictionary
 - **返回值**：声明为 `bool`；函数体有 3 处 `return`：第 262 行 `return false`；第 272 行 `return false`；第 273 行 `return true`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`evaluate_meta`（scripts/systems/achievement_system.gd:240）
 - **关键算法/控制流**：7 个分支判断；调用 `get`、`is_unlocked`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_context_matches`
 
 - **位置**：`scripts/systems/achievement_system.gd:275`（成员函数，函数体 32 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`definition`：Dictionary、`context`：Dictionary
 - **返回值**：声明为 `bool`；函数体有 10 处 `return`：第 277 行 `return false`；第 279 行 `return false`；第 286 行 `return false`；第 288 行 `return false` 等 10 处
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`record`（scripts/systems/achievement_system.gd:172）、`run`（tests/achievements.gd:20）
 - **关键算法/控制流**：14 个分支判断；调用 `get`、`is_equal_approx`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 #### `write`
 
 - **位置**：`scripts/systems/achievement_system.gd:311`（成员函数，函数体 19 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 313 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`record`（scripts/systems/achievement_system.gd:172）、`grant`（scripts/systems/achievement_system.gd:213）、`remember`（scripts/systems/story_archive.gd:33）、`record_ending`（scripts/systems/story_archive.gd:40）、`record_echoes`（scripts/systems/story_archive.gd:52） 等 9 处
 - **关键算法/控制流**：7 个分支判断；调用 `new`、`set_value`、`count`、`get`、`keys`、`is_unlocked`、`unlocked_date`、`split`、`size`、`save` 等 11 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 ---
@@ -375,27 +375,27 @@
 #### `setup`
 
 - **位置**：`scripts/systems/altar.gd:45`（成员函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`data`：Dictionary、`controller`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`maxf`、`clampi`、`duplicate`、`Vector2`、`queue_redraw`
 - **状态变化**：`world`、`title`、`radius`、`charge_time`、`risk_damage`、`emit_interval`、`emit_count`、`wave_pool`、`boon`、`boon_text`、`hint`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `active`
 
 - **位置**：`scripts/systems/altar.gd:61`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 62 行 `return not spent`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup_map_theme`（scripts/main.gd:1007）、`draw_map_theme`（scripts/systems/arena_view.gd:596）、`_valid_spot`（scripts/systems/terrain.gd:75）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`run`（tests/v040.gd:37）
+- **静态调用方**：`setup_map_theme`（scripts/main.gd:1064）、`draw_map_theme`（scripts/systems/arena_view.gd:603）、`_valid_spot`（scripts/systems/terrain.gd:75）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `player_inside`
@@ -408,7 +408,7 @@
 - **静态调用方**：`status_text`（scripts/systems/altar.gd:75）、`tick`（scripts/systems/altar.gd:87）
 - **关键算法/控制流**：1 个分支判断；调用 `is_instance_valid`、`distance_to`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `damage_taken_multiplier`
@@ -418,10 +418,10 @@
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 72 行 `return risk_damage if (charging and not spent) else 1.0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`hurt_player`（scripts/systems/combat_system.gd:67）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`hurt_player`（scripts/systems/combat_system.gd:76）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `status_text`
@@ -431,36 +431,36 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 4 处 `return`：第 77 行 `return ""`；第 79 行 `return "祭坛 %d%% 受伤×%.1f" % [roundi(progress * 100.0), risk_damage]`；第 81 行 `return "祭坛 站立充能 受伤×%.1f" % risk_damage`；第 82 行 `return "祭坛 %s" % (boon_text if boon_text != "" else "未充能")`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`field_status_parts`（scripts/main.gd:1268）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
+- **静态调用方**：`field_status_parts`（scripts/main.gd:1326）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：3 个分支判断；调用 `roundi`、`player_inside`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `facts`
 
 - **位置**：`scripts/systems/altar.gd:84`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 85 行 `return {"altar_used": spent, "altar_emitted": emitted}`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chapter_facts`（scripts/main.gd:1331）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`chapter_facts`（scripts/main.gd:1389）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `tick`
 
 - **位置**：`scripts/systems/altar.gd:87`（成员函数，函数体 23 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world_ref`：Node
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 89 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：8 个分支判断；调用 `player_inside`、`toast`、`roundi`、`play_sfx`、`minf`、`_emit`、`_complete`、`maxf`、`queue_redraw`
 - **状态变化**：`charging`、`last_event`、`progress`、`emit_timer`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `_emit`
@@ -468,47 +468,47 @@
 - **位置**：`scripts/systems/altar.gd:113`（成员函数，函数体 22 行）
 - **用途**：充能的代价：引一波敌人。数量与种类都来自数据，且受既有的容器上限与预算约束。
 - **参数**：`world_ref`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/altar.gd:87）
 - **关键算法/控制流**：6 个分支判断；调用 `is_empty`、`current`、`duplicate`、`size`、`randi_range`、`randf_range`、`rotated`、`clamp`、`spawn_enemy`、`ring` 等 14 个
 - **状态变化**：`emitted`、`last_event`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_complete`
 
 - **位置**：`scripts/systems/altar.gd:137`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world_ref`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/altar.gd:87）
 - **关键算法/控制流**：0 个分支判断；调用 `ring`、`Color`、`text`、`Vector2`、`play_sfx`、`apply_boon`、`toast`、`else`、`queue_redraw`
 - **状态变化**：`spent`、`charging`、`progress`、`last_event`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_draw`
 
 - **位置**：`scripts/systems/altar.gd:149`（成员函数，函数体 21 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 154 行 `return`
 - **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：4 个分支判断；调用 `draw_arc`、`Color`、`draw_string`、`Vector2`、`draw_circle`、`draw_line`、`rotated`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
 
-## `scripts/systems/arena_view.gd`
+## `scripts/systems/animation_atlas.gd`
 
-**系统归属**：系统层 ｜ **行数**：657 ｜ **函数**：24
+**系统归属**：系统层 ｜ **行数**：45 ｜ **函数**：2
 
-**继承**：`Node2D` ｜ **class_name**：`（无）`
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
 
 **职责**：源码文件头未写注释。
 
@@ -519,43 +519,86 @@
 
 ### 函数清单
 
+#### `frames`
+
+- **位置**：`scripts/systems/animation_atlas.gd:4`（静态函数，函数体 20 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`kind`：String
+- **返回值**：声明为 `SpriteFrames`；函数体有 1 处 `return`：第 24 行 `return result`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`configure`（scripts/actors/actor_base.gd:25）、`check_advances`（tests/runtime_freeze.gd:58）、`run`（tests/runtime_freeze.gd:63）
+- **关键算法/控制流**：5 个分支判断；调用 `begins_with`、`get`、`has`、`exists`、`Vector2`、`get_width`、`get_height`、`new`、`remove_animation`、`add_animation` 等 15 个
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/runtime_freeze.gd`
+
+#### `boss_frames`
+
+- **位置**：`scripts/systems/animation_atlas.gd:26`（静态函数，函数体 19 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String
+- **返回值**：声明为 `SpriteFrames`；函数体有 1 处 `return`：第 45 行 `return result`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`configure_identity`（scripts/actors/enemies/chapter_boss.gd:18）
+- **关键算法/控制流**：5 个分支判断；调用 `has`、`exists`、`find`、`Vector2`、`get_width`、`get_height`、`new`、`remove_animation`、`add_animation`、`set_animation_speed` 等 13 个
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/arena_view.gd`
+
+**系统归属**：系统层 ｜ **行数**：664 ｜ **函数**：24
+
+**继承**：`Node2D` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：`scripts/systems/scene_art.gd`
+
+
+### 函数清单
+
 #### `sprite`
 
 - **位置**：`scripts/systems/arena_view.gd:5`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`key`：String、`p`：Vector2、`size`：float、`color`：Color
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`draw_home`（scripts/systems/arena_view.gd:626）
+- **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`draw_home`（scripts/systems/arena_view.gd:633）
 - **关键算法/控制流**：2 个分支判断；调用 `has`、`draw_texture_rect`、`Rect2`、`begins_with`、`draw_circle`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_scatter`
 
 - **位置**：`scripts/systems/arena_view.gd:39`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`rng`：RandomNumberGenerator、`count`：int、`margin`：float
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 44 行 `return out`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_dress_plain`（scripts/systems/arena_view.gd:66）、`_dress_frost`（scripts/systems/arena_view.gd:77）、`_dress_mire`（scripts/systems/arena_view.gd:87）、`_dress_wind`（scripts/systems/arena_view.gd:96）、`run`（tests/art_ground.gd:140）
 - **关键算法/控制流**：1 个分支判断；调用 `grow`、`append`、`Vector2`、`randf_range`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/art_ground.gd`
 
 #### `ensure_dressing`
 
 - **位置**：`scripts/systems/arena_view.gd:47`（成员函数，函数体 12 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 50 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）
 - **关键算法/控制流**：2 个分支判断；调用 `clear`、`new`、`_dress_frost`、`_dress_mire`、`_dress_wind`、`_dress_plain`
 - **状态变化**：`_dressing_theme`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_dress_plain`
@@ -563,77 +606,77 @@
 - **位置**：`scripts/systems/arena_view.gd:66`（成员函数，函数体 8 行）
 - **用途**：alpha 取值区间：**由 tests/art_ground.gd 强制**为 [0.06, 0.32]。 下界来自实机：C9 之前用 0.03–0.10，截图里完全看不见（§2.2 的判读基线是 「缩到 640 宽仍能识别」，缩一半后 2px 折线只剩 1px，对比度再折半）。 上界来自 §1.6：地面不得与 Telegraph 抢读，再高就开始「喊叫」。
 - **参数**：`rng`：RandomNumberGenerator
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`ensure_dressing`（scripts/systems/arena_view.gd:47）
 - **关键算法/控制流**：3 个分支判断；调用 `_scatter`、`append`、`randf_range`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_dress_frost`
 
 - **位置**：`scripts/systems/arena_view.gd:77`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`rng`：RandomNumberGenerator
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`ensure_dressing`（scripts/systems/arena_view.gd:47）
 - **关键算法/控制流**：3 个分支判断；调用 `_scatter`、`append`、`randf_range`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_dress_mire`
 
 - **位置**：`scripts/systems/arena_view.gd:87`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`rng`：RandomNumberGenerator
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`ensure_dressing`（scripts/systems/arena_view.gd:47）
 - **关键算法/控制流**：2 个分支判断；调用 `_scatter`、`append`、`randf_range`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_dress_wind`
 
 - **位置**：`scripts/systems/arena_view.gd:96`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`rng`：RandomNumberGenerator
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`ensure_dressing`（scripts/systems/arena_view.gd:47）
 - **关键算法/控制流**：2 个分支判断；调用 `_scatter`、`append`、`randf_range`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `draw_dressing`
 
 - **位置**：`scripts/systems/arena_view.gd:105`（成员函数，函数体 82 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`run`（tests/art_ground.gd:140）
 - **关键算法/控制流**：3 个分支判断；调用 `rotated`、`orthogonal`、`draw_polyline`、`PackedVector2Array`、`Color`、`append`、`draw_colored_polygon`、`Vector2`、`minf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/art_ground.gd`
 
 #### `_pts`
 
 - **位置**：`scripts/systems/arena_view.gd:224`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`raw`：Array、`o`：Vector2
 - **返回值**：声明为 `PackedVector2Array`；函数体有 1 处 `return`：第 228 行 `return out`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_poly`（scripts/systems/arena_view.gd:233）、`_path`（scripts/systems/arena_view.gd:237）
 - **关键算法/控制流**：1 个分支判断；调用 `PackedVector2Array`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_poly`
@@ -641,201 +684,244 @@
 - **位置**：`scripts/systems/arena_view.gd:233`（成员函数，函数体 1 行）
 - **用途**：所有多边形必须**凸**：`draw_colored_polygon` 按扇形三角化，凹多边形会画错。 因此断口、旗面这一类形状都拆成若干凸块，而不是画一个凹的整体。
 - **参数**：`raw`：Array、`o`：Vector2、`c`：String、`a`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_contact_shadow`（scripts/systems/arena_view.gd:254）、`_landmark_bell_footing`（scripts/systems/arena_view.gd:261）、`_landmark_ice_pillar`（scripts/systems/arena_view.gd:284）、`_landmark_pier`（scripts/systems/arena_view.gd:308）、`_landmark_mast`（scripts/systems/arena_view.gd:331）
 - **关键算法/控制流**：0 个分支判断；调用 `append`、`_pts`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_path`
 
 - **位置**：`scripts/systems/arena_view.gd:237`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`raw`：Array、`o`：Vector2、`c`：String、`a`：float、`w`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_landmark_bell_footing`（scripts/systems/arena_view.gd:261）、`_landmark_ice_pillar`（scripts/systems/arena_view.gd:284）、`_landmark_pier`（scripts/systems/arena_view.gd:308）、`_landmark_mast`（scripts/systems/arena_view.gd:331）
 - **关键算法/控制流**：0 个分支判断；调用 `append`、`_pts`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `ensure_landmarks`
 
 - **位置**：`scripts/systems/arena_view.gd:241`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 244 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）
 - **关键算法/控制流**：2 个分支判断；调用 `clear`、`_landmark_ice_pillar`、`_landmark_pier`、`_landmark_mast`、`_landmark_bell_footing`
 - **状态变化**：`_landmark_theme`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_contact_shadow`
 
 - **位置**：`scripts/systems/arena_view.gd:254`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`b`：Vector2、`half`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_landmark_bell_footing`（scripts/systems/arena_view.gd:261）、`_landmark_ice_pillar`（scripts/systems/arena_view.gd:284）
 - **关键算法/控制流**：0 个分支判断；调用 `_poly`、`Vector2`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_landmark_bell_footing`
 
 - **位置**：`scripts/systems/arena_view.gd:261`（成员函数，函数体 20 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`ensure_landmarks`（scripts/systems/arena_view.gd:241）
 - **关键算法/控制流**：0 个分支判断；调用 `Vector2`、`_contact_shadow`、`_poly`、`_path`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_landmark_ice_pillar`
 
 - **位置**：`scripts/systems/arena_view.gd:284`（成员函数，函数体 16 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`ensure_landmarks`（scripts/systems/arena_view.gd:241）
 - **关键算法/控制流**：0 个分支判断；调用 `Vector2`、`_contact_shadow`、`_poly`、`_path`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_landmark_pier`
 
 - **位置**：`scripts/systems/arena_view.gd:308`（成员函数，函数体 20 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`ensure_landmarks`（scripts/systems/arena_view.gd:241）
 - **关键算法/控制流**：1 个分支判断；调用 `Vector2`、`_poly`、`_path`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_landmark_mast`
 
 - **位置**：`scripts/systems/arena_view.gd:331`（成员函数，函数体 18 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`ensure_landmarks`（scripts/systems/arena_view.gd:241）
 - **关键算法/控制流**：0 个分支判断；调用 `Vector2`、`_poly`、`_path`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `draw_landmarks`
 
 - **位置**：`scripts/systems/arena_view.gd:359`（成员函数，函数体 8 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`run`（tests/art_ground.gd:140）
 - **关键算法/控制流**：3 个分支判断；调用 `Color`、`draw_colored_polygon`、`draw_polyline`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/art_ground.gd`
 
 #### `_draw`
 
-- **位置**：`scripts/systems/arena_view.gd:370`（成员函数，函数体 137 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/arena_view.gd:370`（成员函数，函数体 144 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 375 行 `return`
 - **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
-- **关键算法/控制流**：38 个分支判断；调用 `is_instance_valid`、`draw_rect`、`Rect2`、`Color`、`draw_home`、`current`、`has`、`minf`、`draw_texture_rect_region`、`get_width` 等 36 个
+- **关键算法/控制流**：41 个分支判断；调用 `is_instance_valid`、`draw_rect`、`Rect2`、`Color`、`draw_home`、`current`、`region`、`get`、`draw_texture_rect`、`has` 等 38 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `draw_ward_links`
 
-- **位置**：`scripts/systems/arena_view.gd:512`（成员函数，函数体 11 行）
+- **位置**：`scripts/systems/arena_view.gd:519`（成员函数，函数体 11 行）
 - **用途**：祭司护佑链：一条从祭司指向被护佑者的发光细线 + 被护佑者身上的护佑弧。 画在地面之上、敌人之下，避免盖住任何预警（预警永远是最上层的信息）。 减少粒子时只画线不画光点，保持"能看懂"但不闪。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 514 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 521 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）
 - **关键算法/控制流**：3 个分支判断；调用 `is_instance_valid`、`enabled`、`link_positions`、`draw_line`、`Color`、`draw_circle`、`lerp`、`draw_arc`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `draw_terrain`
 
-- **位置**：`scripts/systems/arena_view.gd:536`（成员函数，函数体 40 行）
+- **位置**：`scripts/systems/arena_view.gd:543`（成员函数，函数体 40 行）
 - **用途**：地图主题的地面与预警：冰面反光、灰潮圈（先预警后生效）、风道箭头。 场地实体（v0.6.0）：障碍物、踩踏地块、风险收益点。  语汇纪律（§1.6，与 draw_dressing 同一条，但结论相反）： 陈设**不得**用危险圈语汇，因为它是静态装饰；场地实体**必须**用可读的预警语汇， 因为它是玩法信息。所以这里刻意分两套画法： · 障碍物 → **不规则多边形**（碎石堆 / 冰柱 / 栈桥桩）。它是"可绕行的实体"， 画成圆会被读成"危险圈"或"落点"，那正是 §1.6 点名的误读。 · 踩踏地块 → warn 用**扩张的闭合环 + 倒计时**（这是真实的落点预警，与 mire 同语汇）， active 用半透明填充圆，cooldown 完全不画。 · 风险收益点 → **菱形**（旋转 45° 的方块）+ 呼吸，与圆形的危险语汇区分开。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 539 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 546 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）
-- **关键算法/控制流**：9 个分支判断；调用 `_draw_rubble`、`clampf`、`draw_circle`、`Color`、`draw_arc`、`draw_string`、`Vector2`、`maxf`、`bool`、`sin` 等 14 个
+- **关键算法/控制流**：10 个分支判断；调用 `_draw_rubble`、`clampf`、`draw_circle`、`Color`、`draw_arc`、`draw_string`、`Vector2`、`maxf`、`bool`、`sin` 等 14 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_draw_rubble`
 
-- **位置**：`scripts/systems/arena_view.gd:580`（成员函数，函数体 14 行）
+- **位置**：`scripts/systems/arena_view.gd:587`（成员函数，函数体 14 行）
 - **用途**：障碍物的画法：不规则多边形（碎石 / 冰棱 / 桥桩的共用形状语言）。 用**确定性**的顶点偏移（由位置派生），因此每帧一致、不会闪烁。
 - **参数**：`p`：Vector2、`radius`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
-- **静态调用方**：`draw_terrain`（scripts/systems/arena_view.gd:536）
+- **静态调用方**：`draw_terrain`（scripts/systems/arena_view.gd:543）
 - **关键算法/控制流**：2 个分支判断；调用 `PackedVector2Array`、`sin`、`append`、`rotated`、`draw_colored_polygon`、`Color`、`size`、`draw_polyline`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `draw_map_theme`
 
-- **位置**：`scripts/systems/arena_view.gd:596`（成员函数，函数体 28 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/arena_view.gd:603`（成员函数，函数体 28 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 599 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 606 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`run`（tests/art_ground.gd:140）
 - **关键算法/控制流**：7 个分支判断；调用 `active`、`draw_line`、`Vector2`、`Color`、`draw_rect`、`draw_circle`、`draw_arc`、`draw_string`、`orthogonal`、`draw_colored_polygon` 等 11 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/art_ground.gd`
 
 #### `draw_home`
 
-- **位置**：`scripts/systems/arena_view.gd:626`（成员函数，函数体 31 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/arena_view.gd:633`（成员函数，函数体 31 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）
 - **关键算法/控制流**：7 个分支判断；调用 `has`、`draw_texture_rect`、`Rect2`、`Color`、`draw_rect`、`draw_colored_polygon`、`PackedVector2Array`、`Vector2`、`draw_circle`、`fmod` 等 13 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/audio_cues.gd`
+
+**系统归属**：系统层 ｜ **行数**：9 ｜ **函数**：2
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `reset`
+
+- **位置**：`scripts/systems/audio_cues.gd:4`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`run`（tests/metrics.gd:58）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/metrics.gd`
+
+#### `tick`
+
+- **位置**：`scripts/systems/audio_cues.gd:5`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：2 个分支判断；调用 `has`、`play_sfx`
+- **状态变化**：`last`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 ---
 
 ## `scripts/systems/audio_system.gd`
 
-**系统归属**：系统层 ｜ **行数**：132 ｜ **函数**：11
+**系统归属**：系统层 ｜ **行数**：138 ｜ **函数**：11
 
 **继承**：`Node` ｜ **class_name**：`（无）`
 
@@ -850,146 +936,215 @@
 
 #### `setup`
 
-- **位置**：`scripts/systems/audio_system.gd:19`（成员函数，函数体 27 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:20`（成员函数，函数体 31 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
-- **关键算法/控制流**：8 个分支判断；调用 `get_bus_index`、`add_bus`、`set_bus_name`、`parse_string`、`get_file_as_string`、`set_difficulty`、`new`、`add_child`、`append`、`clampf` 等 13 个
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
+- **关键算法/控制流**：11 个分支判断；调用 `get_bus_index`、`add_bus`、`set_bus_name`、`parse_string`、`get_file_as_string`、`get`、`set_difficulty`、`size`、`new`、`add_child` 等 15 个
 - **状态变化**：`banks`、`muted`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `apply_bus`
 
-- **位置**：`scripts/systems/audio_system.gd:48`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:53`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`bus`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup`（scripts/systems/audio_system.gd:19）、`set_volume`（scripts/systems/audio_system.gd:53）、`set_muted`（scripts/systems/audio_system.gd:58）
+- **静态调用方**：`setup`（scripts/systems/audio_system.gd:20）、`set_volume`（scripts/systems/audio_system.gd:58）、`set_muted`（scripts/systems/audio_system.gd:63）
 - **关键算法/控制流**：0 个分支判断；调用 `get_bus_index`、`set_bus_volume_db`、`linear_to_db`、`maxf`、`set_bus_mute`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `set_volume`
 
-- **位置**：`scripts/systems/audio_system.gd:53`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:58`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`value`：float、`bus`：String、`save`：bool（默认 `true`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`run`（tests/smoke.gd:15）
 - **关键算法/控制流**：1 个分支判断；调用 `clampf`、`apply_bus`、`save_settings`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/smoke.gd`
 
 #### `set_muted`
 
-- **位置**：`scripts/systems/audio_system.gd:58`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:63`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`value`：bool
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`toggle_mute`（scripts/main.gd:637）
+- **静态调用方**：`toggle_mute`（scripts/main.gd:680）
 - **关键算法/控制流**：0 个分支判断；调用 `apply_bus`、`save_settings`
 - **状态变化**：`muted`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `save_settings`
 
-- **位置**：`scripts/systems/audio_system.gd:63`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:68`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`set_volume`（scripts/systems/audio_system.gd:53）、`set_muted`（scripts/systems/audio_system.gd:58）
+- **静态调用方**：`set_volume`（scripts/systems/audio_system.gd:58）、`set_muted`（scripts/systems/audio_system.gd:63）
 - **关键算法/控制流**：1 个分支判断；调用 `new`、`set_value`、`save`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `play_sfx`
 
-- **位置**：`scripts/systems/audio_system.gd:69`（成员函数，函数体 15 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:74`（成员函数，函数体 15 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`key`：String、`gain_db`：float（默认 `0.0`）、`cooldown`：float（默认 `0.06`）、`pitch`：float（默认 `1.0`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/actors/enemies/bomber.gd:3）、`enter_stage`（scripts/actors/enemies/boss.gd:41）、`tick`（scripts/actors/enemies/boss.gd:55）、`tick`（scripts/actors/enemies/brute.gd:2）、`tick`（scripts/actors/enemies/caster.gd:2） 等 60 处
+- **静态调用方**：`tick`（scripts/actors/enemies/bomber.gd:3）、`enter_stage`（scripts/actors/enemies/boss.gd:39）、`tick`（scripts/actors/enemies/boss.gd:57）、`tick`（scripts/actors/enemies/brute.gd:2）、`tick`（scripts/actors/enemies/caster.gd:2） 等 60 处
 - **关键算法/控制流**：5 个分支判断；调用 `has`、`get_ticks_msec`、`get`、`play`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/smoke.gd`
 
 #### `play_music`
 
-- **位置**：`scripts/systems/audio_system.gd:86`（成员函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:91`（成员函数，函数体 14 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`key`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_menu`（scripts/main.gd:406）、`begin_chapter`（scripts/main.gd:709）、`chronicle_failed`（scripts/main.gd:1079）、`chapter_cleared`（scripts/main.gd:1103）、`show_ending`（scripts/main.gd:1175） 等 12 处
+- **静态调用方**：`enter_stage`（scripts/actors/enemies/boss.gd:39）、`tick`（scripts/actors/enemies/chapter_boss.gd:43）、`show_menu`（scripts/main.gd:441）、`begin_chapter`（scripts/main.gd:760）、`chronicle_failed`（scripts/main.gd:1136） 等 18 处
 - **关键算法/控制流**：2 个分支判断；调用 `has`、`kill`、`stop`、`play`、`create_tween`、`set_parallel`、`tween_property`、`chain`、`tween_callback`
 - **状态变化**：`current_track`、`active_music`、`fade`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `footsteps`
 
-- **位置**：`scripts/systems/audio_system.gd:102`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:107`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`moving`：bool、`dashing`：bool
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）
+- **静态调用方**：`simulate`（scripts/main.gd:1657）
 - **关键算法/控制流**：1 个分支判断；调用 `play_sfx`
 - **状态变化**：`step_timer`、`step_index`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `shutdown`
 
-- **位置**：`scripts/systems/audio_system.gd:109`（成员函数，函数体 11 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:114`（成员函数，函数体 12 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`request_quit`（scripts/main.gd:2222）、`_exit_tree`（scripts/systems/audio_system.gd:122）、`run`（tests/achievements.gd:20）、`run`（tests/debug.gd:29）、`run`（tests/drop_perf.gd:38） 等 17 处
+- **静态调用方**：`request_quit`（scripts/main.gd:2367）、`_exit_tree`（scripts/main.gd:2575）、`_exit_tree`（scripts/systems/audio_system.gd:128）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_flow_v08.gd:12） 等 25 处
 - **关键算法/控制流**：3 个分支判断；调用 `kill`、`stop`、`clear`
 - **状态变化**：`fade`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/achievements.gd`、`tests/debug.gd`、`tests/drop_perf.gd`、`tests/expansion.gd`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_flow_v08.gd`、`tests/campaign_perf_v08.gd`、`tests/campaign_ttk_v08.gd`
 
 #### `_exit_tree`
 
-- **位置**：`scripts/systems/audio_system.gd:122`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:128`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：节点离开场景树时由引擎调用
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `shutdown`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `set_difficulty`
 
-- **位置**：`scripts/systems/audio_system.gd:125`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/audio_system.gd:131`（成员函数，函数体 7 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`difficulty`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_menu`（scripts/main.gd:406）、`start_run`（scripts/main.gd:661）、`setup`（scripts/systems/audio_system.gd:19）、`build_difficulty_rows`（scripts/ui/debug_sidebar.gd:307）、`run`（tests/debug.gd:29） 等 6 处
+- **静态调用方**：`show_menu`（scripts/main.gd:441）、`start_run`（scripts/main.gd:704）、`setup`（scripts/systems/audio_system.gd:20）、`build_difficulty_rows`（scripts/ui/debug_sidebar.gd:307）、`run`（tests/debug.gd:29） 等 6 处
 - **关键算法/控制流**：2 个分支判断；调用 `has`、`stop`、`clear`
 - **状态变化**：`current_bank`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/debug.gd`、`tests/expansion.gd`
+
+---
+
+## `scripts/systems/backpack_system.gd`
+
+**系统归属**：系统层 ｜ **行数**：49 ｜ **函数**：4
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `entries`
+
+- **位置**：`scripts/systems/backpack_system.gd:4`（静态函数，函数体 7 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `Array[Dictionary]`；函数体有 1 处 `return`：第 11 行 `return result`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`show_codex`（scripts/main.gd:599）、`buy_item`（scripts/main.gd:2472）、`reopen_relic`（scripts/main.gd:2540）、`can_move`（scripts/systems/backpack_system.gd:12）、`award`（scripts/systems/cargo_system.gd:9） 等 13 处
+- **关键算法/控制流**：5 个分支判断；调用 `append`、`kind_of`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/interwoven.gd`
+
+#### `can_move`
+
+- **位置**：`scripts/systems/backpack_system.gd:12`（静态函数，函数体 9 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`payload`：Dictionary、`target`：String、`slot`：int、`previous`：String
+- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 20 行 `return (kind=="relic" and id in world.weapons.relics) or (kind=="active" and id in world.items.slots)`；第 21 行 `return false`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`move`（scripts/systems/backpack_system.gd:22）、`_can_drop_data`（scripts/ui/inventory_slot.gd:14）
+- **关键算法/控制流**：6 个分支判断；调用 `can_equip`、`get`、`owns`、`entries`、`size`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `move`
+
+- **位置**：`scripts/systems/backpack_system.gd:22`（静态函数，函数体 17 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`payload`：Dictionary、`target`：String、`slot`：int、`previous`：String
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 39 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`move_relic`（scripts/ui/equipment_page.gd:89）、`_drop_data`（scripts/ui/inventory_slot.gd:16）、`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：6 个分支判断；调用 `can_move`、`equip`、`erase`、`size`、`append`、`rebuild_routes`、`find`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `name_of`
+
+- **位置**：`scripts/systems/backpack_system.gd:40`（静态函数，函数体 9 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`payload`：Dictionary
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 49 行 `return id if id!="" else "空位"`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`grid`（scripts/ui/equipment_page.gd:66）、`cell`（scripts/ui/equipment_page.gd:91）、`_get_drag_data`（scripts/ui/inventory_slot.gd:9）
+- **关键算法/控制流**：4 个分支判断；调用 `get`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
 
@@ -1013,66 +1168,433 @@
 #### `setup`
 
 - **位置**：`scripts/systems/beacon.gd:13`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`beacon_name`：String、`beacon_hp`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`、`queue_redraw`
 - **状态变化**：`title`、`max_hp`、`hp`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `take_damage`
 
 - **位置**：`scripts/systems/beacon.gd:19`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`amount`：float
 - **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 21 行 `return false`；第 28 行 `return true`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/actors/enemies/bomber.gd:3）、`damage_beacon`（scripts/main.gd:1703）、`hurt_enemy`（scripts/systems/combat_system.gd:35）、`hurt_player`（scripts/systems/combat_system.gd:67）、`hurt_ally`（scripts/systems/combat_system.gd:77） 等 18 处
+- **静态调用方**：`tick`（scripts/actors/enemies/bomber.gd:3）、`damage_beacon`（scripts/main.gd:1800）、`hurt_enemy`（scripts/systems/combat_system.gd:39）、`hurt_player`（scripts/systems/combat_system.gd:76）、`hurt_ally`（scripts/systems/combat_system.gd:91） 等 19 处
 - **关键算法/控制流**：2 个分支判断；调用 `maxf`、`emit`、`queue_redraw`
 - **状态变化**：`hp`、`hit_flash`、`damaged`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/capture.gd`、`tests/debug.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/campaign_flow_v08.gd`、`tests/capture.gd`
 
 #### `tick`
 
 - **位置**：`scripts/systems/beacon.gd:30`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`、`queue_redraw`
 - **状态变化**：`elapsed`、`hit_flash`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `ratio`
 
 - **位置**：`scripts/systems/beacon.gd:35`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 36 行 `return clampf(hp / max_hp, 0.0, 1.0)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/beacon.gd:38）、`status_text`（scripts/systems/recovery_budget.gd:81）
 - **关键算法/控制流**：0 个分支判断；调用 `clampf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_draw`
 
 - **位置**：`scripts/systems/beacon.gd:38`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `sin`、`draw_circle`、`Color`、`draw_arc`、`draw_rect`、`Rect2`、`ratio`、`draw_string`、`Vector2`、`roundi`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/boss_phase.gd`
+
+**系统归属**：系统层 ｜ **行数**：4 ｜ **函数**：1
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `for_ratio`
+
+- **位置**：`scripts/systems/boss_phase.gd:3`（静态函数，函数体 1 行）
+- **用途**：统一血量阶段阈值；具体招式与转阶段反馈由各首领控制器决定。
+- **参数**：`ratio`：float
+- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 4 行 `return 3 if ratio<=.33 else (2 if ratio<=.66 else 1)`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`stage_for_ratio`（scripts/actors/enemies/boss.gd:14）
+- **关键算法/控制流**：0 个分支判断；调用 `else`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/campaign_balance.gd`
+
+**系统归属**：系统层 ｜ **行数**：15 ｜ **函数**：3
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `setup`
+
+- **位置**：`scripts/systems/campaign_balance.gd:5`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`source`：Dictionary
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+
+#### `power_at`
+
+- **位置**：`scripts/systems/campaign_balance.gd:6`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`position`：int
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 10 行 `return float(row.damage)*float(row.power)*float(row.shots)*float(row.focus)/maxf(.15,float(row.interval))`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`hp_floor`（scripts/systems/campaign_balance.gd:11）
+- **关键算法/控制流**：1 个分支判断；调用 `get`、`is_empty`、`clampi`、`size`、`maxf`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `hp_floor`
+
+- **位置**：`scripts/systems/campaign_balance.gd:11`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`kind`：String、`position`：int、`act_index`：int、`mode_hp`：float、`elite`：bool（默认 `false`）
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 15 行 `return power_at(position)*seconds*act*mode_hp*(1.4 if elite else 1.0)`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：1 个分支判断；调用 `get`、`clampi`、`power_at`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+---
+
+## `scripts/systems/campaign_world.gd`
+
+**系统归属**：系统层 ｜ **行数**：101 ｜ **函数**：13
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：`scripts/systems/path_network.gd`
+
+
+### 函数清单
+
+#### `setup_data`
+
+- **位置**：`scripts/systems/campaign_world.gd:18`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`source`：Dictionary
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_ready`（scripts/main.gd:207）
+- **关键算法/控制流**：0 个分支判断；调用 `get`
+- **状态变化**：`chapters`、`regions`、`bosses`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `chapter`
+
+- **位置**：`scripts/systems/campaign_world.gd:20`（成员函数，函数体 9 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）、`chapter_cleared`（scripts/main.gd:1160）、`reopen_choice`（scripts/main.gd:1206）、`chapter_facts`（scripts/main.gd:1389）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369） 等 16 处
+- **关键算法/控制流**：6 个分支判断；调用 `get`、`clear`、`test`、`append`、`award`、`has_ally`、`spawn_ally`、`bool`、`maxf`、`toast`
+- **状态变化**：`entry`、`tolls`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/debug.gd`、`tests/field.gd`
+
+#### `setup_act`
+
+- **位置**：`scripts/systems/campaign_world.gd:30`（成员函数，函数体 18 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`apply_act_environment`（scripts/main.gd:1967）
+- **关键算法/控制流**：8 个分支判断；调用 `clear`、`act_count`、`get`、`Rect2`、`grow`、`has_point`、`append`、`assign`、`setup`、`validate_targets` 等 11 个
+- **状态变化**：`active`、`opened`、`gate_left`、`echo_clock`、`gate`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `validate_targets`
+
+- **位置**：`scripts/systems/campaign_world.gd:49`（成员函数，函数体 10 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）、`setup_act`（scripts/systems/campaign_world.gd:30）
+- **关键算法/控制流**：6 个分支判断；调用 `closest_open`、`cell`、`Vector2`、`is_instance_valid`、`append`、`nodes`、`get_id_path`、`is_empty`、`clear`、`setup`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `tick`
+
+- **位置**：`scripts/systems/campaign_world.gd:61`（成员函数，函数体 19 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`dt`：float、`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：8 个分支判断；调用 `begin_frame`、`size`、`append`、`toast`、`grow`、`has_point`、`any`、`setup`、`complete`、`has` 等 12 个
+- **状态变化**：`echo_clock`、`gate_left`、`opened`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
+
+#### `switch_allowed`
+
+- **位置**：`scripts/systems/campaign_world.gd:81`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `bool`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_unhandled_key_input`（scripts/main.gd:1560）、`swap`（scripts/systems/weapon_system.gd:58）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `boss_id`
+
+- **位置**：`scripts/systems/campaign_world.gd:84`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 89 行 `return str(others[act_index%others.size()])`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：1 个分支判断；调用 `get`、`erase`、`size`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `boss_entry`
+
+- **位置**：`scripts/systems/campaign_world.gd:90`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `Dictionary`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`spawn_boss`（scripts/main.gd:2169）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `shop_available`
+
+- **位置**：`scripts/systems/campaign_world.gd:91`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 92 行 `return not (world.story.flags.get("lan_truth_hidden",false) and world.director.story_position>=4 and not world.expeditio`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`show_shop`（scripts/main.gd:2443）
+- **关键算法/控制流**：0 个分支判断；调用 `get`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `price_multiplier`
+
+- **位置**：`scripts/systems/campaign_world.gd:93`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `float`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`supply_price`（scripts/main.gd:2485）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `purchase`
+
+- **位置**：`scripts/systems/campaign_world.gd:94`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`buy_item`（scripts/main.gd:2472）、`buy_supply`（scripts/main.gd:2489）
+- **关键算法/控制流**：1 个分支判断；调用 `mini`、`toast`
+- **状态变化**：`tolls`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `enemy_modifier`
+
+- **位置**：`scripts/systems/campaign_world.gd:97`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`enemy`：Node2D、`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）
+- **关键算法/控制流**：2 个分支判断；调用 `randi_range`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `region_color`
+
+- **位置**：`scripts/systems/campaign_world.gd:101`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `Color`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_draw`（scripts/systems/depth_view.gd:8）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/cargo_system.gd`
+
+**系统归属**：系统层 ｜ **行数**：34 ｜ **函数**：6
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：`scripts/systems/backpack_system.gd`
+
+
+### 函数清单
+
+#### `reset`
+
+- **位置**：`scripts/systems/cargo_system.gd:6`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`run`（tests/metrics.gd:58）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/metrics.gd`
+
+#### `kind_of`
+
+- **位置**：`scripts/systems/cargo_system.gd:7`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 8 行 `return "material" if id=="灰烬碎片" else ("key" if id=="灯库钥匙" else "story")`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`entries`（scripts/systems/backpack_system.gd:4）
+- **关键算法/控制流**：0 个分支判断；调用 `else`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `award`
+
+- **位置**：`scripts/systems/cargo_system.gd:9`（成员函数，函数体 9 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`id`：String、`amount`：int（默认 `1`）
+- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 14 行 `return false`；第 18 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`on_enemy_died`（scripts/main.gd:2216）、`chapter`（scripts/systems/campaign_world.gd:20）、`resolve`（scripts/systems/expedition_system.gd:91）、`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：4 个分支判断；调用 `entries`、`size`、`toast`、`append`、`mini`、`get`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `consume`
+
+- **位置**：`scripts/systems/cargo_system.gd:19`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`id`：String、`amount`：int
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 23 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`craft`（scripts/systems/cargo_system.gd:24）、`unlock_cache`（scripts/systems/cargo_system.gd:30）
+- **关键算法/控制流**：2 个分支判断；调用 `get`、`erase`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `craft`
+
+- **位置**：`scripts/systems/cargo_system.gd:24`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`previous`：String
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 29 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：1 个分支判断；调用 `can_equip`、`consume`、`stock`、`play_sfx`、`achieve`、`toast`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `unlock_cache`
+
+- **位置**：`scripts/systems/cargo_system.gd:30`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 34 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`resolve`（scripts/systems/expedition_system.gd:91）
+- **关键算法/控制流**：1 个分支判断；调用 `consume`、`stock`、`achieve`、`toast`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -1095,40 +1617,40 @@
 #### `setup`
 
 - **位置**：`scripts/systems/character_kit.gd:24`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`profile`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `duplicate`、`get`、`maxf`、`clear`
 - **状态变化**：`params`、`kit`、`resource_name`、`resource_max`、`value`、`idle_time`、`since_gain`、`hits_since_mark`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `reset`
 
 - **位置**：`scripts/systems/character_kit.gd:35`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`start_run`（scripts/main.gd:661）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 `clear`
 - **状态变化**：`value`、`idle_time`、`since_gain`、`hits_since_mark`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/metrics.gd`
 
 #### `ratio`
 
 - **位置**：`scripts/systems/character_kit.gd:42`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 43 行 `return clampf(value / resource_max, 0.0, 1.0)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/beacon.gd:38）、`status_text`（scripts/systems/recovery_budget.gd:81）
 - **关键算法/控制流**：0 个分支判断；调用 `clampf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `text`
@@ -1138,10 +1660,10 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 51 行 `return ""`；第 52 行 `return "%s %d/%d" % [resource_name, roundi(value), roundi(resource_max)]`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`enter_stage`（scripts/actors/enemies/boss.gd:41）、`tutorial_hint`（scripts/main.gd:879）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_ally`（scripts/main.gd:1055）、`on_ally_downed`（scripts/main.gd:1063） 等 29 处
+- **静态调用方**：`enter_stage`（scripts/actors/enemies/boss.gd:39）、`enter_stage`（scripts/actors/enemies/chapter_boss.gd:33）、`tick`（scripts/actors/enemies/chapter_boss.gd:43）、`tutorial_hint`（scripts/main.gd:936）、`setup_mission_actors`（scripts/main.gd:945） 等 34 处
 - **关键算法/控制流**：1 个分支判断；调用 `roundi`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/acts.gd`
 
 #### `act_note_text`
@@ -1151,10 +1673,10 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 56 行 `return act_note`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`kit_act_note`（scripts/main.gd:1317）、`sheet_text`（scripts/ui/character_sheet.gd:97）
+- **静态调用方**：`kit_act_note`（scripts/main.gd:1375）、`sheet_text`（scripts/ui/character_sheet.gd:100）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `on_hit`
@@ -1162,25 +1684,25 @@
 - **位置**：`scripts/systems/character_kit.gd:59`（成员函数，函数体 11 行）
 - **用途**：造成伤害时调用（由 CombatSystem 转发）。远/近距离判定用命中距离。
 - **参数**：`world`：Node、`enemy`：Node2D、`distance`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`hurt_enemy`（scripts/systems/combat_system.gd:35）
+- **静态调用方**：`hurt_enemy`（scripts/systems/combat_system.gd:39）
 - **关键算法/控制流**：4 个分支判断；调用 `_gain`、`get`、`is_instance_valid`、`get_instance_id`、`text`、`Vector2`、`Color`
 - **状态变化**：`hits_since_mark`、`last_event`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `on_kill`
 
 - **位置**：`scripts/systems/character_kit.gd:72`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_enemy_died`（scripts/main.gd:2088）
+- **静态调用方**：`on_enemy_died`（scripts/main.gd:2216）
 - **关键算法/控制流**：2 个分支判断；调用 `_gain`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `set_act_modifier`
@@ -1188,38 +1710,38 @@
 - **位置**：`scripts/systems/character_kit.gd:80`（成员函数，函数体 2 行）
 - **用途**：幕的"角色能力协同"：某些幕专门让某个循环转得更快（例如余温积攒 +50%）， 让同一角色在不同幕里的打法循环不一样，而不是全程同一条曲线。
 - **参数**：`modifier`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_act_environment`（scripts/main.gd:1853）
+- **静态调用方**：`apply_act_environment`（scripts/main.gd:1967）
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`、`get`
 - **状态变化**：`act_gain_multiplier`、`act_note`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_gain`
 
 - **位置**：`scripts/systems/character_kit.gd:84`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`amount`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`on_hit`（scripts/systems/character_kit.gd:59）、`on_kill`（scripts/systems/character_kit.gd:72）、`tick`（scripts/systems/character_kit.gd:88）、`near_controlled`（scripts/systems/character_kit.gd:130）
 - **关键算法/控制流**：0 个分支判断；调用 `minf`
 - **状态变化**：`value`、`since_gain`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `tick`
 
 - **位置**：`scripts/systems/character_kit.gd:88`（成员函数，函数体 22 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：8 个分支判断；调用 `get`、`maxf`、`is_instance_valid`、`length`、`_gain`、`append`、`erase`
 - **状态变化**：`since_gain`、`value`、`idle_time`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `damage_multiplier`
@@ -1229,10 +1751,10 @@
 - **参数**：`enemy`：Node2D
 - **返回值**：声明为 `float`；函数体有 3 处 `return`：第 115 行 `return 1.0`；第 117 行 `return float(params.get("mark_bonus", 1.15))`；第 118 行 `return 1.0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`hurt_enemy`（scripts/systems/combat_system.gd:35）
+- **静态调用方**：`hurt_enemy`（scripts/systems/combat_system.gd:39）
 - **关键算法/控制流**：2 个分支判断；调用 `is_instance_valid`、`has`、`get_instance_id`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `spend_all`
@@ -1242,23 +1764,23 @@
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 124 行 `return spent`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`use_skill`（scripts/main.gd:1552）
+- **静态调用方**：`use_skill`（scripts/main.gd:1625）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`value`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `mark_count`
 
 - **位置**：`scripts/systems/character_kit.gd:126`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 127 行 `return marks.size()`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`run`（tests/v040.gd:37）
 - **关键算法/控制流**：0 个分支判断；调用 `size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `near_controlled`
@@ -1266,19 +1788,19 @@
 - **位置**：`scripts/systems/character_kit.gd:130`（成员函数，函数体 2 行）
 - **用途**：朔：贴住被迟缓的敌人也能积攒（由主控制器在附近有迟缓敌人时调用）。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`kit_near_controlled`（scripts/main.gd:1687）
+- **静态调用方**：`kit_near_controlled`（scripts/main.gd:1784）
 - **关键算法/控制流**：1 个分支判断；调用 `_gain`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
 
 ## `scripts/systems/combat_system.gd`
 
-**系统归属**：系统层 ｜ **行数**：237 ｜ **函数**：13
+**系统归属**：系统层 ｜ **行数**：251 ｜ **函数**：13
 
 **继承**：`RefCounted` ｜ **class_name**：`（无）`
 
@@ -1286,178 +1808,178 @@
 
 **读取的数据文件**：无直接读取
 
-**依赖的脚本**：无 preload 依赖
+**依赖的脚本**：`scripts/actors/enemies/chapter_boss.gd`
 
 
 ### 函数清单
 
 #### `fire`
 
-- **位置**：`scripts/systems/combat_system.gd:6`（成员函数，函数体 16 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:7`（成员函数，函数体 19 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 10 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/actors/ally.gd:42）、`simulate`（scripts/main.gd:1582）
-- **关键算法/控制流**：6 个分支判断；调用 `distance_squared_to`、`normalized`、`aim_position`、`randf`、`shot_style`、`add_projectile`、`rotated`、`play_sfx`、`burst`、`Color`
+- **静态调用方**：`tick`（scripts/actors/ally.gd:42）、`simulate`（scripts/main.gd:1657）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：7 个分支判断；调用 `distance_squared_to`、`normalized`、`aim_position`、`randf`、`shot_style`、`add_projectile`、`rotated`、`play_sfx`、`burst`、`Color`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：静态匹配未找到引用该函数的测试
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/interwoven.gd`
 
 #### `add_projectile`
 
-- **位置**：`scripts/systems/combat_system.gd:24`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:28`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`p`：Vector2、`v`：Vector2、`damage`：float、`friendly`：bool、`pierce`：int（默认 `0`）、`frost`：bool（默认 `false`）、`style`：Dictionary（默认 `{}`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`fire`（scripts/actors/ally.gd:59）、`fire`（scripts/systems/combat_system.gd:6）、`enemy_shot`（scripts/systems/combat_system.gd:31）、`tick`（scripts/systems/combat_system.gd:101）、`cast_skill`（scripts/systems/combat_system.gd:179） 等 8 处
+- **静态调用方**：`fire`（scripts/actors/ally.gd:62）、`fire`（scripts/systems/combat_system.gd:7）、`enemy_shot`（scripts/systems/combat_system.gd:35）、`tick`（scripts/systems/combat_system.gd:115）、`cast_skill`（scripts/systems/combat_system.gd:193） 等 12 处
 - **关键算法/控制流**：1 个分支判断；调用 `size`、`get`、`append`、`bool`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/expansion.gd`、`tests/smoke.gd`、`tests/v040.gd`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`、`tests/expansion.gd`、`tests/interwoven.gd`、`tests/interwoven_soak.gd`
 
 #### `enemy_shot`
 
-- **位置**：`scripts/systems/combat_system.gd:31`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:35`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`_world`：Node、`p`：Vector2、`direction`：Vector2、`speed`：float、`damage`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`fire_volley`（scripts/actors/enemies/archer.gd:3）、`tick`（scripts/actors/enemies/boss.gd:55）、`fire_volley`（scripts/actors/enemies/caster.gd:31）、`capture`（tests/smoke.gd:207）
+- **静态调用方**：`fire_volley`（scripts/actors/enemies/archer.gd:3）、`tick`（scripts/actors/enemies/boss.gd:57）、`fire_volley`（scripts/actors/enemies/caster.gd:31）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`capture`（tests/smoke.gd:209）
 - **关键算法/控制流**：0 个分支判断；调用 `play_sfx`、`add_projectile`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/smoke.gd`
 
 #### `hurt_enemy`
 
-- **位置**：`scripts/systems/combat_system.gd:35`（成员函数，函数体 30 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
-- **参数**：`world`：Node、`enemy`：Node2D、`amount`：float、`critical`：bool（默认 `false`）
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 57 行 `return`
+- **位置**：`scripts/systems/combat_system.gd:39`（成员函数，函数体 35 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`enemy`：Node2D、`amount`：float、`critical`：bool（默认 `false`）、`element`：String（默认 `""`）
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 66 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`explode`（scripts/systems/combat_system.gd:83）、`tick`（scripts/systems/combat_system.gd:101）、`_apply_spin`（scripts/systems/item_system.gd:204）、`run`（tests/difficulty.gd:52）、`run`（tests/field.gd:99） 等 6 处
-- **关键算法/控制流**：6 个分支判断；调用 `damage_multiplier`、`is_instance_valid`、`resonance_damage_multiplier`、`distance_to`、`enabled`、`split`、`take_damage`、`text`、`Vector2`、`roundi` 等 15 个
+- **静态调用方**：`explode`（scripts/systems/combat_system.gd:97）、`tick`（scripts/systems/combat_system.gd:115）、`use`（scripts/systems/item_system.gd:109）、`_apply_spin`（scripts/systems/item_system.gd:217）、`tick`（scripts/systems/reaction_system.gd:56） 等 9 处
+- **关键算法/控制流**：11 个分支判断；调用 `hit`、`incoming_multiplier`、`damage_multiplier`、`is_instance_valid`、`resonance_damage_multiplier`、`distance_to`、`enabled`、`split`、`take_damage`、`text` 等 17 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/field.gd`、`tests/v040.gd`
 
 #### `hurt_player`
 
-- **位置**：`scripts/systems/combat_system.gd:67`（成员函数，函数体 8 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:76`（成员函数，函数体 13 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`amount`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`contact`（scripts/actors/enemies/enemy_base.gd:107）、`explode`（scripts/systems/combat_system.gd:83）、`tick`（scripts/systems/combat_system.gd:101）、`enemy_beam`（scripts/systems/combat_system.gd:168）、`run`（tests/expansion.gd:15） 等 7 处
-- **关键算法/控制流**：2 个分支判断；调用 `is_instance_valid`、`damage_taken_multiplier`、`take_damage`、`play_sfx`、`text`、`Color`、`burst`
+- **静态调用方**：`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`contact`（scripts/actors/enemies/enemy_base.gd:113）、`explode`（scripts/systems/combat_system.gd:97）、`tick`（scripts/systems/combat_system.gd:115）、`enemy_beam`（scripts/systems/combat_system.gd:182） 等 9 处
+- **关键算法/控制流**：3 个分支判断；调用 `is_instance_valid`、`damage_taken_multiplier`、`take_damage`、`play_sfx`、`ring`、`Color`、`text`、`burst`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/expansion.gd`、`tests/smoke.gd`、`tests/v040.gd`
 
 #### `hurt_ally`
 
-- **位置**：`scripts/systems/combat_system.gd:77`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:91`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`amount`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`explode`（scripts/systems/combat_system.gd:83）、`enemy_beam`（scripts/systems/combat_system.gd:168）
+- **静态调用方**：`explode`（scripts/systems/combat_system.gd:97）、`enemy_beam`（scripts/systems/combat_system.gd:182）
 - **关键算法/控制流**：2 个分支判断；调用 `has_ally`、`take_damage`、`play_sfx`、`text`、`Color`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `explode`
 
-- **位置**：`scripts/systems/combat_system.gd:83`（成员函数，函数体 16 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:97`（成员函数，函数体 16 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`p`：Vector2、`radius`：float、`amount`：float、`friendly`：bool
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/actors/enemies/bomber.gd:3）、`next_attack_kind`（scripts/actors/enemies/boss.gd:27）、`tick`（scripts/actors/enemies/boss.gd:55）、`tick`（scripts/actors/enemies/brute.gd:2）、`_unhandled_key_input`（scripts/main.gd:1501） 等 14 处
+- **静态调用方**：`tick`（scripts/actors/enemies/bomber.gd:3）、`next_attack_kind`（scripts/actors/enemies/boss.gd:25）、`tick`（scripts/actors/enemies/boss.gd:57）、`tick`（scripts/actors/enemies/brute.gd:2）、`execute`（scripts/actors/enemies/chapter_boss.gd:77） 等 16 处
 - **关键算法/控制流**：9 个分支判断；调用 `play_sfx`、`ring`、`Color`、`burst`、`is_instance_valid`、`extinguish_in`、`duplicate`、`distance_to`、`hurt_enemy`、`hurt_player` 等 12 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/expansion.gd`、`tests/field.gd`
 
 #### `tick`
 
-- **位置**：`scripts/systems/combat_system.gd:101`（成员函数，函数体 51 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:115`（成员函数，函数体 51 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 152 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 166 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
-- **关键算法/控制流**：22 个分支判断；调用 `size`、`guide`、`add_projectile`、`rotated`、`burst`、`Color`、`normalized`、`orthogonal`、`cos`、`grow` 等 23 个
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：22 个分支判断；调用 `size`、`guide`、`add_projectile`、`rotated`、`burst`、`Color`、`normalized`、`orthogonal`、`cos`、`grow` 等 24 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `swept_circle_time`
 
-- **位置**：`scripts/systems/combat_system.gd:154`（静态函数，函数体 12 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:168`（静态函数，函数体 12 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`start`：Vector2、`end`：Vector2、`center`：Vector2、`radius`：float
-- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 166 行 `return t if t >= 0 and t <= 1 else -1.0`
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 180 行 `return t if t >= 0 and t <= 1 else -1.0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/systems/combat_system.gd:101）、`enemy_beam`（scripts/systems/combat_system.gd:168）、`run`（tests/smoke.gd:15）
+- **静态调用方**：`tick`（scripts/systems/combat_system.gd:115）、`enemy_beam`（scripts/systems/combat_system.gd:182）、`run`（tests/smoke.gd:15）
 - **关键算法/控制流**：3 个分支判断；调用 `length_squared`、`dot`、`sqrt`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/smoke.gd`
 
 #### `enemy_beam`
 
-- **位置**：`scripts/systems/combat_system.gd:168`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:182`（成员函数，函数体 7 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`start`：Vector2、`end`：Vector2、`radius`：float、`damage`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`tick`（scripts/actors/enemies/sentinel.gd:4）、`run`（tests/field.gd:99）
 - **关键算法/控制流**：3 个分支判断；调用 `play_sfx`、`is_instance_valid`、`extinguish_on_beam`、`swept_circle_time`、`hurt_player`、`has_ally`、`hurt_ally`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/field.gd`
 
 #### `cast_skill`
 
-- **位置**：`scripts/systems/combat_system.gd:179`（成员函数，函数体 32 行）
+- **位置**：`scripts/systems/combat_system.gd:193`（成员函数，函数体 32 行）
 - **用途**：主动技能：`spent` 是本次消耗的角色资源（岚余温/砚弩势/朔灯愿）。 0 资源也能释放（最小效果），资源越多效果越强——这让“积攒→消耗”的循环有手感差异。
 - **参数**：`world`：Node、`spent`：float（默认 `0.0`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`use_skill`（scripts/main.gd:1552）
+- **静态调用方**：`use_skill`（scripts/main.gd:1625）
 - **关键算法/控制流**：8 个分支判断；调用 `distance_squared_to`、`normalized`、`minf`、`add_projectile`、`rotated`、`shot_style`、`ring`、`Color`、`distance_to`、`maxf` 等 13 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `shot_style`
 
-- **位置**：`scripts/systems/combat_system.gd:213`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:227`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`target`：Node2D（默认 `null`）
-- **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 214 行 `return {"guidance":"enemy" if world.director.difficulty == "story" else "mouse", "target_id":target.get_instance_id() if`
+- **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 228 行 `return {"guidance":"enemy" if world.director.difficulty == "story" else "mouse", "target_id":target.get_instance_id() if`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`fire`（scripts/systems/combat_system.gd:6）、`cast_skill`（scripts/systems/combat_system.gd:179）
+- **静态调用方**：`fire`（scripts/systems/combat_system.gd:7）、`cast_skill`（scripts/systems/combat_system.gd:193）、`fire`（scripts/systems/weapon_system.gd:77）
 - **关键算法/控制流**：0 个分支判断；调用 `get_instance_id`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `guide`
 
-- **位置**：`scripts/systems/combat_system.gd:216`（成员函数，函数体 21 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/combat_system.gd:230`（成员函数，函数体 21 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`bullet`：Dictionary、`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/systems/combat_system.gd:101）
+- **静态调用方**：`tick`（scripts/systems/combat_system.gd:115）
 - **关键算法/控制流**：10 个分支判断；调用 `aim_position`、`instance_from_id`、`is_instance_valid`、`get_instance_id`、`distance_squared_to`、`wrapf`、`angle`、`rotated`、`clampf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -1480,27 +2002,27 @@
 #### `_init`
 
 - **位置**：`scripts/systems/debug_director.gd:31`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`controller`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：对象构造时调用
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`world`、`real_archive`、`real_achievements`、`real_story`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `note`
 
 - **位置**：`scripts/systems/debug_director.gd:37`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`text`：String
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 39 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`enter_session`（scripts/systems/debug_director.gd:48）、`exit_session`（scripts/systems/debug_director.gd:67）、`jump_chapter`（scripts/systems/debug_director.gd:82）、`jump_ending`（scripts/systems/debug_director.gd:108） 等 15 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`enter_session`（scripts/systems/debug_director.gd:48）、`exit_session`（scripts/systems/debug_director.gd:67）、`jump_chapter`（scripts/systems/debug_director.gd:82）、`jump_ending`（scripts/systems/debug_director.gd:108） 等 15 处
 - **关键算法/控制流**：2 个分支判断；调用 `append`、`size`、`remove_at`
 - **状态变化**：`last_result`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `enter_session`
@@ -1513,7 +2035,7 @@
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）、`jump_ending`（scripts/systems/debug_director.gd:108）、`jump_legacy`（scripts/systems/debug_director.gd:140）、`run_combat_action`（scripts/systems/debug_director.gd:152）
 - **关键算法/控制流**：2 个分支判断；调用 `new`、`is_connected`、`world`、`load_routes`、`clear`、`note`
 - **状态变化**：`real_archive`、`real_achievements`、`real_story`、`sandbox_archive`、`sandbox_achievements`、`session_active`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `exit_session`
@@ -1526,20 +2048,20 @@
 - **静态调用方**：`end_session`（scripts/ui/debug_sidebar.gd:383）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：1 个分支判断；调用 `note`
 - **状态变化**：`session_active`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `sandbox_paths`
 
 - **位置**：`scripts/systems/debug_director.gd:76`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 77 行 `return [SANDBOX_ARCHIVE, SANDBOX_ACHIEVEMENTS]`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`reset_sandbox`（scripts/systems/debug_director.gd:490）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `jump_chapter`
@@ -1552,7 +2074,7 @@
 - **静态调用方**：`build_route_rows`（scripts/ui/debug_sidebar.gd:266）、`build_chapter_rows`（scripts/ui/debug_sidebar.gd:274）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：3 个分支判断；调用 `_graph`、`has`、`note`、`route_of`、`enter_session`、`_prepare_jump`、`find_path`、`bool`、`get`、`_replay` 等 19 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `jump_ending`
@@ -1565,7 +2087,7 @@
 - **静态调用方**：`build_ending_rows`（scripts/ui/debug_sidebar.gd:288）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：7 个分支判断；调用 `_graph`、`get`、`note`、`enter_session`、`_prepare_jump`、`find_ending_path`、`bool`、`_replay`、`_character_index`、`resolve_ending` 等 17 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `jump_legacy`
@@ -1578,7 +2100,7 @@
 - **静态调用方**：`build_legacy_rows`（scripts/ui/debug_sidebar.gd:295）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：0 个分支判断；调用 `enter_session`、`_prepare_jump`、`mode_index`、`start_run`、`maxi`、`begin_stage`、`clampi`、`size`、`note`、`mode_name`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `run_combat_action`
@@ -1591,20 +2113,20 @@
 - **静态调用方**：`run_action`（scripts/ui/debug_sidebar.gd:361）
 - **关键算法/控制流**：8 个分支判断；调用 `combat_action_label`、`enter_session`、`mode_index`、`start_run`、`force_play_state`、`set_mission`、`maxf`、`maxi`、`level_up`、`show_relics` 等 23 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `set_difficulty`
 
 - **位置**：`scripts/systems/debug_director.gd:203`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`difficulty`：String
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 209 行 `return last_result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_menu`（scripts/main.gd:406）、`start_run`（scripts/main.gd:661）、`setup`（scripts/systems/audio_system.gd:19）、`build_difficulty_rows`（scripts/ui/debug_sidebar.gd:307）、`run`（tests/debug.gd:29） 等 6 处
+- **静态调用方**：`show_menu`（scripts/main.gd:441）、`start_run`（scripts/main.gd:704）、`setup`（scripts/systems/audio_system.gd:20）、`build_difficulty_rows`（scripts/ui/debug_sidebar.gd:307）、`run`（tests/debug.gd:29） 等 6 处
 - **关键算法/控制流**：1 个分支判断；调用 `note`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`、`tests/expansion.gd`
 
 #### `find_path`
@@ -1617,7 +2139,7 @@
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：1 个分支判断；调用 `_graph`、`route_of`、`_search`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `find_ending_path`
@@ -1630,59 +2152,59 @@
 - **静态调用方**：`jump_ending`（scripts/systems/debug_director.gd:108）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：0 个分支判断；调用 `_graph`、`_search`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `_search`
 
 - **位置**：`scripts/systems/debug_director.gd:224`（成员函数，函数体 34 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`graph`：Story、`route`：String、`target_chapter`：String、`target_ending`：String
 - **返回值**：声明为 `Dictionary`；函数体有 5 处 `return`：第 227 行 `return {"found": false, "path": [], "explored": 0}`；第 238 行 `return {"found": true, "path": state.path, "explored": explored, "flags": _active_flags(state.flags)}`；第 244 行 `return {"found": true, "path": state.path, "explored": explored, "flags": _active_flags(state.flags)}`；第 255 行 `return {"found": true, "path": path, "explored": explored, "flags": _active_flags(applied.flags)}` 等 5 处
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`find_path`（scripts/systems/debug_director.gd:212）、`find_ending_path`（scripts/systems/debug_director.gd:220）
 - **关键算法/控制流**：9 个分支判断；调用 `current_of_route`、`is_empty`、`pop_front`、`get`、`_open_chapter`、`_active_flags`、`_available_options`、`_resolve_next`、`_symbolic_ending`、`_push_state` 等 13 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_push_state`
 
 - **位置**：`scripts/systems/debug_director.gd:260`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`queue`：Array、`seen`：Dictionary、`chapter_id`：String、`state`：Dictionary、`path`：Array
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 263 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）
 - **关键算法/控制流**：1 个分支判断；调用 `_state_key`、`has`、`append`、`duplicate`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_state_key`
 
 - **位置**：`scripts/systems/debug_director.gd:267`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`chapter_id`：String、`flags`：Dictionary、`options`：Array
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 273 行 `return "%s|%s|%s" % [chapter_id, ",".join(active), ",".join(picked)]`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_push_state`（scripts/systems/debug_director.gd:260）
 - **关键算法/控制流**：1 个分支判断；调用 `_active_flags`、`sort`、`append`、`join`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_active_flags`
 
 - **位置**：`scripts/systems/debug_director.gd:275`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`flags`：Dictionary
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 280 行 `return result`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）、`_state_key`（scripts/systems/debug_director.gd:267）
 - **关键算法/控制流**：2 个分支判断；调用 `bool`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_open_chapter`
@@ -1690,51 +2212,51 @@
 - **位置**：`scripts/systems/debug_director.gd:283`（成员函数，函数体 8 行）
 - **用途**：进入章节时的静态效果：on_clear 中不依赖 facts 的旗标与关系（与可达性分析同口径）。
 - **参数**：`entry`：Dictionary、`state`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）
 - **关键算法/控制流**：4 个分支判断；调用 `get`、`has`、`_condition_ok`、`_apply_symbolic`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_available_options`
 
 - **位置**：`scripts/systems/debug_director.gd:293`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`entry`：Dictionary、`state`：Dictionary
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 298 行 `return result`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）
 - **关键算法/控制流**：2 个分支判断；调用 `get`、`_condition_ok`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_apply_option`
 
 - **位置**：`scripts/systems/debug_director.gd:300`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`state`：Dictionary、`option`：Dictionary
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 309 行 `return result`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）
 - **关键算法/控制流**：3 个分支判断；调用 `duplicate`、`get`、`has`、`_condition_ok`、`_apply_symbolic`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_apply_symbolic`
 
 - **位置**：`scripts/systems/debug_director.gd:311`（成员函数，函数体 8 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`effect`：Dictionary、`state`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_open_chapter`（scripts/systems/debug_director.gd:283）、`_apply_option`（scripts/systems/debug_director.gd:300）、`_symbolic_state`（scripts/systems/story_graph.gd:944）、`_clear_branches`（scripts/systems/story_graph.gd:963）
 - **关键算法/控制流**：5 个分支判断；调用 `as_list`、`get`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_condition_ok`
@@ -1747,59 +2269,59 @@
 - **静态调用方**：`_open_chapter`（scripts/systems/debug_director.gd:283）、`_available_options`（scripts/systems/debug_director.gd:293）、`_apply_option`（scripts/systems/debug_director.gd:300）、`_resolve_next`（scripts/systems/debug_director.gd:329）、`_symbolic_ending`（scripts/systems/debug_director.gd:335）
 - **关键算法/控制流**：1 个分支判断；调用 `is_empty`、`duplicate`、`erase`、`matches`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_resolve_next`
 
 - **位置**：`scripts/systems/debug_director.gd:329`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`entry`：Dictionary、`state`：Dictionary
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 332 行 `return str(rule.get("to", ""))`；第 333 行 `return ""`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）
 - **关键算法/控制流**：2 个分支判断；调用 `get`、`_condition_ok`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_symbolic_ending`
 
 - **位置**：`scripts/systems/debug_director.gd:335`（成员函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`route`：String、`state`：Dictionary
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 347 行 `return ""`；第 349 行 `return str(candidates[0].get("id", ""))`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）、`_advance`（scripts/systems/story_graph.gd:928）
 - **关键算法/控制流**：7 个分支判断；调用 `get`、`_condition_ok`、`append`、`is_empty`、`sort_custom`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_replay`
 
 - **位置**：`scripts/systems/debug_director.gd:351`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`graph`：Story、`route`：String、`path`：Array
 - **返回值**：声明为 `Story`；函数体有 1 处 `return`：第 360 行 `return replayed`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）、`jump_ending`（scripts/systems/debug_director.gd:108）
 - **关键算法/控制流**：1 个分支判断；调用 `new`、`load_routes`、`start_route`、`get`、`begin`、`finish_chapter`、`choose`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_fresh_route`
 
 - **位置**：`scripts/systems/debug_director.gd:362`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`graph`：Story、`route`：String
 - **返回值**：声明为 `Story`；函数体有 1 处 `return`：第 366 行 `return fresh`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`load_routes`、`start_route`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_inject_missing_prerequisites`
@@ -1807,12 +2329,12 @@
 - **位置**：`scripts/systems/debug_director.gd:369`（成员函数，函数体 17 行）
 - **用途**：回放后仍不满足的章节条件选项：注入前置旗标并登记，避免“跳到了却看不到分支”。
 - **参数**：`chapter_id`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）
 - **关键算法/控制流**：8 个分支判断；调用 `chapter`、`get`、`test`、`as_list`、`append`、`_probe_echo_variants`、`has`、`apply`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_probe_echo_variants`
@@ -1820,64 +2342,64 @@
 - **位置**：`scripts/systems/debug_director.gd:389`（成员函数，函数体 4 行）
 - **用途**：变体里引用到的回响旗标也一并提示（不默认注入，除非确实缺条件）。
 - **参数**：`entry`：Dictionary、`missing`：Array[String]
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）
 - **关键算法/控制流**：3 个分支判断；调用 `get`、`as_list`、`begins_with`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_injected_suffix`
 
 - **位置**：`scripts/systems/debug_director.gd:395`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 397 行 `return ""`；第 398 行 `return " · 注入前置：" + "、".join(injected_flags)`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）、`jump_ending`（scripts/systems/debug_director.gd:108）
 - **关键算法/控制流**：1 个分支判断；调用 `is_empty`、`join`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_ending_flags`
 
 - **位置**：`scripts/systems/debug_director.gd:400`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`ending_id`：String
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 410 行 `return result`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`jump_ending`（scripts/systems/debug_director.gd:108）
 - **关键算法/控制流**：4 个分支判断；调用 `get`、`as_list`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_character_index`
 
 - **位置**：`scripts/systems/debug_director.gd:412`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`route`：String
 - **返回值**：声明为 `int`；函数体有 2 处 `return`：第 415 行 `return i`；第 416 行 `return 0`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）、`jump_ending`（scripts/systems/debug_director.gd:108）
 - **关键算法/控制流**：2 个分支判断；调用 `size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_graph`
 
 - **位置**：`scripts/systems/debug_director.gd:418`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Story`；函数体有 1 处 `return`：第 421 行 `return graph`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）、`jump_ending`（scripts/systems/debug_director.gd:108）、`find_path`（scripts/systems/debug_director.gd:212）、`find_ending_path`（scripts/systems/debug_director.gd:220）
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`load_routes`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_prepare_jump`
@@ -1885,77 +2407,77 @@
 - **位置**：`scripts/systems/debug_director.gd:424`（成员函数，函数体 4 行）
 - **用途**：跳转前的统一清理：退出调试遮罩、终止转场/对话/面板、清空战斗与音频转场。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`jump_chapter`（scripts/systems/debug_director.gd:82）、`jump_ending`（scripts/systems/debug_director.gd:108）、`jump_legacy`（scripts/systems/debug_director.gd:140）
 - **关键算法/控制流**：0 个分支判断；调用 `leave_debug_overlay`、`cancel_transient`、`clear_combat`、`play_music`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_release_transient`
 
 - **位置**：`scripts/systems/debug_director.gd:430`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `cancel_transient`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_force_clear_chapter`
 
 - **位置**：`scripts/systems/debug_director.gd:433`（成员函数，函数体 35 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 2 处 `return`：第 448 行 `return`；第 456 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`run_combat_action`（scripts/systems/debug_director.gd:152）
 - **关键算法/控制流**：10 个分支判断；调用 `get`、`mark_target_down`、`tick`、`choose_rest`、`choose_upgrade`、`act_kind`、`chronicle_tick`、`is_instance_valid`、`on_enemy_died`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_force_fail_chapter`
 
 - **位置**：`scripts/systems/debug_director.gd:470`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 473 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`run_combat_action`（scripts/systems/debug_director.gd:152）
 - **关键算法/控制流**：3 个分支判断；调用 `is_instance_valid`、`take_damage`、`is_chronicle`、`on_mission_failed`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `reset_run`
 
 - **位置**：`scripts/systems/debug_director.gd:481`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 488 行 `return last_result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`build_save_rows`（scripts/ui/debug_sidebar.gd:335）、`run`（tests/debug.gd:29）
+- **静态调用方**：`start_run`（scripts/main.gd:704）、`build_save_rows`（scripts/ui/debug_sidebar.gd:335）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：0 个分支判断；调用 `leave_debug_overlay`、`cancel_transient`、`start_run`、`note`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `reset_sandbox`
 
 - **位置**：`scripts/systems/debug_director.gd:490`（成员函数，函数体 12 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 502 行 `return last_result`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`build_save_rows`（scripts/ui/debug_sidebar.gd:335）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：3 个分支判断；调用 `sandbox_paths`、`file_exists`、`remove_absolute`、`globalize_path`、`new`、`note`
 - **状态变化**：`sandbox_archive`、`sandbox_achievements`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `backup_real_progress`
@@ -1968,20 +2490,20 @@
 - **静态调用方**：`clear_real_progress`（scripts/systems/debug_director.gd:550）
 - **关键算法/控制流**：3 个分支判断；调用 `get_datetime_string_from_system`、`replace`、`make_dir_recursive_absolute`、`globalize_path`、`file_exists`、`copy_absolute`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `list_backups`
 
 - **位置**：`scripts/systems/debug_director.gd:518`（成员函数，函数体 13 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Array[String]`；函数体有 2 处 `return`：第 522 行 `return result`；第 531 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`restore_latest_backup`（scripts/systems/debug_director.gd:571）、`real_progress_summary`（scripts/systems/debug_director.gd:598）、`build_save_rows`（scripts/ui/debug_sidebar.gd:335）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：3 个分支判断；调用 `open`、`list_dir_begin`、`get_next`、`current_is_dir`、`ends_with`、`append`、`list_dir_end`、`sort`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `_test_guard`
@@ -1994,7 +2516,7 @@
 - **静态调用方**：`clear_real_progress`（scripts/systems/debug_director.gd:550）
 - **关键算法/控制流**：4 个分支判断；调用 `get_cmdline_args`、`begins_with`、`note`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `clear_real_progress`
@@ -2007,7 +2529,7 @@
 - **静态调用方**：`confirm_danger`（scripts/ui/debug_sidebar.gd:396）
 - **关键算法/控制流**：5 个分支判断；调用 `_test_guard`、`backup_real_progress`、`file_exists`、`remove_absolute`、`globalize_path`、`new`、`load_routes`、`note`、`size`、`join` 等 11 个
 - **状态变化**：`real_archive`、`real_achievements`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `restore_latest_backup`
@@ -2020,33 +2542,33 @@
 - **静态调用方**：`restore_backup`（scripts/ui/debug_sidebar.gd:370）
 - **关键算法/控制流**：7 个分支判断；调用 `list_backups`、`is_empty`、`note`、`get_file`、`copy_absolute`、`globalize_path`、`append`、`new`、`join`
 - **状态变化**：`real_archive`、`real_achievements`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `real_progress_summary`
 
 - **位置**：`scripts/systems/debug_director.gd:598`（成员函数，函数体 11 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 599 行 `return {`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`build_achievement_rows`（scripts/ui/debug_sidebar.gd:325）、`build_save_rows`（scripts/ui/debug_sidebar.gd:335）、`arm_danger`（scripts/ui/debug_sidebar.gd:390）、`refresh_status`（scripts/ui/debug_sidebar.gd:416）
 - **关键算法/控制流**：0 个分支判断；调用 `size`、`echo_count`、`totals`、`list_backups`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `sandbox_progress_summary`
 
 - **位置**：`scripts/systems/debug_director.gd:611`（成员函数，函数体 13 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 2 处 `return`：第 613 行 `return {"memories": 0, "endings": 0, "echoes": 0, "victories": 0, "best_cycle": 0, "achievements": "0/%d" % world.data.a`；第 614 行 `return {`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`build_achievement_rows`（scripts/ui/debug_sidebar.gd:325）、`build_save_rows`（scripts/ui/debug_sidebar.gd:335）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：1 个分支判断；调用 `size`、`echo_count`、`totals`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `combat_actions`
@@ -2059,20 +2581,63 @@
 - **静态调用方**：`combat_action_label`（scripts/systems/debug_director.gd:649）、`build_combat_rows`（scripts/ui/debug_sidebar.gd:318）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `combat_action_label`
 
 - **位置**：`scripts/systems/debug_director.gd:649`（静态函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`action_id`：String
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 652 行 `return str(entry.name)`；第 653 行 `return action_id`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`run_combat_action`（scripts/systems/debug_director.gd:152）
 - **关键算法/控制流**：2 个分支判断；调用 `combat_actions`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/depth_view.gd`
+
+**系统归属**：系统层 ｜ **行数**：115 ｜ **函数**：2
+
+**继承**：`Node2D` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：`scripts/actors/enemies/chapter_boss.gd`、`scripts/systems/scene_art.gd`
+
+
+### 函数清单
+
+#### `_draw`
+
+- **位置**：`scripts/systems/depth_view.gd:8`（成员函数，函数体 102 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
+- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **关键算法/控制流**：48 个分支判断；调用 `is_instance_valid`、`draw_rect`、`Color`、`region_color`、`draw_string`、`Vector2`、`maxf`、`draw_arc`、`prop`、`maxi` 等 36 个
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `field`
+
+- **位置**：`scripts/systems/depth_view.gd:113`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`row`：int、`state`：int、`point`：Vector2、`size`：float
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_draw`（scripts/systems/depth_view.gd:8）
+- **关键算法/控制流**：1 个分支判断；调用 `object`、`draw_texture_rect`、`Rect2`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -2095,15 +2660,15 @@
 #### `setup`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:26`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`source`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `is_empty`
 - **状态变化**：`data`、`loaded`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `load_from`
 
@@ -2112,23 +2677,23 @@
 - **参数**：`path`：String（默认 `DEFAULT_PATH`）
 - **返回值**：声明为 `bool`；函数体有 3 处 `return`：第 35 行 `return false`；第 40 行 `return false`；第 42 行 `return true`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）
+- **静态调用方**：`_ready`（scripts/main.gd:207）
 - **关键算法/控制流**：2 个分支判断；调用 `file_exists`、`push_warning`、`setup`、`parse_string`、`get_file_as_string`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `positions`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:46`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 47 行 `return maxi(1, int((data.get("chapter_curve", {}) as Dictionary).get("positions", 7)))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`pressure_index`（scripts/main.gd:1042）、`validate`（scripts/systems/difficulty_curve.gd:205）、`route_position`（scripts/systems/stage_director.gd:441）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`pressure_index`（scripts/main.gd:1099）、`validate`（scripts/systems/difficulty_curve.gd:205）、`route_position`（scripts/systems/stage_director.gd:444）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 `maxi`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `curve_at`
@@ -2141,33 +2706,33 @@
 - **静态调用方**：`enemy_hp_multiplier`（scripts/systems/difficulty_curve.gd:79）、`enemy_damage_multiplier`（scripts/systems/difficulty_curve.gd:82）、`budget_multiplier`（scripts/systems/difficulty_curve.gd:85）、`spawn_multiplier`（scripts/systems/difficulty_curve.gd:113）、`extra_elites`（scripts/systems/difficulty_curve.gd:117） 等 8 处
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`is_empty`、`clampi`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `act_profile`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:60`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`act_index`：int
 - **返回值**：声明为 `float`；函数体有 2 处 `return`：第 63 行 `return 1.0`；第 64 行 `return float(shape[clampi(act_index, 0, shape.size() - 1)])`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`enemy_hp_multiplier`（scripts/systems/difficulty_curve.gd:79）、`enemy_damage_multiplier`（scripts/systems/difficulty_curve.gd:82）、`budget_multiplier`（scripts/systems/difficulty_curve.gd:85）、`spawn_multiplier`（scripts/systems/difficulty_curve.gd:113）、`swarm_budget`（scripts/systems/spawn_director.gd:197） 等 6 处
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`is_empty`、`clampi`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `mode_value`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:66`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`difficulty`：String、`key`：String
 - **返回值**：声明为 `float`；函数体有 2 处 `return`：第 70 行 `return float(entry[key])`；第 71 行 `return float(FALLBACK.get(key, 1.0))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`surge_state`（scripts/systems/difficulty_curve.gd:126）、`windup_seconds`（scripts/systems/difficulty_curve.gd:156）、`windup_cap`（scripts/systems/difficulty_curve.gd:162）
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `enemy_hp_multiplier`
@@ -2177,36 +2742,36 @@
 - **参数**：`position`：int、`act_index`：int、`difficulty`：String
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 80 行 `return curve_at("hp", position) * act_profile(act_index)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`curve_hp`（scripts/systems/stage_director.gd:465）
+- **静态调用方**：`curve_hp`（scripts/systems/stage_director.gd:468）
 - **关键算法/控制流**：0 个分支判断；调用 `curve_at`、`act_profile`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `enemy_damage_multiplier`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:82`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`position`：int、`act_index`：int、`difficulty`：String
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 83 行 `return curve_at("damage", position) * act_profile(act_index)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`curve_damage`（scripts/systems/stage_director.gd:470）
+- **静态调用方**：`curve_damage`（scripts/systems/stage_director.gd:473）
 - **关键算法/控制流**：0 个分支判断；调用 `curve_at`、`act_profile`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `budget_multiplier`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:85`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`position`：int、`act_index`：int、`difficulty`：String
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 86 行 `return curve_at("budget", position) * act_profile(act_index)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`threat_budget`（scripts/systems/spawn_director.gd:127）、`pressure_value`（scripts/systems/stage_director.gd:483）
+- **静态调用方**：`threat_budget`（scripts/systems/spawn_director.gd:127）、`pressure_value`（scripts/systems/stage_director.gd:486）
 - **关键算法/控制流**：0 个分支判断；调用 `curve_at`、`act_profile`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `swarm_budget_base`
@@ -2219,7 +2784,7 @@
 - **静态调用方**：`swarm_budget`（scripts/systems/spawn_director.gd:197）
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `swarm_kinds`
@@ -2232,46 +2797,46 @@
 - **静态调用方**：`role_of`（scripts/systems/spawn_director.gd:156）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `swarm_hard_cap_bonus`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:109`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 111 行 `return maxi(0, int(cfg.get("hard_cap_bonus", 0)))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`hard_enemy_cap`（scripts/main.gd:70）
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`maxi`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `spawn_multiplier`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:113`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`position`：int、`act_index`：int、`difficulty`：String
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 115 行 `return curve_at("spawn", position) / profile`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`、`act_profile`、`curve_at`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `extra_elites`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:117`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`position`：int、`act_index`：int
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 118 行 `return clampi(int(round(curve_at("elite", position))), 0, 4)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）
 - **关键算法/控制流**：0 个分支判断；调用 `clampi`、`round`、`curve_at`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `surge_state`
@@ -2284,7 +2849,7 @@
 - **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：4 个分支判断；调用 `get`、`is_empty`、`maxf`、`clampf`、`mode_value`、`fmod`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `windup_seconds`
@@ -2294,10 +2859,10 @@
 - **参数**：`base`：float、`difficulty`：String
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 159 行 `return maxf(floor_seconds, scaled)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_windup`（scripts/actors/enemies/enemy_base.gd:116）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`begin_windup`（scripts/actors/enemies/enemy_base.gd:122）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`mode_value`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `windup_cap`
@@ -2307,10 +2872,10 @@
 - **参数**：`position`：int、`difficulty`：String
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 167 行 `return clampi(base + int((maxi(1, position) - 1) / per), 1, hard)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`can_begin_attack`（scripts/main.gd:1721）、`run`（tests/difficulty.gd:52）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`can_begin_attack`（scripts/main.gd:1818）、`run`（tests/difficulty.gd:52）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`maxi`、`mode_value`、`clampi`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/metrics.gd`
 
 #### `legacy_windup_cap`
@@ -2320,10 +2885,10 @@
 - **参数**：`stage_index`：int
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 187 行 `return clampi(2 + maxi(0, stage_index), 1, hard)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`windup_cap`（scripts/systems/stage_director.gd:435）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`windup_cap`（scripts/systems/stage_director.gd:438）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`clampi`、`maxi`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `recovery_fraction`
@@ -2333,23 +2898,23 @@
 - **参数**：`difficulty`：String
 - **返回值**：声明为 `float`；函数体有 2 处 `return`：第 195 行 `return maxf(0.0, float(table[difficulty]))`；第 196 行 `return float(FALLBACK.get("recovery", 1.0))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_act_environment`（scripts/main.gd:1853）、`setup`（scripts/systems/recovery_budget.gd:35）、`run`（tests/difficulty.gd:52）、`reset_bot_build`（tests/difficulty.gd:622）
+- **静态调用方**：`apply_act_environment`（scripts/main.gd:1967）、`setup`（scripts/systems/recovery_budget.gd:35）、`run`（tests/difficulty.gd:52）、`reset_bot_build`（tests/difficulty.gd:622）
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`has`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `recovery_sources`
 
 - **位置**：`scripts/systems/difficulty_curve.gd:198`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 199 行 `return ((data.get("recovery", {}) as Dictionary).get("sources", []) as Array).duplicate()`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`duplicate`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `validate`
@@ -2359,17 +2924,86 @@
 - **参数**：无
 - **返回值**：声明为 `Array[String]`；函数体有 2 处 `return`：第 208 行 `return issues`；第 253 行 `return issues`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`validate_tutorial_keys`（scripts/main.gd:870）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/difficulty.gd:52） 等 8 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`validate_tutorial_keys`（scripts/main.gd:927）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/difficulty.gd:52） 等 8 处
 - **关键算法/控制流**：18 个分支判断；调用 `is_empty`、`get`、`positions`、`append`、`size`、`curve_at`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`、`tests/field.gd`
+
+---
+
+## `scripts/systems/discovery_archive.gd`
+
+**系统归属**：系统层 ｜ **行数**：27 ｜ **函数**：4
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `_init`
+
+- **位置**：`scripts/systems/discovery_archive.gd:7`（成员函数，函数体 6 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：对象构造时调用
+- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **关键算法/控制流**：5 个分支判断；调用 `new`、`get_section_keys`、`has_section`、`PackedStringArray`、`size`、`clampi`、`get_value`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `observe`
+
+- **位置**：`scripts/systems/discovery_archive.gd:14`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String、`defeated`：bool（默认 `false`）
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`on_enemy_died`（scripts/main.gd:2216）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：2 个分支判断；调用 `size`、`has`、`mini`、`get`
+- **状态变化**：`dirty`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/interwoven.gd`
+
+#### `flush`
+
+- **位置**：`scripts/systems/discovery_archive.gd:19`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`allowed`：bool
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`request_quit`（scripts/main.gd:2367）、`tick`（scripts/systems/discovery_archive.gd:25）、`save`（scripts/systems/run_save.gd:61）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：4 个分支判断；调用 `new`、`set_value`、`save`
+- **状态变化**：`dirty`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/interwoven.gd`
+
+#### `tick`
+
+- **位置**：`scripts/systems/discovery_archive.gd:25`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`dt`：float、`allowed`：bool
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：1 个分支判断；调用 `flush`
+- **状态变化**：`timer`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 ---
 
 ## `scripts/systems/effects_system.gd`
 
-**系统归属**：系统层 ｜ **行数**：169 ｜ **函数**：11
+**系统归属**：系统层 ｜ **行数**：187 ｜ **函数**：12
 
 **继承**：`Node2D` ｜ **class_name**：`（无）`
 
@@ -2384,145 +3018,158 @@
 
 #### `burst`
 
-- **位置**：`scripts/systems/effects_system.gd:9`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/effects_system.gd:10`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`p`：Vector2、`color`：Color、`count`：int（默认 `8`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`fire`（scripts/actors/ally.gd:59）、`tick`（scripts/actors/enemies/boss.gd:55）、`_unhandled_key_input`（scripts/main.gd:1501）、`simulate`（scripts/main.gd:1582）、`on_enemy_died`（scripts/main.gd:2088） 等 13 处
+- **静态调用方**：`fire`（scripts/actors/ally.gd:62）、`tick`（scripts/actors/enemies/boss.gd:57）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`_unhandled_key_input`（scripts/main.gd:1560）、`simulate`（scripts/main.gd:1657） 等 14 处
 - **关键算法/控制流**：1 个分支判断；调用 `mini`、`size`、`append`、`rotated`、`randf`、`randf_range`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/capture.gd`、`tests/smoke.gd`
 
 #### `ring`
 
-- **位置**：`scripts/systems/effects_system.gd:13`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/effects_system.gd:14`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`p`：Vector2、`radius`：float、`color`：Color
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`enter_stage`（scripts/actors/enemies/boss.gd:41）、`tick`（scripts/actors/enemies/summoner.gd:4）、`_update_resonance`（scripts/main.gd:981）、`toggle_ally_order`（scripts/main.gd:1218）、`kit_near_controlled`（scripts/main.gd:1687） 等 22 处
+- **静态调用方**：`enter_stage`（scripts/actors/enemies/boss.gd:39）、`enter_stage`（scripts/actors/enemies/chapter_boss.gd:33）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`tick`（scripts/actors/enemies/summoner.gd:4）、`_update_resonance`（scripts/main.gd:1038） 等 29 处
 - **关键算法/控制流**：1 个分支判断；调用 `size`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/capture.gd`、`tests/perf_probe.gd`、`tests/smoke.gd`、`tests/theme_shots.gd`
 
 #### `text`
 
-- **位置**：`scripts/systems/effects_system.gd:17`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/effects_system.gd:18`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`p`：Vector2、`value`：String、`color`：Color、`size`：int（默认 `17`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`enter_stage`（scripts/actors/enemies/boss.gd:41）、`tutorial_hint`（scripts/main.gd:879）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_ally`（scripts/main.gd:1055）、`on_ally_downed`（scripts/main.gd:1063） 等 29 处
+- **静态调用方**：`enter_stage`（scripts/actors/enemies/boss.gd:39）、`enter_stage`（scripts/actors/enemies/chapter_boss.gd:33）、`tick`（scripts/actors/enemies/chapter_boss.gd:43）、`tutorial_hint`（scripts/main.gd:936）、`setup_mission_actors`（scripts/main.gd:945） 等 34 处
 - **关键算法/控制流**：1 个分支判断；调用 `size`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/acts.gd`
 
 #### `damage_number`
 
-- **位置**：`scripts/systems/effects_system.gd:49`（成员函数，函数体 24 行）
+- **位置**：`scripts/systems/effects_system.gd:50`（成员函数，函数体 24 行）
 - **用途**：伤害数字：带合并。`critical` 与普通伤害**不合并到一起**—— 暴击是要被看见的事件，把它平均进一堆白字里等于取消它。
 - **参数**：`p`：Vector2、`amount`：float、`critical`：bool（默认 `false`）
-- **返回值**：声明为 `void`；函数体有 2 处 `return`：第 65 行 `return`；第 67 行 `return`
+- **返回值**：声明为 `void`；函数体有 2 处 `return`：第 66 行 `return`；第 68 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`hurt_enemy`（scripts/systems/combat_system.gd:35）
+- **静态调用方**：`hurt_enemy`（scripts/systems/combat_system.gd:39）
 - **关键算法/控制流**：6 个分支判断；调用 `get`、`bool`、`distance_to`、`maxf`、`_damage_text`、`size`、`append`、`Color`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_damage_text`
 
-- **位置**：`scripts/systems/effects_system.gd:75`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/effects_system.gd:76`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`item`：Dictionary
-- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 79 行 `return prefix + body + ("" if count <= 1 else " ×%d" % count)`
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 80 行 `return prefix + body + ("" if count <= 1 else " ×%d" % count)`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
-- **静态调用方**：`damage_number`（scripts/systems/effects_system.gd:49）
+- **静态调用方**：`damage_number`（scripts/systems/effects_system.gd:50）
 - **关键算法/控制流**：0 个分支判断；调用 `bool`、`get`、`roundi`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `note_kill`
 
-- **位置**：`scripts/systems/effects_system.gd:86`（成员函数，函数体 7 行）
+- **位置**：`scripts/systems/effects_system.gd:87`（成员函数，函数体 7 行）
 - **用途**：击杀计数：用于连杀合并反馈。  清场要有"一下清掉一片"的即时回报，但不能每只怪都播一次完整的死亡特效 + 浮字 + 音效—— 后期一次涌潮能同时死十几只，逐个播会既糊又卡。这里只是**累加**， 真正的反馈在 `tick()` 里按窗口合并播出一次。
 - **参数**：`p`：Vector2、`critical`：bool（默认 `false`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_enemy_died`（scripts/main.gd:2088）
+- **静态调用方**：`on_enemy_died`（scripts/main.gd:2216）
 - **关键算法/控制流**：2 个分支判断；调用 `lerp`、`mini`
 - **状态变化**：`combo_center`、`combo_count`、`combo_timer`、`combo_crit`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `flush_combo`
 
-- **位置**：`scripts/systems/effects_system.gd:98`（成员函数，函数体 13 行）
+- **位置**：`scripts/systems/effects_system.gd:99`（成员函数，函数体 13 行）
 - **用途**：连杀窗口到期：够 COMBO_MIN 就播一次合并反馈（一行字 + 一圈环 + 一个音效）， 不够就静默结束——零星的击杀本来就有各自的命中反馈，不需要再来一条。 返回本次合并播出的击杀数（0 = 没播），供测试断言"合并不是把反馈吞掉"。
 - **参数**：`sfx`：Callable（默认 `Callable()`）
-- **返回值**：声明为 `int`；函数体有 2 处 `return`：第 106 行 `return 0`；第 111 行 `return count`
+- **返回值**：声明为 `int`；函数体有 2 处 `return`：第 107 行 `return 0`；第 112 行 `return count`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/systems/effects_system.gd:117）
+- **静态调用方**：`tick`（scripts/systems/effects_system.gd:123）
 - **关键算法/控制流**：2 个分支判断；调用 `text`、`Vector2`、`Color`、`ring`、`is_valid`、`call`
 - **状态变化**：`combo_count`、`combo_timer`、`combo_crit`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `combo_pending`
 
-- **位置**：`scripts/systems/effects_system.gd:114`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/effects_system.gd:115`（成员函数，函数体 1 行）
 - **用途**：供测试与 HUD 读：当前连杀窗口里累计了几只。
 - **参数**：无
-- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 115 行 `return combo_count`
+- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 116 行 `return combo_count`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `death_echo`
+
+- **位置**：`scripts/systems/effects_system.gd:118`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`actor`：Node2D
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`on_enemy_died`（scripts/main.gd:2216）
+- **关键算法/控制流**：2 个分支判断；调用 `has_animation`、`size`、`pop_front`、`append`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `tick`
 
-- **位置**：`scripts/systems/effects_system.gd:117`（成员函数，函数体 23 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/effects_system.gd:123`（成员函数，函数体 26 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
-- **关键算法/控制流**：8 个分支判断；调用 `size`、`exp`、`remove_at`、`get`、`flush_combo`、`queue_redraw`
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：10 个分支判断；调用 `size`、`remove_at`、`exp`、`get`、`flush_combo`、`queue_redraw`
 - **状态变化**：`combo_timer`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `clear`
 
-- **位置**：`scripts/systems/effects_system.gd:146`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/effects_system.gd:155`（成员函数，函数体 8 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`start_run`（scripts/main.gd:661）、`chapter_cleared`（scripts/main.gd:1103）、`clear_combat_enemies`（scripts/main.gd:1493）、`choose_rest`（scripts/main.gd:1978） 等 44 处
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`chapter_cleared`（scripts/main.gd:1160）、`clear_combat_enemies`（scripts/main.gd:1552）、`choose_rest`（scripts/main.gd:2102） 等 60 处
 - **关键算法/控制流**：0 个分支判断；调用 `queue_redraw`
 - **状态变化**：`combo_count`、`combo_timer`、`combo_crit`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/art_ground.gd`、`tests/drop_perf.gd`、`tests/expansion.gd`、`tests/field.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/art_ground.gd`、`tests/campaign_ttk_v08.gd`、`tests/campaign_v08.gd`、`tests/drop_perf.gd`
 
 #### `_draw`
 
-- **位置**：`scripts/systems/effects_system.gd:155`（成员函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/effects_system.gd:165`（成员函数，函数体 22 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
-- **关键算法/控制流**：4 个分支判断；调用 `draw_circle`、`draw_arc`、`minf`、`draw_string`、`Vector2`、`Color`
+- **关键算法/控制流**：6 个分支判断；调用 `mini`、`get_frame_count`、`get_frame_texture`、`draw_texture_rect`、`Rect2`、`Color`、`draw_circle`、`draw_arc`、`minf`、`draw_string` 等 11 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -2545,28 +3192,162 @@
 #### `reset`
 
 - **位置**：`scripts/systems/encounter_system.gd:5`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`start_run`（scripts/main.gd:661）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 `clear`
 - **状态变化**：`timer`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/metrics.gd`
 
 #### `tick`
 
 - **位置**：`scripts/systems/encounter_system.gd:8`（成员函数，函数体 13 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：5 个分支判断；调用 `size`、`append`、`play_sfx`、`pop_at`、`explode`、`damage_scale`
 - **状态变化**：`timer`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
+
+---
+
+## `scripts/systems/expedition_system.gd`
+
+**系统归属**：系统层 ｜ **行数**：119 ｜ **函数**：9
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：`scripts/systems/backpack_system.gd`、`scripts/systems/keymap_text.gd`
+
+
+### 函数清单
+
+#### `reset_run`
+
+- **位置**：`scripts/systems/expedition_system.gd:20`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`start_run`（scripts/main.gd:704）、`build_save_rows`（scripts/ui/debug_sidebar.gd:335）、`run`（tests/debug.gd:29）
+- **关键算法/控制流**：0 个分支判断；调用 `clear`、`setup`
+- **状态变化**：`rescued`、`contract`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/debug.gd`
+
+#### `setup`
+
+- **位置**：`scripts/systems/expedition_system.gd:23`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`act`：int
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
+- **关键算法/控制流**：0 个分支判断；调用 `clampi`、`Vector2`、`clear`
+- **状态变化**：`mode`、`progress`、`phase_clock`、`hazard_clock`、`clock`、`event_index`、`needed`、`center`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+
+#### `blocks_spawn`
+
+- **位置**：`scripts/systems/expedition_system.gd:29`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `bool`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`spawn_enemy`（scripts/main.gd:1864）、`apply_act_environment`（scripts/main.gd:1967）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/interwoven.gd`
+
+#### `complete`
+
+- **位置**：`scripts/systems/expedition_system.gd:30`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `bool`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`tick`（scripts/systems/campaign_world.gd:61）、`_draw`（scripts/systems/depth_view.gd:8）、`target_text`（scripts/systems/expedition_system.gd:31）、`tick`（scripts/systems/expedition_system.gd:35）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/interwoven.gd`
+
+#### `target_text`
+
+- **位置**：`scripts/systems/expedition_system.gd:31`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 33 行 `return "%s %d/%d" % [names.get(mode,""),int(progress),int(needed)] if mode!="" and not complete() else ""`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_draw`（scripts/systems/depth_view.gd:8）、`refresh_depth`（scripts/ui/hud_layer.gd:202）
+- **关键算法/控制流**：0 个分支判断；调用 `get`、`complete`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `tick`
+
+- **位置**：`scripts/systems/expedition_system.gd:35`（成员函数，函数体 33 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`dt`：float、`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：16 个分支判断；调用 `complete`、`distance_to`、`maxf`、`Vector2`、`sin`、`cos`、`hurt_player`、`size`、`append`、`play_sfx` 等 15 个
+- **状态变化**：`clock`、`phase_clock`、`progress`、`center`、`hazard_clock`、`event_index`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
+
+#### `interact`
+
+- **位置**：`scripts/systems/expedition_system.gd:70`（成员函数，函数体 7 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 76 行 `return true`；第 77 行 `return false`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_unhandled_key_input`（scripts/main.gd:1560）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：3 个分支判断；调用 `distance_to`、`duplicate`、`erase`、`render_choice`
+- **状态变化**：`waiting`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/interwoven.gd`
+
+#### `render_choice`
+
+- **位置**：`scripts/systems/expedition_system.gd:79`（成员函数，函数体 10 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`restore_overlay`（scripts/main.gd:549）、`interact`（scripts/systems/expedition_system.gd:70）
+- **关键算法/控制流**：2 个分支判断；调用 `is_empty`、`display`、`size`、`entries`、`has_relic`、`label`、`button`、`bind`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `resolve`
+
+- **位置**：`scripts/systems/expedition_system.gd:91`（成员函数，函数体 28 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`accept`：bool
+- **返回值**：声明为 `void`；函数体有 2 处 `return`：第 96 行 `return`；第 110 行 `return`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`tick`（scripts/actors/ally.gd:42）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`simulate`（scripts/main.gd:1657）、`run`（tests/campaign_v08.gd:16）、`run`（tests/interwoven.gd:22） 等 6 处
+- **关键算法/控制流**：11 个分支判断；调用 `is_empty`、`size`、`entries`、`has_relic`、`toast`、`clear`、`append`、`award`、`stock`、`acquire` 等 15 个
+- **状态变化**：`rescued`、`contract`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/interwoven.gd`、`tests/terrain.gd`
 
 ---
 
@@ -2592,10 +3373,10 @@
 - **参数**：`gems`：Array[Dictionary]、`position`：Vector2、`value`：int
 - **返回值**：声明为 `void`；函数体有 2 处 `return`：第 10 行 `return`；第 13 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_enemy_died`（scripts/main.gd:2088）、`run`（tests/gems.gd:18）
+- **静态调用方**：`on_enemy_died`（scripts/main.gd:2216）、`run`（tests/gems.gd:18）
 - **关键算法/控制流**：4 个分支判断；调用 `size`、`append`、`distance_squared_to`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/gems.gd`
 
 #### `collect`
@@ -2605,23 +3386,23 @@
 - **参数**：`gems`：Array[Dictionary]、`player_position`：Vector2、`magnet`：float、`dt`：float
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 40 行 `return {"xp": gained, "count": count}`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`refresh`（scripts/systems/threat_hint.gd:27）、`run`（tests/gems.gd:18）、`run`（tests/warnings.gd:31）
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`refresh`（scripts/systems/threat_hint.gd:27）、`run`（tests/gems.gd:18）、`run`（tests/warnings.gd:31）
 - **关键算法/控制流**：3 个分支判断；调用 `size`、`distance_squared_to`、`move_toward`、`remove_at`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/gems.gd`、`tests/warnings.gd`
 
 ---
 
 ## `scripts/systems/game_data.gd`
 
-**系统归属**：系统层 ｜ **行数**：49 ｜ **函数**：3
+**系统归属**：系统层 ｜ **行数**：51 ｜ **函数**：3
 
 **继承**：`RefCounted` ｜ **class_name**：`（无）`
 
 **职责**：源码文件头未写注释。
 
-**读取的数据文件**：`data/achievements.json`、`data/briefings.json`、`data/characters.json`、`data/enemies.json`、`data/items.json`、`data/levels.json`、`data/maps.json`、`data/modes.json`、`data/progression.json`、`data/release_notes.json`、`data/relics.json`、`data/rests.json`、`data/spawns.json`、`data/stages.json`、`data/story.json`、`data/tutorial.json`、`data/upgrades.json`
+**读取的数据文件**：`data/achievements.json`、`data/briefings.json`、`data/builds.json`、`data/characters.json`、`data/enemies.json`、`data/items.json`、`data/levels.json`、`data/maps.json`、`data/modes.json`、`data/progression.json`、`data/release_notes.json`、`data/relics.json`、`data/rests.json`、`data/spawns.json`、`data/stages.json`、`data/story.json`、`data/tutorial.json`、`data/upgrades.json`
 
 **依赖的脚本**：无 preload 依赖
 
@@ -2630,42 +3411,42 @@
 
 #### `_init`
 
-- **位置**：`scripts/systems/game_data.gd:21`（成员函数，函数体 17 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/game_data.gd:22`（成员函数，函数体 18 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：对象构造时调用
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `read_json`
-- **状态变化**：`characters`、`relics`、`modes`、`enemies`、`stages`、`upgrades`、`achievements`、`release_notes`、`story`、`items`、`maps`、`spawns`、`briefings`、`rests`、`levels`、`tutorial`、`progression`
-- **边界条件**：无提前返回，函数体线性执行
+- **状态变化**：`characters`、`relics`、`modes`、`enemies`、`stages`、`upgrades`、`achievements`、`release_notes`、`story`、`items`、`maps`、`spawns`、`briefings`、`rests`、`levels`、`tutorial`、`builds`、`progression`
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `read_json`
 
-- **位置**：`scripts/systems/game_data.gd:39`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/game_data.gd:41`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`path`：String
-- **返回值**：声明为 `Variant`；函数体有 1 处 `return`：第 44 行 `return value`
+- **返回值**：声明为 `Variant`；函数体有 1 处 `return`：第 46 行 `return value`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_init`（scripts/systems/game_data.gd:21）
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`_init`（scripts/systems/game_data.gd:22）、`codex`（scripts/ui/equipment_page.gd:46）
 - **关键算法/控制流**：0 个分支判断；调用 `open`、`parse_string`、`get_as_text`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `mode_index`
 
-- **位置**：`scripts/systems/game_data.gd:45`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/game_data.gd:47`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
-- **返回值**：声明为 `int`；函数体有 2 处 `return`：第 48 行 `return i`；第 49 行 `return 0`
+- **返回值**：声明为 `int`；函数体有 2 处 `return`：第 50 行 `return i`；第 51 行 `return 0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`jump_legacy`（scripts/systems/debug_director.gd:140）、`run_combat_action`（scripts/systems/debug_director.gd:152）、`run`（tests/achievements.gd:20）、`walk_path_to_ending`（tests/achievements.gd:449）、`run`（tests/acts.gd:123） 等 36 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`jump_legacy`（scripts/systems/debug_director.gd:140）、`run_combat_action`（scripts/systems/debug_director.gd:152）、`restore`（scripts/systems/run_save.gd:122）、`run`（tests/achievements.gd:20） 等 46 处
 - **关键算法/控制流**：2 个分支判断；调用 `size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/capture.gd`、`tests/debug.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/campaign_flow_v08.gd`、`tests/campaign_perf_v08.gd`
 
 ---
 
@@ -2687,14 +3468,14 @@
 #### `_ready`
 
 - **位置**：`scripts/systems/ground_light.gd:37`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：节点进入场景树后由引擎调用一次
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `make_pool`
 - **状态变化**：`_pool`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_process`
@@ -2702,12 +3483,12 @@
 - **位置**：`scripts/systems/ground_light.gd:48`（成员函数，函数体 1 行）
 - **用途**：重绘**自持**，不挂在主控制器的 `_physics_process` 上。  第一版把 `ground_light.queue_redraw()` 写在主控制器的物理帧里——游戏里能画， 但**截图里永远不出现**：`capture.gd` 与 `theme_shots.gd` 都会调用 `game.set_physics_process(false)` 冻结场景，那一行于是从不执行。 而截图正是这一层唯一的验收物（ART_BACKLOG §1.8：环境层改完必须看图）， 所以"在游戏里能跑"不够——**它必须在被冻结的场景里也画得出来**。
 - **参数**：`_dt`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：每个渲染帧由引擎调用（delta 为秒）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `queue_redraw`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `make_pool`
@@ -2720,7 +3501,7 @@
 - **静态调用方**：`_ready`（scripts/systems/ground_light.gd:37）、`run`（tests/art_ground.gd:140）
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`PackedFloat32Array`、`PackedColorArray`、`Color`、`Vector2`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/art_ground.gd`
 
 #### `pool`
@@ -2733,27 +3514,27 @@
 - **静态调用方**：`_draw`（scripts/systems/ground_light.gd:79）
 - **关键算法/控制流**：1 个分支判断；调用 `Color`、`clampf`、`draw_texture_rect`、`Rect2`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/art_ground.gd`
 
 #### `_draw`
 
 - **位置**：`scripts/systems/ground_light.gd:79`（成员函数，函数体 23 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：9 个分支判断；调用 `is_instance_valid`、`effective_radius`、`pool`、`Color`、`get_children`、`is_lit`、`clampf`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
 
 ## `scripts/systems/item_system.gd`
 
-**系统归属**：系统层 ｜ **行数**：269 ｜ **函数**：20
+**系统归属**：系统层 ｜ **行数**：285 ｜ **函数**：21
 
 **继承**：`RefCounted` ｜ **class_name**：`（无）`
 
@@ -2768,262 +3549,275 @@
 
 #### `setup`
 
-- **位置**：`scripts/systems/item_system.gd:40`（成员函数，函数体 24 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:40`（成员函数，函数体 29 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`items_data`：Variant、`slot_count`：int（默认 `2`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
-- **关键算法/控制流**：10 个分支判断；调用 `get`、`clear`、`append`、`bool`、`has`、`size`
-- **状态变化**：`catalog`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
+- **关键算法/控制流**：10 个分支判断；调用 `clear`、`get`、`append`、`bool`、`has`、`size`
+- **状态变化**：`catalog`、`cap_blocked`、`_cap_warned`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `definition`
 
-- **位置**：`scripts/systems/item_system.gd:66`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:71`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
-- **返回值**：声明为 `Dictionary`；函数体有 2 处 `return`：第 69 行 `return entry`；第 70 行 `return {}`
+- **返回值**：声明为 `Dictionary`；函数体有 2 处 `return`：第 74 行 `return entry`；第 75 行 `return {}`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`report_unlocks`（scripts/main.gd:1402）、`buy_item`（scripts/main.gd:2308）、`is_spoiler_locked`（scripts/systems/achievement_system.gd:114）、`display_name`（scripts/systems/achievement_system.gd:118）、`display_description`（scripts/systems/achievement_system.gd:123） 等 14 处
+- **静态调用方**：`report_unlocks`（scripts/main.gd:1460）、`buy_item`（scripts/main.gd:2472）、`is_spoiler_locked`（scripts/systems/achievement_system.gd:114）、`display_name`（scripts/systems/achievement_system.gd:118）、`display_description`（scripts/systems/achievement_system.gd:123） 等 15 处
 - **关键算法/控制流**：2 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `count_owned`
 
-- **位置**：`scripts/systems/item_system.gd:72`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:77`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 73 行 `return owned.size()`
+- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 78 行 `return owned.size()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`run`（tests/v040.gd:37）
+- **静态调用方**：`run`（tests/campaign_v08.gd:16）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：0 个分支判断；调用 `size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/v040.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/v040.gd`
 
 #### `owns`
 
-- **位置**：`scripts/systems/item_system.gd:75`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:80`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
-- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 76 行 `return bool(owned.get(id, false))`
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 81 行 `return bool(owned.get(id, false))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`buy_item`（scripts/main.gd:2308）、`grant`（scripts/systems/item_system.gd:79）、`ready`（scripts/systems/item_system.gd:94）、`purchasable`（scripts/systems/item_system.gd:264）、`run`（tests/v040.gd:37）
+- **静态调用方**：`tick`（scripts/actors/enemies/boss.gd:57）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`heal_gate`（scripts/main.gd:376）、`simulate`（scripts/main.gd:1657）、`buy_item`（scripts/main.gd:2472） 等 19 处
 - **关键算法/控制流**：0 个分支判断；调用 `bool`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/v040.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/interwoven.gd`、`tests/v040.gd`
 
 #### `grant`
 
-- **位置**：`scripts/systems/item_system.gd:79`（成员函数，函数体 10 行）
+- **位置**：`scripts/systems/item_system.gd:84`（成员函数，函数体 10 行）
 - **用途**：商店/奖励获得道具：优先填空槽，否则替换第二个槽（保留第一个槽的直觉）。
 - **参数**：`id`：String
-- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 81 行 `return false`；第 89 行 `return true`
+- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 86 行 `return false`；第 94 行 `return true`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`drain_story_achievements`（scripts/main.gd:1393）、`buy_item`（scripts/main.gd:2308）、`run`（tests/achievements.gd:20）、`run`（tests/capture.gd:21）、`run`（tests/debug.gd:29）
+- **静态调用方**：`drain_story_achievements`（scripts/main.gd:1451）、`buy_item`（scripts/main.gd:2472）、`resolve`（scripts/systems/expedition_system.gd:91）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_v08.gd:16） 等 8 处
 - **关键算法/控制流**：4 个分支判断；调用 `definition`、`is_empty`、`owns`、`size`、`append`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/capture.gd`、`tests/debug.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_v08.gd`、`tests/capture.gd`、`tests/debug.gd`
 
 #### `cooldown_left`
 
-- **位置**：`scripts/systems/item_system.gd:91`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:96`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
-- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 92 行 `return maxf(0.0, float(cooldowns.get(id, 0.0)))`
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 97 行 `return maxf(0.0, float(cooldowns.get(id, 0.0)))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`ready`（scripts/systems/item_system.gd:94）、`status_text`（scripts/systems/item_system.gd:248）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`run`（tests/v040.gd:37）
+- **静态调用方**：`_draw`（scripts/systems/depth_view.gd:8）、`ready`（scripts/systems/item_system.gd:99）、`status_text`（scripts/systems/item_system.gd:261）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`run`（tests/campaign_v08.gd:16） 等 6 处
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/v040.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/v040.gd`
 
 #### `ready`
 
-- **位置**：`scripts/systems/item_system.gd:94`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:99`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
-- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 95 行 `return owns(id) and cooldown_left(id) <= 0.0`
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 100 行 `return owns(id) and cooldown_left(id) <= 0.0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`use`（scripts/systems/item_system.gd:104）、`run`（tests/v040.gd:37）
+- **静态调用方**：`use`（scripts/systems/item_system.gd:109）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：0 个分支判断；调用 `owns`、`cooldown_left`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `use_slot`
 
-- **位置**：`scripts/systems/item_system.gd:98`（成员函数，函数体 4 行）
+- **位置**：`scripts/systems/item_system.gd:103`（成员函数，函数体 4 行）
 - **用途**：使用槽位（0/1）。返回是否真的用出去了（用于按键盘口）。
 - **参数**：`world`：Node、`index`：int
-- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 100 行 `return false`；第 102 行 `return use(world, id)`
+- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 105 行 `return false`；第 107 行 `return use(world, id)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_unhandled_key_input`（scripts/main.gd:1501）、`run`（tests/v040.gd:37）
+- **静态调用方**：`_unhandled_key_input`（scripts/main.gd:1560）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：1 个分支判断；调用 `size`、`use`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `use`
 
-- **位置**：`scripts/systems/item_system.gd:104`（成员函数，函数体 43 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:109`（成员函数，函数体 51 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`id`：String
-- **返回值**：声明为 `bool`；函数体有 6 处 `return`：第 106 行 `return false`；第 109 行 `return false`；第 120 行 `return true`；第 128 行 `return false` 等 6 处
+- **返回值**：声明为 `bool`；函数体有 6 处 `return`：第 111 行 `return false`；第 114 行 `return false`；第 125 行 `return true`；第 133 行 `return false` 等 6 处
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`use_slot`（scripts/systems/item_system.gd:98）、`run`（tests/v040.gd:37）
-- **关键算法/控制流**：9 个分支判断；调用 `ready`、`definition`、`is_empty`、`get`、`duplicate`、`detonate`、`append`、`achieve`、`pending_count`、`toast` 等 15 个
+- **静态调用方**：`use_slot`（scripts/systems/item_system.gd:103）、`run`（tests/interwoven.gd:22）、`run`（tests/v040.gd:37）
+- **关键算法/控制流**：14 个分支判断；调用 `ready`、`definition`、`is_empty`、`get`、`duplicate`、`detonate`、`append`、`achieve`、`pending_count`、`toast` 等 19 个
 - **状态变化**：`cap_blocked`、`_cap_warned`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/v040.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/interwoven.gd`、`tests/v040.gd`
 
 #### `_use_spin`
 
-- **位置**：`scripts/systems/item_system.gd:149`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:162`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`id`：String、`entry`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
-- **静态调用方**：`use`（scripts/systems/item_system.gd:104）
+- **静态调用方**：`use`（scripts/systems/item_system.gd:109）
 - **关键算法/控制流**：0 个分支判断；调用 `append`、`get`、`ring`、`Color`、`toast`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_use_shock`
 
-- **位置**：`scripts/systems/item_system.gd:154`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:167`（成员函数，函数体 6 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`id`：String、`entry`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
-- **静态调用方**：`use`（scripts/systems/item_system.gd:104）
+- **静态调用方**：`use`（scripts/systems/item_system.gd:109）
 - **关键算法/控制流**：2 个分支判断；调用 `get`、`explode`、`distance_to`、`maxf`、`ring`、`Color`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `detonate`
 
-- **位置**：`scripts/systems/item_system.gd:163`（成员函数，函数体 5 行）
+- **位置**：`scripts/systems/item_system.gd:176`（成员函数，函数体 5 行）
 - **用途**：提前引爆 / 到时引爆：两条路径共用，保证都能回收。
 - **参数**：`world`：Node、`bomb`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`use`（scripts/systems/item_system.gd:104）、`tick`（scripts/systems/item_system.gd:171）
+- **静态调用方**：`use`（scripts/systems/item_system.gd:109）、`tick`（scripts/systems/item_system.gd:184）
 - **关键算法/控制流**：0 个分支判断；调用 `erase`、`get`、`explode`、`ring`、`Color`、`play_sfx`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `tick`
 
-- **位置**：`scripts/systems/item_system.gd:171`（成员函数，函数体 30 行）
+- **位置**：`scripts/systems/item_system.gd:184`（成员函数，函数体 30 行）
 - **用途**：只在该模拟的时候推进：所有计时都走这里。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 186 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 199 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：10 个分支判断；调用 `maxf`、`size`、`clampf`、`lerp`、`detonate`、`achieve`、`_apply_spin`、`distance_to`、`get`、`remove_at`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `_apply_spin`
 
-- **位置**：`scripts/systems/item_system.gd:204`（成员函数，函数体 19 行）
+- **位置**：`scripts/systems/item_system.gd:217`（成员函数，函数体 19 行）
 - **用途**：旋转斩：清弹 + 伤害 + 冰缓。清弹只清敌方弹丸，不碰友方。
 - **参数**：`world`：Node、`active`：Dictionary
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 222 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 235 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
-- **静态调用方**：`tick`（scripts/systems/item_system.gd:171）
+- **静态调用方**：`tick`（scripts/systems/item_system.gd:184）
 - **关键算法/控制流**：8 个分支判断；调用 `get`、`size`、`bool`、`distance_to`、`remove_at`、`has`、`duplicate`、`get_instance_id`、`append`、`hurt_enemy` 等 11 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `clear`
 
-- **位置**：`scripts/systems/item_system.gd:226`（成员函数，函数体 4 行）
+- **位置**：`scripts/systems/item_system.gd:239`（成员函数，函数体 4 行）
 - **用途**：换幕 / 重开 / 失败：全部清空（含投掷中的炸弹与正在生效的效果）。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`start_run`（scripts/main.gd:661）、`chapter_cleared`（scripts/main.gd:1103）、`clear_combat_enemies`（scripts/main.gd:1493）、`choose_rest`（scripts/main.gd:1978） 等 44 处
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`chapter_cleared`（scripts/main.gd:1160）、`clear_combat_enemies`（scripts/main.gd:1552）、`choose_rest`（scripts/main.gd:2102） 等 60 处
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`_cap_warned`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/art_ground.gd`、`tests/drop_perf.gd`、`tests/expansion.gd`、`tests/field.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/art_ground.gd`、`tests/campaign_ttk_v08.gd`、`tests/campaign_v08.gd`、`tests/drop_perf.gd`
 
 #### `action_for_slot`
 
-- **位置**：`scripts/systems/item_system.gd:233`（成员函数，函数体 3 行）
+- **位置**：`scripts/systems/item_system.gd:246`（成员函数，函数体 3 行）
 - **用途**：第 index 个槽位绑定的动作 id。缺省为 item_1 / item_2（与 main.gd 的 InputMap 注册一致）。
 - **参数**：`index`：int
-- **返回值**：声明为 `String`；函数体有 2 处 `return`：第 235 行 `return slot_actions[index]`；第 236 行 `return ["item_1", "item_2"][index] if index >= 0 and index < 2 else ""`
+- **返回值**：声明为 `String`；函数体有 2 处 `return`：第 248 行 `return slot_actions[index]`；第 249 行 `return ["item_1", "item_2"][index] if index >= 0 and index < 2 else ""`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`key_label_for`（scripts/systems/item_system.gd:240）、`status_text`（scripts/systems/item_system.gd:248）、`sheet_text`（scripts/ui/character_sheet.gd:97）
+- **静态调用方**：`key_label_for`（scripts/systems/item_system.gd:253）、`status_text`（scripts/systems/item_system.gd:261）、`sheet_text`（scripts/ui/character_sheet.gd:100）
 - **关键算法/控制流**：1 个分支判断；调用 `size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `key_label_for`
 
-- **位置**：`scripts/systems/item_system.gd:240`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/item_system.gd:253`（成员函数，函数体 1 行）
 - **用途**：某个道具当前占用槽位的键位文本。不在槽里时返回空串。
 - **参数**：`id`：String
-- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 241 行 `return Keymap.label_for(action_for_slot(slots.find(id)))`
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 254 行 `return Keymap.label_for(action_for_slot(slots.find(id)))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`buy_item`（scripts/main.gd:2308）
+- **静态调用方**：`buy_item`（scripts/main.gd:2472）、`_draw`（scripts/systems/depth_view.gd:8）
 - **关键算法/控制流**：0 个分支判断；调用 `label_for`、`action_for_slot`、`find`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `pending_count`
 
-- **位置**：`scripts/systems/item_system.gd:244`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/item_system.gd:257`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 245 行 `return pending.size() + actives.size()`
+- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 258 行 `return pending.size() + actives.size()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`use`（scripts/systems/item_system.gd:104）、`run`（tests/v040.gd:37）
+- **静态调用方**：`use`（scripts/systems/item_system.gd:109）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：0 个分支判断；调用 `size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `status_text`
 
-- **位置**：`scripts/systems/item_system.gd:248`（成员函数，函数体 13 行）
+- **位置**：`scripts/systems/item_system.gd:261`（成员函数，函数体 13 行）
 - **用途**：HUD 用的一行状态：两个槽位的名称与冷却。
 - **参数**：无
-- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 261 行 `return "　".join(parts)`
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 274 行 `return "　".join(parts)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`field_status_parts`（scripts/main.gd:1268）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
+- **静态调用方**：`field_status_parts`（scripts/main.gd:1326）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：3 个分支判断；调用 `size`、`definition`、`cooldown_left`、`label_for`、`action_for_slot`、`append`、`get`、`maxf`、`join`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `purchasable`
 
-- **位置**：`scripts/systems/item_system.gd:264`（成员函数，函数体 5 行）
+- **位置**：`scripts/systems/item_system.gd:277`（成员函数，函数体 5 行）
 - **用途**：商店用：可购买但尚未拥有的道具。
 - **参数**：无
-- **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 269 行 `return result`
+- **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 282 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_shop`（scripts/main.gd:2287）、`sheet_text`（scripts/ui/character_sheet.gd:97）
+- **静态调用方**：`show_shop`（scripts/main.gd:2443）、`sheet_text`（scripts/ui/character_sheet.gd:100）
 - **关键算法/控制流**：2 个分支判断；调用 `owns`、`get`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `clear_enemy_bullets`
+
+- **位置**：`scripts/systems/item_system.gd:284`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`at`：Vector2、`radius`：float
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`use`（scripts/systems/item_system.gd:109）
+- **关键算法/控制流**：0 个分支判断；调用 `filter`、`distance_to`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -3050,23 +3844,23 @@
 - **参数**：`action`：String、`separator`：String（默认 `" / "`）
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 30 行 `return ""`；第 36 行 `return separator.join(parts)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`toggle_ally_order`（scripts/main.gd:1218）、`show_build`（scripts/main.gd:2261）、`key_label_for`（scripts/systems/item_system.gd:240）、`status_text`（scripts/systems/item_system.gd:248）、`entries`（scripts/systems/keymap_text.gd:57） 等 13 处
+- **静态调用方**：`toggle_ally_order`（scripts/main.gd:1276）、`simulate`（scripts/main.gd:1657）、`show_build`（scripts/main.gd:2411）、`show_shop`（scripts/main.gd:2443）、`tick`（scripts/systems/expedition_system.gd:35） 等 18 处
 - **关键算法/控制流**：3 个分支判断；调用 `has_action`、`action_get_events`、`event_text`、`append`、`join`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/tutorial.gd`、`tests/v040.gd`
 
 #### `event_text`
 
 - **位置**：`scripts/systems/keymap_text.gd:38`（静态函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`event`：InputEvent
 - **返回值**：声明为 `String`；函数体有 3 处 `return`：第 44 行 `return str(SPECIAL[code])`；第 46 行 `return text.trim_prefix("Key ").to_upper() if text.begins_with("Key ") else text`；第 52 行 `return ""`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`label_for`（scripts/systems/keymap_text.gd:28）
 - **关键算法/控制流**：5 个分支判断；调用 `has`、`get_keycode_string`、`trim_prefix`、`to_upper`、`begins_with`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `entries`
@@ -3076,11 +3870,11 @@
 - **参数**：`rows`：Array
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 69 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_codex`（scripts/main.gd:556）、`build_keys`（scripts/ui/briefing_layer.gd:151）、`add_key_table`（scripts/ui/help_layer.gd:261）
+- **静态调用方**：`show_codex`（scripts/main.gd:599）、`buy_item`（scripts/main.gd:2472）、`reopen_relic`（scripts/main.gd:2540）、`can_move`（scripts/systems/backpack_system.gd:12）、`award`（scripts/systems/cargo_system.gd:9） 等 13 处
 - **关键算法/控制流**：2 个分支判断；调用 `get`、`append`、`label_for`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：静态匹配未找到引用该函数的测试
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/interwoven.gd`
 
 #### `hint_line`
 
@@ -3092,7 +3886,7 @@
 - **静态调用方**：`refresh`（scripts/ui/hud_layer.gd:128）
 - **关键算法/控制流**：3 个分支判断；调用 `label_for`、`get`、`append`、`join`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `validate`
@@ -3102,10 +3896,10 @@
 - **参数**：`rows`：Array、`where`：String（默认 `""`）
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 101 行 `return issues`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`validate_tutorial_keys`（scripts/main.gd:870）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/difficulty.gd:52） 等 8 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`validate_tutorial_keys`（scripts/main.gd:927）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/difficulty.gd:52） 等 8 处
 - **关键算法/控制流**：5 个分支判断；调用 `append`、`get`、`has_action`、`label_for`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`、`tests/field.gd`
 
 ---
@@ -3128,40 +3922,40 @@
 #### `setup`
 
 - **位置**：`scripts/systems/lamp.gd:20`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`data`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`maxf`、`queue_redraw`
 - **状态变化**：`title`、`radius`、`halo`、`charge_time`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `is_lit`
 
 - **位置**：`scripts/systems/lamp.gd:28`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 29 行 `return state == State.LIT`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/ground_light.gd:79）、`lit_count`（scripts/systems/lamp_chain.gd:53）、`_charge_lamp`（scripts/systems/lamp_chain.gd:84）、`_snuff_lamp`（scripts/systems/lamp_chain.gd:97）、`_apply_halo`（scripts/systems/lamp_chain.gd:122） 等 9 处
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/field.gd`
 
 #### `ratio`
 
 - **位置**：`scripts/systems/lamp.gd:31`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 32 行 `return 1.0 if state == State.LIT else clampf(charge, 0.0, 1.0)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/beacon.gd:38）、`status_text`（scripts/systems/recovery_budget.gd:81）
 - **关键算法/控制流**：0 个分支判断；调用 `clampf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `charge_tick`
@@ -3174,7 +3968,7 @@
 - **静态调用方**：`_charge_lamp`（scripts/systems/lamp_chain.gd:84）、`capture_v031`（tests/capture.gd:138）、`run`（tests/field.gd:99）、`run`（tests/v041_shots.gd:30）
 - **关键算法/控制流**：5 个分支判断；调用 `queue_redraw`、`maxf`
 - **状态变化**：`charge`、`state`、`lit_ever`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/field.gd`、`tests/v041_shots.gd`
 
 #### `snuff_tick`
@@ -3187,7 +3981,7 @@
 - **静态调用方**：`_snuff_lamp`（scripts/systems/lamp_chain.gd:97）
 - **关键算法/控制流**：4 个分支判断；调用 `minf`、`extinguish`、`maxf`、`queue_redraw`
 - **状态变化**：`snuff`、`snuff_started`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `extinguish`
@@ -3200,33 +3994,33 @@
 - **静态调用方**：`snuff_tick`（scripts/systems/lamp.gd:56）、`extinguish_in`（scripts/systems/lamp_chain.gd:142）、`extinguish_on_beam`（scripts/systems/lamp_chain.gd:154）、`run`（tests/difficulty.gd:52）、`run`（tests/field.gd:99）
 - **关键算法/控制流**：1 个分支判断；调用 `queue_redraw`
 - **状态变化**：`state`、`charge`、`snuff`、`snuff_started`、`hit_flash`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/field.gd`
 
 #### `tick`
 
 - **位置**：`scripts/systems/lamp.gd:81`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`、`queue_redraw`
 - **状态变化**：`elapsed`、`hit_flash`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `_draw`
 
 - **位置**：`scripts/systems/lamp.gd:86`（成员函数，函数体 24 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：6 个分支判断；调用 `Color`、`draw_circle`、`draw_arc`、`else`、`draw_string`、`Vector2`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -3249,118 +4043,118 @@
 #### `setup`
 
 - **位置**：`scripts/systems/lamp_chain.gd:31`（成员函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`mission`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：2 个分支判断；调用 `clear`、`maxf`、`get`、`size`、`new`、`duplicate`、`append`
 - **状态变化**：`charge_mult`、`snuff_time`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `nodes`
 
 - **位置**：`scripts/systems/lamp_chain.gd:47`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 48 行 `return lamps.duplicate()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`setup_mission_actors`（scripts/main.gd:888）、`_valid_spot`（scripts/systems/terrain.gd:75）、`collect_field`（scripts/systems/threat_hint.gd:74）、`capture_v031`（tests/capture.gd:138） 等 11 处
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`setup_mission_actors`（scripts/main.gd:945）、`validate_targets`（scripts/systems/campaign_world.gd:49）、`snapshot`（scripts/systems/run_save.gd:44）、`restore`（scripts/systems/run_save.gd:122） 等 14 处
 - **关键算法/控制流**：0 个分支判断；调用 `duplicate`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/field.gd`、`tests/tutorial.gd`
 
 #### `count`
 
 - **位置**：`scripts/systems/lamp_chain.gd:50`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 51 行 `return lamps.size()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_update_resonance`（scripts/main.gd:981）、`chapter_cleared`（scripts/main.gd:1103）、`toggle_ally_order`（scripts/main.gd:1218）、`progress_text`（scripts/systems/achievement_system.gd:129）、`progress_ratio`（scripts/systems/achievement_system.gd:141） 等 16 处
+- **静态调用方**：`_update_resonance`（scripts/main.gd:1038）、`chapter_cleared`（scripts/main.gd:1160）、`toggle_ally_order`（scripts/main.gd:1276）、`progress_text`（scripts/systems/achievement_system.gd:129）、`progress_ratio`（scripts/systems/achievement_system.gd:141） 等 18 处
 - **关键算法/控制流**：0 个分支判断；调用 `size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/debug.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_flow_v08.gd`、`tests/campaign_v08.gd`、`tests/debug.gd`
 
 #### `lit_count`
 
 - **位置**：`scripts/systems/lamp_chain.gd:53`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 58 行 `return total`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`resonance_damage_multiplier`（scripts/main.gd:997）、`chapter_cleared`（scripts/main.gd:1103）、`all_lit`（scripts/systems/lamp_chain.gd:60）、`any_lit`（scripts/systems/lamp_chain.gd:63）、`_repair_beacon`（scripts/systems/lamp_chain.gd:133） 等 8 处
+- **静态调用方**：`resonance_damage_multiplier`（scripts/main.gd:1054）、`chapter_cleared`（scripts/main.gd:1160）、`all_lit`（scripts/systems/lamp_chain.gd:60）、`any_lit`（scripts/systems/lamp_chain.gd:63）、`_repair_beacon`（scripts/systems/lamp_chain.gd:133） 等 8 处
 - **关键算法/控制流**：2 个分支判断；调用 `is_lit`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/field.gd`
 
 #### `all_lit`
 
 - **位置**：`scripts/systems/lamp_chain.gd:60`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 61 行 `return not lamps.is_empty() and lit_count() == lamps.size()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_update_resonance`（scripts/main.gd:981）、`chapter_cleared`（scripts/main.gd:1103）、`facts`（scripts/systems/lamp_chain.gd:187）、`run`（tests/field.gd:99）
+- **静态调用方**：`_update_resonance`（scripts/main.gd:1038）、`chapter_cleared`（scripts/main.gd:1160）、`facts`（scripts/systems/lamp_chain.gd:187）、`run`（tests/field.gd:99）
 - **关键算法/控制流**：0 个分支判断；调用 `is_empty`、`lit_count`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/field.gd`
 
 #### `any_lit`
 
 - **位置**：`scripts/systems/lamp_chain.gd:63`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 64 行 `return lit_count() > 0`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`facts`（scripts/systems/lamp_chain.gd:187）、`run`（tests/field.gd:99）
 - **关键算法/控制流**：0 个分支判断；调用 `lit_count`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/field.gd`
 
 #### `nearest_lamp`
 
 - **位置**：`scripts/systems/lamp_chain.gd:66`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`from`：Vector2
 - **返回值**：声明为 `Node2D`；函数体有 1 处 `return`：第 71 行 `return best`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`toggle_ally_order`（scripts/main.gd:1218）
+- **静态调用方**：`toggle_ally_order`（scripts/main.gd:1276）
 - **关键算法/控制流**：2 个分支判断；调用 `distance_squared_to`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `tick`
 
 - **位置**：`scripts/systems/lamp_chain.gd:73`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 75 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：2 个分支判断；调用 `is_empty`、`_charge_lamp`、`_snuff_lamp`、`_apply_halo`、`_repair_beacon`
 - **状态变化**：`elapsed`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `_charge_lamp`
 
 - **位置**：`scripts/systems/lamp_chain.gd:84`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`lamp`：Node2D、`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/lamp_chain.gd:73）
 - **关键算法/控制流**：2 个分支判断；调用 `is_instance_valid`、`distance_to`、`is_lit`、`tutorial_hint`、`charge_tick`、`ring`、`Color`、`play_sfx`、`toast`
 - **状态变化**：`relit_total`、`last_event`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_snuff_lamp`
@@ -3373,7 +4167,7 @@
 - **静态调用方**：`tick`（scripts/systems/lamp_chain.gd:73）
 - **关键算法/控制流**：7 个分支判断；调用 `is_lit`、`is_instance_valid`、`distance_to`、`minf`、`toast`、`play_sfx`、`snuff_tick`、`tutorial_hint`、`burst`、`Color`
 - **状态变化**：`snuffed_total`、`last_event`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_apply_halo`
@@ -3386,7 +4180,7 @@
 - **静态调用方**：`tick`（scripts/systems/lamp_chain.gd:73）
 - **关键算法/控制流**：4 个分支判断；调用 `is_lit`、`distance_to`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_repair_beacon`
@@ -3399,7 +4193,7 @@
 - **静态调用方**：`tick`（scripts/systems/lamp_chain.gd:73）
 - **关键算法/控制流**：2 个分支判断；调用 `lit_count`、`is_instance_valid`、`minf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `extinguish_in`
@@ -3409,36 +4203,36 @@
 - **参数**：`p`：Vector2、`radius`：float
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 152 行 `return count`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`explode`（scripts/systems/combat_system.gd:83）
+- **静态调用方**：`explode`（scripts/systems/combat_system.gd:97）
 - **关键算法/控制流**：3 个分支判断；调用 `is_lit`、`distance_to`、`extinguish`
 - **状态变化**：`snuffed_total`、`last_event`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `extinguish_on_beam`
 
 - **位置**：`scripts/systems/lamp_chain.gd:154`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`start`：Vector2、`end`：Vector2、`radius`：float
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 164 行 `return count`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`enemy_beam`（scripts/systems/combat_system.gd:168）
+- **静态调用方**：`enemy_beam`（scripts/systems/combat_system.gd:182）
 - **关键算法/控制流**：3 个分支判断；调用 `is_lit`、`_point_segment_distance`、`extinguish`
 - **状态变化**：`snuffed_total`、`last_event`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_point_segment_distance`
 
 - **位置**：`scripts/systems/lamp_chain.gd:166`（静态函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`p`：Vector2、`a`：Vector2、`b`：Vector2
 - **返回值**：声明为 `float`；函数体有 2 处 `return`：第 170 行 `return p.distance_to(a)`；第 172 行 `return p.distance_to(a + ab * t)`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`extinguish_on_beam`（scripts/systems/lamp_chain.gd:154）
 - **关键算法/控制流**：1 个分支判断；调用 `length_squared`、`distance_to`、`clampf`、`dot`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `status_text`
@@ -3448,10 +4242,10 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 177 行 `return ""`；第 184 行 `return text`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`field_status_parts`（scripts/main.gd:1268）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
+- **静态调用方**：`field_status_parts`（scripts/main.gd:1326）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：3 个分支判断；调用 `is_empty`、`maxf`、`lit_count`、`size`、`roundi`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `facts`
@@ -3461,10 +4255,10 @@
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 188 行 `return {"lamps_all_lit": all_lit(), "lamps_any_lit": any_lit(), "lamps_snuffed": snuffed_total}`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chapter_facts`（scripts/main.gd:1331）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`chapter_facts`（scripts/main.gd:1389）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 `all_lit`、`any_lit`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 ---
@@ -3491,36 +4285,36 @@
 - **参数**：`entry`：Dictionary、`world`：Node（默认 `null`）
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 39 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：2 个分支判断；调用 `clear`、`is_empty`、`get`、`duplicate`
 - **状态变化**：`id`、`name`、`mechanic`、`params`、`timer`、`elapsed`、`warn_timer`、`phase`、`push`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `tint`
 
 - **位置**：`scripts/systems/map_theme.gd:53`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 54 行 `return str(params.get("tint", ""))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `active`
 
 - **位置**：`scripts/systems/map_theme.gd:56`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 57 行 `return mechanic != "none"`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup_map_theme`（scripts/main.gd:1007）、`draw_map_theme`（scripts/systems/arena_view.gd:596）、`_valid_spot`（scripts/systems/terrain.gd:75）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`run`（tests/v040.gd:37）
+- **静态调用方**：`setup_map_theme`（scripts/main.gd:1064）、`draw_map_theme`（scripts/systems/arena_view.gd:603）、`_valid_spot`（scripts/systems/terrain.gd:75）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `uses_inertia`
@@ -3530,49 +4324,49 @@
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 61 行 `return mechanic == "ice"`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1023）、`run`（tests/v040.gd:37）
+- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1080）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `friction`
 
 - **位置**：`scripts/systems/map_theme.gd:63`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 64 行 `return float(params.get("player_friction", 1.9))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1023）
+- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1080）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `accel`
 
 - **位置**：`scripts/systems/map_theme.gd:66`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 67 行 `return float(params.get("player_accel", 5.2))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1023）
+- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1080）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `enemy_friction`
 
 - **位置**：`scripts/systems/map_theme.gd:69`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 70 行 `return float(params.get("enemy_friction", 2.4))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `speed_multiplier`
@@ -3582,10 +4376,10 @@
 - **参数**：`p`：Vector2
 - **返回值**：声明为 `float`；函数体有 3 处 `return`：第 75 行 `return 1.0`；第 78 行 `return float(params.get("slow", 0.55))`；第 79 行 `return 1.0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1023）、`simulate`（scripts/main.gd:1582）、`run`（tests/v040.gd:37）
+- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1080）、`simulate`（scripts/main.gd:1657）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：3 个分支判断；调用 `distance_to`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `push_vector`
@@ -3595,49 +4389,49 @@
 - **参数**：无
 - **返回值**：声明为 `Vector2`；函数体有 1 处 `return`：第 83 行 `return push`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1023）、`simulate`（scripts/main.gd:1582）、`run`（tests/v040.gd:37）
+- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1080）、`simulate`（scripts/main.gd:1657）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `tick`
 
 - **位置**：`scripts/systems/map_theme.gd:85`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 90 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：2 个分支判断；调用 `rewards_open`、`_tick_mire`、`_tick_wind`
 - **状态变化**：`elapsed`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `_tick_mire`
 
 - **位置**：`scripts/systems/map_theme.gd:97`（成员函数，函数体 43 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/map_theme.gd:85）
 - **关键算法/控制流**：9 个分支判断；调用 `get`、`clear`、`mini`、`maxi`、`get_center`、`Vector2`、`randf_range`、`clamp`、`append`、`toast` 等 14 个
 - **状态变化**：`timer`、`phase`、`warn_timer`、`last_event`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_tick_wind`
 
 - **位置**：`scripts/systems/map_theme.gd:142`（成员函数，函数体 23 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/map_theme.gd:85）
 - **关键算法/控制流**：5 个分支判断；调用 `get`、`randf_range`、`rotated`、`toast`、`play_sfx`
 - **状态变化**：`timer`、`phase`、`warn_timer`、`wind_dir`、`last_event`、`push`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `rewards_open`
@@ -3647,10 +4441,10 @@
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 171 行 `return phase == "active"`；第 172 行 `return true`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`draw_terrain`（scripts/systems/arena_view.gd:536）、`tick`（scripts/systems/map_theme.gd:85）
+- **静态调用方**：`draw_terrain`（scripts/systems/arena_view.gd:543）、`tick`（scripts/systems/map_theme.gd:85）
 - **关键算法/控制流**：1 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `wind_shield_at`
@@ -3660,10 +4454,10 @@
 - **参数**：`p`：Vector2、`wind_dir`：Vector2
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 176 行 `return terrain.wind_shield_at(p, wind_dir)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1023）、`simulate`（scripts/main.gd:1582）、`run`（tests/terrain.gd:18）
+- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1080）、`simulate`（scripts/main.gd:1657）、`run`（tests/terrain.gd:18）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/terrain.gd`
 
 #### `resolve`
@@ -3673,24 +4467,24 @@
 - **参数**：`p`：Vector2、`radius`：float
 - **返回值**：声明为 `Vector2`；函数体有 1 处 `return`：第 180 行 `return terrain.resolve(p, radius)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`run`（tests/terrain.gd:18）
+- **静态调用方**：`tick`（scripts/actors/ally.gd:42）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`simulate`（scripts/main.gd:1657）、`run`（tests/campaign_v08.gd:16）、`run`（tests/interwoven.gd:22） 等 6 处
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/terrain.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/interwoven.gd`、`tests/terrain.gd`
 
 #### `clear`
 
 - **位置**：`scripts/systems/map_theme.gd:182`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`start_run`（scripts/main.gd:661）、`chapter_cleared`（scripts/main.gd:1103）、`clear_combat_enemies`（scripts/main.gd:1493）、`choose_rest`（scripts/main.gd:1978） 等 44 处
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`chapter_cleared`（scripts/main.gd:1160）、`clear_combat_enemies`（scripts/main.gd:1552）、`choose_rest`（scripts/main.gd:2102） 等 60 处
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`push`、`phase`、`warn_timer`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/art_ground.gd`、`tests/drop_perf.gd`、`tests/expansion.gd`、`tests/field.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/art_ground.gd`、`tests/campaign_ttk_v08.gd`、`tests/campaign_v08.gd`、`tests/drop_perf.gd`
 
 #### `status_text`
 
@@ -3699,10 +4493,10 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 9 处 `return`：第 192 行 `return ""`；第 197 行 `return "灰潮将涨 %.1fs" % maxf(0.0, warn_timer)`；第 199 行 `return "涨潮 %d 处 · 结晶可拾" % zones.size()`；第 201 行 `return "退潮窗口 %.1fs" % maxf(0.0, timer)` 等 9 处
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`field_status_parts`（scripts/main.gd:1268）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
+- **静态调用方**：`field_status_parts`（scripts/main.gd:1326）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：7 个分支判断；调用 `maxf`、`size`、`maxi`、`ceili`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `facts`
@@ -3712,10 +4506,10 @@
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 215 行 `return {"map_id": id, "map_mechanic": mechanic}`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chapter_facts`（scripts/main.gd:1331）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`chapter_facts`（scripts/main.gd:1389）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 ---
@@ -3738,66 +4532,66 @@
 #### `setup`
 
 - **位置**：`scripts/systems/oath_bell.gd:38`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`data`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`maxf`、`clampf`、`clampi`、`duplicate`、`Vector2`、`queue_redraw`
 - **状态变化**：`title`、`interval`、`first_delay`、`windup`、`break_fraction`、`oaths`、`adds`、`timer`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `sync_hp`
 
 - **位置**：`scripts/systems/oath_bell.gd:52`（成员函数，函数体 4 行）
 - **用途**：外部直接改动了目标生命（调试动作、剧情脚本）时同步打断计分基线， 否则这段差值会被当成“玩家打断”的伤害记账。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`run`（tests/field.gd:99）
 - **关键算法/控制流**：1 个分支判断；调用 `is_instance_valid`
 - **状态变化**：`last_target_hp`、`break_progress`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/field.gd`
 
 #### `bind_target`
 
 - **位置**：`scripts/systems/oath_bell.gd:61`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`target`：Node2D
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_duel_target`（scripts/main.gd:1879）、`run`（tests/field.gd:99）
+- **静态调用方**：`spawn_duel_target`（scripts/main.gd:2000）、`restore`（scripts/systems/run_save.gd:122）、`run`（tests/field.gd:99）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`_target_ref`、`last_target_hp`、`break_progress`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/field.gd`
 
 #### `active_oaths`
 
 - **位置**：`scripts/systems/oath_bell.gd:66`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 67 行 `return maxi(0, oaths - oaths_broken)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`status_text`（scripts/systems/oath_bell.gd:73）、`facts`（scripts/systems/oath_bell.gd:80）、`_break_oath`（scripts/systems/oath_bell.gd:133）、`_apply_oath_regen`（scripts/systems/oath_bell.gd:172）、`_draw`（scripts/systems/oath_bell.gd:179） 等 7 处
 - **关键算法/控制流**：0 个分支判断；调用 `maxi`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/field.gd`
 
 #### `tolling`
 
 - **位置**：`scripts/systems/oath_bell.gd:69`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 70 行 `return phase == "tolling"`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`status_text`（scripts/systems/oath_bell.gd:73）、`_draw`（scripts/systems/oath_bell.gd:179）、`collect_field`（scripts/systems/threat_hint.gd:74）、`run`（tests/field.gd:99）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/field.gd`
 
 #### `status_text`
@@ -3807,49 +4601,49 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 3 处 `return`：第 75 行 `return ""`；第 77 行 `return "打断 %d%%" % roundi(clampf(break_progress / maxf(1.0, break_needed), 0.0, 1.0) * 100.0)`；第 78 行 `return "誓言 %d/%d 钟%d秒" % [active_oaths(), oaths, maxi(0, ceili(timer))]`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`field_status_parts`（scripts/main.gd:1268）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
+- **静态调用方**：`field_status_parts`（scripts/main.gd:1326）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：2 个分支判断；调用 `tolling`、`roundi`、`clampf`、`maxf`、`active_oaths`、`maxi`、`ceili`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `facts`
 
 - **位置**：`scripts/systems/oath_bell.gd:80`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 81 行 `return {"oaths_all_broken": active_oaths() == 0, "toll_failed": tolls_failed > 0}`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chapter_facts`（scripts/main.gd:1331）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`chapter_facts`（scripts/main.gd:1389）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 `active_oaths`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `tick`
 
 - **位置**：`scripts/systems/oath_bell.gd:83`（成员函数，函数体 29 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
 - **返回值**：声明为 `void`；函数体有 2 处 `return`：第 85 行 `return`；第 90 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：8 个分支判断；调用 `queue_redraw`、`is_instance_valid`、`maxf`、`_apply_oath_regen`、`_begin_toll`、`_account_damage`、`_break_oath`、`_fail_toll`
 - **状态变化**：`elapsed`、`last_target_hp`、`break_needed`、`channel_left`、`stagger`、`timer`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `_begin_toll`
 
 - **位置**：`scripts/systems/oath_bell.gd:114`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`target`：Node2D
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/oath_bell.gd:83）
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`、`ring`、`Color`、`play_sfx`、`toast`
 - **状态变化**：`phase`、`timer`、`break_progress`、`break_needed`、`channel_left`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_account_damage`
@@ -3857,38 +4651,38 @@
 - **位置**：`scripts/systems/oath_bell.gd:127`（成员函数，函数体 4 行）
 - **用途**：只统计窗口内的净伤害：回复造成的血量上升不计入。
 - **参数**：`target`：Node2D
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/oath_bell.gd:83）
 - **关键算法/控制流**：1 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`break_progress`、`last_target_hp`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_break_oath`
 
 - **位置**：`scripts/systems/oath_bell.gd:133`（成员函数，函数体 17 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`target`：Node2D
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/oath_bell.gd:83）
 - **关键算法/控制流**：2 个分支判断；调用 `maxf`、`ring`、`Color`、`text`、`Vector2`、`play_sfx`、`active_oaths`、`toast`
 - **状态变化**：`oaths_broken`、`phase`、`timer`、`stagger`、`channel_left`、`last_event`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_fail_toll`
 
 - **位置**：`scripts/systems/oath_bell.gd:152`（成员函数，函数体 17 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`target`：Node2D
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/oath_bell.gd:83）
 - **关键算法/控制流**：2 个分支判断；调用 `minf`、`text`、`Vector2`、`Color`、`play_sfx`、`size`、`spawn_enemy`、`toast`
 - **状态变化**：`tolls_failed`、`phase`、`timer`、`channel_left`、`last_target_hp`、`last_event`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_apply_oath_regen`
@@ -3901,21 +4695,224 @@
 - **静态调用方**：`tick`（scripts/systems/oath_bell.gd:83）
 - **关键算法/控制流**：2 个分支判断；调用 `active_oaths`、`minf`、`maxf`
 - **状态变化**：`last_target_hp`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_draw`
 
 - **位置**：`scripts/systems/oath_bell.gd:179`（成员函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：2 个分支判断；调用 `Color`、`tolling`、`draw_circle`、`draw_arc`、`draw_colored_polygon`、`PackedVector2Array`、`Vector2`、`draw_rect`、`Rect2`、`clampf` 等 13 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/path_network.gd`
+
+**系统归属**：系统层 ｜ **行数**：81 ｜ **函数**：8
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `setup`
+
+- **位置**：`scripts/systems/path_network.gd:15`（成员函数，函数体 11 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`bounds`：Rect2、`obstacles`：Array、`rectangles`：Array（默认 `[]`）
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
+- **关键算法/控制流**：2 个分支判断；调用 `assign`、`clear`、`Rect2i`、`ceil`、`update`、`Vector2i`、`get_point_position`、`set_point_solid`、`walkable`
+- **状态变化**：`arena`、`generation`、`initialized`、`frame_budget`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+
+#### `walkable`
+
+- **位置**：`scripts/systems/path_network.gd:27`（成员函数，函数体 6 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`p`：Vector2、`radius`：float
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 33 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`setup`（scripts/systems/path_network.gd:15）、`visible`（scripts/systems/path_network.gd:34）、`resolve`（scripts/systems/path_network.gd:70）
+- **关键算法/控制流**：5 个分支判断；调用 `grow`、`has_point`、`distance_to`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `visible`
+
+- **位置**：`scripts/systems/path_network.gd:34`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`a`：Vector2、`b`：Vector2、`radius`：float（默认 `26`）
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 38 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`waypoint`（scripts/systems/path_network.gd:56）、`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：2 个分支判断；调用 `maxi`、`ceil`、`distance_to`、`walkable`、`lerp`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `cell`
+
+- **位置**：`scripts/systems/path_network.gd:39`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`p`：Vector2
+- **返回值**：声明为 `Vector2i`；函数体有 1 处 `return`：第 41 行 `return v.clamp(Vector2i.ZERO,astar.region.end-Vector2i.ONE)`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`validate_targets`（scripts/systems/campaign_world.gd:49）、`waypoint`（scripts/systems/path_network.gd:56）、`rebuild`（scripts/systems/spatial_grid.gd:8）、`query_rect`（scripts/systems/spatial_grid.gd:15） 等 6 处
+- **关键算法/控制流**：0 个分支判断；调用 `Vector2i`、`floor`、`clamp`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `closest_open`
+
+- **位置**：`scripts/systems/path_network.gd:42`（成员函数，函数体 7 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：Vector2i
+- **返回值**：声明为 `Vector2i`；函数体有 1 处 `return`：第 49 行 `return id`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`validate_targets`（scripts/systems/campaign_world.gd:49）、`waypoint`（scripts/systems/path_network.gd:56）
+- **关键算法/控制流**：5 个分支判断；调用 `is_point_solid`、`Vector2i`、`is_in_boundsv`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `begin_frame`
+
+- **位置**：`scripts/systems/path_network.gd:50`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`enemies`：Array
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`tick`（scripts/systems/campaign_world.gd:61）
+- **关键算法/控制流**：3 个分支判断；调用 `get_instance_id`、`keys`、`has`、`erase`
+- **状态变化**：`frame_budget`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `waypoint`
+
+- **位置**：`scripts/systems/path_network.gd:56`（成员函数，函数体 13 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：int、`start`：Vector2、`target`：Vector2
+- **返回值**：声明为 `Vector2`；函数体有 1 处 `return`：第 69 行 `return points[0] if points.size()>0 else target`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`tick`（scripts/actors/ally.gd:42）、`move_to`（scripts/actors/enemies/enemy_base.gd:98）、`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：6 个分支判断；调用 `visible`、`closest_open`、`cell`、`is_point_solid`、`get`、`is_empty`、`get_point_path`、`size`、`has`、`distance_to` 等 11 个
+- **状态变化**：`frame_budget`、`searches`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `resolve`
+
+- **位置**：`scripts/systems/path_network.gd:70`（成员函数，函数体 11 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`from`：Vector2、`to`：Vector2、`radius`：float
+- **返回值**：声明为 `Vector2`；函数体有 1 处 `return`：第 81 行 `return result`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`tick`（scripts/actors/ally.gd:42）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`simulate`（scripts/main.gd:1657）、`run`（tests/campaign_v08.gd:16）、`run`（tests/interwoven.gd:22） 等 6 处
+- **关键算法/控制流**：5 个分支判断；调用 `maxi`、`ceil`、`distance_to`、`maxf`、`walkable`、`Vector2`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/interwoven.gd`、`tests/terrain.gd`
+
+---
+
+## `scripts/systems/reaction_system.gd`
+
+**系统归属**：系统层 ｜ **行数**：86 ｜ **函数**：5
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `clear`
+
+- **位置**：`scripts/systems/reaction_system.gd:10`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`chapter_cleared`（scripts/main.gd:1160）、`clear_combat_enemies`（scripts/main.gd:1552）、`choose_rest`（scripts/main.gd:2102） 等 60 处
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：`pulse`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/art_ground.gd`、`tests/campaign_ttk_v08.gd`、`tests/campaign_v08.gd`、`tests/drop_perf.gd`
+
+#### `has`
+
+- **位置**：`scripts/systems/reaction_system.gd:15`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`enemy`：Node2D、`tag`：String
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 16 行 `return float(states.get(enemy.get_instance_id(), {}).get(tag, 0.0)) > 0.0`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`start_run`（scripts/main.gd:704）、`begin_chapter`（scripts/main.gd:760）、`spawn_altar`（scripts/main.gd:977）、`simulate`（scripts/main.gd:1657） 等 60 处
+- **关键算法/控制流**：0 个分支判断；调用 `get`、`get_instance_id`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/campaign_v08.gd`、`tests/dialogue_ui.gd`
+
+#### `apply`
+
+- **位置**：`scripts/systems/reaction_system.gd:18`（成员函数，函数体 6 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`enemy`：Node2D、`tag`：String、`duration`：float（默认 `4.0`）
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`choose_rest`（scripts/main.gd:2102）、`jump_ending`（scripts/systems/debug_director.gd:108）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`hit`（scripts/systems/reaction_system.gd:26）、`tick`（scripts/systems/reaction_system.gd:56） 等 17 处
+- **关键算法/控制流**：3 个分支判断；调用 `size`、`has`、`get_instance_id`、`minf`、`get`、`maxf`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/acts.gd`、`tests/campaign_v08_shots.gd`、`tests/interwoven.gd`、`tests/interwoven_shots.gd`
+
+#### `hit`
+
+- **位置**：`scripts/systems/reaction_system.gd:26`（成员函数，函数体 28 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`enemy`：Node2D、`tag`：String、`damage`：float
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`hurt_enemy`（scripts/systems/combat_system.gd:39）、`use`（scripts/systems/item_system.gd:109）、`swap`（scripts/systems/weapon_system.gd:58）、`fire`（scripts/systems/weapon_system.gd:77）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：10 个分支判断；调用 `has`、`owns`、`get_instance_id`、`erase`、`elif`、`get`、`text`、`Color`、`ring`、`play_sfx` 等 13 个
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/interwoven.gd`
+
+#### `tick`
+
+- **位置**：`scripts/systems/reaction_system.gd:56`（成员函数，函数体 30 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`dt`：float、`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：18 个分支判断；调用 `get_instance_id`、`keys`、`has`、`erase`、`maxf`、`is_empty`、`duplicate`、`clear`、`hurt_enemy`、`filter` 等 17 个
+- **状态变化**：`pulse`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 ---
 
@@ -3939,64 +4936,64 @@
 - **位置**：`scripts/systems/recovery_budget.gd:35`（成员函数，函数体 6 行）
 - **用途**：主控制器在开局时装配：curve 提供难度系数，mode 是当前难度 id。 曲线缺失时 enabled=false，所有恢复不限量（保持 v0.5.0 行为，缺数据也能跑）。
 - **参数**：`curve`、`mode`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `is_empty`、`recovery_fraction`
 - **状态变化**：`difficulty`、`enabled`、`fraction`、`capacity`、`spent`、`act_index`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `begin_act`
 
 - **位置**：`scripts/systems/recovery_budget.gd:47`（成员函数，函数体 5 行）
 - **用途**：进入新的一幕：预算按当前最大生命重新计算并回满。  max_hp 在幕间可能因为休整/升级变高，所以每幕都要重算，不能只在开局算一次。 fraction 来自难度曲线（难度越高越小）。
 - **参数**：`ratio_in`：float、`max_hp`：float、`index`：int
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_act_environment`（scripts/main.gd:1853）、`reset_bot_build`（tests/difficulty.gd:622）、`run`（tests/metrics.gd:58）、`run`（tests/metrics_probe.gd:190）
+- **静态调用方**：`apply_act_environment`（scripts/main.gd:1967）、`reset_bot_build`（tests/difficulty.gd:622）、`run`（tests/metrics.gd:58）、`run`（tests/metrics_probe.gd:190）
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`
 - **状态变化**：`fraction`、`act_index`、`spent`、`last_clipped`、`capacity`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/difficulty.gd`、`tests/metrics.gd`、`tests/metrics_probe.gd`
 
 #### `remaining`
 
 - **位置**：`scripts/systems/recovery_budget.gd:54`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 55 行 `return maxf(0.0, capacity - spent)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`rest_preview`（scripts/main.gd:1947）、`exhausted`（scripts/systems/recovery_budget.gd:57）、`ratio`（scripts/systems/recovery_budget.gd:62）、`request`（scripts/systems/recovery_budget.gd:69）、`status_text`（scripts/systems/recovery_budget.gd:81）
+- **静态调用方**：`rest_preview`（scripts/main.gd:2071）、`exhausted`（scripts/systems/recovery_budget.gd:57）、`ratio`（scripts/systems/recovery_budget.gd:62）、`request`（scripts/systems/recovery_budget.gd:69）、`status_text`（scripts/systems/recovery_budget.gd:81）
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `exhausted`
 
 - **位置**：`scripts/systems/recovery_budget.gd:57`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 59 行 `return false`；第 60 行 `return remaining() <= 0.001`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`status_text`（scripts/systems/recovery_budget.gd:81）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：1 个分支判断；调用 `remaining`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `ratio`
 
 - **位置**：`scripts/systems/recovery_budget.gd:62`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 2 处 `return`：第 64 行 `return 1.0`；第 65 行 `return clampf(remaining() / capacity, 0.0, 1.0)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/beacon.gd:38）、`status_text`（scripts/systems/recovery_budget.gd:81）
 - **关键算法/控制流**：1 个分支判断；调用 `clampf`、`remaining`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `request`
@@ -4006,10 +5003,10 @@
 - **参数**：`amount`：float
 - **返回值**：声明为 `float`；函数体有 3 处 `return`：第 71 行 `return 0.0`；第 74 行 `return amount`；第 78 行 `return allowed`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`heal_gate`（scripts/main.gd:342）
+- **静态调用方**：`heal_gate`（scripts/main.gd:376）
 - **关键算法/控制流**：2 个分支判断；调用 `minf`、`remaining`、`maxf`
 - **状态变化**：`spent`、`last_clipped`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `status_text`
@@ -4019,10 +5016,10 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 4 处 `return`：第 85 行 `return ""`；第 87 行 `return "本幕恢复已用尽（%d/%d）" % [roundi(capacity), roundi(capacity)]`；第 89 行 `return "本幕恢复 %d/%d" % [roundi(remaining()), roundi(capacity)]`；第 90 行 `return ""`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`field_status_parts`（scripts/main.gd:1268）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
+- **静态调用方**：`field_status_parts`（scripts/main.gd:1326）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：3 个分支判断；调用 `exhausted`、`roundi`、`ratio`、`remaining`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `validate_table`
@@ -4035,7 +5032,7 @@
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：2 个分支判断；调用 `size`、`get`、`append`、`s`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -4062,10 +5059,10 @@
 - **参数**：`source`：Dictionary、`rng`：RandomNumberGenerator、`count`：int
 - **返回值**：声明为 `Array`；函数体有 2 处 `return`：第 17 行 `return []`；第 24 行 `return picked`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_act_finished`（scripts/main.gd:1892）、`level_up`（scripts/main.gd:2163）、`show_relics`（scripts/main.gd:2242）、`run`（tests/acts.gd:123）、`run`（tests/expansion.gd:15） 等 7 处
+- **静态调用方**：`on_act_finished`（scripts/main.gd:2013）、`level_up`（scripts/main.gd:2304）、`show_relics`（scripts/main.gd:2389）、`run`（tests/acts.gd:123）、`run`（tests/expansion.gd:15） 等 7 处
 - **关键算法/控制流**：3 个分支判断；调用 `get`、`append`、`is_empty`、`clampi`、`size`、`randi_range`、`remove_at`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/acts.gd`、`tests/expansion.gd`、`tests/smoke.gd`、`tests/v040.gd`
 
 #### `apply`
@@ -4075,17 +5072,17 @@
 - **参数**：`world`：Node、`entry`：Dictionary、`source`：Dictionary
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 68 行 `return "、".join(notes)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`choose_rest`（scripts/main.gd:1978）、`jump_ending`（scripts/systems/debug_director.gd:108）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`choose`（scripts/systems/story_graph.gd:430）、`finish_chapter`（scripts/systems/story_graph.gd:455） 等 9 处
-- **关键算法/控制流**：4 个分支判断；调用 `get`、`heal`、`append`、`roundi`、`minf`、`maxf`、`mini`、`has_ally`、`record`、`join`
+- **静态调用方**：`choose_rest`（scripts/main.gd:2102）、`jump_ending`（scripts/systems/debug_director.gd:108）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`hit`（scripts/systems/reaction_system.gd:26）、`tick`（scripts/systems/reaction_system.gd:56） 等 17 处
+- **关键算法/控制流**：4 个分支判断；调用 `get`、`heal`、`append`、`roundi`、`minf`、`maxf`、`stock`、`has_ally`、`record`、`join`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/acts.gd`、`tests/story.gd`、`tests/ttk.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/acts.gd`、`tests/campaign_v08_shots.gd`、`tests/interwoven.gd`、`tests/interwoven_shots.gd`
 
 ---
 
 ## `scripts/systems/run_inventory.gd`
 
-**系统归属**：系统层 ｜ **行数**：105 ｜ **函数**：7
+**系统归属**：系统层 ｜ **行数**：123 ｜ **函数**：9
 
 **继承**：`RefCounted` ｜ **class_name**：`（无）`
 
@@ -4100,94 +5097,120 @@
 
 #### `reset_stage`
 
-- **位置**：`scripts/systems/run_inventory.gd:12`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/run_inventory.gd:13`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`begin_stage`（scripts/main.gd:1412）、`set_mission`（scripts/systems/stage_director.gd:79）、`pressure_run`（tests/field.gd:545）
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`begin_stage`（scripts/main.gd:1470）、`set_mission`（scripts/systems/stage_director.gd:79）、`pressure_run`（tests/field.gd:545）
 - **关键算法/控制流**：0 个分支判断；调用 `clear`
 - **状态变化**：`chest_spawned`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/field.gd`
 
 #### `roll`
 
-- **位置**：`scripts/systems/run_inventory.gd:16`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/run_inventory.gd:17`（成员函数，函数体 9 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`pool`：Array、`rng`：RandomNumberGenerator、`player`：Node2D（默认 `null`）
-- **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 25 行 `return offers`
+- **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 26 行 `return offers`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_act_finished`（scripts/main.gd:1892）、`level_up`（scripts/main.gd:2163）、`show_relics`（scripts/main.gd:2242）、`run`（tests/acts.gd:123）、`run`（tests/expansion.gd:15） 等 7 处
+- **静态调用方**：`on_act_finished`（scripts/main.gd:2013）、`level_up`（scripts/main.gd:2304）、`show_relics`（scripts/main.gd:2389）、`run`（tests/acts.gd:123）、`run`（tests/expansion.gd:15） 等 7 处
 - **关键算法/控制流**：2 个分支判断；调用 `filter`、`clear`、`is_empty`、`size`、`randi_range`、`append`、`pop_at`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/acts.gd`、`tests/expansion.gd`、`tests/smoke.gd`、`tests/v040.gd`
 
 #### `acquire`
 
-- **位置**：`scripts/systems/run_inventory.gd:27`（成员函数，函数体 17 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/run_inventory.gd:28`（成员函数，函数体 17 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String、`player`：Node2D
-- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 44 行 `return true`
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 45 行 `return true`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`choose_relic`（scripts/main.gd:2250）、`run`（tests/expansion.gd:15）、`capture`（tests/expansion.gd:413）
+- **静态调用方**：`choose_relic`（scripts/main.gd:2400）、`choose_depth_relic`（scripts/main.gd:2553）、`resolve`（scripts/systems/expedition_system.gd:91）、`run`（tests/campaign_v08.gd:16）、`run`（tests/campaign_v08_shots.gd:14） 等 10 处
 - **关键算法/控制流**：2 个分支判断；调用 `append`、`mini`、`maxf`、`minf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/expansion.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/expansion.gd`、`tests/interwoven.gd`
 
 #### `use_supply`
 
-- **位置**：`scripts/systems/run_inventory.gd:46`（成员函数，函数体 19 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/run_inventory.gd:47`（成员函数，函数体 19 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String、`world`：Node
-- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 55 行 `return false`；第 65 行 `return true`
+- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 56 行 `return false`；第 66 行 `return true`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_unhandled_key_input`（scripts/main.gd:1501）、`run`（tests/difficulty.gd:52）、`run`（tests/expansion.gd:15）
+- **静态调用方**：`_unhandled_key_input`（scripts/main.gd:1560）、`run`（tests/difficulty.gd:52）、`run`（tests/expansion.gd:15）
 - **关键算法/控制流**：4 个分支判断；调用 `get`、`heal`、`toast`、`maxf`、`filter`、`explode`、`play_sfx`、`ring`、`Color`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/expansion.gd`
 
 #### `orbital_positions`
 
-- **位置**：`scripts/systems/run_inventory.gd:67`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/run_inventory.gd:68`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`player`：Node2D
-- **返回值**：声明为 `Array[Vector2]`；函数体有 1 处 `return`：第 71 行 `return result`
+- **返回值**：声明为 `Array[Vector2]`；函数体有 1 处 `return`：第 72 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`tick`（scripts/systems/run_inventory.gd:73）
+- **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`tick`（scripts/systems/run_inventory.gd:74）
 - **关键算法/控制流**：1 个分支判断；调用 `append`、`rotated`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `tick`
 
-- **位置**：`scripts/systems/run_inventory.gd:73`（成员函数，函数体 25 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/run_inventory.gd:74`（成员函数，函数体 27 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 94 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 96 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
-- **关键算法/控制流**：9 个分支判断；调用 `orbital_positions`、`explode`、`append`、`get_center`、`Vector2`、`text`、`Color`、`size`、`distance_to`、`remove_at` 等 13 个
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：10 个分支判断；调用 `orbital_positions`、`explode`、`append`、`get_center`、`Vector2`、`text`、`Color`、`size`、`distance_to`、`remove_at` 等 14 个
 - **状态变化**：`orbit_clock`、`shield_clock`、`chest_spawned`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `on_kill`
 
-- **位置**：`scripts/systems/run_inventory.gd:100`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/run_inventory.gd:103`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`enemy`：Node2D
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_enemy_died`（scripts/main.gd:2088）
+- **静态调用方**：`on_enemy_died`（scripts/main.gd:2216）
 - **关键算法/控制流**：2 个分支判断；调用 `heal`、`size`、`randf`、`append`、`randi_range`
 - **状态变化**：`gold`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `stock`
+
+- **位置**：`scripts/systems/run_inventory.gd:111`（成员函数，函数体 8 行）
+- **用途**：储备不参与战斗快捷键，在安全点转移；两处总量不凭空增加。
+- **参数**：`id`：String、`amount`：int（默认 `1`）
+- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 119 行 `return overflow`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`apply_boon`（scripts/main.gd:992）、`craft`（scripts/systems/cargo_system.gd:24）、`unlock_cache`（scripts/systems/cargo_system.gd:30）、`resolve`（scripts/systems/expedition_system.gd:91）、`apply`（scripts/systems/rest_system.gd:28） 等 7 处
+- **关键算法/控制流**：1 个分支判断；调用 `has`、`mini`
+- **状态变化**：`gold`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `restock`
+
+- **位置**：`scripts/systems/run_inventory.gd:120`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：1 个分支判断；调用 `mini`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`
 
 ---
 
@@ -4209,27 +5232,27 @@
 #### `_init`
 
 - **位置**：`scripts/systems/run_metrics.gd:90`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：对象构造时调用
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `get_environment`
 - **状态变化**：`detailed`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `reset`
 
 - **位置**：`scripts/systems/run_metrics.gd:94`（成员函数，函数体 24 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`start_run`（scripts/main.gd:661）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 `clear`
 - **状态变化**：`run_index`、`chapter_id`、`act_index`、`attempt_index`、`spawn_opportunities`、`spawn_attempts`、`spawn_success`、`spawn_blocked_soft_cap`、`spawn_blocked_hard_cap`、`spawn_blocked_budget`、`spawn_blocked_quota`、`spawn_no_valid_kind`、`peak_enemy_count`、`peak_threat_cost`、`peak_projectiles`、`peak_windups`、`_sample_timer`、`attack_started`、`attack_blocked_concurrency`、`attack_blocked_other`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/metrics.gd`
 
 #### `begin_chapter`
@@ -4237,38 +5260,38 @@
 - **位置**：`scripts/systems/run_metrics.gd:122`（成员函数，函数体 3 行）
 - **用途**：进入新的一章：换分段，并把尝试计数归 1。
 - **参数**：`id`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`start_chronicle`（scripts/main.gd:698）、`restart_chapter`（scripts/main.gd:1092）、`advance_story`（scripts/main.gd:1165）、`jump_chapter`（scripts/systems/debug_director.gd:82）、`run`（tests/achievements.gd:20） 等 32 处
+- **静态调用方**：`start_chronicle`（scripts/main.gd:749）、`restart_chapter`（scripts/main.gd:1149）、`advance_story`（scripts/main.gd:1222）、`jump_chapter`（scripts/systems/debug_director.gd:82）、`restore`（scripts/systems/run_save.gd:122） 等 35 处
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`chapter_id`、`act_index`、`attempt_index`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/capture.gd`、`tests/debug.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/campaign_flow_v08.gd`、`tests/campaign_ttk_v08.gd`
 
 #### `begin_attempt`
 
 - **位置**：`scripts/systems/run_metrics.gd:130`（成员函数，函数体 1 行）
 - **用途**：同一章的重燃（死亡重开）：**不重置** run 级累计，只推进尝试序号， 否则「一次通过」与「重打三次」在报告里分不出来。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`restart_chapter`（scripts/main.gd:1092）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`restart_chapter`（scripts/main.gd:1149）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`attempt_index`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/metrics.gd`
 
 #### `begin_act`
 
 - **位置**：`scripts/systems/run_metrics.gd:134`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`index`：int
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_act_environment`（scripts/main.gd:1853）、`reset_bot_build`（tests/difficulty.gd:622）、`run`（tests/metrics.gd:58）、`run`（tests/metrics_probe.gd:190）
+- **静态调用方**：`apply_act_environment`（scripts/main.gd:1967）、`reset_bot_build`（tests/difficulty.gd:622）、`run`（tests/metrics.gd:58）、`run`（tests/metrics_probe.gd:190）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`act_index`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/difficulty.gd`、`tests/metrics.gd`、`tests/metrics_probe.gd`
 
 #### `note_spawn_opportunity`
@@ -4276,12 +5299,12 @@
 - **位置**：`scripts/systems/run_metrics.gd:140`（成员函数，函数体 1 行）
 - **用途**：一次出怪机会（spawn timer 到点）。机会数 ≠ 尝试数：软上限不足时 机会存在但没有进入决策流程。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`spawn_opportunities`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/metrics.gd`
 
 #### `note_spawn`
@@ -4289,12 +5312,12 @@
 - **位置**：`scripts/systems/run_metrics.gd:145`（成员函数，函数体 14 行）
 - **用途**：记录一次出怪的**终止结果**。每次尝试只调用一次，保证口径互斥。
 - **参数**：`source`：String、`outcome`：String、`kind`：String（默认 `""`）、`combo`：String（默认 `""`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/actors/enemies/boss.gd:55）、`tick`（scripts/actors/enemies/summoner.gd:4）、`simulate`（scripts/main.gd:1582）、`spawn_enemy`（scripts/main.gd:1767）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`tick`（scripts/actors/enemies/boss.gd:57）、`tick`（scripts/actors/enemies/summoner.gd:4）、`simulate`（scripts/main.gd:1657）、`spawn_enemy`（scripts/main.gd:1864）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：3 个分支判断；调用 `get`
 - **状态变化**：`spawn_attempts`、`spawn_success`、`spawn_blocked_soft_cap`、`spawn_blocked_hard_cap`、`spawn_blocked_budget`、`spawn_blocked_quota`、`spawn_no_valid_kind`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/metrics.gd`
 
 #### `note_attack_started`
@@ -4302,12 +5325,12 @@
 - **位置**：`scripts/systems/run_metrics.gd:180`（成员函数，函数体 1 行）
 - **用途**：敌人希望发动特殊攻击时调用。  **口径关键**：被挡住时不能每帧都记一次。敌人 `attack_timer <= 0` 却拿不到令牌时， 下一帧会再调一次，一直空转到成功——按调用次数统计会把「98% 被挡」这种数字 放大成假象（实测某格 12184 次调用 / 1200 帧 ≈ 10 次/帧，而全屏才 27 只敌人）。 因此由调用方用 `waited` 标志去重：**每个等待中的敌人只记一次**， 于是 `blocked_concurrency` 变成「当前有多少敌人在排队等令牌」的近似，而不是帧计数。  outcome 必须区分「被并发上限挡住」与「其它原因（如誓言钟唱钟窗口）」—— 只有前者才说明「攻击令牌已饱和」。 起手：**必须**在 begin_windup() 里调用。  为什么不计在 can_begin_attack()：那是「问许可」的地方，调用方语义并不一致—— `bomber.gd:14` 在 110px 内**每帧**都问一次（没有 attack_timer 守卫）， 于是「起手数」被放大到物理上不可能的值（实测某格 33.5 次/秒，而位置 1 的 并发上限只有 3、windup 时长 0.7~1.3 秒）。 begin_windup() 是全部蓄力型攻击的唯一咽喉（bomber/boss/caster/archer/brute/ charger/sentinel/summoner 都经过它），在那里计数与调用方无关。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_windup`（scripts/actors/enemies/enemy_base.gd:116）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`begin_windup`（scripts/actors/enemies/enemy_base.gd:122）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`attack_started`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/metrics.gd`
 
 #### `note_attack_blocked`
@@ -4315,12 +5338,12 @@
 - **位置**：`scripts/systems/run_metrics.gd:186`（成员函数，函数体 4 行）
 - **用途**：被挡：在 can_begin_attack() 里调用，**每个等待中的敌人只记一次** （去重由调用方用 enemy.attack_gate_waited 保证）。
 - **参数**：`reason`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`can_begin_attack`（scripts/main.gd:1721）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`can_begin_attack`（scripts/main.gd:1818）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：2 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`attack_blocked_concurrency`、`attack_blocked_other`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/metrics.gd`
 
 #### `attack_attempts_total`
@@ -4333,7 +5356,7 @@
 - **静态调用方**：`snapshot`（scripts/systems/run_metrics.gd:246）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/metrics.gd`
 
 #### `attack_rate`
@@ -4346,7 +5369,7 @@
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `sample`
@@ -4356,10 +5379,10 @@
 - **参数**：`dt`：float、`world`：Node
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 208 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）
+- **静态调用方**：`simulate`（scripts/main.gd:1657）
 - **关键算法/控制流**：5 个分支判断；调用 `get`、`size`、`maxi`、`maxf`、`append`、`current`、`threat_budget`
 - **状态变化**：`_sample_timer`、`peak_enemy_count`、`peak_threat_cost`、`peak_projectiles`、`peak_windups`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `current_threat_cost`
@@ -4372,7 +5395,7 @@
 - **静态调用方**：`snapshot`（scripts/systems/run_metrics.gd:246）
 - **关键算法/控制流**：2 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `snapshot`
@@ -4382,10 +5405,10 @@
 - **参数**：`world`：Node
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 251 行 `return {`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`to_json`（scripts/systems/run_metrics.gd:292）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138）、`capture`（tests/expansion.gd:413）、`run`（tests/metrics.gd:58） 等 11 处
+- **静态调用方**：`to_json`（scripts/systems/run_metrics.gd:292）、`save`（scripts/systems/run_save.gd:61）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138）、`capture`（tests/expansion.gd:413） 等 12 处
 - **关键算法/控制流**：2 个分支判断；调用 `duplicate`、`current_threat_cost`、`threat_budget`、`current`、`hard_enemy_cap`、`has_method`、`attack_attempts_total`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/expansion.gd`、`tests/metrics.gd`、`tests/metrics_probe.gd`
 
 #### `to_json`
@@ -4398,7 +5421,288 @@
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `stringify`、`snapshot`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/run_save.gd`
+
+**系统归属**：系统层 ｜ **行数**：198 ｜ **函数**：14
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `_init`
+
+- **位置**：`scripts/systems/run_save.gd:12`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`target`：String（默认 `"user://run-v08.save"`）
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：对象构造时调用
+- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `script_names`
+
+- **位置**：`scripts/systems/run_save.gd:13`（静态函数，函数体 8 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`object`：Object
+- **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 21 行 `return names`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`capture`（scripts/systems/run_save.gd:22）、`apply`（scripts/systems/run_save.gd:32）
+- **关键算法/控制流**：3 个分支判断；调用 `get_script`、`get_script_property_list`、`append`、`get_base_script`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `capture`
+
+- **位置**：`scripts/systems/run_save.gd:22`（静态函数，函数体 9 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`object`：Object、`omit`：Array（默认 `[]`）
+- **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 31 行 `return result`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`snapshot`（scripts/systems/run_save.gd:44）、`run`（tests/expansion.gd:15）、`run`（tests/smoke.gd:15）
+- **关键算法/控制流**：6 个分支判断；调用 `script_names`、`get`、`duplicate`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/expansion.gd`、`tests/smoke.gd`
+
+#### `apply`
+
+- **位置**：`scripts/systems/run_save.gd:32`（静态函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`object`：Object、`values`：Dictionary
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`choose_rest`（scripts/main.gd:2102）、`jump_ending`（scripts/systems/debug_director.gd:108）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`hit`（scripts/systems/reaction_system.gd:26）、`tick`（scripts/systems/reaction_system.gd:56） 等 17 处
+- **关键算法/控制流**：3 个分支判断；调用 `script_names`、`get`、`set`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/acts.gd`、`tests/campaign_v08_shots.gd`、`tests/interwoven.gd`、`tests/interwoven_shots.gd`
+
+#### `resume_state`
+
+- **位置**：`scripts/systems/run_save.gd:38`（静态函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 42 行 `return "rest" if origin=="rest" else "playing"`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`snapshot`（scripts/systems/run_save.gd:44）、`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：2 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `snapshot`
+
+- **位置**：`scripts/systems/run_save.gd:44`（成员函数，函数体 16 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 60 行 `return result`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`to_json`（scripts/systems/run_metrics.gd:292）、`save`（scripts/systems/run_save.gd:61）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138）、`capture`（tests/expansion.gd:413） 等 12 处
+- **关键算法/控制流**：8 个分支判断；调用 `character_id`、`resume_state`、`capture`、`duplicate`、`get`、`get_instance_id`、`append`、`is_instance_valid`、`nodes`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/capture.gd`、`tests/expansion.gd`、`tests/metrics.gd`、`tests/metrics_probe.gd`
+
+#### `save`
+
+- **位置**：`scripts/systems/run_save.gd:61`（成员函数，函数体 19 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`isolated_test`：bool（默认 `false`）
+- **返回值**：声明为 `bool`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`show_menu`（scripts/main.gd:441）、`acknowledge_update`（scripts/main.gd:511）、`request_quit`（scripts/main.gd:2367）、`save_run`（scripts/main.gd:2578）、`write`（scripts/systems/achievement_system.gd:311） 等 13 处
+- **关键算法/控制流**：10 个分支判断；调用 `var_to_bytes`、`snapshot`、`size`、`open`、`store_buffer`、`to_ascii_buffer`、`store_32`、`digest`、`flush`、`close` 等 16 个
+- **状态变化**：`message`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_v08.gd`
+
+#### `_read`
+
+- **位置**：`scripts/systems/run_save.gd:81`（成员函数，函数体 39 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`target`：String、`world`：Node
+- **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 120 行 `return d`
+- **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
+- **静态调用方**：`save`（scripts/systems/run_save.gd:61）、`restore`（scripts/systems/run_save.gd:122）
+- **关键算法/控制流**：33 个分支判断；调用 `file_exists`、`open`、`get_length`、`get_buffer`、`get_string_from_ascii`、`get_32`、`size`、`digest`、`bytes_to_var`、`get` 等 11 个
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `exists`
+
+- **位置**：`scripts/systems/run_save.gd:121`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `bool`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`configure`（scripts/actors/actor_base.gd:25）、`_ready`（scripts/main.gd:207）、`load_portraits`（scripts/main.gd:323）、`show_menu`（scripts/main.gd:441）、`_draw`（scripts/main.gd:2516） 等 10 处
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `restore`
+
+- **位置**：`scripts/systems/run_save.gd:122`（成员函数，函数体 55 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `bool`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`restore_run`（scripts/main.gd:2581）、`run`（tests/campaign_v08.gd:16）
+- **关键算法/控制流**：30 个分支判断；调用 `_read`、`is_empty`、`mode_index`、`size`、`start_run`、`cancel_transient`、`apply`、`has`、`set`、`begin_chapter` 等 28 个
+- **状态变化**：`message`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`
+
+#### `_remap`
+
+- **位置**：`scripts/systems/run_save.gd:178`（静态函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`values`：Dictionary、`ids`：Dictionary
+- **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 182 行 `return result`
+- **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
+- **静态调用方**：`restore`（scripts/systems/run_save.gd:122）
+- **关键算法/控制流**：2 个分支判断；调用 `has`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `checkpoint`
+
+- **位置**：`scripts/systems/run_save.gd:183`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`rest`：bool（默认 `false`）
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`resume`（scripts/main.gd:1507）、`show_rest_panel`（scripts/main.gd:2023）
+- **关键算法/控制流**：3 个分支判断；调用 `save`
+- **状态变化**：`checkpoint_key`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `retire`
+
+- **位置**：`scripts/systems/run_save.gd:189`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`start_run`（scripts/main.gd:704）、`show_ending`（scripts/main.gd:1232）、`on_player_died`（scripts/main.gd:2261）
+- **关键算法/控制流**：3 个分支判断；调用 `file_exists`、`remove_absolute`、`globalize_path`
+- **状态变化**：`checkpoint_key`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `digest`
+
+- **位置**：`scripts/systems/run_save.gd:195`（静态函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`bytes`：PackedByteArray
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 198 行 `return context.finish().hex_encode()`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`save`（scripts/systems/run_save.gd:61）、`_read`（scripts/systems/run_save.gd:81）
+- **关键算法/控制流**：0 个分支判断；调用 `new`、`start`、`update`、`finish`、`hex_encode`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/systems/scene_art.gd`
+
+**系统归属**：系统层 ｜ **行数**：26 ｜ **函数**：5
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `region`
+
+- **位置**：`scripts/systems/scene_art.gd:4`（静态函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String
+- **返回值**：声明为 `Texture2D`；函数体有 1 处 `return`：第 7 行 `return piece("regions",Vector2i(at%2,at/2),Vector2i(2,2))`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）
+- **关键算法/控制流**：1 个分支判断；调用 `find`、`piece`、`Vector2i`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `object`
+
+- **位置**：`scripts/systems/scene_art.gd:8`（静态函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`row`：int、`state`：int
+- **返回值**：声明为 `Texture2D`；函数体有 1 处 `return`：第 9 行 `return piece("field-objects",Vector2i(clampi(state,0,3),clampi(row,0,5)),Vector2i(4,6))`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`field`（scripts/systems/depth_view.gd:113）
+- **关键算法/控制流**：0 个分支判断；调用 `piece`、`Vector2i`、`clampi`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `piece`
+
+- **位置**：`scripts/systems/scene_art.gd:10`（静态函数，函数体 8 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`name`：String、`at`：Vector2i、`layout`：Vector2i
+- **返回值**：声明为 `Texture2D`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`region`（scripts/systems/scene_art.gd:4）、`object`（scripts/systems/scene_art.gd:8）、`prop`（scripts/systems/scene_art.gd:20）、`status`（scripts/systems/scene_art.gd:23）
+- **关键算法/控制流**：2 个分支判断；调用 `has`、`exists`、`Vector2`、`get_width`、`get_height`、`new`、`Rect2`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `prop`
+
+- **位置**：`scripts/systems/scene_art.gd:20`（静态函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：int
+- **返回值**：声明为 `Texture2D`；函数体有 1 处 `return`：第 21 行 `return piece("region-props",Vector2i(id%4,id/4),Vector2i(4,2))`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_draw`（scripts/systems/depth_view.gd:8）
+- **关键算法/控制流**：0 个分支判断；调用 `piece`、`Vector2i`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `status`
+
+- **位置**：`scripts/systems/scene_art.gd:23`（静态函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String
+- **返回值**：声明为 `Texture2D`；函数体有 1 处 `return`：第 26 行 `return piece("status-icons",Vector2i(at%4,at/4),Vector2i(4,4))`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_draw`（scripts/systems/depth_view.gd:8）
+- **关键算法/控制流**：1 个分支判断；调用 `find`、`piece`、`Vector2i`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -4428,20 +5732,20 @@
 - **静态调用方**：`joined`（scripts/systems/scene_script.gd:12）
 - **关键算法/控制流**：3 个分支判断；调用 `append`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `joined`
 
 - **位置**：`scripts/systems/scene_script.gd:12`（静态函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`lines`：Array
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 19 行 `return "\n".join(parts)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：3 个分支判断；调用 `normalize`、`append`、`join`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -4464,66 +5768,66 @@
 #### `cell`
 
 - **位置**：`scripts/systems/spatial_grid.gd:6`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`p`：Vector2
 - **返回值**：声明为 `Vector2i`；函数体有 1 处 `return`：第 7 行 `return Vector2i(floori(p.x / cell_size), floori(p.y / cell_size))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`rebuild`（scripts/systems/spatial_grid.gd:8）、`query_rect`（scripts/systems/spatial_grid.gd:15）
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`validate_targets`（scripts/systems/campaign_world.gd:49）、`waypoint`（scripts/systems/path_network.gd:56）、`rebuild`（scripts/systems/spatial_grid.gd:8）、`query_rect`（scripts/systems/spatial_grid.gd:15） 等 6 处
 - **关键算法/控制流**：0 个分支判断；调用 `Vector2i`、`floori`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `rebuild`
 
 - **位置**：`scripts/systems/spatial_grid.gd:8`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`actors`：Array
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`clear_combat_enemies`（scripts/main.gd:1493）、`simulate`（scripts/main.gd:1582）、`open`（scripts/ui/debug_sidebar.gd:164）、`refresh_all`（scripts/ui/debug_sidebar.gd:412） 等 11 处
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`clear_combat_enemies`（scripts/main.gd:1552）、`simulate`（scripts/main.gd:1657）、`restore`（scripts/systems/run_save.gd:122）、`open`（scripts/ui/debug_sidebar.gd:164） 等 13 处
 - **关键算法/控制流**：3 个分支判断；调用 `clear`、`cell`、`has`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/difficulty.gd`、`tests/expansion.gd`、`tests/smoke.gd`、`tests/v060_shots.gd`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/difficulty.gd`、`tests/expansion.gd`、`tests/interwoven.gd`、`tests/smoke.gd`
 
 #### `query_rect`
 
 - **位置**：`scripts/systems/spatial_grid.gd:15`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`bounds`：Rect2
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 24 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/systems/combat_system.gd:101）、`query_circle`（scripts/systems/spatial_grid.gd:25）
+- **静态调用方**：`tick`（scripts/systems/combat_system.gd:115）、`query_circle`（scripts/systems/spatial_grid.gd:25）
 - **关键算法/控制流**：4 个分支判断；调用 `cell`、`get`、`Vector2i`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `query_circle`
 
 - **位置**：`scripts/systems/spatial_grid.gd:25`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`p`：Vector2、`radius`：float
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 27 行 `return candidates.filter(func(actor): return p.distance_squared_to(actor.position) <= radius * radius)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`separation`（scripts/systems/spatial_grid.gd:28）、`run`（tests/smoke.gd:15）
 - **关键算法/控制流**：0 个分支判断；调用 `query_rect`、`Rect2`、`filter`、`distance_squared_to`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/smoke.gd`
 
 #### `separation`
 
 - **位置**：`scripts/systems/spatial_grid.gd:28`（成员函数，函数体 11 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`actor`：Node2D
 - **返回值**：声明为 `Vector2`；函数体有 1 处 `return`：第 39 行 `return force.limit_length(1.5)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）
+- **静态调用方**：`simulate`（scripts/main.gd:1657）
 - **关键算法/控制流**：3 个分支判断；调用 `query_circle`、`length`、`get_instance_id`、`limit_length`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -4553,20 +5857,20 @@
 - **静态调用方**：`pick_combo`（scripts/systems/spawn_director.gd:17）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：2 个分支判断；调用 `pressure_index`、`get`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `pick_combo`
 
 - **位置**：`scripts/systems/spawn_director.gd:17`（成员函数，函数体 12 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
 - **返回值**：声明为 `Dictionary`；函数体有 3 处 `return`：第 20 行 `return {}`；第 28 行 `return combo`；第 29 行 `return pool[pool.size() - 1]`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`choose_kind`（scripts/systems/spawn_director.gd:56）
 - **关键算法/控制流**：4 个分支判断；调用 `combos_available`、`is_empty`、`maxi`、`get`、`randi_range`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `apply_elite_aura`
@@ -4576,36 +5880,36 @@
 - **参数**：`world`：Node
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 39 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`run`（tests/v040.gd:37）
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：7 个分支判断；调用 `get`、`is_empty`、`distance_to`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `choose_kind`
 
 - **位置**：`scripts/systems/spawn_director.gd:56`（成员函数，函数体 40 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
 - **返回值**：声明为 `String`；函数体有 3 处 `return`：第 85 行 `return ""`；第 93 行 `return ""`；第 96 行 `return str(pool[world.rng.randi_range(0, pool.size() - 1)])`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`run`（tests/v040.gd:37）
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：4 个分支判断；调用 `current`、`duplicate`、`pick_combo`、`is_empty`、`get`、`filter`、`warmup_seconds`、`size`、`quota_allows`、`can_afford` 等 11 个
 - **状态变化**：`last_block`、`last_combo`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/v040.gd`
 
 #### `position_for`
 
 - **位置**：`scripts/systems/spawn_director.gd:97`（成员函数，函数体 15 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`radius`：float
 - **返回值**：声明为 `Vector2`；函数体有 1 处 `return`：第 112 行 `return best`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_enemy`（scripts/main.gd:1767）、`spawn_director_batch`（scripts/main.gd:1791）、`run`（tests/smoke.gd:15）、`run`（tests/v040.gd:37）
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`spawn_director_batch`（scripts/main.gd:1905）、`run`（tests/smoke.gd:15）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：4 个分支判断；调用 `randi_range`、`Vector2`、`randf_range`、`distance_to`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/smoke.gd`、`tests/v040.gd`
 
 #### `warmup_seconds`
@@ -4618,7 +5922,7 @@
 - **静态调用方**：`choose_kind`（scripts/systems/spawn_director.gd:56）
 - **关键算法/控制流**：0 个分支判断；调用 `get`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `threat_budget`
@@ -4631,20 +5935,20 @@
 - **静态调用方**：`sample`（scripts/systems/run_metrics.gd:205）、`snapshot`（scripts/systems/run_metrics.gd:246）、`can_afford`（scripts/systems/spawn_director.gd:138）、`swarm_budget`（scripts/systems/spawn_director.gd:197）、`run`（tests/pacing.gd:145）
 - **关键算法/控制流**：1 个分支判断；调用 `is_chronicle`、`minf`、`budget_multiplier`、`route_position`、`maxf`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/pacing.gd`
 
 #### `can_afford`
 
 - **位置**：`scripts/systems/spawn_director.gd:138`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`kind`：String
 - **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 141 行 `return swarm_spent(world) + cost_of(kind) <= swarm_budget(world)`；第 145 行 `return spent + cost_of(kind) <= threat_budget(world)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`tick`（scripts/actors/enemies/summoner.gd:4）、`choose_kind`（scripts/systems/spawn_director.gd:56）
 - **关键算法/控制流**：3 个分支判断；调用 `role_of`、`swarm_spent`、`cost_of`、`swarm_budget`、`threat_budget`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `cost_of`
@@ -4657,7 +5961,7 @@
 - **静态调用方**：`can_afford`（scripts/systems/spawn_director.gd:138）、`swarm_spent`（scripts/systems/spawn_director.gd:210）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `role_of`
@@ -4670,7 +5974,7 @@
 - **静态调用方**：`can_afford`（scripts/systems/spawn_director.gd:138）、`role_counts`（scripts/systems/spawn_director.gd:175）、`quota_allows`（scripts/systems/spawn_director.gd:189）、`swarm_spent`（scripts/systems/spawn_director.gd:210）、`batch_size`（scripts/systems/spawn_director.gd:221）
 - **关键算法/控制流**：2 个分支判断；调用 `get`、`has`、`swarm_kinds`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `role_quota`
@@ -4683,7 +5987,7 @@
 - **静态调用方**：`quota_allows`（scripts/systems/spawn_director.gd:189）
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`is_empty`、`route_position`、`is_chronicle`、`maxi`、`clampi`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `role_counts`
@@ -4696,7 +6000,7 @@
 - **静态调用方**：`threat_count`（scripts/main.gd:81）、`quota_allows`（scripts/systems/spawn_director.gd:189）
 - **关键算法/控制流**：2 个分支判断；调用 `role_of`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `quota_allows`
@@ -4709,7 +6013,7 @@
 - **静态调用方**：`choose_kind`（scripts/systems/spawn_director.gd:56）
 - **关键算法/控制流**：1 个分支判断；调用 `role_of`、`role_quota`、`role_counts`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `swarm_budget`
@@ -4722,20 +6026,20 @@
 - **静态调用方**：`can_afford`（scripts/systems/spawn_director.gd:138）
 - **关键算法/控制流**：1 个分支判断；调用 `is_chronicle`、`threat_budget`、`swarm_budget_base`、`curve_at`、`route_position`、`act_profile`、`maxf`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `swarm_spent`
 
 - **位置**：`scripts/systems/spawn_director.gd:210`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 217 行 `return spent`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`can_afford`（scripts/systems/spawn_director.gd:138）
 - **关键算法/控制流**：3 个分支判断；调用 `role_of`、`cost_of`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `batch_size`
@@ -4745,23 +6049,23 @@
 - **参数**：`world`：Node、`kind`：String
 - **返回值**：声明为 `int`；函数体有 5 处 `return`：第 224 行 `return 1`；第 227 行 `return 1`；第 229 行 `return 1`；第 232 行 `return 1` 等 5 处
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_director_batch`（scripts/main.gd:1791）
+- **静态调用方**：`spawn_director_batch`（scripts/main.gd:1905）
 - **关键算法/控制流**：4 个分支判断；调用 `get`、`is_empty`、`route_position`、`is_chronicle`、`bool`、`role_of`、`maxi`、`clampi`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `squad_spread`
 
 - **位置**：`scripts/systems/spawn_director.gd:235`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 236 行 `return maxf(0.0, float(world.data.spawns.get("squads", {}).get("spread", 0.0)))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_director_batch`（scripts/main.gd:1791）
+- **静态调用方**：`spawn_director_batch`（scripts/main.gd:1905）
 - **关键算法/控制流**：0 个分支判断；调用 `maxf`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `squad_offsets`
@@ -4771,17 +6075,17 @@
 - **参数**：`count`：int、`spread`：float
 - **返回值**：声明为 `Array`；函数体有 2 处 `return`：第 245 行 `return [0.0]`；第 249 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_director_batch`（scripts/main.gd:1791）
+- **静态调用方**：`spawn_director_batch`（scripts/main.gd:1905）
 - **关键算法/控制流**：2 个分支判断；调用 `append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
 
 ## `scripts/systems/stage_director.gd`
 
-**系统归属**：系统层 ｜ **行数**：484 ｜ **函数**：41
+**系统归属**：系统层 ｜ **行数**：487 ｜ **函数**：41
 
 **继承**：`RefCounted` ｜ **class_name**：`（无）`
 
@@ -4799,40 +6103,40 @@
 #### `setup`
 
 - **位置**：`scripts/systems/stage_director.gd:72`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`stage_data`：Array
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`stages`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `is_chronicle`
 
 - **位置**：`scripts/systems/stage_director.gd:75`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 76 行 `return not mission.is_empty()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`hard_enemy_cap`（scripts/main.gd:70）、`health_gate_active`（scripts/main.gd:348）、`pressure_index`（scripts/main.gd:1042）、`restart_chapter`（scripts/main.gd:1092）、`enemy_focus`（scripts/main.gd:1715） 等 40 处
+- **静态调用方**：`hard_enemy_cap`（scripts/main.gd:70）、`health_gate_active`（scripts/main.gd:382）、`pressure_index`（scripts/main.gd:1099）、`restart_chapter`（scripts/main.gd:1149）、`enemy_focus`（scripts/main.gd:1812） 等 41 处
 - **关键算法/控制流**：0 个分支判断；调用 `is_empty`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/debug.gd`、`tests/metrics.gd`、`tests/pacing.gd`、`tests/runtime.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/debug.gd`、`tests/interwoven.gd`、`tests/metrics.gd`、`tests/pacing.gd`
 
 #### `set_mission`
 
 - **位置**：`scripts/systems/stage_director.gd:79`（成员函数，函数体 2 行）
 - **用途**：章节任务：{kind, duration, kills, cap, pool, acts, warden_kind, beacon..., target, ally, hazard, events}
 - **参数**：`source`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`start_run`（scripts/main.gd:661）、`begin_chapter`（scripts/main.gd:709）、`run_combat_action`（scripts/systems/debug_director.gd:152）、`run`（tests/field.gd:99）、`run`（tests/story.gd:58）
+- **静态调用方**：`start_run`（scripts/main.gd:704）、`begin_chapter`（scripts/main.gd:760）、`run_combat_action`（scripts/systems/debug_director.gd:152）、`run`（tests/field.gd:99）、`run`（tests/story.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 `duplicate`、`reset_stage`
 - **状态变化**：`mission`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/field.gd`、`tests/story.gd`
 
 #### `acts`
@@ -4842,49 +6146,49 @@
 - **参数**：无
 - **返回值**：声明为 `Array`；函数体有 2 处 `return`：第 89 行 `return list`；第 90 行 `return [{}]`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`act_after_lines`（scripts/main.gd:1923）、`act_after_variants`（scripts/main.gd:1934）、`act_count`（scripts/systems/stage_director.gd:92）、`current_act`（scripts/systems/stage_director.gd:98）、`_enter_act`（scripts/systems/stage_director.gd:122） 等 6 处
+- **静态调用方**：`act_after_lines`（scripts/main.gd:2047）、`act_after_variants`（scripts/main.gd:2058）、`act_count`（scripts/systems/stage_director.gd:92）、`current_act`（scripts/systems/stage_director.gd:98）、`_enter_act`（scripts/systems/stage_director.gd:122） 等 6 处
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`is_empty`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/acts.gd`
 
 #### `act_count`
 
 - **位置**：`scripts/systems/stage_director.gd:92`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 93 行 `return acts().size()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_rest_panel`（scripts/main.gd:1902）、`is_final_act`（scripts/systems/stage_director.gd:95）、`act_text`（scripts/systems/stage_director.gd:173）、`current`（scripts/systems/stage_director.gd:183）、`run`（tests/acts.gd:123） 等 9 处
+- **静态调用方**：`show_rest_panel`（scripts/main.gd:2023）、`setup_act`（scripts/systems/campaign_world.gd:30）、`is_final_act`（scripts/systems/stage_director.gd:95）、`act_text`（scripts/systems/stage_director.gd:173）、`current`（scripts/systems/stage_director.gd:183） 等 10 处
 - **关键算法/控制流**：0 个分支判断；调用 `acts`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/acts.gd`、`tests/difficulty.gd`、`tests/metrics_probe.gd`、`tests/pacing.gd`
 
 #### `is_final_act`
 
 - **位置**：`scripts/systems/stage_director.gd:95`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 96 行 `return act_index >= act_count() - 1`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`next_act`（scripts/systems/stage_director.gd:152）、`finish_act`（scripts/systems/stage_director.gd:163）
 - **关键算法/控制流**：0 个分支判断；调用 `act_count`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `current_act`
 
 - **位置**：`scripts/systems/stage_director.gd:98`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 100 行 `return list[clampi(act_index, 0, list.size() - 1)]`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_act_environment`（scripts/main.gd:1853）、`spawn_boss`（scripts/main.gd:2045）、`act_value`（scripts/systems/stage_director.gd:103）、`has_warden`（scripts/systems/stage_director.gd:313）、`run`（tests/pacing.gd:145）
+- **静态调用方**：`apply_act_environment`（scripts/main.gd:1967）、`spawn_boss`（scripts/main.gd:2169）、`restore`（scripts/systems/run_save.gd:122）、`act_value`（scripts/systems/stage_director.gd:103）、`has_warden`（scripts/systems/stage_director.gd:313） 等 8 处
 - **关键算法/控制流**：0 个分支判断；调用 `acts`、`clampi`、`size`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/pacing.gd`
 
 #### `act_value`
@@ -4894,23 +6198,23 @@
 - **参数**：`key`：String、`fallback`：Variant
 - **返回值**：声明为 `Variant`；函数体有 2 处 `return`：第 106 行 `return act[key]`；第 107 行 `return mission.get(key, fallback)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_boss`（scripts/main.gd:2045）、`current_events`（scripts/systems/stage_director.gd:109）、`act_kind`（scripts/systems/stage_director.gd:114）、`current`（scripts/systems/stage_director.gd:183）、`chronicle_tick`（scripts/systems/stage_director.gd:271） 等 13 处
+- **静态调用方**：`spawn_boss`（scripts/main.gd:2169）、`current_events`（scripts/systems/stage_director.gd:109）、`act_kind`（scripts/systems/stage_director.gd:114）、`current`（scripts/systems/stage_director.gd:183）、`chronicle_tick`（scripts/systems/stage_director.gd:271） 等 13 处
 - **关键算法/控制流**：1 个分支判断；调用 `current_act`、`has`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/dialogue_ui.gd`、`tests/story.gd`
 
 #### `current_events`
 
 - **位置**：`scripts/systems/stage_director.gd:109`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 111 行 `return list if list is Array else []`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）
 - **关键算法/控制流**：0 个分支判断；调用 `act_value`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `act_kind`
@@ -4920,23 +6224,23 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 115 行 `return str(act_value("kind", mission.get("kind", "survive")))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`objective_met`（scripts/systems/stage_director.gd:320）、`objective_text`（scripts/systems/stage_director.gd:377）、`progress_text`（scripts/systems/stage_director.gd:398）、`finish_chapter`（tests/achievements.gd:419） 等 10 处
+- **静态调用方**：`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`objective_met`（scripts/systems/stage_director.gd:322）、`objective_text`（scripts/systems/stage_director.gd:380）、`progress_text`（scripts/systems/stage_director.gd:401）、`finish_chapter`（tests/achievements.gd:419） 等 11 处
 - **关键算法/控制流**：0 个分支判断；调用 `act_value`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/field.gd`、`tests/metrics_probe.gd`、`tests/runtime.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_flow_v08.gd`、`tests/field.gd`、`tests/metrics_probe.gd`
 
 #### `_enter_act`
 
 - **位置**：`scripts/systems/stage_director.gd:122`（成员函数，函数体 27 行）
 - **用途**：进入第 index 幕：重置该幕的目标计数、敌群修正与事件进度。  第一幕同样会发 act_started —— 场地主题与角色增益的装配挂在这个信号上， 如果第一幕不发，本幕就永远是上一章留下的环境。提示文字由主控制器决定是否显示 （第一幕交给章节卡与机制说明，不叠提示）。
 - **参数**：`next_index`：int、`_silent`：bool（默认 `false`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`next_act`（scripts/systems/stage_director.gd:152）、`reset_stage`（scripts/systems/stage_director.gd:225）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/hud_regression.gd:30）
 - **关键算法/控制流**：5 个分支判断；调用 `acts`、`clampi`、`size`、`clear`、`get`、`append`、`emit`
 - **状态变化**：`act_index`、`act_elapsed`、`kills`、`spawn_timer`、`boss_active`、`elite_spawned`、`event_index`、`target_down`、`act_interval`、`act_name`、`act_brief`、`act_extra_elites`、`surge_warned`、`surge`、`extra_elites`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/dialogue_ui.gd`、`tests/hud_regression.gd`、`tests/metrics_probe.gd`
 
 #### `next_act`
@@ -4946,10 +6250,10 @@
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 3 处 `return`：第 154 行 `return false`；第 157 行 `return false`；第 160 行 `return true`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`choose_rest`（scripts/main.gd:1978）、`measure_acts`（tests/difficulty.gd:754）、`measure_density`（tests/ttk.gd:310）
+- **静态调用方**：`choose_rest`（scripts/main.gd:2102）、`measure_acts`（tests/difficulty.gd:754）、`measure_density`（tests/ttk.gd:310）
 - **关键算法/控制流**：2 个分支判断；调用 `is_chronicle`、`is_final_act`、`finish_mission`、`_enter_act`
 - **状态变化**：`phase`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/metrics_probe.gd`、`tests/ttk.gd`
 
 #### `finish_act`
@@ -4959,10 +6263,10 @@
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 2 处 `return`：第 165 行 `return`；第 168 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）、`mark_target_down`（scripts/systems/stage_director.gd:334）、`mark_warden_down`（scripts/systems/stage_director.gd:345）
+- **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）、`mark_target_down`（scripts/systems/stage_director.gd:337）、`mark_warden_down`（scripts/systems/stage_director.gd:348）
 - **关键算法/控制流**：2 个分支判断；调用 `is_final_act`、`finish_mission`、`emit`
 - **状态变化**：`phase`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `act_text`
@@ -4972,89 +6276,89 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 175 行 `return ""`；第 176 行 `return "第 %d/%d 幕 · %s" % [act_index + 1, act_count(), act_name]`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/acts.gd:123）、`run`（tests/pacing.gd:145）
+- **静态调用方**：`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/acts.gd:123）、`run`（tests/pacing.gd:145）
 - **关键算法/控制流**：1 个分支判断；调用 `is_chronicle`、`act_count`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/acts.gd`、`tests/pacing.gd`
 
 #### `act_brief_text`
 
 - **位置**：`scripts/systems/stage_director.gd:178`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 179 行 `return act_brief`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）
+- **静态调用方**：`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `current`
 
 - **位置**：`scripts/systems/stage_director.gd:183`（成员函数，函数体 28 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 2 处 `return`：第 185 行 `return legacy_stage()`；第 211 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tick`（scripts/actors/enemies/boss.gd:55）、`tick`（scripts/actors/enemies/summoner.gd:4）、`begin_stage`（scripts/main.gd:1412）、`simulate`（scripts/main.gd:1582）、`spawn_enemy`（scripts/main.gd:1767） 等 24 处
+- **静态调用方**：`tick`（scripts/actors/enemies/boss.gd:57）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`tick`（scripts/actors/enemies/summoner.gd:4）、`begin_stage`（scripts/main.gd:1470）、`simulate`（scripts/main.gd:1657） 等 30 处
 - **关键算法/控制流**：6 个分支判断；调用 `is_empty`、`legacy_stage`、`act_value`、`duplicate`、`append`、`erase`、`get`、`act_count`、`objective_text`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`、`tests/expansion.gd`、`tests/pacing.gd`、`tests/story.gd`
 
 #### `legacy_stage`
 
 - **位置**：`scripts/systems/stage_director.gd:213`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 2 处 `return`：第 215 行 `return {}`；第 223 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`current`（scripts/systems/stage_director.gd:183）
 - **关键算法/控制流**：3 个分支判断；调用 `is_empty`、`clampi`、`size`、`duplicate`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `reset_stage`
 
 - **位置**：`scripts/systems/stage_director.gd:225`（成员函数，函数体 22 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`next_index`：int
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`begin_stage`（scripts/main.gd:1412）、`set_mission`（scripts/systems/stage_director.gd:79）、`pressure_run`（tests/field.gd:545）
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`begin_stage`（scripts/main.gd:1470）、`set_mission`（scripts/systems/stage_director.gd:79）、`pressure_run`（tests/field.gd:545）
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`is_chronicle`、`clear`、`_enter_act`
 - **状态变化**：`index`、`elapsed`、`spawn_timer`、`boss_active`、`elite_spawned`、`phase`、`event_index`、`target_down`、`extra_elites`、`act_index`、`act_elapsed`、`act_interval`、`act_name`、`act_brief`、`act_extra_elites`、`surge_warned`、`surge`、`kills`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/field.gd`
 
 #### `tick`
 
 - **位置**：`scripts/systems/stage_director.gd:251`（成员函数，函数体 18 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float
 - **返回值**：声明为 `bool`；函数体有 4 处 `return`：第 256 行 `return chronicle_tick()`；第 264 行 `return false`；第 268 行 `return true`；第 269 行 `return false`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：5 个分支判断；调用 `is_chronicle`、`chronicle_tick`、`current`、`emit`、`maxf`
 - **状态变化**：`elapsed`、`spawn_timer`、`act_elapsed`、`elite_spawned`、`boss_active`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `chronicle_tick`
 
 - **位置**：`scripts/systems/stage_director.gd:271`（成员函数，函数体 39 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 4 处 `return`：第 290 行 `return false`；第 300 行 `return false`；第 309 行 `return true`；第 310 行 `return false`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`tick`（scripts/systems/stage_director.gd:251）、`finish_chapter`（tests/achievements.gd:419）、`force_meet_act`（tests/acts.gd:109）、`run`（tests/acts.gd:123） 等 16 处
+- **静态调用方**：`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`tick`（scripts/systems/stage_director.gd:251）、`finish_chapter`（tests/achievements.gd:419）、`force_meet_act`（tests/acts.gd:109）、`run`（tests/acts.gd:123） 等 17 处
 - **关键算法/控制流**：10 个分支判断；调用 `surge_state`、`emit`、`current_events`、`size`、`get`、`act_value`、`extra_elites`、`route_position`、`maxi`、`objective_met` 等 15 个
 - **状态变化**：`surge`、`surge_warned`、`event_index`、`elite_spawned`、`boss_active`、`spawn_timer`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/difficulty.gd`、`tests/field.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/acts.gd`、`tests/campaign_flow_v08.gd`、`tests/difficulty.gd`
 
 #### `has_warden`
 
@@ -5063,270 +6367,270 @@
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 315 行 `return false`；第 318 行 `return str(current_act().get("warden_kind", "none")) != "none"`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）、`mark_target_down`（scripts/systems/stage_director.gd:334）、`run`（tests/acts.gd:123）、`run`（tests/pacing.gd:145）
+- **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）、`mark_target_down`（scripts/systems/stage_director.gd:337）、`run`（tests/acts.gd:123）、`run`（tests/campaign_flow_v08.gd:12）、`run`（tests/pacing.gd:145）
 - **关键算法/控制流**：1 个分支判断；调用 `is_chronicle`、`current_act`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/acts.gd`、`tests/pacing.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/acts.gd`、`tests/campaign_flow_v08.gd`、`tests/pacing.gd`
 
 #### `objective_met`
 
-- **位置**：`scripts/systems/stage_director.gd:320`（成员函数，函数体 11 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:322`（成员函数，函数体 12 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `bool`；函数体有 5 处 `return`：第 322 行 `return elapsed >= float(current().duration) and kills >= int(current().kills)`；第 325 行 `return kills >= int(act_value("kills", 0))`；第 327 行 `return act_elapsed >= float(act_value("duration", 0.0))`；第 329 行 `return target_down` 等 5 处
+- **返回值**：声明为 `bool`；函数体有 5 处 `return`：第 325 行 `return elapsed >= float(current().duration) and kills >= int(current().kills)`；第 328 行 `return kills >= int(act_value("kills", 0))`；第 330 行 `return act_elapsed >= float(act_value("duration", 0.0))`；第 332 行 `return target_down` 等 5 处
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）、`mark_target_down`（scripts/systems/stage_director.gd:334）
-- **关键算法/控制流**：2 个分支判断；调用 `is_chronicle`、`current`、`act_kind`、`act_value`
+- **静态调用方**：`chronicle_tick`（scripts/systems/stage_director.gd:271）、`mark_target_down`（scripts/systems/stage_director.gd:337）
+- **关键算法/控制流**：3 个分支判断；调用 `is_valid`、`call`、`is_chronicle`、`current`、`act_kind`、`act_value`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/dialogue_ui.gd`
 
 #### `mark_target_down`
 
-- **位置**：`scripts/systems/stage_director.gd:334`（成员函数，函数体 8 行）
+- **位置**：`scripts/systems/stage_director.gd:337`（成员函数，函数体 8 行）
 - **用途**：决斗目标倒下（由主脚本在敌人死亡时调用）。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 337 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 340 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_enemy_died`（scripts/main.gd:2088）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`finish_chapter`（tests/achievements.gd:419）、`clear_chapter_now`（tests/field.gd:67）、`complete_act`（tests/metrics_probe.gd:149） 等 7 处
+- **静态调用方**：`on_enemy_died`（scripts/main.gd:2216）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`finish_chapter`（tests/achievements.gd:419）、`run`（tests/campaign_flow_v08.gd:12）、`clear_chapter_now`（tests/field.gd:67） 等 8 处
 - **关键算法/控制流**：3 个分支判断；调用 `is_chronicle`、`objective_met`、`has_warden`、`finish_act`、`emit`
 - **状态变化**：`target_down`、`boss_active`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/field.gd`、`tests/metrics_probe.gd`、`tests/runtime.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_flow_v08.gd`、`tests/field.gd`、`tests/metrics_probe.gd`
 
 #### `mark_warden_down`
 
-- **位置**：`scripts/systems/stage_director.gd:345`（成员函数，函数体 3 行）
+- **位置**：`scripts/systems/stage_director.gd:348`（成员函数，函数体 3 行）
 - **用途**：守卫倒下（旧战役与长夜纪事共用）。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_enemy_died`（scripts/main.gd:2088）
+- **静态调用方**：`on_enemy_died`（scripts/main.gd:2216）
 - **关键算法/控制流**：1 个分支判断；调用 `is_chronicle`、`finish_act`
 - **状态变化**：`boss_active`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `finish_mission`
 
-- **位置**：`scripts/systems/stage_director.gd:350`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:353`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 352 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 355 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`next_act`（scripts/systems/stage_director.gd:152）、`finish_act`（scripts/systems/stage_director.gd:163）、`run`（tests/runtime_freeze.gd:58）
+- **静态调用方**：`next_act`（scripts/systems/stage_director.gd:152）、`finish_act`（scripts/systems/stage_director.gd:163）、`run`（tests/runtime_freeze.gd:63）
 - **关键算法/控制流**：1 个分支判断；调用 `emit`
 - **状态变化**：`phase`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/pacing.gd`、`tests/runtime_freeze.gd`
 
 #### `fail_mission`
 
-- **位置**：`scripts/systems/stage_director.gd:356`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:359`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`reason`：String
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 358 行 `return`
+- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 361 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：1 个分支判断；调用 `emit`
 - **状态变化**：`phase`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `kill_target`
 
-- **位置**：`scripts/systems/stage_director.gd:370`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/stage_director.gd:373`（成员函数，函数体 1 行）
 - **用途**：本幕的击杀要求。**0 表示「本幕没有击杀要求」**，不是一个"要击败 0 只"的目标。  这个读法由 objective_met() 自己印证：`kills >= 0` 恒真，所以 0 只可能是"没有这条要求"。 数据里 lan_1_gate 的第 3、6 幕就是这么写的——纯生存幕，只要求活满时长。  为什么必须单独有这个口径（2026-09-29 实机截图）：把 0 当普通数值塞进格式化字符串， 会印出「坚持 300 秒 · 击败 0 只 · 167/300 秒 · 185/0 只」。分母为 0 在玩家看来 不是"无要求"，是一个坏掉的数字——而"击败 0 只"读起来甚至像"一个都别杀"。
 - **参数**：无
-- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 371 行 `return maxi(0, int(act_value("kills", 0)))`
+- **返回值**：声明为 `int`；函数体有 1 处 `return`：第 374 行 `return maxi(0, int(act_value("kills", 0)))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`needs_kills`（scripts/systems/stage_director.gd:374）、`objective_text`（scripts/systems/stage_director.gd:377）、`progress_text`（scripts/systems/stage_director.gd:398）
+- **静态调用方**：`needs_kills`（scripts/systems/stage_director.gd:377）、`objective_text`（scripts/systems/stage_director.gd:380）、`progress_text`（scripts/systems/stage_director.gd:401）
 - **关键算法/控制流**：0 个分支判断；调用 `maxi`、`act_value`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `needs_kills`
 
-- **位置**：`scripts/systems/stage_director.gd:374`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/stage_director.gd:377`（成员函数，函数体 1 行）
 - **用途**：本幕是否要求击杀。HUD 与文案都走它，避免各处自己解释 0 的含义。
 - **参数**：无
-- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 375 行 `return kill_target() > 0`
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 378 行 `return kill_target() > 0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`objective_text`（scripts/systems/stage_director.gd:377）、`progress_text`（scripts/systems/stage_director.gd:398）
+- **静态调用方**：`objective_text`（scripts/systems/stage_director.gd:380）、`progress_text`（scripts/systems/stage_director.gd:401）
 - **关键算法/控制流**：0 个分支判断；调用 `kill_target`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `objective_text`
 
-- **位置**：`scripts/systems/stage_director.gd:377`（成员函数，函数体 19 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:380`（成员函数，函数体 19 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `String`；函数体有 7 处 `return`：第 379 行 `return str(current().get("goal", ""))`；第 385 行 `return "肃清：清空场上敌人"`；第 386 行 `return "肃清：击败 %d 只敌人" % kill_target()`；第 388 行 `return "守灯：守住%s %d 秒" % [str(mission.get("beacon_name", "灯芯")), int(act_value("duration", 0.0))]` 等 7 处
+- **返回值**：声明为 `String`；函数体有 7 处 `return`：第 382 行 `return str(current().get("goal", ""))`；第 388 行 `return "肃清：清空场上敌人"`；第 389 行 `return "肃清：击败 %d 只敌人" % kill_target()`；第 391 行 `return "守灯：守住%s %d 秒" % [str(mission.get("beacon_name", "灯芯")), int(act_value("duration", 0.0))]` 等 7 处
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_chapter`（scripts/main.gd:709）、`chapter_cleared`（scripts/main.gd:1103）、`show_build`（scripts/main.gd:2261）、`objective_line`（scripts/main.gd:2331）、`current`（scripts/systems/stage_director.gd:183） 等 6 处
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）、`chapter_cleared`（scripts/main.gd:1160）、`show_build`（scripts/main.gd:2411）、`objective_line`（scripts/main.gd:2504）、`current`（scripts/systems/stage_director.gd:183） 等 6 处
 - **关键算法/控制流**：4 个分支判断；调用 `is_chronicle`、`current`、`get`、`act_kind`、`needs_kills`、`kill_target`、`act_value`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `progress_text`
 
-- **位置**：`scripts/systems/stage_director.gd:398`（成员函数，函数体 23 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:401`（成员函数，函数体 23 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `String`；函数体有 8 处 `return`：第 405 行 `return "时间 %d/%d 秒 · 击杀 %d" % [elapsed, int(stage.get("duration", 0.0)), kills]`；第 406 行 `return "时间 %d/%d 秒 · 击败 %d/%d" % [elapsed, int(stage.duration), kills, stage_target]`；第 409 行 `return "%d/%d 秒 · 击杀 %d" % [int(act_elapsed), int(act_value("duration", 0.0)), kills]`；第 412 行 `return "时间 %d 秒 · 击杀 %d" % [int(act_elapsed), kills]` 等 8 处
+- **返回值**：声明为 `String`；函数体有 8 处 `return`：第 408 行 `return "时间 %d/%d 秒 · 击杀 %d" % [elapsed, int(stage.get("duration", 0.0)), kills]`；第 409 行 `return "时间 %d/%d 秒 · 击败 %d/%d" % [elapsed, int(stage.duration), kills, stage_target]`；第 412 行 `return "%d/%d 秒 · 击杀 %d" % [int(act_elapsed), int(act_value("duration", 0.0)), kills]`；第 415 行 `return "时间 %d 秒 · 击杀 %d" % [int(act_elapsed), kills]` 等 8 处
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`objective_line`（scripts/main.gd:2331）、`build_row`（scripts/ui/achievement_page.gd:156）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）
+- **静态调用方**：`objective_line`（scripts/main.gd:2504）、`build_row`（scripts/ui/achievement_page.gd:156）、`refresh_depth`（scripts/ui/hud_layer.gd:202）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）
 - **关键算法/控制流**：5 个分支判断；调用 `is_chronicle`、`current`、`maxi`、`get`、`act_kind`、`act_value`、`needs_kills`、`kill_target`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/dialogue_ui.gd`
 
 #### `warden_requested`
 
-- **位置**：`scripts/systems/stage_director.gd:423`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:426`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 424 行 `return boss_active`
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 427 行 `return boss_active`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`run`（tests/acts.gd:123）、`run`（tests/pacing.gd:145）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/acts.gd`、`tests/pacing.gd`
 
 #### `windup_cap`
 
-- **位置**：`scripts/systems/stage_director.gd:435`（成员函数，函数体 3 行）
+- **位置**：`scripts/systems/stage_director.gd:438`（成员函数，函数体 3 行）
 - **用途**：章节在路线里的位置（1 起）。这是难度曲线唯一认可的"进度"口径。  v0.5.0 有两套口径互相打架：`index` 会被分支章节复用（lan_4_together 与 lan_4_alone 都是 4）， 而 `main.pressure_index()` 用的是 `story.order.find(id) % 7`——后者依赖"每条路线恰好 7 章且连续存放"， 一旦某条路线加到第 8 章就会静默错位。这里改成直接按路线的 start 链走一遍， 位置由剧情图自己决定，不再依赖文件顺序。 并发蓄力上限的唯一入口。**进度口径与章节曲线不同**，所以不共用 route_position()： 纪事按章节位置走曲线，旧三幕/猎场/无尽按**幕序号**走它们原有的阶梯（2/3/4）。 分开的理由写在 difficulty_curve.legacy_windup_cap() 的注释里（事故 BAL-013）。
 - **参数**：无
-- **返回值**：声明为 `int`；函数体有 2 处 `return`：第 437 行 `return curve.windup_cap(route_position(), difficulty)`；第 438 行 `return curve.legacy_windup_cap(index)`
+- **返回值**：声明为 `int`；函数体有 2 处 `return`：第 440 行 `return curve.windup_cap(route_position(), difficulty)`；第 441 行 `return curve.legacy_windup_cap(index)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`can_begin_attack`（scripts/main.gd:1721）、`run`（tests/difficulty.gd:52）、`run`（tests/metrics.gd:58）
+- **静态调用方**：`can_begin_attack`（scripts/main.gd:1818）、`run`（tests/difficulty.gd:52）、`run`（tests/metrics.gd:58）
 - **关键算法/控制流**：1 个分支判断；调用 `is_chronicle`、`route_position`、`legacy_windup_cap`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/metrics.gd`
 
 #### `route_position`
 
-- **位置**：`scripts/systems/stage_director.gd:441`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:444`（成员函数，函数体 6 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `int`；函数体有 2 处 `return`：第 446 行 `return 1`；第 447 行 `return clampi(story_position, 1, curve.positions())`
+- **返回值**：声明为 `int`；函数体有 2 处 `return`：第 449 行 `return 1`；第 450 行 `return clampi(story_position, 1, curve.positions())`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`pressure_index`（scripts/main.gd:1042）、`threat_budget`（scripts/systems/spawn_director.gd:127）、`role_quota`（scripts/systems/spawn_director.gd:166）、`swarm_budget`（scripts/systems/spawn_director.gd:197）、`batch_size`（scripts/systems/spawn_director.gd:221） 等 11 处
+- **静态调用方**：`pressure_index`（scripts/main.gd:1099）、`threat_budget`（scripts/systems/spawn_director.gd:127）、`role_quota`（scripts/systems/spawn_director.gd:166）、`swarm_budget`（scripts/systems/spawn_director.gd:197）、`batch_size`（scripts/systems/spawn_director.gd:221） 等 11 处
 - **关键算法/控制流**：1 个分支判断；调用 `is_chronicle`、`clampi`、`positions`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `hp_scale`
 
-- **位置**：`scripts/systems/stage_director.gd:453`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/stage_director.gd:456`（成员函数，函数体 1 行）
 - **用途**：敌人生命倍率：难度基线 × 无尽轮次 × 难度曲线（跨章成长 + 幕内峰谷）。
 - **参数**：无
-- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 454 行 `return float(MODES[difficulty].hp) * (1.0 + cycle * 0.28) * curve_hp()`
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 457 行 `return float(MODES[difficulty].hp) * (1.0 + cycle * 0.28) * curve_hp()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_enemy`（scripts/main.gd:1767）、`run`（tests/expansion.gd:15）
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`run`（tests/expansion.gd:15）
 - **关键算法/控制流**：0 个分支判断；调用 `curve_hp`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/expansion.gd`
 
 #### `damage_scale`
 
-- **位置**：`scripts/systems/stage_director.gd:457`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/stage_director.gd:460`（成员函数，函数体 1 行）
 - **用途**：敌人伤害倍率：同上。v0.5.0 这里缺的正是曲线项 —— 于是第 7 章和第 1 章的敌人打人一样疼。
 - **参数**：无
-- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 458 行 `return float(MODES[difficulty].damage) * (1.0 + cycle * 0.12) * curve_damage()`
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 461 行 `return float(MODES[difficulty].damage) * (1.0 + cycle * 0.12) * curve_damage()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_enemy`（scripts/main.gd:1767）、`tick`（scripts/systems/encounter_system.gd:8）、`_tick_hazards`（scripts/systems/terrain.gd:223）、`run`（tests/expansion.gd:15）
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）、`tick`（scripts/systems/encounter_system.gd:8）、`_tick_hazards`（scripts/systems/terrain.gd:223）、`run`（tests/expansion.gd:15）
 - **关键算法/控制流**：0 个分支判断；调用 `curve_damage`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/expansion.gd`
 
 #### `curve_active`
 
-- **位置**：`scripts/systems/stage_director.gd:462`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/stage_director.gd:465`（成员函数，函数体 1 行）
 - **用途**：曲线项只对长夜纪事生效：旧三幕/猎场/无尽有自己的 stage.scale 阶梯， 再叠一层章节曲线是重复计账，也会改掉 v0.5.0 已验证的手感（AGENTS：新增规则不得破坏旧模式）。
 - **参数**：无
-- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 463 行 `return is_chronicle()`
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 466 行 `return is_chronicle()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`curve_hp`（scripts/systems/stage_director.gd:465）、`curve_damage`（scripts/systems/stage_director.gd:470）
+- **静态调用方**：`curve_hp`（scripts/systems/stage_director.gd:468）、`curve_damage`（scripts/systems/stage_director.gd:473）
 - **关键算法/控制流**：0 个分支判断；调用 `is_chronicle`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `curve_hp`
 
-- **位置**：`scripts/systems/stage_director.gd:465`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:468`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `float`；函数体有 2 处 `return`：第 467 行 `return 1.0`；第 468 行 `return curve.enemy_hp_multiplier(route_position(), act_index, difficulty)`
+- **返回值**：声明为 `float`；函数体有 2 处 `return`：第 470 行 `return 1.0`；第 471 行 `return curve.enemy_hp_multiplier(route_position(), act_index, difficulty)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`hp_scale`（scripts/systems/stage_director.gd:453）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`hp_scale`（scripts/systems/stage_director.gd:456）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：1 个分支判断；调用 `curve_active`、`enemy_hp_multiplier`、`route_position`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `curve_damage`
 
-- **位置**：`scripts/systems/stage_director.gd:470`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:473`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `float`；函数体有 2 处 `return`：第 472 行 `return 1.0`；第 473 行 `return curve.enemy_damage_multiplier(route_position(), act_index, difficulty)`
+- **返回值**：声明为 `float`；函数体有 2 处 `return`：第 475 行 `return 1.0`；第 476 行 `return curve.enemy_damage_multiplier(route_position(), act_index, difficulty)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`damage_scale`（scripts/systems/stage_director.gd:457）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`damage_scale`（scripts/systems/stage_director.gd:460）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：1 个分支判断；调用 `curve_active`、`enemy_damage_multiplier`、`route_position`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `mission_hp_scale`
 
-- **位置**：`scripts/systems/stage_director.gd:476`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/stage_director.gd:479`（成员函数，函数体 1 行）
 - **用途**：章节里的敌人生命/伤害修正与难度倍率相乘；旧战役修正为 1.0。
 - **参数**：无
-- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 477 行 `return float(act_value("enemy_hp", 1.0)) if is_chronicle() else 1.0`
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 480 行 `return float(act_value("enemy_hp", 1.0)) if is_chronicle() else 1.0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_enemy`（scripts/main.gd:1767）
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）
 - **关键算法/控制流**：0 个分支判断；调用 `act_value`、`is_chronicle`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `mission_damage_scale`
 
-- **位置**：`scripts/systems/stage_director.gd:479`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **位置**：`scripts/systems/stage_director.gd:482`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 480 行 `return float(act_value("enemy_damage", 1.0)) if is_chronicle() else 1.0`
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 483 行 `return float(act_value("enemy_damage", 1.0)) if is_chronicle() else 1.0`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_enemy`（scripts/main.gd:1767）
+- **静态调用方**：`spawn_enemy`（scripts/main.gd:1864）
 - **关键算法/控制流**：0 个分支判断；调用 `act_value`、`is_chronicle`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `pressure_value`
 
-- **位置**：`scripts/systems/stage_director.gd:483`（成员函数，函数体 1 行）
+- **位置**：`scripts/systems/stage_director.gd:486`（成员函数，函数体 1 行）
 - **用途**：HUD 与报告用：当前这一刻的综合压力（1.0 = 第一章第 1 幕的中性水平）。
 - **参数**：无
-- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 484 行 `return curve.budget_multiplier(route_position(), act_index, difficulty) * maxf(0.3, float(surge.get("budget", 1.0)))`
+- **返回值**：声明为 `float`；函数体有 1 处 `return`：第 487 行 `return curve.budget_multiplier(route_position(), act_index, difficulty) * maxf(0.3, float(surge.get("budget", 1.0)))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `budget_multiplier`、`route_position`、`maxf`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -5349,27 +6653,27 @@
 #### `_init`
 
 - **位置**：`scripts/systems/story_archive.gd:15`（成员函数，函数体 16 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`path`：String（默认 `"user://story.cfg"`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：对象构造时调用
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：9 个分支判断；调用 `new`、`get_value`、`size`、`append`、`bool`、`maxi`
 - **状态变化**：`save_path`、`victories`、`best_cycle`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `remember`
 
 - **位置**：`scripts/systems/story_archive.gd:33`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 35 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_chapter`（scripts/main.gd:709）、`chapter_cleared`（scripts/main.gd:1103）、`begin_stage`（scripts/main.gd:1412）、`stage_cleared`（scripts/main.gd:2127）、`run`（tests/debug.gd:29） 等 6 处
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）、`chapter_cleared`（scripts/main.gd:1160）、`begin_stage`（scripts/main.gd:1470）、`stage_cleared`（scripts/main.gd:2268）、`run`（tests/debug.gd:29） 等 6 处
 - **关键算法/控制流**：1 个分支判断；调用 `size`、`append`、`write`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`、`tests/expansion.gd`
 
 #### `record_ending`
@@ -5379,10 +6683,10 @@
 - **参数**：`id`：String、`labels`：Array（默认 `[]`）
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 49 行 `return fresh`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_ending`（scripts/main.gd:1175）、`run`（tests/debug.gd:29）
+- **静态调用方**：`show_ending`（scripts/main.gd:1232）、`run`（tests/debug.gd:29）
 - **关键算法/控制流**：3 个分支判断；调用 `size`、`append`、`write`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`
 
 #### `record_echoes`
@@ -5392,49 +6696,49 @@
 - **参数**：`keys`：Array
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 64 行 `return fresh`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_ending`（scripts/main.gd:1175）
+- **静态调用方**：`show_ending`（scripts/main.gd:1232）
 - **关键算法/控制流**：4 个分支判断；调用 `size`、`has`、`bool`、`get`、`append`、`write`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `echo_count`
 
 - **位置**：`scripts/systems/story_archive.gd:66`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 1 处 `return`：第 71 行 `return total`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_build`（scripts/main.gd:2261）、`real_progress_summary`（scripts/systems/debug_director.gd:598）、`sandbox_progress_summary`（scripts/systems/debug_director.gd:611）、`sheet_text`（scripts/ui/character_sheet.gd:97）
+- **静态调用方**：`show_build`（scripts/main.gd:2411）、`real_progress_summary`（scripts/systems/debug_director.gd:598）、`sandbox_progress_summary`（scripts/systems/debug_director.gd:611）、`sheet_text`（scripts/ui/character_sheet.gd:100）
 - **关键算法/控制流**：2 个分支判断；调用 `bool`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `record`
 
 - **位置**：`scripts/systems/story_archive.gd:73`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`won`：bool、`cycle`：int
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chronicle_failed`（scripts/main.gd:1079）、`show_ending`（scripts/main.gd:1175）、`achieve`（scripts/main.gd:1384）、`stage_cleared`（scripts/main.gd:2127）、`finish`（scripts/main.gd:2188） 等 11 处
+- **静态调用方**：`chronicle_failed`（scripts/main.gd:1136）、`show_ending`（scripts/main.gd:1232）、`achieve`（scripts/main.gd:1442）、`stage_cleared`（scripts/main.gd:2268）、`finish`（scripts/main.gd:2333） 等 11 处
 - **关键算法/控制流**：1 个分支判断；调用 `maxi`、`write`
 - **状态变化**：`victories`、`best_cycle`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/achievements.gd`、`tests/capture.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `write`
 
 - **位置**：`scripts/systems/story_archive.gd:78`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`record`（scripts/systems/achievement_system.gd:172）、`grant`（scripts/systems/achievement_system.gd:213）、`remember`（scripts/systems/story_archive.gd:33）、`record_ending`（scripts/systems/story_archive.gd:40）、`record_echoes`（scripts/systems/story_archive.gd:52） 等 9 处
 - **关键算法/控制流**：2 个分支判断；调用 `new`、`set_value`、`save`、`push_warning`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/achievements.gd`
 
 ---
@@ -5459,40 +6763,40 @@
 #### `setup_levels`
 
 - **位置**：`scripts/systems/story_graph.gd:57`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`source`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_init`（scripts/systems/story_graph.gd:60）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：`levels`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_init`
 
 - **位置**：`scripts/systems/story_graph.gd:60`（成员函数，函数体 13 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`source`：Dictionary（默认 `{}`）、`archive`：RefCounted（默认 `null`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：对象构造时调用
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：6 个分支判断；调用 `get`、`_load_enemy_names`、`file_exists`、`parse_string`、`get_file_as_string`、`setup_levels`、`flag_persists`、`bool`
 - **状态变化**：`meta`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_load_enemy_names`
 
 - **位置**：`scripts/systems/story_graph.gd:75`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 77 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_init`（scripts/systems/story_graph.gd:60）
 - **关键算法/控制流**：3 个分支判断；调用 `file_exists`、`parse_string`、`get_file_as_string`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `load_routes`
@@ -5500,25 +6804,25 @@
 - **位置**：`scripts/systems/story_graph.gd:84`（成员函数，函数体 12 行）
 - **用途**：路线文件在运行时读取（导出时 data/*.json 已在包内）。测试可以先加载再手工 add_chapters。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`enter_session`（scripts/systems/debug_director.gd:48）、`_replay`（scripts/systems/debug_director.gd:351）、`_fresh_route`（scripts/systems/debug_director.gd:362）、`_graph`（scripts/systems/debug_director.gd:418） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`enter_session`（scripts/systems/debug_director.gd:48）、`_replay`（scripts/systems/debug_director.gd:351）、`_fresh_route`（scripts/systems/debug_director.gd:362）、`_graph`（scripts/systems/debug_director.gd:418） 等 12 处
 - **关键算法/控制流**：5 个分支判断；调用 `get`、`file_exists`、`append`、`parse_string`、`get_file_as_string`、`add_chapters`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/achievements.gd`、`tests/capture.gd`、`tests/dialogue_ui.gd`、`tests/field.gd`
 
 #### `add_chapters`
 
 - **位置**：`scripts/systems/story_graph.gd:98`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`source`：Array
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`load_routes`（scripts/systems/story_graph.gd:84）、`run`（tests/achievements.gd:20）
 - **关键算法/控制流**：3 个分支判断；调用 `has`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/achievements.gd`
 
 #### `as_list`
@@ -5531,85 +6835,85 @@
 - **静态调用方**：`_apply_symbolic`（scripts/systems/debug_director.gd:311）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`_probe_echo_variants`（scripts/systems/debug_director.gd:389）、`_ending_flags`（scripts/systems/debug_director.gd:400）、`apply_one`（scripts/systems/story_graph.gd:345） 等 10 处
 - **关键算法/控制流**：2 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `start_route`
 
 - **位置**：`scripts/systems/story_graph.gd:120`（成员函数，函数体 22 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`route_id`：String、`archive`：RefCounted（默认 `null`）
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 142 行 `return current`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`start_chronicle`（scripts/main.gd:698）、`_replay`（scripts/systems/debug_director.gd:351）、`_fresh_route`（scripts/systems/debug_director.gd:362）、`run`（tests/capture.gd:21）、`run`（tests/overlay.gd:137） 等 8 处
+- **静态调用方**：`start_chronicle`（scripts/main.gd:749）、`_replay`（scripts/systems/debug_director.gd:351）、`_fresh_route`（scripts/systems/debug_director.gd:362）、`run`（tests/capture.gd:21）、`run`（tests/overlay.gd:137） 等 8 处
 - **关键算法/控制流**：5 个分支判断；调用 `clear`、`get`、`flag_persists`、`bool`、`begin`、`current_of_route`
 - **状态变化**：`route`、`current`、`ending_resolved`、`facts`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/overlay.gd`、`tests/story.gd`、`tests/v041_shots.gd`
 
 #### `current_of_route`
 
 - **位置**：`scripts/systems/story_graph.gd:144`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`route_id`：String
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 147 行 `return str(entry.start)`；第 148 行 `return ""`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）、`start_route`（scripts/systems/story_graph.gd:120）、`build_route_rows`（scripts/ui/debug_sidebar.gd:266）
 - **关键算法/控制流**：2 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `chapter`
 
 - **位置**：`scripts/systems/story_graph.gd:150`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 151 行 `return chapters.get(id, {})`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chapter_cleared`（scripts/main.gd:1103）、`reopen_choice`（scripts/main.gd:1149）、`chapter_facts`（scripts/main.gd:1331）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`title_of`（scripts/systems/story_graph.gd:227） 等 15 处
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）、`chapter_cleared`（scripts/main.gd:1160）、`reopen_choice`（scripts/main.gd:1206）、`chapter_facts`（scripts/main.gd:1389）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369） 等 16 处
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/debug.gd`、`tests/field.gd`
 
 #### `flag_label`
 
 - **位置**：`scripts/systems/story_graph.gd:153`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 154 行 `return str(meta.get("flags", {}).get(id, {}).get("label", id))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_codex`（scripts/main.gd:556）、`apply_one`（scripts/systems/story_graph.gd:345）、`ledger`（scripts/systems/story_graph.gd:519）
+- **静态调用方**：`show_codex`（scripts/main.gd:599）、`apply_one`（scripts/systems/story_graph.gd:345）、`ledger`（scripts/systems/story_graph.gd:519）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `flag_desc`
 
 - **位置**：`scripts/systems/story_graph.gd:156`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 157 行 `return str(meta.get("flags", {}).get(id, {}).get("desc", ""))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_codex`（scripts/main.gd:556）、`ledger`（scripts/systems/story_graph.gd:519）
+- **静态调用方**：`show_codex`（scripts/main.gd:599）、`ledger`（scripts/systems/story_graph.gd:519）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `flag_persists`
 
 - **位置**：`scripts/systems/story_graph.gd:159`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 160 行 `return bool(meta.get("flags", {}).get(id, {}).get("persist", false))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_codex`（scripts/main.gd:556）、`_init`（scripts/systems/story_graph.gd:60）、`start_route`（scripts/systems/story_graph.gd:120）、`ledger`（scripts/systems/story_graph.gd:519）、`run`（tests/story.gd:58）
+- **静态调用方**：`show_codex`（scripts/main.gd:599）、`_init`（scripts/systems/story_graph.gd:60）、`start_route`（scripts/systems/story_graph.gd:120）、`ledger`（scripts/systems/story_graph.gd:519）、`run`（tests/story.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 `bool`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/story.gd`
 
 #### `speaker_info`
@@ -5622,7 +6926,7 @@
 - **静态调用方**：`_apply_speaker`（scripts/ui/dialogue_layer.gd:291）、`speaker_line`（scripts/ui/game_ui.gd:498）、`run`（tests/dialogue_ui.gd:131）
 - **关键算法/控制流**：2 个分支判断；调用 `get`、`is_empty`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/dialogue_ui.gd`
 
 #### `declared_speakers`
@@ -5635,7 +6939,7 @@
 - **静态调用方**：`run`（tests/dialogue_ui.gd:131）
 - **关键算法/控制流**：3 个分支判断；调用 `_all_lines`、`get`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/dialogue_ui.gd`
 
 #### `chapter_lines`
@@ -5648,7 +6952,7 @@
 - **静态调用方**：`run`（tests/dialogue_ui.gd:131）
 - **关键算法/控制流**：0 个分支判断；调用 `_all_lines`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/dialogue_ui.gd`
 
 #### `_all_lines`
@@ -5661,85 +6965,85 @@
 - **静态调用方**：`declared_speakers`（scripts/systems/story_graph.gd:181）、`chapter_lines`（scripts/systems/story_graph.gd:191）、`_validate_lines`（scripts/systems/story_graph.gd:1206）
 - **关键算法/控制流**：7 个分支判断；调用 `_collect_lines`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_collect_lines`
 
 - **位置**：`scripts/systems/story_graph.gd:214`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`source`：Variant、`into`：Array
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 216 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_all_lines`（scripts/systems/story_graph.gd:197）
 - **关键算法/控制流**：3 个分支判断；调用 `append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `begin`
 
 - **位置**：`scripts/systems/story_graph.gd:221`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_chapter`（scripts/main.gd:709）、`jump_chapter`（scripts/systems/debug_director.gd:82）、`_replay`（scripts/systems/debug_director.gd:351）、`start_route`（scripts/systems/story_graph.gd:120）、`run`（tests/capture.gd:21） 等 8 处
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）、`jump_chapter`（scripts/systems/debug_director.gd:82）、`_replay`（scripts/systems/debug_director.gd:351）、`start_route`（scripts/systems/story_graph.gd:120）、`run`（tests/capture.gd:21） 等 8 处
 - **关键算法/控制流**：1 个分支判断；调用 `size`、`append`、`emit`
 - **状态变化**：`current`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/capture.gd`、`tests/overlay.gd`、`tests/story.gd`、`tests/v041_shots.gd`
 
 #### `title_of`
 
 - **位置**：`scripts/systems/story_graph.gd:227`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 229 行 `return str(entry.get("chapter_label", "")) + " · " + str(entry.get("title", ""))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_codex`（scripts/main.gd:556）、`begin_chapter`（scripts/main.gd:709）、`chapter_cleared`（scripts/main.gd:1103）、`jump_chapter`（scripts/systems/debug_director.gd:82）、`finish_chapter`（scripts/systems/story_graph.gd:455） 等 8 处
+- **静态调用方**：`show_codex`（scripts/main.gd:599）、`begin_chapter`（scripts/main.gd:760）、`chapter_cleared`（scripts/main.gd:1160）、`jump_chapter`（scripts/systems/debug_director.gd:82）、`finish_chapter`（scripts/systems/story_graph.gd:455） 等 8 处
 - **关键算法/控制流**：0 个分支判断；调用 `chapter`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/story.gd`
 
 #### `route_meta`
 
 - **位置**：`scripts/systems/story_graph.gd:231`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`route_id`：String（默认 `""`）
 - **返回值**：声明为 `Dictionary`；函数体有 2 处 `return`：第 235 行 `return entry`；第 236 行 `return {}`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_positions_for`（scripts/systems/story_graph.gd:267）、`rebuild_tabs`（scripts/ui/chapter_map.gd:92）、`_draw`（scripts/ui/chapter_map.gd:140）、`build_route_rows`（scripts/ui/debug_sidebar.gd:266）
 - **关键算法/控制流**：2 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `route_ids`
 
 - **位置**：`scripts/systems/story_graph.gd:238`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 242 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`open`（scripts/ui/chapter_map.gd:76）
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `route_of`
 
 - **位置**：`scripts/systems/story_graph.gd:244`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 245 行 `return str(chapters.get(id, {}).get("route", ""))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`route_progress_text`（scripts/main.gd:450）、`show_codex`（scripts/main.gd:556）、`choose_story_option`（scripts/main.gd:1154）、`chapter_facts`（scripts/main.gd:1331）、`jump_chapter`（scripts/systems/debug_director.gd:82） 等 9 处
+- **静态调用方**：`route_progress_text`（scripts/main.gd:487）、`show_codex`（scripts/main.gd:599）、`choose_story_option`（scripts/main.gd:1211）、`chapter_facts`（scripts/main.gd:1389）、`jump_chapter`（scripts/systems/debug_director.gd:82） 等 9 处
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `position_of`
@@ -5749,10 +7053,10 @@
 - **参数**：`id`：String
 - **返回值**：声明为 `int`；函数体有 2 处 `return`：第 260 行 `return 1`；第 264 行 `return int((position_cache[route_id] as Dictionary).get(id, 1))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_chapter`（scripts/main.gd:709）
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）
 - **关键算法/控制流**：2 个分支判断；调用 `route_of`、`has`、`_positions_for`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_positions_for`
@@ -5765,20 +7069,20 @@
 - **静态调用方**：`position_of`（scripts/systems/story_graph.gd:257）
 - **关键算法/控制流**：6 个分支判断；调用 `route_meta`、`get`、`has`、`size`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `test`
 
 - **位置**：`scripts/systems/story_graph.gd:294`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`condition`：Dictionary
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 295 行 `return matches(condition, flags, relations, choices, facts)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`act_after_variants`（scripts/main.gd:1934）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`intro_lines`（scripts/systems/story_graph.gd:400）、`variant_rewards`（scripts/systems/story_graph.gd:408）、`options_for`（scripts/systems/story_graph.gd:420） 等 7 处
+- **静态调用方**：`act_after_variants`（scripts/main.gd:2058）、`chapter`（scripts/systems/campaign_world.gd:20）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`intro_lines`（scripts/systems/story_graph.gd:400）、`variant_rewards`（scripts/systems/story_graph.gd:408） 等 8 处
 - **关键算法/控制流**：0 个分支判断；调用 `matches`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `matches`
@@ -5791,7 +7095,7 @@
 - **静态调用方**：`_condition_ok`（scripts/systems/debug_director.gd:322）、`test`（scripts/systems/story_graph.gd:294）、`apply`（scripts/systems/story_graph.gd:327）、`_symbolic_test`（scripts/systems/story_graph.gd:983）、`run`（tests/story.gd:58）
 - **关键算法/控制流**：14 个分支判断；调用 `get`、`bool`、`is_empty`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/story.gd`
 
 #### `apply`
@@ -5801,75 +7105,75 @@
 - **参数**：`effects`：Array、`context`：Dictionary（默认 `{}`）
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 338 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`choose_rest`（scripts/main.gd:1978）、`jump_ending`（scripts/systems/debug_director.gd:108）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`choose`（scripts/systems/story_graph.gd:430）、`finish_chapter`（scripts/systems/story_graph.gd:455） 等 9 处
+- **静态调用方**：`choose_rest`（scripts/main.gd:2102）、`jump_ending`（scripts/systems/debug_director.gd:108）、`_inject_missing_prerequisites`（scripts/systems/debug_director.gd:369）、`hit`（scripts/systems/reaction_system.gd:26）、`tick`（scripts/systems/reaction_system.gd:56） 等 17 处
 - **关键算法/控制流**：4 个分支判断；调用 `duplicate`、`has`、`matches`、`apply_one`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/acts.gd`、`tests/story.gd`、`tests/ttk.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/acts.gd`、`tests/campaign_v08_shots.gd`、`tests/interwoven.gd`、`tests/interwoven_shots.gd`
 
 #### `note_issue`
 
 - **位置**：`scripts/systems/story_graph.gd:341`（成员函数，函数体 2 行）
 - **用途**：数据问题只保留有限条数：异常数据在反复重试时也不会让容器无限增长。
 - **参数**：`message`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`apply_one`（scripts/systems/story_graph.gd:345）、`merge_battle`（scripts/systems/story_graph.gd:379）
 - **关键算法/控制流**：1 个分支判断；调用 `size`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `apply_one`
 
 - **位置**：`scripts/systems/story_graph.gd:345`（成员函数，函数体 32 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`entry`：Dictionary、`result`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`apply`（scripts/systems/story_graph.gd:327）、`variant_rewards`（scripts/systems/story_graph.gd:408）
 - **关键算法/控制流**：15 个分支判断；调用 `as_list`、`get`、`has`、`note_issue`、`append`、`flag_label`、`clampi`、`size`、`merge_battle`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `merge_battle`
 
 - **位置**：`scripts/systems/story_graph.gd:379`（成员函数，函数体 17 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`target`：Dictionary、`source`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`apply_one`（scripts/systems/story_graph.gd:345）、`choose`（scripts/systems/story_graph.gd:430）
 - **关键算法/控制流**：8 个分支判断；调用 `note_issue`、`get`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `intro_lines`
 
 - **位置**：`scripts/systems/story_graph.gd:400`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 406 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_chapter`（scripts/main.gd:709）
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）
 - **关键算法/控制流**：2 个分支判断；调用 `append_array`、`chapter`、`get`、`test`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `variant_rewards`
 
 - **位置**：`scripts/systems/story_graph.gd:408`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 417 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`mission_for`（scripts/systems/story_graph.gd:573）
 - **关键算法/控制流**：4 个分支判断；调用 `chapter`、`get`、`test`、`has`、`apply_one`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `options_for`
@@ -5879,49 +7183,49 @@
 - **参数**：`id`：String
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 425 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`reopen_choice`（scripts/main.gd:1149）、`_unhandled_key_input`（scripts/main.gd:1501）、`has_choice`（scripts/systems/story_graph.gd:427）、`choose`（scripts/systems/story_graph.gd:430）、`walk_path_to_ending`（tests/achievements.gd:449） 等 10 处
+- **静态调用方**：`reopen_choice`（scripts/main.gd:1206）、`_unhandled_key_input`（scripts/main.gd:1560）、`has_choice`（scripts/systems/story_graph.gd:427）、`choose`（scripts/systems/story_graph.gd:430）、`walk_path_to_ending`（tests/achievements.gd:449） 等 10 处
 - **关键算法/控制流**：2 个分支判断；调用 `chapter`、`get`、`test`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/expansion.gd`、`tests/field.gd`、`tests/runtime_freeze.gd`
 
 #### `has_choice`
 
 - **位置**：`scripts/systems/story_graph.gd:427`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 428 行 `return not options_for(id).is_empty()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`after_chapter_outcome`（scripts/main.gd:1141）、`_draw`（scripts/ui/chapter_map.gd:140）、`run`（tests/capture.gd:21）、`run`（tests/overlay.gd:137）、`run`（tests/v041_shots.gd:30）
+- **静态调用方**：`after_chapter_outcome`（scripts/main.gd:1198）、`_draw`（scripts/ui/chapter_map.gd:140）、`run`（tests/capture.gd:21）、`run`（tests/overlay.gd:137）、`run`（tests/v041_shots.gd:30）
 - **关键算法/控制流**：0 个分支判断；调用 `options_for`、`is_empty`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/overlay.gd`、`tests/v041_shots.gd`
 
 #### `choose`
 
 - **位置**：`scripts/systems/story_graph.gd:430`（成员函数，函数体 16 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String、`option_id`：String、`context`：Dictionary（默认 `{}`）
 - **返回值**：声明为 `Dictionary`；函数体有 2 处 `return`：第 437 行 `return {}`；第 446 行 `return outcome`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`choose_story_option`（scripts/main.gd:1154）、`_replay`（scripts/systems/debug_director.gd:351）、`run`（tests/capture.gd:21）、`run`（tests/overlay.gd:137）、`run`（tests/story.gd:58） 等 7 处
+- **静态调用方**：`choose_story_option`（scripts/main.gd:1211）、`_replay`（scripts/systems/debug_director.gd:351）、`run`（tests/capture.gd:21）、`run`（tests/overlay.gd:137）、`run`（tests/story.gd:58） 等 7 处
 - **关键算法/控制流**：6 个分支判断；调用 `options_for`、`is_empty`、`apply`、`get`、`size`、`append`、`merge_battle`、`push_log`、`emit`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/overlay.gd`、`tests/story.gd`、`tests/v041_shots.gd`
 
 #### `push_log`
 
 - **位置**：`scripts/systems/story_graph.gd:448`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`title`：String、`messages`：Array、`kind`：String
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`choose`（scripts/systems/story_graph.gd:430）、`finish_chapter`（scripts/systems/story_graph.gd:455）、`resolve_ending`（scripts/systems/story_graph.gd:487）
 - **关键算法/控制流**：1 个分支判断；调用 `append`、`duplicate`、`size`、`remove_at`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `finish_chapter`
@@ -5931,10 +7235,10 @@
 - **参数**：`id`：String、`context`：Dictionary（默认 `{}`）
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 462 行 `return outcome`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chapter_cleared`（scripts/main.gd:1103）、`_replay`（scripts/systems/debug_director.gd:351）、`complete`（scripts/systems/story_graph.gd:473）、`run`（tests/achievements.gd:20）、`walk_path_to_ending`（tests/achievements.gd:449） 等 8 处
+- **静态调用方**：`chapter_cleared`（scripts/main.gd:1160）、`_replay`（scripts/systems/debug_director.gd:351）、`complete`（scripts/systems/story_graph.gd:473）、`run`（tests/achievements.gd:20）、`walk_path_to_ending`（tests/achievements.gd:449） 等 8 处
 - **关键算法/控制流**：2 个分支判断；调用 `apply`、`chapter`、`get`、`is_empty`、`push_log`、`title_of`、`emit`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/capture.gd`、`tests/overlay.gd`、`tests/v041_shots.gd`
 
 #### `advance`
@@ -5944,10 +7248,10 @@
 - **参数**：`id`：String
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 470 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`advance_story`（scripts/main.gd:1165）、`complete`（scripts/systems/story_graph.gd:473）、`play`（scripts/ui/dialogue_layer.gd:234）、`_unhandled_input`（scripts/ui/dialogue_layer.gd:400）、`advance_dialogue`（scripts/ui/game_ui.gd:337） 等 13 处
+- **静态调用方**：`advance_story`（scripts/main.gd:1222）、`complete`（scripts/systems/story_graph.gd:473）、`play`（scripts/ui/dialogue_layer.gd:234）、`_unhandled_input`（scripts/ui/dialogue_layer.gd:400）、`advance_dialogue`（scripts/ui/game_ui.gd:337） 等 13 处
 - **关键算法/控制流**：1 个分支判断；调用 `resolve_next`、`resolve_ending`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/dialogue_ui.gd`、`tests/field.gd`、`tests/overlay.gd`
 
 #### `complete`
@@ -5957,36 +7261,36 @@
 - **参数**：`id`：String、`context`：Dictionary（默认 `{}`）
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 478 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **静态调用方**：`tick`（scripts/systems/campaign_world.gd:61）、`_draw`（scripts/systems/depth_view.gd:8）、`target_text`（scripts/systems/expedition_system.gd:31）、`tick`（scripts/systems/expedition_system.gd:35）、`run`（tests/interwoven.gd:22）
 - **关键算法/控制流**：0 个分支判断；调用 `finish_chapter`、`advance`、`emit`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：静态匹配未找到引用该函数的测试
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/interwoven.gd`
 
 #### `resolve_next`
 
 - **位置**：`scripts/systems/story_graph.gd:480`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 484 行 `return target if chapters.has(target) else ""`；第 485 行 `return ""`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`advance`（scripts/systems/story_graph.gd:465）、`run`（tests/story.gd:58）
 - **关键算法/控制流**：2 个分支判断；调用 `chapter`、`get`、`test`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/story.gd`
 
 #### `resolve_ending`
 
 - **位置**：`scripts/systems/story_graph.gd:487`（成员函数，函数体 29 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 3 处 `return`：第 489 行 `return {}`；第 506 行 `return {}`；第 516 行 `return resolved`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`jump_ending`（scripts/systems/debug_director.gd:108）、`advance`（scripts/systems/story_graph.gd:465）、`check_path_ending`（tests/story.gd:373）
 - **关键算法/控制流**：14 个分支判断；调用 `get`、`test`、`append`、`is_empty`、`sort_custom`、`has`、`as_list`、`size`、`push_log`、`ledger` 等 11 个
 - **状态变化**：`ending_resolved`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/story.gd`
 
 #### `ledger`
@@ -5996,23 +7300,23 @@
 - **参数**：`only_persist`：bool（默认 `false`）
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 527 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`show_ending`（scripts/main.gd:1175）、`render_ending`（scripts/main.gd:1196）、`show_build`（scripts/main.gd:2261）、`resolve_ending`（scripts/systems/story_graph.gd:487）、`_draw`（scripts/ui/chapter_map.gd:140） 等 9 处
+- **静态调用方**：`show_ending`（scripts/main.gd:1232）、`render_ending`（scripts/main.gd:1254）、`show_build`（scripts/main.gd:2411）、`resolve_ending`（scripts/systems/story_graph.gd:487）、`_draw`（scripts/ui/chapter_map.gd:140） 等 11 处
 - **关键算法/控制流**：3 个分支判断；调用 `get`、`bool`、`flag_persists`、`append`、`flag_label`、`flag_desc`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/expansion.gd`、`tests/story.gd`
 
 #### `relation_snapshot`
 
 - **位置**：`scripts/systems/story_graph.gd:529`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 533 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`render_ending`（scripts/main.gd:1196）、`_draw`（scripts/ui/chapter_map.gd:140）
+- **静态调用方**：`render_ending`（scripts/main.gd:1254）、`_draw`（scripts/ui/chapter_map.gd:140）
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `take_achievements`
@@ -6022,10 +7326,10 @@
 - **参数**：无
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 539 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`drain_story_achievements`（scripts/main.gd:1393）
+- **静态调用方**：`drain_story_achievements`（scripts/main.gd:1451）
 - **关键算法/控制流**：0 个分支判断；调用 `duplicate`、`clear`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `declared_achievements`
@@ -6035,23 +7339,23 @@
 - **参数**：无
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 553 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`run`（tests/achievements.gd:20）
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`run`（tests/achievements.gd:20）
 - **关键算法/控制流**：7 个分支判断；调用 `get`、`as_list`、`append`、`_all_effects`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 #### `_all_effects`
 
 - **位置**：`scripts/systems/story_graph.gd:555`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`entry`：Dictionary
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 562 行 `return result`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`declared_achievements`（scripts/systems/story_graph.gd:542）
 - **关键算法/控制流**：2 个分支判断；调用 `append_array`、`get`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `consume_pending`
@@ -6064,7 +7368,7 @@
 - **静态调用方**：`mission_for`（scripts/systems/story_graph.gd:573）
 - **关键算法/控制流**：0 个分支判断；调用 `duplicate`、`clear`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `mission_for`
@@ -6074,10 +7378,10 @@
 - **参数**：`id`：String
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 632 行 `return mission`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_chapter`（scripts/main.gd:709）、`run`（tests/story.gd:58）
+- **静态调用方**：`begin_chapter`（scripts/main.gd:760）、`run`（tests/story.gd:58）
 - **关键算法/控制流**：3 个分支判断；调用 `chapter`、`get`、`duplicate`、`_merge_level`、`variant_rewards`、`is_empty`、`_merge_objective`、`consume_pending`、`title_of`、`Vector2` 等 14 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/story.gd`
 
 #### `_merge_level`
@@ -6090,7 +7394,7 @@
 - **静态调用方**：`mission_for`（scripts/systems/story_graph.gd:573）
 - **关键算法/控制流**：6 个分支判断；调用 `get`、`is_empty`、`size`、`has`、`duplicate`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_parse_lamps`
@@ -6103,7 +7407,7 @@
 - **静态调用方**：`mission_for`（scripts/systems/story_graph.gd:573）
 - **关键算法/控制流**：2 个分支判断；调用 `get`、`append`、`Vector2`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_parse_bell`
@@ -6116,7 +7420,7 @@
 - **静态调用方**：`mission_for`（scripts/systems/story_graph.gd:573）
 - **关键算法/控制流**：1 个分支判断；调用 `get`、`is_empty`、`Vector2`、`duplicate`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_parse_altar`
@@ -6129,46 +7433,46 @@
 - **静态调用方**：`mission_for`（scripts/systems/story_graph.gd:573）
 - **关键算法/控制流**：3 个分支判断；调用 `get`、`is_empty`、`duplicate`、`has`、`Vector2`、`erase`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_merge_objective`
 
 - **位置**：`scripts/systems/story_graph.gd:703`（成员函数，函数体 85 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`objective`：Dictionary、`patch`：Dictionary、`changes`：Array
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`mission_for`（scripts/systems/story_graph.gd:573）
 - **关键算法/控制流**：29 个分支判断；调用 `has`、`get`、`append`、`enemy_label`、`erase`、`is_equal_approx`、`roundi`、`ally_label`、`maxi`、`maxf` 等 14 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `enemy_label`
 
 - **位置**：`scripts/systems/story_graph.gd:790`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`kind`：String
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 791 行 `return str(enemy_names.get(kind, kind))`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_merge_objective`（scripts/systems/story_graph.gd:703）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `ally_label`
 
 - **位置**：`scripts/systems/story_graph.gd:793`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
 - **返回值**：声明为 `String`；函数体有 1 处 `return`：第 795 行 `return str(profiles.get(id, id))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`spawn_ally`（scripts/main.gd:1055）、`_merge_objective`（scripts/systems/story_graph.gd:703）
+- **静态调用方**：`spawn_ally`（scripts/main.gd:1112）、`_merge_objective`（scripts/systems/story_graph.gd:703）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `validate`
@@ -6178,10 +7482,10 @@
 - **参数**：无
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 887 行 `return issues`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`validate_tutorial_keys`（scripts/main.gd:870）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/difficulty.gd:52） 等 8 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`validate_tutorial_keys`（scripts/main.gd:927）、`run`（tests/achievements.gd:20）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/difficulty.gd:52） 等 8 处
 - **关键算法/控制流**：36 个分支判断；调用 `append`、`get`、`has`、`_enemy_known`、`is_empty`、`size`、`_validate_lamp`、`_validate_bell`、`_validate_altar`、`_validate_effects` 等 17 个
 - **状态变化**：`data_issues`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`、`tests/field.gd`
 
 #### `reachability`
@@ -6194,7 +7498,7 @@
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）、`run`（tests/achievements.gd:20）、`run`（tests/story.gd:58）
 - **关键算法/控制流**：10 个分支判断；调用 `get`、`has`、`_symbolic_state`、`is_empty`、`size`、`pop_back`、`_clear_branches`、`_symbolic_test`、`append`、`_advance`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`、`tests/story.gd`
 
 #### `_advance`
@@ -6207,111 +7511,111 @@
 - **静态调用方**：`reachability`（scripts/systems/story_graph.gd:891）
 - **关键算法/控制流**：4 个分支判断；调用 `get`、`_symbolic_test`、`has`、`_symbolic_ending`、`_symbolic_state`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_symbolic_state`
 
 - **位置**：`scripts/systems/story_graph.gd:944`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String、`state_flags`：Dictionary、`state_relations`：Dictionary、`state_options`：Array、`option`：Variant（默认 `null`）
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 954 行 `return state`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`reachability`（scripts/systems/story_graph.gd:891）、`_advance`（scripts/systems/story_graph.gd:928）
 - **关键算法/控制流**：4 个分支判断；调用 `duplicate`、`get`、`has`、`_symbolic_test`、`_apply_symbolic`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_apply_symbolic`
 
 - **位置**：`scripts/systems/story_graph.gd:956`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`effect`：Dictionary、`state`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_open_chapter`（scripts/systems/debug_director.gd:283）、`_apply_option`（scripts/systems/debug_director.gd:300）、`_symbolic_state`（scripts/systems/story_graph.gd:944）、`_clear_branches`（scripts/systems/story_graph.gd:963）
 - **关键算法/控制流**：3 个分支判断；调用 `as_list`、`get`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_clear_branches`
 
 - **位置**：`scripts/systems/story_graph.gd:963`（成员函数，函数体 18 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String、`state`：Dictionary
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 981 行 `return branches`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`reachability`（scripts/systems/story_graph.gd:891）
 - **关键算法/控制流**：8 个分支判断；调用 `get`、`has`、`duplicate`、`_apply_symbolic`、`append`、`size`、`_symbolic_test`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_symbolic_test`
 
 - **位置**：`scripts/systems/story_graph.gd:983`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`condition`：Dictionary、`state`：Dictionary
 - **返回值**：声明为 `bool`；函数体有 3 处 `return`：第 985 行 `return true`；第 991 行 `return false`；第 992 行 `return unknown_facts or true`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`reachability`（scripts/systems/story_graph.gd:891）、`_advance`（scripts/systems/story_graph.gd:928）、`_symbolic_state`（scripts/systems/story_graph.gd:944）、`_clear_branches`（scripts/systems/story_graph.gd:963）、`_symbolic_ending`（scripts/systems/story_graph.gd:994）
 - **关键算法/控制流**：2 个分支判断；调用 `is_empty`、`has`、`duplicate`、`erase`、`matches`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_symbolic_ending`
 
 - **位置**：`scripts/systems/story_graph.gd:994`（成员函数，函数体 15 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`state`：Dictionary
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 1007 行 `return ""`；第 1009 行 `return str(candidates[0].get("id", ""))`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_search`（scripts/systems/debug_director.gd:224）、`_advance`（scripts/systems/story_graph.gd:928）
 - **关键算法/控制流**：7 个分支判断；调用 `route_of`、`get`、`_symbolic_test`、`append`、`is_empty`、`sort_custom`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_acyclic`
 
 - **位置**：`scripts/systems/story_graph.gd:1011`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 1015 行 `return false`；第 1016 行 `return true`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）
 - **关键算法/控制流**：2 个分支判断；调用 `_has_cycle`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_has_cycle`
 
 - **位置**：`scripts/systems/story_graph.gd:1018`（成员函数，函数体 11 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String、`colors`：Dictionary
 - **返回值**：声明为 `bool`；函数体有 4 处 `return`：第 1020 行 `return true`；第 1022 行 `return false`；第 1027 行 `return true`；第 1029 行 `return false`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_acyclic`（scripts/systems/story_graph.gd:1011）
 - **关键算法/控制流**：4 个分支判断；调用 `get`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_enemy_known`
 
 - **位置**：`scripts/systems/story_graph.gd:1031`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`kind`：String
 - **返回值**：声明为 `bool`；函数体有 3 处 `return`：第 1033 行 `return false`；第 1035 行 `return true`；第 1036 行 `return enemy_names.has(kind)`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）、`_validate_acts`（scripts/systems/story_graph.gd:1105）、`_validate_battle`（scripts/systems/story_graph.gd:1248）
 - **关键算法/控制流**：2 个分支判断；调用 `is_empty`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_lamp`
@@ -6324,7 +7628,7 @@
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）
 - **关键算法/控制流**：4 个分支判断；调用 `append`、`get`、`size`、`has_point`、`Vector2`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_altar`
@@ -6337,33 +7641,33 @@
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）
 - **关键算法/控制流**：9 个分支判断；调用 `append`、`has`、`size`、`has_point`、`Vector2`、`get`、`is_empty`、`call`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_bell`
 
 - **位置**：`scripts/systems/story_graph.gd:1078`（成员函数，函数体 21 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`bell`：Variant、`chapter_id`：String、`issues`：Array[String]、`known`：Callable
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 1081 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）
 - **关键算法/控制流**：8 个分支判断；调用 `append`、`get`、`size`、`has_point`、`Vector2`、`call`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_acts`
 
 - **位置**：`scripts/systems/story_graph.gd:1105`（成员函数，函数体 66 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`source`：Variant、`chapter_id`：String、`issues`：Array[String]
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 1108 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）
 - **关键算法/控制流**：26 个分支判断；调用 `is_empty`、`append`、`size`、`get`、`as_list`、`_enemy_known`、`has`、`_validate_map`、`_validate_effects`、`_validate_after` 等 11 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_after`
@@ -6371,12 +7675,12 @@
 - **位置**：`scripts/systems/story_graph.gd:1174`（成员函数，函数体 12 行）
 - **用途**：幕间节拍：说话人必须登记、正文非空且不超预算。与章节台词同一套标准。
 - **参数**：`lines`：Array、`where`：String、`issues`：Array[String]
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_validate_acts`（scripts/systems/story_graph.gd:1105）
 - **关键算法/控制流**：5 个分支判断；调用 `append`、`get`、`has`、`length`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_map`
@@ -6389,7 +7693,7 @@
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）、`_validate_acts`（scripts/systems/story_graph.gd:1105）
 - **关键算法/控制流**：5 个分支判断；调用 `parse_string`、`get_file_as_string`、`get`、`append`、`is_empty`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_lines`
@@ -6397,64 +7701,64 @@
 - **位置**：`scripts/systems/story_graph.gd:1206`（成员函数，函数体 15 行）
 - **用途**：对话数据校验（v0.4.1）：说话人必须在 speakers 表里登记、单行不超过预算、 每章至少有 MIN_SPOKEN_LINES 行是"有人在说"。这三条共同保证 "说话人信息层不会拿到未登记的名字"与"章节不是靠大段旁白推进"。
 - **参数**：`entry`：Dictionary、`chapter_id`：String、`issues`：Array[String]
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）
 - **关键算法/控制流**：6 个分支判断；调用 `_all_lines`、`size`、`append`、`get`、`has`、`length`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_effects`
 
 - **位置**：`scripts/systems/story_graph.gd:1223`（成员函数，函数体 23 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`effects`：Array、`where`：String、`issues`：Array[String]、`variants`：bool（默认 `false`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）、`_validate_acts`（scripts/systems/story_graph.gd:1105）
 - **关键算法/控制流**：13 个分支判断；调用 `append`、`has`、`_validate_condition`、`_validate_battle`、`_validate_reward`、`as_list`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_battle`
 
 - **位置**：`scripts/systems/story_graph.gd:1248`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`battle`：Dictionary、`where`：String、`issues`：Array[String]
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_validate_effects`（scripts/systems/story_graph.gd:1223）
 - **关键算法/控制流**：6 个分支判断；调用 `append`、`get`、`_enemy_known`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_reward`
 
 - **位置**：`scripts/systems/story_graph.gd:1260`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`reward`：Dictionary、`where`：String、`issues`：Array[String]
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_validate_effects`（scripts/systems/story_graph.gd:1223）
 - **关键算法/控制流**：2 个分支判断；调用 `append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_validate_condition`
 
 - **位置**：`scripts/systems/story_graph.gd:1265`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`condition`：Dictionary、`where`：String、`issues`：Array[String]
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`validate`（scripts/systems/story_graph.gd:800）、`_validate_acts`（scripts/systems/story_graph.gd:1105）、`_validate_effects`（scripts/systems/story_graph.gd:1223）
 - **关键算法/控制流**：5 个分支判断；调用 `get`、`has`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -6477,40 +7781,40 @@
 #### `setup`
 
 - **位置**：`scripts/systems/terrain.gd:45`（成员函数，函数体 9 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`entry`：Dictionary、`source_rng`：RandomNumberGenerator、`world`：Node
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 49 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：1 个分支判断；调用 `clear`、`get`、`duplicate`、`is_empty`、`_place_obstacles`、`_place_hazards`、`_place_rewards`
 - **状态变化**：`params`、`rng`、`enabled`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `clear`
 
 - **位置**：`scripts/systems/terrain.gd:56`（成员函数，函数体 7 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`start_run`（scripts/main.gd:661）、`chapter_cleared`（scripts/main.gd:1103）、`clear_combat_enemies`（scripts/main.gd:1493）、`choose_rest`（scripts/main.gd:1978） 等 44 处
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`start_run`（scripts/main.gd:704）、`chapter_cleared`（scripts/main.gd:1160）、`clear_combat_enemies`（scripts/main.gd:1552）、`choose_rest`（scripts/main.gd:2102） 等 60 处
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：`last_damage`、`enabled`、`params`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/art_ground.gd`、`tests/drop_perf.gd`、`tests/expansion.gd`、`tests/field.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/art_ground.gd`、`tests/campaign_ttk_v08.gd`、`tests/campaign_v08.gd`、`tests/drop_perf.gd`
 
 #### `placement_failures`
 
 - **位置**：`scripts/systems/terrain.gd:69`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `Array[String]`；函数体有 1 处 `return`：第 70 行 `return _failures.duplicate()`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `duplicate`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_valid_spot`
@@ -6523,7 +7827,7 @@
 - **静态调用方**：`_pick`（scripts/systems/terrain.gd:151）
 - **关键算法/控制流**：13 个分支判断；调用 `is_instance_valid`、`distance_to`、`_declared_targets`、`active`、`nodes`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_declared_targets`
@@ -6536,20 +7840,20 @@
 - **静态调用方**：`_valid_spot`（scripts/systems/terrain.gd:75）
 - **关键算法/控制流**：10 个分支判断；调用 `get`、`_as_point`、`append`、`has`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_as_point`
 
 - **位置**：`scripts/systems/terrain.gd:143`（成员函数，函数体 5 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`value`：Variant
 - **返回值**：声明为 `Variant`；函数体有 3 处 `return`：第 145 行 `return value`；第 147 行 `return Vector2(float(value[0]), float(value[1]))`；第 148 行 `return null`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_declared_targets`（scripts/systems/terrain.gd:116）
 - **关键算法/控制流**：2 个分支判断；调用 `size`、`Vector2`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_pick`
@@ -6562,46 +7866,46 @@
 - **静态调用方**：`_place_obstacles`（scripts/systems/terrain.gd:161）、`_place_hazards`（scripts/systems/terrain.gd:177）、`_place_rewards`（scripts/systems/terrain.gd:196）
 - **关键算法/控制流**：2 个分支判断；调用 `Vector2`、`randf_range`、`_valid_spot`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_place_obstacles`
 
 - **位置**：`scripts/systems/terrain.gd:161`（成员函数，函数体 14 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
 - **返回值**：声明为 `void`；函数体有 2 处 `return`：第 164 行 `return`；第 170 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`setup`（scripts/systems/terrain.gd:45）
 - **关键算法/控制流**：3 个分支判断；调用 `get`、`is_empty`、`mini`、`maxi`、`maxf`、`_pick`、`append`、`clampf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_place_hazards`
 
 - **位置**：`scripts/systems/terrain.gd:177`（成员函数，函数体 17 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
 - **返回值**：声明为 `void`；函数体有 2 处 `return`：第 180 行 `return`；第 186 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`setup`（scripts/systems/terrain.gd:45）
 - **关键算法/控制流**：3 个分支判断；调用 `get`、`is_empty`、`mini`、`maxi`、`maxf`、`_pick`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_place_rewards`
 
 - **位置**：`scripts/systems/terrain.gd:196`（成员函数，函数体 15 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
 - **返回值**：声明为 `void`；函数体有 2 处 `return`：第 199 行 `return`；第 204 行 `return`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`setup`（scripts/systems/terrain.gd:45）
 - **关键算法/控制流**：3 个分支判断；调用 `get`、`is_empty`、`mini`、`maxi`、`_pick`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `tick`
@@ -6611,49 +7915,49 @@
 - **参数**：`dt`：float、`world`：Node、`rewards_open`：bool（默认 `true`）
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 218 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 21 处
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
 - **关键算法/控制流**：2 个分支判断；调用 `_tick_hazards`、`_tick_rewards`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
 
 #### `_tick_hazards`
 
 - **位置**：`scripts/systems/terrain.gd:223`（成员函数，函数体 42 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/terrain.gd:216）
 - **关键算法/控制流**：10 个分支判断；调用 `get`、`maxf`、`clampf`、`play_sfx`、`_player_inside`、`bool`、`damage_scale`、`take_damage`、`text`、`roundi` 等 11 个
 - **状态变化**：`last_damage`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_player_inside`
 
 - **位置**：`scripts/systems/terrain.gd:267`（成员函数，函数体 3 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`zone`：Dictionary
 - **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 269 行 `return false`；第 270 行 `return world.player.position.distance_to(zone.p) <= float(zone.radius) + world.player.radius`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_tick_hazards`（scripts/systems/terrain.gd:223）
 - **关键算法/控制流**：1 个分支判断；调用 `is_instance_valid`、`distance_to`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_tick_rewards`
 
 - **位置**：`scripts/systems/terrain.gd:272`（成员函数，函数体 10 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`dt`：float、`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`tick`（scripts/systems/terrain.gd:216）
 - **关键算法/控制流**：4 个分支判断；调用 `bool`、`is_instance_valid`、`distance_to`、`_grant`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `_grant`
@@ -6661,12 +7965,12 @@
 - **位置**：`scripts/systems/terrain.gd:286`（成员函数，函数体 12 行）
 - **用途**：风险收益点的发放：走**已有的**库存入口，不新造奖励通道。 这样"奖励不会绕过恢复预算"这条既有约束自动成立（补给进背包，嗑药仍受预算限制）。
 - **参数**：`world`：Node、`item`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`_tick_rewards`（scripts/systems/terrain.gd:272）
 - **关键算法/控制流**：1 个分支判断；调用 `randi_range`、`size`、`mini`、`maxi`、`text`、`Vector2`、`Color`、`play_sfx`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `wind_shield_at`
@@ -6676,10 +7980,10 @@
 - **参数**：`p`：Vector2、`wind_dir`：Vector2
 - **返回值**：声明为 `float`；函数体有 2 处 `return`：第 309 行 `return 1.0`；第 322 行 `return best`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1023）、`simulate`（scripts/main.gd:1582）、`run`（tests/terrain.gd:18）
+- **静态调用方**：`apply_map_to_player`（scripts/main.gd:1080）、`simulate`（scripts/main.gd:1657）、`run`（tests/terrain.gd:18）
 - **关键算法/控制流**：4 个分支判断；调用 `is_empty`、`length`、`dot`、`normalized`、`maxf`、`minf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/terrain.gd`
 
 #### `resolve`
@@ -6689,11 +7993,11 @@
 - **参数**：`p`：Vector2、`radius`：float
 - **返回值**：声明为 `Vector2`；函数体有 1 处 `return`：第 343 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`run`（tests/terrain.gd:18）
+- **静态调用方**：`tick`（scripts/actors/ally.gd:42）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`simulate`（scripts/main.gd:1657）、`run`（tests/campaign_v08.gd:16）、`run`（tests/interwoven.gd:22） 等 6 处
 - **关键算法/控制流**：3 个分支判断；调用 `length`、`rotated`、`size`、`normalized`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/terrain.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/interwoven.gd`、`tests/terrain.gd`
 
 #### `status_text`
 
@@ -6702,10 +8006,10 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 348 行 `return ""`；第 362 行 `return " · ".join(parts)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`field_status_parts`（scripts/main.gd:1268）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
+- **静态调用方**：`field_status_parts`（scripts/main.gd:1326）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：7 个分支判断；调用 `is_empty`、`append`、`size`、`maxf`、`bool`、`join`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `facts`
@@ -6715,10 +8019,10 @@
 - **参数**：无
 - **返回值**：声明为 `Dictionary`；函数体有 1 处 `return`：第 374 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`chapter_facts`（scripts/main.gd:1331）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`chapter_facts`（scripts/main.gd:1389）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：2 个分支判断；调用 `size`、`bool`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 ---
@@ -6741,40 +8045,40 @@
 #### `setup`
 
 - **位置**：`scripts/systems/threat_hint.gd:19`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`vision_radius`：float
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：0 个分支判断；调用 `Vector2`
 - **状态变化**：`radius`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `refresh`
 
 - **位置**：`scripts/systems/threat_hint.gd:27`（成员函数，函数体 15 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node、`radius_override`：float（默认 `0.0`）
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 38 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_physics_process`（scripts/main.gd:1564）、`run`（tests/achievements.gd:20）、`snapshot`（tests/capture.gd:12）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/expansion.gd:15） 等 16 处
+- **静态调用方**：`_physics_process`（scripts/main.gd:1638）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_perf_v08.gd:8）、`shot`（tests/campaign_v08_shots.gd:8）、`snapshot`（tests/capture.gd:12） 等 19 处
 - **关键算法/控制流**：2 个分支判断；调用 `bool`、`clear`、`queue_redraw`、`collect`、`collect_field`
 - **状态变化**：`radius`、`reduced_motion`、`elapsed`、`marks`、`field_marks`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/achievements.gd`、`tests/capture.gd`、`tests/dialogue_ui.gd`、`tests/expansion.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_perf_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/capture.gd`
 
 #### `collect`
 
 - **位置**：`scripts/systems/threat_hint.gd:44`（静态函数，函数体 27 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`origin`：Vector2、`enemies`：Array、`visible_radius`：float、`arena`：Rect2、`ring_radius`：float、`limit`：int
 - **返回值**：声明为 `Array[Dictionary]`；函数体有 1 处 `return`：第 71 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`simulate`（scripts/main.gd:1582）、`refresh`（scripts/systems/threat_hint.gd:27）、`run`（tests/gems.gd:18）、`run`（tests/warnings.gd:31）
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`refresh`（scripts/systems/threat_hint.gd:27）、`run`（tests/gems.gd:18）、`run`（tests/warnings.gd:31）
 - **关键算法/控制流**：8 个分支判断；调用 `has_area_warning`、`length`、`append`、`angle`、`urgency_for`、`sort_custom`、`size`、`absf`、`angle_difference`、`rotated` 等 11 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/gems.gd`、`tests/warnings.gd`
 
 #### `collect_field`
@@ -6787,46 +8091,46 @@
 - **静态调用方**：`refresh`（scripts/systems/threat_hint.gd:27）
 - **关键算法/控制流**：9 个分支判断；调用 `is_instance_valid`、`nodes`、`is_lit`、`length`、`append`、`angle`、`tolling`、`active_oaths`、`sort_custom`、`size` 等 12 个
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `urgency_for`
 
 - **位置**：`scripts/systems/threat_hint.gd:101`（静态函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`enemy`：Node2D
 - **返回值**：声明为 `float`；函数体有 2 处 `return`：第 104 行 `return 1.0`；第 105 行 `return clampf(1.0 - enemy.windup / WINDUP_REFERENCE, 0.45, 1.0)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`collect`（scripts/systems/threat_hint.gd:44）
 - **关键算法/控制流**：1 个分支判断；调用 `clampf`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `pulse_scale`
 
 - **位置**：`scripts/systems/threat_hint.gd:107`（静态函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`time`：float、`reduced_motion`：bool
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 109 行 `return 1.0 if reduced_motion else 0.84 + 0.16 * sin(time * TAU / 1.15)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/threat_hint.gd:111）、`run`（tests/expansion.gd:15）
 - **关键算法/控制流**：0 个分支判断；调用 `sin`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/expansion.gd`
 
 #### `_draw`
 
 - **位置**：`scripts/systems/threat_hint.gd:111`（成员函数，函数体 25 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：4 个分支判断；调用 `pulse_scale`、`PackedVector2Array`、`Vector2`、`draw_colored_polygon`、`Color`、`draw_polyline`、`minf`、`draw_circle`、`draw_arc`、`orthogonal`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -6849,40 +8153,40 @@
 #### `_init`
 
 - **位置**：`scripts/systems/tutorial_state.gd:13`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`save_path`：String（默认 `"user://tutorial.cfg"`）
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：对象构造时调用
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `load_seen`
 - **状态变化**：`path`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `load_seen`
 
 - **位置**：`scripts/systems/tutorial_state.gd:17`（成员函数，函数体 12 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 3 处 `return`：第 20 行 `return`；第 23 行 `return`；第 27 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_init`（scripts/systems/tutorial_state.gd:13）
 - **关键算法/控制流**：4 个分支判断；调用 `clear`、`file_exists`、`new`、`has_section`、`get_section_keys`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `has_seen`
 
 - **位置**：`scripts/systems/tutorial_state.gd:31`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`key`：String
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 32 行 `return bool(seen.get(key, false))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`open_chapter_briefing`（scripts/main.gd:808）、`show_chapter_briefing`（scripts/main.gd:832）、`mark_seen`（scripts/systems/tutorial_state.gd:35）、`run`（tests/tutorial.gd:124）
+- **静态调用方**：`open_chapter_briefing`（scripts/main.gd:865）、`show_chapter_briefing`（scripts/main.gd:889）、`mark_seen`（scripts/systems/tutorial_state.gd:35）、`run`（tests/tutorial.gd:124）
 - **关键算法/控制流**：0 个分支判断；调用 `bool`、`get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/tutorial.gd`
 
 #### `mark_seen`
@@ -6892,10 +8196,10 @@
 - **参数**：`key`：String
 - **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 37 行 `return false`；第 40 行 `return true`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`open_chapter_briefing`（scripts/main.gd:808）、`mark_briefings_seen`（scripts/main.gd:827）、`show_chapter_briefing`（scripts/main.gd:832）、`first_time`（scripts/systems/tutorial_state.gd:43）、`run`（tests/tutorial.gd:124）
+- **静态调用方**：`open_chapter_briefing`（scripts/main.gd:865）、`mark_briefings_seen`（scripts/main.gd:884）、`show_chapter_briefing`（scripts/main.gd:889）、`first_time`（scripts/systems/tutorial_state.gd:43）、`run`（tests/tutorial.gd:124）
 - **关键算法/控制流**：1 个分支判断；调用 `has_seen`、`write`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/tutorial.gd`
 
 #### `first_time`
@@ -6905,36 +8209,36 @@
 - **参数**：`key`：String
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 44 行 `return mark_seen(key)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`tutorial_hint`（scripts/main.gd:879）
+- **静态调用方**：`tutorial_hint`（scripts/main.gd:936）
 - **关键算法/控制流**：0 个分支判断；调用 `mark_seen`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `forget_all`
 
 - **位置**：`scripts/systems/tutorial_state.gd:46`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`run`（tests/tutorial.gd:124）、`run`（tests/v041_shots.gd:30）、`run`（tests/v060_shots.gd:42）
 - **关键算法/控制流**：0 个分支判断；调用 `clear`、`write`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/tutorial.gd`、`tests/v041_shots.gd`、`tests/v060_shots.gd`
 
 #### `write`
 
 - **位置**：`scripts/systems/tutorial_state.gd:50`（成员函数，函数体 6 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 52 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`record`（scripts/systems/achievement_system.gd:172）、`grant`（scripts/systems/achievement_system.gd:213）、`remember`（scripts/systems/story_archive.gd:33）、`record_ending`（scripts/systems/story_archive.gd:40）、`record_echoes`（scripts/systems/story_archive.gd:52） 等 9 处
 - **关键算法/控制流**：2 个分支判断；调用 `new`、`set_value`、`save`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/achievements.gd`
 
 ---
@@ -6957,14 +8261,14 @@
 #### `roll`
 
 - **位置**：`scripts/systems/upgrade_system.gd:7`（成员函数，函数体 15 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`pool`：Array、`player`：Node2D、`rng`：RandomNumberGenerator、`character_id`：String（默认 `""`）
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 22 行 `return offers`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`on_act_finished`（scripts/main.gd:1892）、`level_up`（scripts/main.gd:2163）、`show_relics`（scripts/main.gd:2242）、`run`（tests/acts.gd:123）、`run`（tests/expansion.gd:15） 等 7 处
+- **静态调用方**：`on_act_finished`（scripts/main.gd:2013）、`level_up`（scripts/main.gd:2304）、`show_relics`（scripts/main.gd:2389）、`run`（tests/acts.gd:123）、`run`（tests/expansion.gd:15） 等 7 处
 - **关键算法/控制流**：4 个分支判断；调用 `get`、`eligible`、`append`、`size`、`randi_range`、`resize`、`mini`
 - **状态变化**：`offers`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/acts.gd`、`tests/expansion.gd`、`tests/smoke.gd`、`tests/v040.gd`
 
 #### `eligible`
@@ -6977,7 +8281,7 @@
 - **静态调用方**：`roll`（scripts/systems/upgrade_system.gd:7）
 - **关键算法/控制流**：1 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
@@ -7000,41 +8304,41 @@
 #### `_ready`
 
 - **位置**：`scripts/systems/vision_system.gd:10`（成员函数，函数体 12 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：节点进入场景树后由引擎调用一次
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`Vector2`、`add_child`、`setup`
 - **状态变化**：`mask`、`material`、`hint`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `effective_radius`
 
 - **位置**：`scripts/systems/vision_system.gd:23`（成员函数，函数体 2 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 25 行 `return radius * (BLACKOUT_RATIO if world.blackout > 0 else 1.0)`
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_draw`（scripts/systems/ground_light.gd:79）、`refresh`（scripts/systems/vision_system.gd:27）、`run`（tests/art_ground.gd:140）、`run`（tests/story.gd:58）
 - **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/art_ground.gd`、`tests/story.gd`
 
 #### `refresh`
 
 - **位置**：`scripts/systems/vision_system.gd:27`（成员函数，函数体 4 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_physics_process`（scripts/main.gd:1564）、`run`（tests/achievements.gd:20）、`snapshot`（tests/capture.gd:12）、`run`（tests/dialogue_ui.gd:131）、`run`（tests/expansion.gd:15） 等 16 处
+- **静态调用方**：`_physics_process`（scripts/main.gd:1638）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_perf_v08.gd:8）、`shot`（tests/campaign_v08_shots.gd:8）、`snapshot`（tests/capture.gd:12） 等 19 处
 - **关键算法/控制流**：0 个分支判断；调用 `set_shader_parameter`、`effective_radius`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/achievements.gd`、`tests/capture.gd`、`tests/dialogue_ui.gd`、`tests/expansion.gd`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/achievements.gd`、`tests/campaign_perf_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/capture.gd`
 
 ---
 
@@ -7056,27 +8360,27 @@
 #### `setup`
 
 - **位置**：`scripts/systems/ward_link.gd:33`（成员函数，函数体 8 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`config`：Dictionary
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_ready`（scripts/main.gd:184）、`create_player`（scripts/main.gd:319）、`start_run`（scripts/main.gd:661）、`setup_mission_actors`（scripts/main.gd:888）、`spawn_altar`（scripts/main.gd:920） 等 12 处
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
 - **关键算法/控制流**：1 个分支判断；调用 `duplicate`、`maxf`、`get`、`clampi`、`clampf`、`clear`
 - **状态变化**：`radius`、`max_links`、`transfer`、`sources`
-- **边界条件**：无提前返回，函数体线性执行
-- **相关测试**：`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
 
 #### `enabled`
 
 - **位置**：`scripts/systems/ward_link.gd:43`（成员函数，函数体 1 行）
-- **用途**：**源码未写注释。**用途需读函数体确认，本节不代为推断。
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 44 行 `return max_links > 0 and transfer > 0.0 and not sources.is_empty()`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`draw_ward_links`（scripts/systems/arena_view.gd:512）、`hurt_enemy`（scripts/systems/combat_system.gd:35）、`rebuild`（scripts/systems/ward_link.gd:47）、`split`（scripts/systems/ward_link.gd:101）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`draw_ward_links`（scripts/systems/arena_view.gd:519）、`hurt_enemy`（scripts/systems/combat_system.gd:39）、`rebuild`（scripts/systems/ward_link.gd:47）、`split`（scripts/systems/ward_link.gd:101）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：0 个分支判断；调用 `is_empty`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
 
 #### `rebuild`
@@ -7086,23 +8390,23 @@
 - **参数**：`world`：Node
 - **返回值**：声明为 `void`；函数体有 2 处 `return`：第 50 行 `return`；第 65 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）、`clear_combat_enemies`（scripts/main.gd:1493）、`simulate`（scripts/main.gd:1582）、`open`（scripts/ui/debug_sidebar.gd:164）、`refresh_all`（scripts/ui/debug_sidebar.gd:412） 等 11 处
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`clear_combat_enemies`（scripts/main.gd:1552）、`simulate`（scripts/main.gd:1657）、`restore`（scripts/systems/run_save.gd:122）、`open`（scripts/ui/debug_sidebar.gd:164） 等 13 处
 - **关键算法/控制流**：14 个分支判断；调用 `clear`、`enabled`、`append`、`is_empty`、`filter`、`distance_to`、`size`、`sort_custom`、`distance_squared_to`、`get_instance_id`
 - **状态变化**：`_previous_total`、`last_event`、`link_events`
-- **边界条件**：见上方 return 列表；提前返回即边界条件
-- **相关测试**：`tests/difficulty.gd`、`tests/expansion.gd`、`tests/smoke.gd`、`tests/v060_shots.gd`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/difficulty.gd`、`tests/expansion.gd`、`tests/interwoven.gd`、`tests/smoke.gd`
 
 #### `clear_marks`
 
 - **位置**：`scripts/systems/ward_link.gd:93`（成员函数，函数体 4 行）
 - **用途**：在敌人被清除或被击杀之后调用一次，清掉它留下的 ward_source 标记。 由于 EnemyBase.ward_source 随节点一起销毁，这里只需要在**换幕前**把还活着的敌人清干净。
 - **参数**：`world`：Node
-- **返回值**：声明为 `void`；函数体没有 `return` 语句
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`clear_combat`（scripts/main.gd:352）
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）
 - **关键算法/控制流**：1 个分支判断；调用 `clear`
 - **状态变化**：`_previous_total`
-- **边界条件**：无提前返回，函数体线性执行
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `split`
@@ -7112,10 +8416,10 @@
 - **参数**：`world`：Node、`enemy`：Node2D、`amount`：float
 - **返回值**：声明为 `Dictionary`；函数体有 3 处 `return`：第 103 行 `return {"to_target": amount, "to_guardian": 0.0, "guardian": null}`；第 107 行 `return {"to_target": amount, "to_guardian": 0.0, "guardian": null}`；第 109 行 `return {"to_target": amount - moved, "to_guardian": moved, "guardian": guardian}`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`begin_stage`（scripts/main.gd:1412）、`speaker_lines`（scripts/main.gd:1435）、`show_stage_intermission`（scripts/main.gd:2149）、`finish`（scripts/main.gd:2188）、`write`（scripts/systems/achievement_system.gd:311） 等 15 处
+- **静态调用方**：`begin_stage`（scripts/main.gd:1470）、`speaker_lines`（scripts/main.gd:1493）、`show_stage_intermission`（scripts/main.gd:2290）、`finish`（scripts/main.gd:2333）、`write`（scripts/systems/achievement_system.gd:311） 等 15 处
 - **关键算法/控制流**：2 个分支判断；调用 `enabled`、`instance_from_id`、`is_instance_valid`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/art_ground.gd`、`tests/repro_rest.gd`、`tests/sandbox_guard.gd`、`tests/state_vocab.gd`
 
 #### `status_text`
@@ -7125,10 +8429,10 @@
 - **参数**：无
 - **返回值**：声明为 `String`；函数体有 2 处 `return`：第 114 行 `return ""`；第 115 行 `return "护佑 %d 链" % _previous_total`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`field_status_parts`（scripts/main.gd:1268）、`sheet_text`（scripts/ui/character_sheet.gd:97）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
+- **静态调用方**：`field_status_parts`（scripts/main.gd:1326）、`sheet_text`（scripts/ui/character_sheet.gd:100）、`refresh`（scripts/ui/hud_layer.gd:128）、`run`（tests/difficulty.gd:52）、`run`（tests/v040.gd:37）
 - **关键算法/控制流**：1 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`、`tests/v040.gd`
 
 #### `link_positions`
@@ -7138,11 +8442,249 @@
 - **参数**：`world`：Node
 - **返回值**：声明为 `Array`；函数体有 1 处 `return`：第 128 行 `return result`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`draw_ward_links`（scripts/systems/arena_view.gd:512）、`run`（tests/difficulty.gd:52）
+- **静态调用方**：`draw_ward_links`（scripts/systems/arena_view.gd:519）、`run`（tests/difficulty.gd:52）
 - **关键算法/控制流**：4 个分支判断；调用 `instance_from_id`、`is_instance_valid`、`append`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：见上方 return 列表；提前返回即边界条件
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：`tests/difficulty.gd`
+
+---
+
+## `scripts/systems/weapon_system.gd`
+
+**系统归属**：系统层 ｜ **行数**：156 ｜ **函数**：17
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：`scripts/systems/backpack_system.gd`、`scripts/systems/reaction_system.gd`
+
+
+### 函数清单
+
+#### `setup`
+
+- **位置**：`scripts/systems/weapon_system.gd:21`（成员函数，函数体 9 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`source`：Dictionary、`character`：String
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_ready`（scripts/main.gd:207）、`create_player`（scripts/main.gd:353）、`start_run`（scripts/main.gd:704）、`setup_mission_actors`（scripts/main.gd:945）、`spawn_altar`（scripts/main.gd:977） 等 22 处
+- **关键算法/控制流**：4 个分支判断；调用 `clear`、`assign`、`else`、`append`、`clear_field`
+- **状态变化**：`active`、`hits`、`switch_cd`、`empowered`、`echo_ready`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/dialogue_ui.gd`、`tests/difficulty.gd`
+
+#### `clear_field`
+
+- **位置**：`scripts/systems/weapon_system.gd:32`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`clear_combat`（scripts/main.gd:386）、`apply_act_environment`（scripts/main.gd:1967）、`setup`（scripts/systems/weapon_system.gd:21）
+- **关键算法/控制流**：0 个分支判断；调用 `clear`
+- **状态变化**：`impact`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `owns`
+
+- **位置**：`scripts/systems/weapon_system.gd:35`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String
+- **返回值**：声明为 `bool`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`tick`（scripts/actors/enemies/boss.gd:57）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`heal_gate`（scripts/main.gd:376）、`simulate`（scripts/main.gd:1657）、`buy_item`（scripts/main.gd:2472） 等 19 处
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/campaign_v08.gd`、`tests/interwoven.gd`、`tests/v040.gd`
+
+#### `current`
+
+- **位置**：`scripts/systems/weapon_system.gd:36`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `Dictionary`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`tick`（scripts/actors/enemies/boss.gd:57）、`execute`（scripts/actors/enemies/chapter_boss.gd:77）、`tick`（scripts/actors/enemies/summoner.gd:4）、`begin_stage`（scripts/main.gd:1470）、`simulate`（scripts/main.gd:1657） 等 30 处
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/debug.gd`、`tests/expansion.gd`、`tests/pacing.gd`、`tests/story.gd`
+
+#### `can_equip`
+
+- **位置**：`scripts/systems/weapon_system.gd:37`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`state`：String
+- **返回值**：声明为 `bool`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`can_move`（scripts/systems/backpack_system.gd:12）、`craft`（scripts/systems/cargo_system.gd:24）、`equip`（scripts/systems/weapon_system.gd:39）、`open`（scripts/ui/equipment_page.gd:6）、`equip_item`（scripts/ui/equipment_page.gd:30） 等 7 处
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `equip`
+
+- **位置**：`scripts/systems/weapon_system.gd:39`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String、`slot`：int、`state`：String
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 43 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`move`（scripts/systems/backpack_system.gd:22）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：1 个分支判断；调用 `can_equip`、`erase`、`append`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/interwoven.gd`
+
+#### `has_relic`
+
+- **位置**：`scripts/systems/weapon_system.gd:45`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String
+- **返回值**：声明为 `bool`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`show_depth_relics`（scripts/main.gd:2533）、`render_choice`（scripts/systems/expedition_system.gd:79）、`resolve`（scripts/systems/expedition_system.gd:91）、`acquire`（scripts/systems/weapon_system.gd:47）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `acquire`
+
+- **位置**：`scripts/systems/weapon_system.gd:47`（成员函数，函数体 9 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`id`：String、`world`：Node（默认 `null`）
+- **返回值**：声明为 `bool`；函数体有 2 处 `return`：第 52 行 `return true`；第 56 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`choose_relic`（scripts/main.gd:2400）、`choose_depth_relic`（scripts/main.gd:2553）、`resolve`（scripts/systems/expedition_system.gd:91）、`run`（tests/campaign_v08.gd:16）、`run`（tests/campaign_v08_shots.gd:14） 等 10 处
+- **关键算法/控制流**：3 个分支判断；调用 `has`、`has_relic`、`size`、`entries`、`append`、`toast`、`get`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/expansion.gd`、`tests/interwoven.gd`
+
+#### `swap`
+
+- **位置**：`scripts/systems/weapon_system.gd:58`（成员函数，函数体 10 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 68 行 `return true`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_unhandled_key_input`（scripts/main.gd:1560）、`run`（tests/interwoven.gd:22）、`run`（tests/interwoven_soak.gd:10）
+- **关键算法/控制流**：4 个分支判断；调用 `switch_allowed`、`minf`、`ring`、`Color`、`play_sfx`、`owns`、`distance_to`、`hit`、`tutorial_hint`
+- **状态变化**：`active`、`switch_cd`、`empowered`
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/interwoven.gd`、`tests/interwoven_soak.gd`
+
+#### `direction`
+
+- **位置**：`scripts/systems/weapon_system.gd:70`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `Vector2`；函数体有 1 处 `return`：第 75 行 `return (nearest.position-world.player.position).normalized() if nearest else world.player.facing`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_draw`（scripts/systems/depth_view.gd:8）、`fire`（scripts/systems/weapon_system.gd:77）
+- **关键算法/控制流**：3 个分支判断；调用 `aim_position`、`normalized`、`distance_squared_to`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `fire`
+
+- **位置**：`scripts/systems/weapon_system.gd:77`（成员函数，函数体 32 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`tick`（scripts/actors/ally.gd:42）、`simulate`（scripts/main.gd:1657）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：14 个分支判断；调用 `current`、`direction`、`owns`、`else`、`get`、`ring`、`Color`、`duplicate`、`length`、`normalized` 等 18 个
+- **状态变化**：`hits`、`empowered`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/interwoven.gd`
+
+#### `interval`
+
+- **位置**：`scripts/systems/weapon_system.gd:111`（成员函数，函数体 0 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `float`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_dps`（scripts/ui/character_sheet.gd:167）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：`tests/interwoven.gd`
+
+#### `hit`
+
+- **位置**：`scripts/systems/weapon_system.gd:113`（成员函数，函数体 7 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node、`enemy`：Node2D、`tag`：String、`amount`：float
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`hurt_enemy`（scripts/systems/combat_system.gd:39）、`use`（scripts/systems/item_system.gd:109）、`swap`（scripts/systems/weapon_system.gd:58）、`fire`（scripts/systems/weapon_system.gd:77）、`run`（tests/interwoven.gd:22）
+- **关键算法/控制流**：6 个分支判断；调用 `get`、`apply`、`has`、`owns`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/interwoven.gd`
+
+#### `on_dash`
+
+- **位置**：`scripts/systems/weapon_system.gd:122`（成员函数，函数体 8 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_unhandled_key_input`（scripts/main.gd:1560）、`run`（tests/interwoven.gd:22）、`run`（tests/interwoven_soak.gd:10）
+- **关键算法/控制流**：6 个分支判断；调用 `owns`、`size`、`append`、`distance_to`、`text`、`Color`
+- **状态变化**：`empowered`、`echo_ready`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/interwoven.gd`、`tests/interwoven_soak.gd`
+
+#### `tick`
+
+- **位置**：`scripts/systems/weapon_system.gd:132`（成员函数，函数体 11 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`dt`：float、`world`：Node
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`simulate`（scripts/main.gd:1657）、`_force_clear_chapter`（scripts/systems/debug_director.gd:433）、`refresh`（scripts/ui/game_ui.gd:641）、`run`（tests/capture.gd:21）、`capture_v031`（tests/capture.gd:138） 等 22 处
+- **关键算法/控制流**：6 个分支判断；调用 `maxf`、`any`、`distance_to`、`size`、`apply`、`remove_at`
+- **状态变化**：`switch_cd`、`echo_ready`
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：`tests/capture.gd`、`tests/difficulty.gd`、`tests/expansion.gd`、`tests/field.gd`
+
+#### `ledger`
+
+- **位置**：`scripts/systems/weapon_system.gd:145`（成员函数，函数体 5 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`world`：Node
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 150 行 `return "\n".join(lines)`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`show_ending`（scripts/main.gd:1232）、`render_ending`（scripts/main.gd:1254）、`show_build`（scripts/main.gd:2411）、`resolve_ending`（scripts/systems/story_graph.gd:487）、`_draw`（scripts/ui/chapter_map.gd:140） 等 11 处
+- **关键算法/控制流**：3 个分支判断；调用 `PackedStringArray`、`append`、`join`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：`tests/achievements.gd`、`tests/expansion.gd`、`tests/story.gd`
+
+#### `rebuild_routes`
+
+- **位置**：`scripts/systems/weapon_system.gd:152`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`move`（scripts/systems/backpack_system.gd:22）
+- **关键算法/控制流**：1 个分支判断；调用 `clear`、`get`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
 
