@@ -144,3 +144,5 @@ python3 tools/serve_docs.py
 | `generated/` | 自动生成的报告（不要手改） |
 | `releases/` | 面向玩家的版本说明 |
 | 根级 `release-v*.md` | 面向开发的本地验收台账 |
+
+- [版本编号规则：巨大更新 / 功能更新 / Bug修复](development/版本编号规则.md)
