@@ -215,10 +215,7 @@ func _emit_section(section: Dictionary) -> void:
 		"basics":
 			var basics: Dictionary = tutorial.get("basics", {})
 			add_entry_card(str(basics.get("title", "一局是怎么打的")), basics.get("rule", []),
-				str(basics.get("example", "")), str(basics.get("failure", "")))
-		"failures":
-			for entry in tutorial.get("failures", []):
-				add_failure_row(str((entry as Dictionary).get("cause", "")), str((entry as Dictionary).get("fix", "")))
+				str(basics.get("example", "")))
 		"characters":
 			for key in tutorial.get("characters", {}):
 				add_character(key, tutorial.characters[key])
@@ -284,8 +281,8 @@ func add_key_table() -> void:
 		line.add_child(column)
 		list.add_child(line)
 
-## 单个条目：规则（逐条）→ 例子 → 失败原因。三条都写，缺哪条都不算说明清楚。
-func add_entry_card(title: String, rule: Array, example: String, failure: String) -> void:
+## 单个条目只显示操作规则与具体例子。
+func add_entry_card(title: String, rule: Array, example: String) -> void:
 	var card := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.07, 0.11, 0.15, 0.9)
@@ -316,52 +313,25 @@ func add_entry_card(title: String, rule: Array, example: String, failure: String
 		example_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		example_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.add_child(example_label)
-	if failure != "":
-		var failure_label := make_label(15, Color("ff9b8d"))
-		failure_label.text = "失败原因：" + failure
-		failure_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		failure_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		column.add_child(failure_label)
 	list.add_child(card)
-
-## 失败原因 → 补救 两栏行。左栏是"你看到的症状"，右栏是"下一步做什么"。
-func add_failure_row(cause: String, fix: String) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	var symptom := make_label(16, Color("ff9b8d"))
-	symptom.text = "· " + cause
-	symptom.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	symptom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	symptom.size_flags_stretch_ratio = 0.8
-	row.add_child(symptom)
-	var remedy := make_label(16, Color("86dfcc"))
-	remedy.text = fix
-	remedy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	remedy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	remedy.size_flags_stretch_ratio = 1.2
-	row.add_child(remedy)
-	list.add_child(row)
 
 func add_character(id: String, data: Dictionary) -> void:
 	add_entry_card(
 		"%s（%s）" % [str(data.get("name", id)), str(data.get("strength", ""))],
 		[str(data.get("loop", "")), str(data.get("skill", "")), "弱点：" + str(data.get("weakness", ""))],
-		str(data.get("example", "")),
-		str(data.get("failure", "")))
+		str(data.get("example", "")))
 
 func add_difficulty(id: String, data: Dictionary) -> void:
 	add_entry_card(
 		"%s —— %s" % [str(data.get("name", id)), str(data.get("aim", ""))],
 		["视野：" + str(data.get("vision", "")), "数值：" + str(data.get("numbers", ""))],
-		str(data.get("example", "")),
-		str(data.get("failure", "")))
+		str(data.get("example", "")))
 
 func add_field(id: String, data: Dictionary) -> void:
 	add_entry_card(
 		str(data.get("title", id)),
 		data.get("rule", []),
-		str(data.get("example", "")),
-		str(data.get("failure", "")))
+		str(data.get("example", "")))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:

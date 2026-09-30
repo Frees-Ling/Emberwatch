@@ -1,0 +1,8 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-6yq2pi78
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-042548-43636
+[import] 二次导入错误行：0
+[smoke] OK  exit=0 script_errors=0 errors=0 3.0s | 189 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+[expansion] OK  exit=0 script_errors=0 errors=0 5.4s | 114 expansion checks
+[tutorial] OK  exit=0 script_errors=0 errors=0 1.5s | 303 tutorial checks
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

@@ -86,8 +86,8 @@ func threat_count() -> int:
 			total += int(counts[role])
 	return total
 const ALLY_HP := {"story": 84.0, "normal": 104.0, "nightmare": 140.0}
-# 版本号：v0.6.0（难度曲线 + 纵深玩法 + 教程体系 + 逐章关卡特色）。
-var version := "v0.8.0 · 完整篇章"
+# 运行时版本来自发布元数据，首页/HUD/更新说明使用同一来源。
+var version := "版本加载中"
 const Weapons = preload("res://scripts/systems/weapon_system.gd")
 const Expedition = preload("res://scripts/systems/expedition_system.gd")
 const DepthView = preload("res://scripts/systems/depth_view.gd")
@@ -211,6 +211,7 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	rng.randomize()
 	data = Data.new()
+	version = str(data.release_notes.get("version", "版本未知")) + " · " + str(data.release_notes.get("title", ""))
 	selected_mode=data.mode_index("interwoven")
 	campaign_balance.setup(data.read_json("res://data/campaign_balance_v08.json"))
 	campaign_world.setup_data(data.read_json("res://data/campaign_v08.json"))

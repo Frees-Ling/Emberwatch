@@ -133,7 +133,9 @@ def release_info() -> dict:
         title = str(value.get("title", ""))
     except (OSError, ValueError, KeyError, TypeError):
         return {"version": "版本未知", "title": "更新元数据不可读取", "development": ""}
-    development = "v0.8.0（开发中，尚未发布）" if version != "v0.8.0" and (_ROOT / "docs/plans/v0.8.0-完整实现清单.md").is_file() else ""
+    parts = version.lstrip("v").split(".")
+    older = len(parts) == 3 and all(p.isdigit() for p in parts) and tuple(map(int, parts)) < (0, 8, 0)
+    development = "v0.8.0（开发中，尚未发布）" if older and (_ROOT / "docs/plans/v0.8.0-完整实现清单.md").is_file() else ""
     return {"version": version, "title": title, "development": development}
 
 

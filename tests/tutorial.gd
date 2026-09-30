@@ -288,9 +288,10 @@ func run() -> void:
 
 	# ---------------------------------------------------------- 7. 教程页（v0.6.0）
 	print("[tutorial] 7 教程页：入口 / 冻结 / 版式 / 重看")
-	# 教程数据本身：每条机制都必须给出规则、例子、失败原因三件事。
+	# 教程数据本身：每条机制必须给出规则和例子，不包含失败栏目。
 	var help_data: Dictionary = game.data.tutorial
 	check(str(help_data.get("title", "")) != "", "教程有标题")
+	check(not help_data.has("failures"), "教程没有失败分析分类")
 	check(str(help_data.get("subtitle", "")) != "", "教程有说明")
 	check((help_data.get("sections", []) as Array).size() >= 5, "教程至少有 5 个分类")
 	var fields: Dictionary = help_data.get("fields", {})
@@ -300,12 +301,12 @@ func run() -> void:
 		check(str(entry.get("title", "")) != "", "机制 %s 有标题" % key)
 		check((entry.get("rule", []) as Array).size() >= 1, "机制 %s 写清了规则" % key)
 		check(str(entry.get("example", "")) != "", "机制 %s 给了具体例子" % key)
-		check(str(entry.get("failure", "")) != "", "机制 %s 写了失败原因" % key)
+		check(not entry.has("failure"), "机制 %s 不含失败原因" % key)
 	for key in ["lan", "yin", "suo"]:
 		check(game.data.tutorial.characters.has(key), "教程覆盖角色 %s" % key)
 		var entry: Dictionary = game.data.tutorial.characters[key]
 		check(str(entry.get("loop", "")) != "" and str(entry.get("skill", "")) != "", "角色 %s 写了资源循环与技能" % key)
-		check(str(entry.get("failure", "")) != "", "角色 %s 写了常见失败" % key)
+		check(not entry.has("failure"), "角色 %s 不含失败原因" % key)
 	for key in ["story", "normal", "nightmare"]:
 		check(game.data.tutorial.difficulties.has(key), "教程覆盖难度 %s" % key)
 		var entry: Dictionary = game.data.tutorial.difficulties[key]
@@ -331,6 +332,8 @@ func run() -> void:
 	check(game.show_help(), "战斗中能打开教程")
 	check(game.state == "help", "教程打开后状态是 help（simulate 只在 playing 执行）")
 	check(game.ui.help_open(), "教程层可见")
+	check(not collect_text(game.ui.help_layer).contains("失败原因"), "实际教程界面不显示失败原因")
+	check(game.version.begins_with(str(game.data.release_notes.version)), "首页与HUD版本取自发布元数据")
 	game.simulate(5.0)
 	check(game.elapsed == battle_elapsed_before, "教程打开期间战斗不推进（elapsed %.1f）" % game.elapsed)
 	check(game.enemies.size() == enemy_count, "教程打开期间不刷怪")

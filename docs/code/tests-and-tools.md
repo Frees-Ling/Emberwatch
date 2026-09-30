@@ -1,7 +1,7 @@
 # 代码手册 · 卷 5：测试与工具
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-10-01T02:41:01+08:00 ｜ 基线提交：`6b73b65`（**有未提交改动**，本手册反映的是工作树内容。）
+> 生成时间：2026-10-01T04:26:20+08:00 ｜ 基线提交：`b50e102`（**有未提交改动**，本手册反映的是工作树内容。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -73,7 +73,7 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/terrain.gd` | 76 | 3 | `SceneTree` | 其他 |
 | `tests/theme_shots.gd` | 82 | 3 | `SceneTree` | 其他 |
 | `tests/ttk.gd` | 559 | 14 | `SceneTree` | 其他 |
-| `tests/tutorial.gd` | 411 | 10 | `SceneTree` | 其他 |
+| `tests/tutorial.gd` | 414 | 10 | `SceneTree` | 其他 |
 | `tests/v040.gd` | 416 | 4 | `SceneTree` | 其他 |
 | `tests/v041_shots.gd` | 129 | 5 | `SceneTree` | 其他 |
 | `tests/v060_shots.gd` | 171 | 4 | `SceneTree` | 其他 |

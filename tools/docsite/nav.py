@@ -67,7 +67,7 @@ def _e(title: str, path: str, desc: str = "", kind: str = "guide",
 CATEGORIES: list[Category] = [
     Category("start", "快速入门", "🚀", "第一次打开项目、跑起来、看懂它是怎么组织的。", [
         Section("从这里开始", [
-            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.7.0"),
+            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.8.1"),
             _e("文档总入口（Markdown）", "docs/README.md", "全部分类的手写索引，与本站导航一一对应。", "guide"),
             _e("创意与迭代工作台", "创意与迭代.md", "唯一的创意入口：每一轮的目标、取舍、证据与验证状态。", "record"),
             _e("Godot 制作教程", "Godot游戏制作教程.md", "面向零基础的 Godot 4 操作教程。", "guide"),
@@ -75,6 +75,15 @@ CATEGORIES: list[Category] = [
             _e("目录与主场景节点树", "docs/learning/02-目录与主场景节点树.md", "找到场景、脚本和数据的归属。", "guide"),
         ]),
         Section("当前版本", [
+            _e("v0.8.1 工程与文档入口修正", "docs/releases/v0.8.1.md", "最新补丁：版本统一、教程精简、文档完整归类。", "record", version="v0.8.1"),
+            _e("v0.8.0 完整篇章更新日志", "docs/releases/v0.8.0.md", "当前发布的功能、操作及下载。", "record", version="v0.8.0"),
+            _e("v0.8.0 发布与验收", "docs/release-v0.8.0.md", "安装包、源码、附件哈希与验证范围。", "record", version="v0.8.0"),
+            _e("完整篇章逐函数手册", "docs/code/完整篇章函数手册-v0.8.0.md", "当前新增函数、调用链、参数和原理。", "reference", version="v0.8.0"),
+            _e("全工程逐函数索引", "docs/code/README.md", "全部源码、函数索引与调用方式。", "reference"),
+            _e("完整篇章开发实践", "docs/learning/12-完整篇章系统与开发实践.md", "当前地图、首领、存档、物品和导出教程。", "guide", version="v0.8.0"),
+            _e("完整篇章系统设计", "docs/design/完整篇章-v0.8.0.md", "当前机制、算法与数据规则。", "design", version="v0.8.0"),
+        ]),
+        Section("历史版本", [
             _e("v0.7.0 交织构筑", "docs/releases/v0.7.0.md", "开发预发布：双武器与剧情后果。", "record", version="v0.7.0"),
             _e("v0.7.0 技术验收", "docs/release-v0.7.0.md", "运行证据与真人验证边界。", "record", version="v0.7.0"),
             _e("讨论包执行映射", "docs/development/讨论包执行映射-v0.7.0.md", "22篇讨论原稿的本期成果与后续项。", "plan", version="v0.7.0"),
@@ -316,6 +325,71 @@ CATEGORIES: list[Category] = [
         ]),
     ]),
 ]
+
+
+# 当前资料显式登记；讨论原稿集中在历史来源，不混入未登记区。
+for category in CATEGORIES:
+    if category.key == "assets":
+        category.sections.insert(0, Section("当前素材清单", [
+            _e("v0.8.0 原图、动画与音频清单", "docs/development/ART_BACKLOG-v0.8.0.md", "17组原图、尺寸、哈希、接入状态和原创音频。", "reference", version="v0.8.0"),
+            _e("v0.7.0 历史素材清单", "docs/development/ART_BACKLOG-v0.7.0.md", "上期来源与接入记录。", "record", version="v0.7.0"),
+        ]))
+    elif category.key in {"release", "changelog"}:
+        category.sections.insert(0, Section("当前版本与上一版", [
+            _e("v0.8.0 完整篇章更新说明", "docs/releases/v0.8.0.md", "最新已发布版本的功能与验证边界。", "record", version="v0.8.0"),
+            _e("v0.8.0 发布验收", "docs/release-v0.8.0.md", "下载、源码、附件摘要与测试。", "record", version="v0.8.0"),
+            _e("v0.7.0 历史更新说明", "docs/releases/v0.7.0.md", "上一功能版本。", "record", version="v0.7.0"),
+        ]))
+    elif category.key == "plans":
+        category.sections.insert(0, Section("当前开发与维护", [
+            _e("v0.8.0 完整实现清单", "docs/plans/v0.8.0-完整实现清单.md", "需求、完成状态、验证范围与后续人工安排。", "record", version="v0.8.0"),
+            _e("v0.8.0 续作与完成记录", "docs/development/v0.8.0-续作交接.md", "工作区、提交、发布与剩余人工验证。", "record", version="v0.8.0"),
+            _e("版本编号规则", "docs/development/版本编号规则.md", "巨大更新、功能更新、Bug修复的编号。", "reference"),
+        ]))
+    elif category.key == "qa":
+        category.sections.insert(0, Section("当前与历史验收", [
+            _e("v0.8.0 发布验收记录", "docs/release-v0.8.0.md", "源码、安装包、云端SHA256与真实验证边界。", "record", version="v0.8.0"),
+            _e("v0.7.0 实施与验收", "docs/development/v0.7.0-实施与验收.md", "历史工作与证据。", "record", version="v0.7.0"),
+        ]))
+    elif category.key == "design":
+        category.sections.insert(0, Section("当前完整篇章", [
+            _e("v0.8.0 完整篇章设计", "docs/design/完整篇章-v0.8.0.md", "章节因果、首领、地图、背包、续局及音频规则。", "design", version="v0.8.0"),
+        ]))
+        # 已归档的22篇用户原稿逐篇可读，仍保持原文，不冒充现行设计。
+        source = "docs/design/source/阶段性总包-20260930/"
+        originals = [
+            _e('00 README', 'docs/design/source/阶段性总包-20260930/00_README.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('01 阶段性总诊断', 'docs/design/source/阶段性总包-20260930/01_阶段性总诊断.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('02 核心玩法与战斗循环', 'docs/design/source/阶段性总包-20260930/02_核心玩法与战斗循环.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('03 爽感 留存 用户粘性设计', 'docs/design/source/阶段性总包-20260930/03_爽感_留存_用户粘性设计.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('04 背包 装备 道具 构筑体系', 'docs/design/source/阶段性总包-20260930/04_背包_装备_道具_构筑体系.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('05 章节 地图 任务 特殊关卡', 'docs/design/source/阶段性总包-20260930/05_章节_地图_任务_特殊关卡.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('06 剧情 世界观 因果系统', 'docs/design/source/阶段性总包-20260930/06_剧情_世界观_因果系统.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('07 敌人 Boss 遭遇 难度系统', 'docs/design/source/阶段性总包-20260930/07_敌人_Boss_遭遇_难度系统.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('08 HUD UI 信息架构', 'docs/design/source/阶段性总包-20260930/08_HUD_UI_信息架构.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('09 美术资产系统与视觉验收', 'docs/design/source/阶段性总包-20260930/09_美术资产系统与视觉验收.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('10 音频 音乐 战斗反馈', 'docs/design/source/阶段性总包-20260930/10_音频_音乐_战斗反馈.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('11 新手引导 解锁节奏 图鉴', 'docs/design/source/阶段性总包-20260930/11_新手引导_解锁节奏_图鉴.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('12 内测与朋友反馈整合', 'docs/design/source/阶段性总包-20260930/12_内测与朋友反馈整合.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('13 竞品机制启发与边界', 'docs/design/source/阶段性总包-20260930/13_竞品机制启发与边界.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('14 阶段性深度验证方案', 'docs/design/source/阶段性总包-20260930/14_阶段性深度验证方案.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('15 完整Claude 自动开发提示词系统', 'docs/design/source/阶段性总包-20260930/15_完整Claude_自动开发提示词系统.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('16 开发工作标准 自主循环 报告制度', 'docs/design/source/阶段性总包-20260930/16_开发工作标准_自主循环_报告制度.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('17 系统级验收标准', 'docs/design/source/阶段性总包-20260930/17_系统级验收标准.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('18 最终集中验收标准', 'docs/design/source/阶段性总包-20260930/18_最终集中验收标准.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('19 阶段报告与最终验收报告模板', 'docs/design/source/阶段性总包-20260930/19_阶段报告与最终验收报告模板.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('20 美术提示词与资产生产规范', 'docs/design/source/阶段性总包-20260930/20_美术提示词与资产生产规范.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+            _e('21 历史商业化讨论补充', 'docs/design/source/阶段性总包-20260930/21_历史商业化讨论补充.md', "用户讨论原稿；当前实现以v0.8.0设计和验收为准。", "record"),
+        ]
+        category.sections.append(Section("阶段性讨论原稿（历史来源）", originals))
+    elif category.key == "code":
+        category.sections.insert(0, Section("当前系统手册", [
+            _e("v0.8.0 完整篇章函数手册", "docs/code/完整篇章函数手册-v0.8.0.md", "参数、原理、调用入口、状态与副作用。", "reference", version="v0.8.0"),
+        ]))
+    elif category.key == "learning":
+        category.sections.insert(0, Section("当前开发实践", [
+            _e("v0.8.0 完整篇章开发实践", "docs/learning/12-完整篇章系统与开发实践.md", "当前机制、扩展方法、测试及导出操作。", "guide", version="v0.8.0"),
+        ]))
 
 
 def all_paths() -> list[str]:

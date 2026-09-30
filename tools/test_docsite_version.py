@@ -15,13 +15,15 @@ class VersionTests(unittest.TestCase):
                 source = app._ROOT / "data/release_notes.json"
                 source.write_text(json.dumps({"version": "v1.0.0", "title": "第一版"}))
                 self.assertEqual(app.release_info()["version"], "v1.0.0")
-                source.write_text(json.dumps({"version": "v2.0.0", "title": "新版"}))
-                self.assertIn("v2.0.0", app.version_notice())
+                source.write_text(json.dumps({"version": "v0.7.0", "title": "新版"}))
+                self.assertIn("v0.7.0", app.version_notice())
                 self.assertNotIn("v1.0.0", app.version_notice())
                 plan = app._ROOT / "docs/plans/v0.8.0-完整实现清单.md"
                 plan.parent.mkdir(parents=True)
                 plan.write_text("未发布计划")
                 self.assertIn("开发中，尚未发布", app.version_notice())
+                source.write_text(json.dumps({"version":"v0.8.1"}))
+                self.assertNotIn("下一版",app.version_notice())
                 source.write_text(json.dumps({"version":"v0.8.0"}))
                 self.assertNotIn("下一版",app.version_notice())
                 self.assertIn("当前工程版本",app.version_notice())
