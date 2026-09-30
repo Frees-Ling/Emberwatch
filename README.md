@@ -13,11 +13,11 @@
 每一幕有自己的峰谷与涌潮，恢复变成有配额的资源；同时加入余烬祭坛、祭司护佑与灯链共鸣三个新抉择，
 并把每一章脚下的场地换成它自己的那张图。中文教程随时可按 **F1** 打开。
 
-版本页：[v0.6.0 · 长夜加压](docs/releases/v0.6.0.md)（上一版：[v0.5.0](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.5.0)） ｜
+历史版本页：[v0.6.0 · 长夜加压](docs/releases/v0.6.0.md)（上一版：[v0.5.0](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.5.0)） ｜
 [本地验收记录](docs/release-v0.6.0.md) ｜ [完整版本记录](CHANGELOG.md)。
 已知边界：Windows 实机、macOS 公证与**真人试玩**仍待验证；后期平衡、逐幕首领与满载性能见[发布后待办](docs/development/v0.6.0-发布后待办.md)。
 
-## 难度与教程（本版重点）
+## 基础难度与教程（v0.6.0 引入，后续沿用）
 
 - 难度曲线定义在 `data/difficulty.json`：**章节曲线 × 幕内峰谷 × 幕内涌潮**，
   分别作用到敌人生命 / 伤害 / 同屏预算 / 出怪节奏 / 额外精英。

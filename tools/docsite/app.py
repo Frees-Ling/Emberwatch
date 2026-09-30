@@ -125,6 +125,25 @@ def _counts() -> dict:
     return result
 
 
+def release_info() -> dict:
+    """每次请求从游戏更新元数据读取，不复制版本常量；历史文档保留原版本。"""
+    try:
+        value = json.loads((_ROOT / "data/release_notes.json").read_text(encoding="utf-8"))
+        version = str(value["version"])
+        title = str(value.get("title", ""))
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"version": "版本未知", "title": "更新元数据不可读取", "development": ""}
+    development = "v0.8.0（开发中，尚未发布）" if (_ROOT / "docs/plans/v0.8.0-完整实现清单.md").is_file() else ""
+    return {"version": version, "title": title, "development": development}
+
+
+def version_notice() -> str:
+    info = release_info()
+    development = f" ｜ 下一版：{html.escape(info['development'])}" if info["development"] else ""
+    return (f'<div class="page-note version-notice">已发布：<strong>{html.escape(info["version"])}</strong>'
+            f'{development} ｜ v0.6.0标记的资料是历史基线；代码索引读取当前本地源码。</div>')
+
+
 def _header(active: str = "") -> str:
     counts = _counts()
     pending = sum(c["pending"] for c in counts.values())
@@ -148,7 +167,7 @@ def _header(active: str = "") -> str:
         '<form class="quicksearch" action="/search" method="get">'
         '<input type="search" name="q" placeholder="全文搜索…" aria-label="全文搜索">'
         "</form>"
-        "</header>"
+        "</header>" + version_notice()
     )
 
 
@@ -275,7 +294,7 @@ def view_home() -> bytes:
     body = f"""
 <h1>余烬守夜人 · 研究与审阅工作台</h1>
 {warn}
-<p class="lead">当前版本 <strong>v0.6.0 长夜加压</strong>（已发布）。
+<p class="lead">当前已发布版本 <strong>{html.escape(release_info()["version"])}</strong> · {html.escape(release_info()["title"])}。
 这里汇总项目的全部文档、从当前源码生成的代码手册，以及你提出设想、逐段评论、
 审阅方案的地方。<strong>任何页面</strong>都能快捷提交新设想，统一汇总到
 <a href="/inbox">收件箱</a>，由你决定采纳、调整或暂缓。</p>
