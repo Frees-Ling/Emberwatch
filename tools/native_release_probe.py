@@ -22,7 +22,7 @@ def main():
         meta=json.loads((ROOT/'data/version.json').read_text());assert info==meta['version'].removeprefix('v')
         signature=run(['codesign','--verify','--deep','--strict',str(app)]);(out/'macos-signature.txt').write_text(signature.stdout+signature.stderr)
         executable=next((app/'Contents/MacOS').iterdir())
-        user.mkdir();old=['story.cfg','achievements.cfg','audio.cfg','discovery.cfg','run-v08.save','run-v08.save.bak','debug-backup/old.save','domains/debug/old.save']
+        user.mkdir(exist_ok=True);old=['story.cfg','achievements.cfg','audio.cfg','discovery.cfg','run-v08.save','run-v08.save.bak','debug-backup/old.save','domains/debug/old.save']
         for filename in old:
             p=user/filename;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('legacy sentinel')
         (user/'release-generation.cfg').write_text('[release]\ngeneration="v0.9.0-r1"\n')

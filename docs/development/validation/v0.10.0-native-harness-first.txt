@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0/tools/native_release_probe.py", line 44, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0/tools/native_release_probe.py", line 25, in main
+    user.mkdir();old=['story.cfg','achievements.cfg','audio.cfg','discovery.cfg','run-v08.save','run-v08.save.bak','debug-backup/old.save','domains/debug/old.save']
+    ^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/pathlib.py", line 1311, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/Users/freesling/Library/Application Support/EmberwatchNativeProbe-15902f20503b44aeadf0814fbd7f3a01'
