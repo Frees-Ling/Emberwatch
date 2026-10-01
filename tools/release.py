@@ -40,11 +40,11 @@ def verify(tag,manifest):
 def bundle_report(tag,manifest,windows=None):
     """将源码和实际验收报告补齐为六附件，草稿阶段可补入Windows证据。"""
     mac=json.loads((OUT/'v010-native-macos.json').read_text())
-    assert mac['status']=='passed' and mac['generation']==manifest['release_data_generation']
+    assert mac['status']=='passed' and mac['generation']==manifest['release_data_generation'] and mac['source_commit']==manifest['commit']
     report=OUT/f'Release-report-{tag}.md'
     report.write_text(f'# 余烬守夜人 {tag} 发布验收\n\n冻结源码：`{manifest["commit"]}`；Godot：{manifest["godot"]}。\n\n'
         '完整技术验收、原始日志、压力采样与1800秒CoreAudio检查见源码 `docs/development/validation/v0.10.0-final-acceptance.md`。\n\n'
-        'macOS：真实DMG挂载、签名、版本通过；发行二进制加载同源码隔离PCK，旧世代清零、同世代保留、正式域禁用开发工具通过。隔离配置只改玩家目录名。\n\n'
+        'macOS：真实DMG挂载、签名、版本通过；发行二进制SHA保持原样；临时app副本替换同源码隔离PCK（副本资源封印不同，不改发行二进制），旧世代清零、同世代保留、正式域禁用开发工具通过。配置差异只为玩家目录隔离。\n\n'
         +(f'Windows：GitHub Actions原生运行本次真实EXE，旧版真实启动、全清、同世代保留、开发工具禁用通过。SHA256 `{windows["sha256"]}`。\n\n' if windows else 'Windows：等待草稿附件原生CI，尚未公开。\n\n')
         +f'数据世代：`{manifest["release_data_generation"]}`；更新会清空全部旧玩家数据，同世代保留新进度。\n\n'
         'macOS临时签名、未经公证；Windows未商业签名。自动化不等同真人完整体验、试听和全硬件性能保证。\n',encoding='utf8')

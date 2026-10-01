@@ -342,7 +342,7 @@ macOS发布前需要核对DMG挂载和应用版本；Windows在macOS交叉导出
 
 完成验收、提交为干净来源后，运行`python3 tools/build.py --export-only`。这只跳过已经完成的测试，不跳过资源导入、来源检查或导出错误检查。输出在`builds/macos/Emberwatch-v0.10.0-macos.dmg`和`builds/windows/Emberwatch-v0.10.0-windows-x64.exe`，附manifest与SHA256摘要。源码/模板不一致、导出ERROR、资源或索引缺失应停止发布。
 
-`python3 tools/native_release_probe.py --dmg builds/macos/Emberwatch-v0.10.0-macos.dmg`挂载真实DMG并检查版本、临时签名、原生启动。为保护真实进度，它使用同源码、仅改变用户目录的隔离PCK；这个差异明确记录，不冒充直接读取玩家目录。
+`python3 tools/native_release_probe.py --dmg builds/macos/Emberwatch-v0.10.0-macos.dmg`挂载真实DMG并检查版本、临时签名、原生启动。为保护真实进度，它复制挂载app，在临时副本中放入同源码、仅改变用户目录的隔离PCK（副本资源封印因此不同，但发行二进制保持原SHA）；原始DMG签名和未改动发行二进制SHA另核对。4.7官方模板禁止`--main-pack`路径覆盖，不能用该参数加载测试包。这个隔离差异明确记录，不触碰真实玩家目录。
 
 Windows工作流“Windows 发布包原生验收”下载对应草稿Release的真实EXE与清单，在干净Windows主机上启动旧v0.9.0，再验新包清零、同世代保留、开发功能禁用与零脚本错误。CI检查通过不等于Windows真人长时间试玩。
 
@@ -351,3 +351,7 @@ Windows工作流“Windows 发布包原生验收”下载对应草稿Release的�
 每个发行包提升发布世代，本期`v0.10.0-r1`。首次运行新的世代会清除全部旧玩家数据，包括自动/备份/调试档；同世代普通重开保留新进度。必须在日志与安装说明中告诉玩家，不能悄悄迁移或恢复旧备份。
 
 GitHub Release包含DMG、EXE、源码ZIP、验收报告、manifest和SHA256SUMS六附件。先上传草稿，核对云端字节数和SHA、确认标签冻结提交，再发布。发布后立即更新README、CHANGELOG、日志、验收表、正式导航与搜索索引并推送。只清理云端核对过的本地重复大包，保留开发文件与证据。
+
+官方macOS目录实现依据：[Godot 4.7 OS_MacOS源码](https://github.com/godotengine/godot/blob/4.7-stable/platform/macos/os_macos.mm)。测试不通过改写HOME来接管真实路径；使用物理隔离工程及临时app副本保护玩家数据。
+
+原生CI显式传入`-- --release-smoke-exit`，仅无窗口时自动调用退出按钮的正常清理逻辑；不使用`--quit-after`把混音线程强停当作实际退出验收。路径覆盖约束依据[Godot主程序源码](https://github.com/godotengine/godot/blob/4.7-stable/main/main.cpp)。

@@ -1,0 +1,369 @@
+WorkerThreadPool: 10 threads, 3 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Using "default" pen tablet driver...
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+Loading resource: res://assets/fonts/NotoSansSC-VF.ttf remapped: res://assets/fonts/NotoSansSC-VF.ttf
+Loading resource: res://.godot/imported/NotoSansSC-VF.ttf-6f6c10a665e6d636cc7d2ac644ca224b.fontdata remapped: res://.godot/imported/NotoSansSC-VF.ttf-6f6c10a665e6d636cc7d2ac644ca224b.fontdata
+Completed load for: 'res://assets/fonts/NotoSansSC-VF.ttf' remapped 'res://assets/fonts/NotoSansSC-VF.ttf' at thread -1
+CORE API HASH: 0
+EDITOR API HASH: 0
+SceneTreeFTI: traversal method DEFAULT
+Loaded system CA certificates
+Loading resource: res://.godot/exported/133200997/export-3ad5c15c4f3250da0cc7c1af1770d85f-main.scn remapped: res://.godot/exported/133200997/export-3ad5c15c4f3250da0cc7c1af1770d85f-main.scn
+Loading resource: res://scripts/main.gdc remapped: res://scripts/main.gdc
+Loading resource: res://shaders/hit_flash.gdshader remapped: res://shaders/hit_flash.gdshader
+Completed load for: 'res://shaders/hit_flash.gdshader' remapped 'res://shaders/hit_flash.gdshader' at thread -1
+Loading resource: res://shaders/low_health_vignette.gdshader remapped: res://shaders/low_health_vignette.gdshader
+Completed load for: 'res://shaders/low_health_vignette.gdshader' remapped 'res://shaders/low_health_vignette.gdshader' at thread -1
+Loading resource: res://shaders/limited_vision.gdshader remapped: res://shaders/limited_vision.gdshader
+Completed load for: 'res://shaders/limited_vision.gdshader' remapped 'res://shaders/limited_vision.gdshader' at thread -1
+Completed load for: 'res://scripts/main.gd' remapped 'res://scripts/main.gdc' at thread -1
+Completed load for: 'res://scenes/main.tscn' remapped 'res://.godot/exported/133200997/export-3ad5c15c4f3250da0cc7c1af1770d85f-main.scn' at thread -1
+[Emberwatch] version=v0.10.0 domain=release developer_tools=false
+Loading resource: res://assets/generated/items/ice_sword.png remapped: res://assets/generated/items/ice_sword.png
+Loading resource: res://.godot/imported/ice_sword.png-46e1ba79eda89663796aeef47868d583.ctex remapped: res://.godot/imported/ice_sword.png-46e1ba79eda89663796aeef47868d583.ctex
+Completed load for: 'res://assets/generated/items/ice_sword.png' remapped 'res://assets/generated/items/ice_sword.png' at thread -1
+Loading resource: res://assets/generated/items/delayed_bomb.png remapped: res://assets/generated/items/delayed_bomb.png
+Loading resource: res://.godot/imported/delayed_bomb.png-73f495b7d1eccc7f9ea31eabe33d3457.ctex remapped: res://.godot/imported/delayed_bomb.png-73f495b7d1eccc7f9ea31eabe33d3457.ctex
+Completed load for: 'res://assets/generated/items/delayed_bomb.png' remapped 'res://assets/generated/items/delayed_bomb.png' at thread -1
+Loading resource: res://assets/generated/player.png remapped: res://assets/generated/player.png
+Loading resource: res://.godot/imported/player.png-ceb626305da51671cfd8cb2c2423cc3c.ctex remapped: res://.godot/imported/player.png-ceb626305da51671cfd8cb2c2423cc3c.ctex
+Completed load for: 'res://assets/generated/player.png' remapped 'res://assets/generated/player.png' at thread -1
+Loading resource: res://assets/generated/crawler.png remapped: res://assets/generated/crawler.png
+Loading resource: res://.godot/imported/crawler.png-e0ab555c964e6e00a6483d88cead7705.ctex remapped: res://.godot/imported/crawler.png-e0ab555c964e6e00a6483d88cead7705.ctex
+Completed load for: 'res://assets/generated/crawler.png' remapped 'res://assets/generated/crawler.png' at thread -1
+Loading resource: res://assets/generated/runner.png remapped: res://assets/generated/runner.png
+Loading resource: res://.godot/imported/runner.png-3745301d6cc56a83ad320e2055218697.ctex remapped: res://.godot/imported/runner.png-3745301d6cc56a83ad320e2055218697.ctex
+Completed load for: 'res://assets/generated/runner.png' remapped 'res://assets/generated/runner.png' at thread -1
+Loading resource: res://assets/generated/brute.png remapped: res://assets/generated/brute.png
+Loading resource: res://.godot/imported/brute.png-e6ccfb24483f281dfcc43e19e33f5551.ctex remapped: res://.godot/imported/brute.png-e6ccfb24483f281dfcc43e19e33f5551.ctex
+Completed load for: 'res://assets/generated/brute.png' remapped 'res://assets/generated/brute.png' at thread -1
+Loading resource: res://assets/generated/caster.png remapped: res://assets/generated/caster.png
+Loading resource: res://.godot/imported/caster.png-786643c665e1342540a479dcda56436d.ctex remapped: res://.godot/imported/caster.png-786643c665e1342540a479dcda56436d.ctex
+Completed load for: 'res://assets/generated/caster.png' remapped 'res://assets/generated/caster.png' at thread -1
+Loading resource: res://assets/generated/boss.png remapped: res://assets/generated/boss.png
+Loading resource: res://.godot/imported/boss.png-672b0939d1038ac18a2a73e8d0da4e43.ctex remapped: res://.godot/imported/boss.png-672b0939d1038ac18a2a73e8d0da4e43.ctex
+Completed load for: 'res://assets/generated/boss.png' remapped 'res://assets/generated/boss.png' at thread -1
+Loading resource: res://assets/generated/gem.png remapped: res://assets/generated/gem.png
+Loading resource: res://.godot/imported/gem.png-ff97cde1a8b141052a48a46c25c0a6d6.ctex remapped: res://.godot/imported/gem.png-ff97cde1a8b141052a48a46c25c0a6d6.ctex
+Completed load for: 'res://assets/generated/gem.png' remapped 'res://assets/generated/gem.png' at thread -1
+Loading resource: res://assets/generated/bullet.png remapped: res://assets/generated/bullet.png
+Loading resource: res://.godot/imported/bullet.png-94fc7c83c1180b7ac845c44ec2f5c0e2.ctex remapped: res://.godot/imported/bullet.png-94fc7c83c1180b7ac845c44ec2f5c0e2.ctex
+Completed load for: 'res://assets/generated/bullet.png' remapped 'res://assets/generated/bullet.png' at thread -1
+Loading resource: res://assets/generated/floor.png remapped: res://assets/generated/floor.png
+Loading resource: res://.godot/imported/floor.png-0da7307196e897c2f9498ed3bd98654e.ctex remapped: res://.godot/imported/floor.png-0da7307196e897c2f9498ed3bd98654e.ctex
+Completed load for: 'res://assets/generated/floor.png' remapped 'res://assets/generated/floor.png' at thread -1
+Loading resource: res://assets/generated/player_yin.png remapped: res://assets/generated/player_yin.png
+Loading resource: res://.godot/imported/player_yin.png-31f2b6b0e884e905081ece5ff25ea2a5.ctex remapped: res://.godot/imported/player_yin.png-31f2b6b0e884e905081ece5ff25ea2a5.ctex
+Completed load for: 'res://assets/generated/player_yin.png' remapped 'res://assets/generated/player_yin.png' at thread -1
+Loading resource: res://assets/generated/player_suo.png remapped: res://assets/generated/player_suo.png
+Loading resource: res://.godot/imported/player_suo.png-1d4d2114dc7ecb8be5e25039f71623c1.ctex remapped: res://.godot/imported/player_suo.png-1d4d2114dc7ecb8be5e25039f71623c1.ctex
+Completed load for: 'res://assets/generated/player_suo.png' remapped 'res://assets/generated/player_suo.png' at thread -1
+Loading resource: res://assets/generated/archer.png remapped: res://assets/generated/archer.png
+Loading resource: res://.godot/imported/archer.png-cd7b9a2b8559fd2c180f815e471495a9.ctex remapped: res://.godot/imported/archer.png-cd7b9a2b8559fd2c180f815e471495a9.ctex
+Completed load for: 'res://assets/generated/archer.png' remapped 'res://assets/generated/archer.png' at thread -1
+Loading resource: res://assets/generated/bomber.png remapped: res://assets/generated/bomber.png
+Loading resource: res://.godot/imported/bomber.png-ad7bf184563379acf6ea57e4ef51ca17.ctex remapped: res://.godot/imported/bomber.png-ad7bf184563379acf6ea57e4ef51ca17.ctex
+Completed load for: 'res://assets/generated/bomber.png' remapped 'res://assets/generated/bomber.png' at thread -1
+Loading resource: res://assets/generated/summoner.png remapped: res://assets/generated/summoner.png
+Loading resource: res://.godot/imported/summoner.png-1622b8ab3fc8293f36c44d263c88a1d5.ctex remapped: res://.godot/imported/summoner.png-1622b8ab3fc8293f36c44d263c88a1d5.ctex
+Completed load for: 'res://assets/generated/summoner.png' remapped 'res://assets/generated/summoner.png' at thread -1
+Loading resource: res://assets/generated/sentinel.png remapped: res://assets/generated/sentinel.png
+Loading resource: res://.godot/imported/sentinel.png-82b3e2a3de9968aa129da4ab3741d07c.ctex remapped: res://.godot/imported/sentinel.png-82b3e2a3de9968aa129da4ab3741d07c.ctex
+Completed load for: 'res://assets/generated/sentinel.png' remapped 'res://assets/generated/sentinel.png' at thread -1
+Loading resource: res://assets/generated/home.png remapped: res://assets/generated/home.png
+Loading resource: res://.godot/imported/home.png-48578949a0510e8794f6534385624db1.ctex remapped: res://.godot/imported/home.png-48578949a0510e8794f6534385624db1.ctex
+Completed load for: 'res://assets/generated/home.png' remapped 'res://assets/generated/home.png' at thread -1
+Loading resource: res://assets/generated/chest.png remapped: res://assets/generated/chest.png
+Loading resource: res://.godot/imported/chest.png-f2f1ee3a6bf4f6fab2b0f8f7778daa8b.ctex remapped: res://.godot/imported/chest.png-f2f1ee3a6bf4f6fab2b0f8f7778daa8b.ctex
+Completed load for: 'res://assets/generated/chest.png' remapped 'res://assets/generated/chest.png' at thread -1
+Loading resource: res://assets/generated/item_heal.png remapped: res://assets/generated/item_heal.png
+Loading resource: res://.godot/imported/item_heal.png-8a9ea8dbe60e4b7fbe8d298a6738c743.ctex remapped: res://.godot/imported/item_heal.png-8a9ea8dbe60e4b7fbe8d298a6738c743.ctex
+Completed load for: 'res://assets/generated/item_heal.png' remapped 'res://assets/generated/item_heal.png' at thread -1
+Loading resource: res://assets/generated/item_barrier.png remapped: res://assets/generated/item_barrier.png
+Loading resource: res://.godot/imported/item_barrier.png-e7912fbb4d46438d042ba6801474aa56.ctex remapped: res://.godot/imported/item_barrier.png-e7912fbb4d46438d042ba6801474aa56.ctex
+Completed load for: 'res://assets/generated/item_barrier.png' remapped 'res://assets/generated/item_barrier.png' at thread -1
+Loading resource: res://assets/generated/item_bomb.png remapped: res://assets/generated/item_bomb.png
+Loading resource: res://.godot/imported/item_bomb.png-689ba7cfa1c3e1d0e61876ec07e13de9.ctex remapped: res://.godot/imported/item_bomb.png-689ba7cfa1c3e1d0e61876ec07e13de9.ctex
+Completed load for: 'res://assets/generated/item_bomb.png' remapped 'res://assets/generated/item_bomb.png' at thread -1
+Loading resource: res://assets/generated/portraits/lan.png remapped: res://assets/generated/portraits/lan.png
+Loading resource: res://.godot/imported/lan.png-cf51233c229ee749edebac47b51375bd.ctex remapped: res://.godot/imported/lan.png-cf51233c229ee749edebac47b51375bd.ctex
+Completed load for: 'res://assets/generated/portraits/lan.png' remapped 'res://assets/generated/portraits/lan.png' at thread -1
+Loading resource: res://assets/generated/portraits/yin.png remapped: res://assets/generated/portraits/yin.png
+Loading resource: res://.godot/imported/yin.png-e744bbd0b2b730b5bd66620c14724bbd.ctex remapped: res://.godot/imported/yin.png-e744bbd0b2b730b5bd66620c14724bbd.ctex
+Completed load for: 'res://assets/generated/portraits/yin.png' remapped 'res://assets/generated/portraits/yin.png' at thread -1
+Loading resource: res://assets/generated/portraits/suo.png remapped: res://assets/generated/portraits/suo.png
+Loading resource: res://.godot/imported/suo.png-3a8ba246d43da4f74aa75d7568a26a9b.ctex remapped: res://.godot/imported/suo.png-3a8ba246d43da4f74aa75d7568a26a9b.ctex
+Completed load for: 'res://assets/generated/portraits/suo.png' remapped 'res://assets/generated/portraits/suo.png' at thread -1
+Loading resource: res://assets/generated/portraits/mi.png remapped: res://assets/generated/portraits/mi.png
+Loading resource: res://.godot/imported/mi.png-b8db49a6e2c5fcf34cbd538646e1fc93.ctex remapped: res://.godot/imported/mi.png-b8db49a6e2c5fcf34cbd538646e1fc93.ctex
+Completed load for: 'res://assets/generated/portraits/mi.png' remapped 'res://assets/generated/portraits/mi.png' at thread -1
+Loading resource: res://assets/generated/v0.7/weapons/frost.png remapped: res://assets/generated/v0.7/weapons/frost.png
+Loading resource: res://.godot/imported/frost.png-f4888e330cc027e0ec383baaf7d36439.ctex remapped: res://.godot/imported/frost.png-f4888e330cc027e0ec383baaf7d36439.ctex
+Completed load for: 'res://assets/generated/v0.7/weapons/frost.png' remapped 'res://assets/generated/v0.7/weapons/frost.png' at thread -1
+Loading resource: res://assets/generated/v0.7/weapons/ember.png remapped: res://assets/generated/v0.7/weapons/ember.png
+Loading resource: res://.godot/imported/ember.png-919771117ea57d26b3a66e0bf52e9b5d.ctex remapped: res://.godot/imported/ember.png-919771117ea57d26b3a66e0bf52e9b5d.ctex
+Completed load for: 'res://assets/generated/v0.7/weapons/ember.png' remapped 'res://assets/generated/v0.7/weapons/ember.png' at thread -1
+Loading resource: res://assets/generated/v0.7/weapons/thunder.png remapped: res://assets/generated/v0.7/weapons/thunder.png
+Loading resource: res://.godot/imported/thunder.png-6af8280fbe5e6eb8b6e574c36268d1e7.ctex remapped: res://.godot/imported/thunder.png-6af8280fbe5e6eb8b6e574c36268d1e7.ctex
+Completed load for: 'res://assets/generated/v0.7/weapons/thunder.png' remapped 'res://assets/generated/v0.7/weapons/thunder.png' at thread -1
+Loading resource: res://assets/generated/v0.7/weapons/wind.png remapped: res://assets/generated/v0.7/weapons/wind.png
+Loading resource: res://.godot/imported/wind.png-d633cd3e7b9606beb8dde360b95e8aab.ctex remapped: res://.godot/imported/wind.png-d633cd3e7b9606beb8dde360b95e8aab.ctex
+Completed load for: 'res://assets/generated/v0.7/weapons/wind.png' remapped 'res://assets/generated/v0.7/weapons/wind.png' at thread -1
+Loading resource: res://assets/generated/v0.7/relic-atlas.png remapped: res://assets/generated/v0.7/relic-atlas.png
+Loading resource: res://.godot/imported/relic-atlas.png-9e36174554c7d92960b0d4ac0c6d63c0.ctex remapped: res://.godot/imported/relic-atlas.png-9e36174554c7d92960b0d4ac0c6d63c0.ctex
+Completed load for: 'res://assets/generated/v0.7/relic-atlas.png' remapped 'res://assets/generated/v0.7/relic-atlas.png' at thread -1
+Loading resource: res://assets/generated/v0.7/item-atlas-final.png remapped: res://assets/generated/v0.7/item-atlas-final.png
+Loading resource: res://.godot/imported/item-atlas-final.png-f3c7d1c6c50b29753a529966aa54c478.ctex remapped: res://.godot/imported/item-atlas-final.png-f3c7d1c6c50b29753a529966aa54c478.ctex
+Completed load for: 'res://assets/generated/v0.7/item-atlas-final.png' remapped 'res://assets/generated/v0.7/item-atlas-final.png' at thread -1
+Loading resource: res://assets/generated/v0.7/ruined-watchhouse.png remapped: res://assets/generated/v0.7/ruined-watchhouse.png
+Loading resource: res://.godot/imported/ruined-watchhouse.png-4037e00522d8f2782e5cc9296e7f9843.ctex remapped: res://.godot/imported/ruined-watchhouse.png-4037e00522d8f2782e5cc9296e7f9843.ctex
+Completed load for: 'res://assets/generated/v0.7/ruined-watchhouse.png' remapped 'res://assets/generated/v0.7/ruined-watchhouse.png' at thread -1
+Loading resource: res://assets/audio/v0.7/weapon_frost.wav remapped: res://assets/audio/v0.7/weapon_frost.wav
+Loading resource: res://.godot/imported/weapon_frost.wav-d502523cc055ab345aa7e123e13e868c.sample remapped: res://.godot/imported/weapon_frost.wav-d502523cc055ab345aa7e123e13e868c.sample
+Completed load for: 'res://assets/audio/v0.7/weapon_frost.wav' remapped 'res://assets/audio/v0.7/weapon_frost.wav' at thread -1
+Loading resource: res://assets/audio/v0.7/weapon_ember.wav remapped: res://assets/audio/v0.7/weapon_ember.wav
+Loading resource: res://.godot/imported/weapon_ember.wav-4406e94a29baed52ebb74ce40c869eb2.sample remapped: res://.godot/imported/weapon_ember.wav-4406e94a29baed52ebb74ce40c869eb2.sample
+Completed load for: 'res://assets/audio/v0.7/weapon_ember.wav' remapped 'res://assets/audio/v0.7/weapon_ember.wav' at thread -1
+Loading resource: res://assets/audio/v0.7/weapon_thunder.wav remapped: res://assets/audio/v0.7/weapon_thunder.wav
+Loading resource: res://.godot/imported/weapon_thunder.wav-4a58af9eb2c864e80fa7a0956876f1d9.sample remapped: res://.godot/imported/weapon_thunder.wav-4a58af9eb2c864e80fa7a0956876f1d9.sample
+Completed load for: 'res://assets/audio/v0.7/weapon_thunder.wav' remapped 'res://assets/audio/v0.7/weapon_thunder.wav' at thread -1
+Loading resource: res://assets/audio/v0.7/weapon_wind.wav remapped: res://assets/audio/v0.7/weapon_wind.wav
+Loading resource: res://.godot/imported/weapon_wind.wav-4e021cafa7b3b826a99fbd764e69205d.sample remapped: res://.godot/imported/weapon_wind.wav-4e021cafa7b3b826a99fbd764e69205d.sample
+Completed load for: 'res://assets/audio/v0.7/weapon_wind.wav' remapped 'res://assets/audio/v0.7/weapon_wind.wav' at thread -1
+Loading resource: res://assets/audio/v0.7/weapon_switch.wav remapped: res://assets/audio/v0.7/weapon_switch.wav
+Loading resource: res://.godot/imported/weapon_switch.wav-c12a2f2a32fd01e3707b15f2187bae8d.sample remapped: res://.godot/imported/weapon_switch.wav-c12a2f2a32fd01e3707b15f2187bae8d.sample
+Completed load for: 'res://assets/audio/v0.7/weapon_switch.wav' remapped 'res://assets/audio/v0.7/weapon_switch.wav' at thread -1
+Loading resource: res://assets/audio/v0.7/reaction.wav remapped: res://assets/audio/v0.7/reaction.wav
+Loading resource: res://.godot/imported/reaction.wav-5cca7b5a3119b894c3d8a9dbc6aeb5ae.sample remapped: res://.godot/imported/reaction.wav-5cca7b5a3119b894c3d8a9dbc6aeb5ae.sample
+Completed load for: 'res://assets/audio/v0.7/reaction.wav' remapped 'res://assets/audio/v0.7/reaction.wav' at thread -1
+Loading resource: res://assets/audio/v0.7/shield_break.wav remapped: res://assets/audio/v0.7/shield_break.wav
+Loading resource: res://.godot/imported/shield_break.wav-b4840dfaf6509936bb8f1d43894640d5.sample remapped: res://.godot/imported/shield_break.wav-b4840dfaf6509936bb8f1d43894640d5.sample
+Completed load for: 'res://assets/audio/v0.7/shield_break.wav' remapped 'res://assets/audio/v0.7/shield_break.wav' at thread -1
+Loading resource: res://assets/audio/v0.7/build_complete.wav remapped: res://assets/audio/v0.7/build_complete.wav
+Loading resource: res://.godot/imported/build_complete.wav-40f2628d4b2a5b96891ef3887af8adc4.sample remapped: res://.godot/imported/build_complete.wav-40f2628d4b2a5b96891ef3887af8adc4.sample
+Completed load for: 'res://assets/audio/v0.7/build_complete.wav' remapped 'res://assets/audio/v0.7/build_complete.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/boss_phase.wav remapped: res://assets/audio/v0.8/boss_phase.wav
+Loading resource: res://.godot/imported/boss_phase.wav-c33a380ce610f510d47d5355aa81d0ce.sample remapped: res://.godot/imported/boss_phase.wav-c33a380ce610f510d47d5355aa81d0ce.sample
+Completed load for: 'res://assets/audio/v0.8/boss_phase.wav' remapped 'res://assets/audio/v0.8/boss_phase.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/shield_absorb.wav remapped: res://assets/audio/v0.8/shield_absorb.wav
+Loading resource: res://.godot/imported/shield_absorb.wav-aff37194ea68af431b96a1a5cac7e249.sample remapped: res://.godot/imported/shield_absorb.wav-aff37194ea68af431b96a1a5cac7e249.sample
+Completed load for: 'res://assets/audio/v0.8/shield_absorb.wav' remapped 'res://assets/audio/v0.8/shield_absorb.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/freeze.wav remapped: res://assets/audio/v0.8/freeze.wav
+Loading resource: res://.godot/imported/freeze.wav-207457940e77b1e349292976a37b3abd.sample remapped: res://.godot/imported/freeze.wav-207457940e77b1e349292976a37b3abd.sample
+Completed load for: 'res://assets/audio/v0.8/freeze.wav' remapped 'res://assets/audio/v0.8/freeze.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/slow.wav remapped: res://assets/audio/v0.8/slow.wav
+Loading resource: res://.godot/imported/slow.wav-28540bf66e4288516e081fab0a99ef1e.sample remapped: res://.godot/imported/slow.wav-28540bf66e4288516e081fab0a99ef1e.sample
+Completed load for: 'res://assets/audio/v0.8/slow.wav' remapped 'res://assets/audio/v0.8/slow.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/burn.wav remapped: res://assets/audio/v0.8/burn.wav
+Loading resource: res://.godot/imported/burn.wav-29adb099f19b0d94640ecad582c8b7d9.sample remapped: res://.godot/imported/burn.wav-29adb099f19b0d94640ecad582c8b7d9.sample
+Completed load for: 'res://assets/audio/v0.8/burn.wav' remapped 'res://assets/audio/v0.8/burn.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/rare_pickup.wav remapped: res://assets/audio/v0.8/rare_pickup.wav
+Loading resource: res://.godot/imported/rare_pickup.wav-648bbd23aa1d683a46c6186777ebc3c3.sample remapped: res://.godot/imported/rare_pickup.wav-648bbd23aa1d683a46c6186777ebc3c3.sample
+Completed load for: 'res://assets/audio/v0.8/rare_pickup.wav' remapped 'res://assets/audio/v0.8/rare_pickup.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/skill_ready.wav remapped: res://assets/audio/v0.8/skill_ready.wav
+Loading resource: res://.godot/imported/skill_ready.wav-f13a4afd20630361674469761e86f8fa.sample remapped: res://.godot/imported/skill_ready.wav-f13a4afd20630361674469761e86f8fa.sample
+Completed load for: 'res://assets/audio/v0.8/skill_ready.wav' remapped 'res://assets/audio/v0.8/skill_ready.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/resource_full.wav remapped: res://assets/audio/v0.8/resource_full.wav
+Loading resource: res://.godot/imported/resource_full.wav-661e000cc5792830a1a7ad8bf7132661.sample remapped: res://.godot/imported/resource_full.wav-661e000cc5792830a1a7ad8bf7132661.sample
+Completed load for: 'res://assets/audio/v0.8/resource_full.wav' remapped 'res://assets/audio/v0.8/resource_full.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/stun.wav remapped: res://assets/audio/v0.8/stun.wav
+Loading resource: res://.godot/imported/stun.wav-8e8984faabd37c5639e03bace76a39cd.sample remapped: res://.godot/imported/stun.wav-8e8984faabd37c5639e03bace76a39cd.sample
+Completed load for: 'res://assets/audio/v0.8/stun.wav' remapped 'res://assets/audio/v0.8/stun.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/gate.wav remapped: res://assets/audio/v0.8/gate.wav
+Loading resource: res://.godot/imported/gate.wav-193655632493fb9ed0f180df59d307b1.sample remapped: res://.godot/imported/gate.wav-193655632493fb9ed0f180df59d307b1.sample
+Completed load for: 'res://assets/audio/v0.8/gate.wav' remapped 'res://assets/audio/v0.8/gate.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/craft.wav remapped: res://assets/audio/v0.8/craft.wav
+Loading resource: res://.godot/imported/craft.wav-58debd1b0e928c07293137e7df570b6a.sample remapped: res://.godot/imported/craft.wav-58debd1b0e928c07293137e7df570b6a.sample
+Completed load for: 'res://assets/audio/v0.8/craft.wav' remapped 'res://assets/audio/v0.8/craft.wav' at thread -1
+Loading resource: res://assets/audio/sfx/click.ogg remapped: res://assets/audio/sfx/click.ogg
+Loading resource: res://.godot/imported/click.ogg-3cad29b0a7122f4b91444dafe5dd3781.oggvorbisstr remapped: res://.godot/imported/click.ogg-3cad29b0a7122f4b91444dafe5dd3781.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/click.ogg' remapped 'res://assets/audio/sfx/click.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/upgrade.ogg remapped: res://assets/audio/sfx/upgrade.ogg
+Loading resource: res://.godot/imported/upgrade.ogg-b6dced840be01baa4fe19875e47af6ef.oggvorbisstr remapped: res://.godot/imported/upgrade.ogg-b6dced840be01baa4fe19875e47af6ef.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/upgrade.ogg' remapped 'res://assets/audio/sfx/upgrade.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/pickup.ogg remapped: res://assets/audio/sfx/pickup.ogg
+Loading resource: res://.godot/imported/pickup.ogg-d534237a2d5e21d010208d1b1f922806.oggvorbisstr remapped: res://.godot/imported/pickup.ogg-d534237a2d5e21d010208d1b1f922806.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/pickup.ogg' remapped 'res://assets/audio/sfx/pickup.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/victory.ogg remapped: res://assets/audio/sfx/victory.ogg
+Loading resource: res://.godot/imported/victory.ogg-bcc23b4c64ac12e6b9eced5784bc3d7b.oggvorbisstr remapped: res://.godot/imported/victory.ogg-bcc23b4c64ac12e6b9eced5784bc3d7b.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/victory.ogg' remapped 'res://assets/audio/sfx/victory.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/defeat.ogg remapped: res://assets/audio/sfx/defeat.ogg
+Loading resource: res://.godot/imported/defeat.ogg-8d7bf213297b65dd6156960f3dda87d9.oggvorbisstr remapped: res://.godot/imported/defeat.ogg-8d7bf213297b65dd6156960f3dda87d9.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/defeat.ogg' remapped 'res://assets/audio/sfx/defeat.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/shot.ogg remapped: res://assets/audio/sfx/shot.ogg
+Loading resource: res://.godot/imported/shot.ogg-a8754d8575c9b28437cbab9db73d8250.oggvorbisstr remapped: res://.godot/imported/shot.ogg-a8754d8575c9b28437cbab9db73d8250.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/shot.ogg' remapped 'res://assets/audio/sfx/shot.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/dash.ogg remapped: res://assets/audio/sfx/dash.ogg
+Loading resource: res://.godot/imported/dash.ogg-263d5822f084cbc7d9d091a6fc08a354.oggvorbisstr remapped: res://.godot/imported/dash.ogg-263d5822f084cbc7d9d091a6fc08a354.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/dash.ogg' remapped 'res://assets/audio/sfx/dash.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/hurt.ogg remapped: res://assets/audio/sfx/hurt.ogg
+Loading resource: res://.godot/imported/hurt.ogg-11e4883ebbf299c52caf3a4b4235a3d8.oggvorbisstr remapped: res://.godot/imported/hurt.ogg-11e4883ebbf299c52caf3a4b4235a3d8.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/hurt.ogg' remapped 'res://assets/audio/sfx/hurt.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/hit.ogg remapped: res://assets/audio/sfx/hit.ogg
+Loading resource: res://.godot/imported/hit.ogg-7552008ed55a2243e2e8e2ecf48c0d7d.oggvorbisstr remapped: res://.godot/imported/hit.ogg-7552008ed55a2243e2e8e2ecf48c0d7d.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/hit.ogg' remapped 'res://assets/audio/sfx/hit.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/kill.ogg remapped: res://assets/audio/sfx/kill.ogg
+Loading resource: res://.godot/imported/kill.ogg-a8417fce57eca7577807ee5e5ffd226f.oggvorbisstr remapped: res://.godot/imported/kill.ogg-a8417fce57eca7577807ee5e5ffd226f.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/kill.ogg' remapped 'res://assets/audio/sfx/kill.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/skill.ogg remapped: res://assets/audio/sfx/skill.ogg
+Loading resource: res://.godot/imported/skill.ogg-32d5d61b641ea736fe571a109cb6ca9c.oggvorbisstr remapped: res://.godot/imported/skill.ogg-32d5d61b641ea736fe571a109cb6ca9c.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/skill.ogg' remapped 'res://assets/audio/sfx/skill.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/boss.ogg remapped: res://assets/audio/sfx/boss.ogg
+Loading resource: res://.godot/imported/boss.ogg-c78617dba201f4ff57ca35b251790ac6.oggvorbisstr remapped: res://.godot/imported/boss.ogg-c78617dba201f4ff57ca35b251790ac6.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/boss.ogg' remapped 'res://assets/audio/sfx/boss.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/step1.ogg remapped: res://assets/audio/sfx/step1.ogg
+Loading resource: res://.godot/imported/step1.ogg-c34f005726a85771c6c86582517d2cce.oggvorbisstr remapped: res://.godot/imported/step1.ogg-c34f005726a85771c6c86582517d2cce.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/step1.ogg' remapped 'res://assets/audio/sfx/step1.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/step2.ogg remapped: res://assets/audio/sfx/step2.ogg
+Loading resource: res://.godot/imported/step2.ogg-325722e7675b5b85ff10d7e0e663b85b.oggvorbisstr remapped: res://.godot/imported/step2.ogg-325722e7675b5b85ff10d7e0e663b85b.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/step2.ogg' remapped 'res://assets/audio/sfx/step2.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/warning.ogg remapped: res://assets/audio/sfx/warning.ogg
+Loading resource: res://.godot/imported/warning.ogg-94d75e61b55c3d02c6ed0c7ba4851445.oggvorbisstr remapped: res://.godot/imported/warning.ogg-94d75e61b55c3d02c6ed0c7ba4851445.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/warning.ogg' remapped 'res://assets/audio/sfx/warning.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/enemy_shot.ogg remapped: res://assets/audio/sfx/enemy_shot.ogg
+Loading resource: res://.godot/imported/enemy_shot.ogg-7c774989c1bde673cd68987b6a23b005.oggvorbisstr remapped: res://.godot/imported/enemy_shot.ogg-7c774989c1bde673cd68987b6a23b005.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/enemy_shot.ogg' remapped 'res://assets/audio/sfx/enemy_shot.ogg' at thread -1
+Loading resource: res://assets/audio/music/dark.ogg remapped: res://assets/audio/music/dark.ogg
+Loading resource: res://.godot/imported/dark.ogg-4f2b659e45ab756bd604af270bf31dc9.oggvorbisstr remapped: res://.godot/imported/dark.ogg-4f2b659e45ab756bd604af270bf31dc9.oggvorbisstr
+Completed load for: 'res://assets/audio/music/dark.ogg' remapped 'res://assets/audio/music/dark.ogg' at thread -1
+Loading resource: res://assets/audio/music/battle.ogg remapped: res://assets/audio/music/battle.ogg
+Loading resource: res://.godot/imported/battle.ogg-576bf3ec901858044b48cc31e9617e45.oggvorbisstr remapped: res://.godot/imported/battle.ogg-576bf3ec901858044b48cc31e9617e45.oggvorbisstr
+Completed load for: 'res://assets/audio/music/battle.ogg' remapped 'res://assets/audio/music/battle.ogg' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_battle.wav remapped: res://assets/audio/v0.8/depth_battle.wav
+Loading resource: res://.godot/imported/depth_battle.wav-8a87f9fcc5bb001703d4b8022f2e4835.sample remapped: res://.godot/imported/depth_battle.wav-8a87f9fcc5bb001703d4b8022f2e4835.sample
+Completed load for: 'res://assets/audio/v0.8/depth_battle.wav' remapped 'res://assets/audio/v0.8/depth_battle.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_boss.wav remapped: res://assets/audio/v0.8/depth_boss.wav
+Loading resource: res://.godot/imported/depth_boss.wav-a92fd570c44d8f4effeaebf3f2eacab6.sample remapped: res://.godot/imported/depth_boss.wav-a92fd570c44d8f4effeaebf3f2eacab6.sample
+Completed load for: 'res://assets/audio/v0.8/depth_boss.wav' remapped 'res://assets/audio/v0.8/depth_boss.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_danger.wav remapped: res://assets/audio/v0.8/depth_danger.wav
+Loading resource: res://.godot/imported/depth_danger.wav-5e1af145c2f4044ce5230a982e02e195.sample remapped: res://.godot/imported/depth_danger.wav-5e1af145c2f4044ce5230a982e02e195.sample
+Completed load for: 'res://assets/audio/v0.8/depth_danger.wav' remapped 'res://assets/audio/v0.8/depth_danger.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_rest.wav remapped: res://assets/audio/v0.8/depth_rest.wav
+Loading resource: res://.godot/imported/depth_rest.wav-8d67035ea43179c032b4bbb651e5672e.sample remapped: res://.godot/imported/depth_rest.wav-8d67035ea43179c032b4bbb651e5672e.sample
+Completed load for: 'res://assets/audio/v0.8/depth_rest.wav' remapped 'res://assets/audio/v0.8/depth_rest.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_explore.wav remapped: res://assets/audio/v0.8/depth_explore.wav
+Loading resource: res://.godot/imported/depth_explore.wav-94245d892150832e9be394f6d32fa5b1.sample remapped: res://.godot/imported/depth_explore.wav-94245d892150832e9be394f6d32fa5b1.sample
+Completed load for: 'res://assets/audio/v0.8/depth_explore.wav' remapped 'res://assets/audio/v0.8/depth_explore.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/boss_phase2.wav remapped: res://assets/audio/v0.8/boss_phase2.wav
+Loading resource: res://.godot/imported/boss_phase2.wav-9a25f1cc76c90b045bd51cfed5713f75.sample remapped: res://.godot/imported/boss_phase2.wav-9a25f1cc76c90b045bd51cfed5713f75.sample
+Completed load for: 'res://assets/audio/v0.8/boss_phase2.wav' remapped 'res://assets/audio/v0.8/boss_phase2.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/boss_phase3.wav remapped: res://assets/audio/v0.8/boss_phase3.wav
+Loading resource: res://.godot/imported/boss_phase3.wav-4723d9fb9102767adec43c92106eb7ca.sample remapped: res://.godot/imported/boss_phase3.wav-4723d9fb9102767adec43c92106eb7ca.sample
+Completed load for: 'res://assets/audio/v0.8/boss_phase3.wav' remapped 'res://assets/audio/v0.8/boss_phase3.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_event.wav remapped: res://assets/audio/v0.8/depth_event.wav
+Loading resource: res://.godot/imported/depth_event.wav-c75b5fae073b6edd412a49604153769b.sample remapped: res://.godot/imported/depth_event.wav-c75b5fae073b6edd412a49604153769b.sample
+Completed load for: 'res://assets/audio/v0.8/depth_event.wav' remapped 'res://assets/audio/v0.8/depth_event.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_shop.wav remapped: res://assets/audio/v0.8/depth_shop.wav
+Loading resource: res://.godot/imported/depth_shop.wav-78236b7a3110e067cb21dd6b3fda228e.sample remapped: res://.godot/imported/depth_shop.wav-78236b7a3110e067cb21dd6b3fda228e.sample
+Completed load for: 'res://assets/audio/v0.8/depth_shop.wav' remapped 'res://assets/audio/v0.8/depth_shop.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_blackout.wav remapped: res://assets/audio/v0.8/depth_blackout.wav
+Loading resource: res://.godot/imported/depth_blackout.wav-12539b227b0ec2c41aa3233ebb1e83a3.sample remapped: res://.godot/imported/depth_blackout.wav-12539b227b0ec2c41aa3233ebb1e83a3.sample
+Completed load for: 'res://assets/audio/v0.8/depth_blackout.wav' remapped 'res://assets/audio/v0.8/depth_blackout.wav' at thread -1
+Loading resource: res://assets/audio/v0.8/depth_ending.wav remapped: res://assets/audio/v0.8/depth_ending.wav
+Loading resource: res://.godot/imported/depth_ending.wav-23cf53bc56f65707fd922f8a1fa90dc5.sample remapped: res://.godot/imported/depth_ending.wav-23cf53bc56f65707fd922f8a1fa90dc5.sample
+Completed load for: 'res://assets/audio/v0.8/depth_ending.wav' remapped 'res://assets/audio/v0.8/depth_ending.wav' at thread -1
+Loading resource: res://assets/audio/v0.9/alleys.ogg remapped: res://assets/audio/v0.9/alleys.ogg
+Loading resource: res://.godot/imported/alleys.ogg-55efad0aba496cece6e2219329d39d65.oggvorbisstr remapped: res://.godot/imported/alleys.ogg-55efad0aba496cece6e2219329d39d65.oggvorbisstr
+Completed load for: 'res://assets/audio/v0.9/alleys.ogg' remapped 'res://assets/audio/v0.9/alleys.ogg' at thread -1
+Loading resource: res://assets/audio/v0.9/intro.ogg remapped: res://assets/audio/v0.9/intro.ogg
+Loading resource: res://.godot/imported/intro.ogg-1d5fbda6cbf13e332e10e357812459c7.oggvorbisstr remapped: res://.godot/imported/intro.ogg-1d5fbda6cbf13e332e10e357812459c7.oggvorbisstr
+Completed load for: 'res://assets/audio/v0.9/intro.ogg' remapped 'res://assets/audio/v0.9/intro.ogg' at thread -1
+Loading resource: res://assets/audio/v0.9/piano.ogg remapped: res://assets/audio/v0.9/piano.ogg
+Loading resource: res://.godot/imported/piano.ogg-0c2ca28c0ef816b2e4d183e05f624510.oggvorbisstr remapped: res://.godot/imported/piano.ogg-0c2ca28c0ef816b2e4d183e05f624510.oggvorbisstr
+Completed load for: 'res://assets/audio/v0.9/piano.ogg' remapped 'res://assets/audio/v0.9/piano.ogg' at thread -1
+Loading resource: res://assets/audio/v0.9/city.ogg remapped: res://assets/audio/v0.9/city.ogg
+Loading resource: res://.godot/imported/city.ogg-6c9af296e4c2a95664030cfed952e206.oggvorbisstr remapped: res://.godot/imported/city.ogg-6c9af296e4c2a95664030cfed952e206.oggvorbisstr
+Completed load for: 'res://assets/audio/v0.9/city.ogg' remapped 'res://assets/audio/v0.9/city.ogg' at thread -1
+Loading resource: res://assets/audio/v0.9/theme.ogg remapped: res://assets/audio/v0.9/theme.ogg
+Loading resource: res://.godot/imported/theme.ogg-8104068598a385ffce6f58fc6988b12e.oggvorbisstr remapped: res://.godot/imported/theme.ogg-8104068598a385ffce6f58fc6988b12e.oggvorbisstr
+Completed load for: 'res://assets/audio/v0.9/theme.ogg' remapped 'res://assets/audio/v0.9/theme.ogg' at thread -1
+Loading resource: res://assets/audio/v0.9/hope.ogg remapped: res://assets/audio/v0.9/hope.ogg
+Loading resource: res://.godot/imported/hope.ogg-d8d9e11818df8a841229f5c40bf21385.oggvorbisstr remapped: res://.godot/imported/hope.ogg-d8d9e11818df8a841229f5c40bf21385.oggvorbisstr
+Completed load for: 'res://assets/audio/v0.9/hope.ogg' remapped 'res://assets/audio/v0.9/hope.ogg' at thread -1
+Loading resource: res://assets/audio/v0.9/battle.ogg remapped: res://assets/audio/v0.9/battle.ogg
+Loading resource: res://.godot/imported/battle.ogg-abc6279299fa16d10dd9d9285064426e.oggvorbisstr remapped: res://.godot/imported/battle.ogg-abc6279299fa16d10dd9d9285064426e.oggvorbisstr
+Completed load for: 'res://assets/audio/v0.9/battle.ogg' remapped 'res://assets/audio/v0.9/battle.ogg' at thread -1
+Loading resource: res://assets/audio/v0.10/night_wind.wav remapped: res://assets/audio/v0.10/night_wind.wav
+Loading resource: res://.godot/imported/night_wind.wav-25e8a2c5a7e81cad4120e177ab320b00.sample remapped: res://.godot/imported/night_wind.wav-25e8a2c5a7e81cad4120e177ab320b00.sample
+Completed load for: 'res://assets/audio/v0.10/night_wind.wav' remapped 'res://assets/audio/v0.10/night_wind.wav' at thread -1
+Loading resource: res://assets/audio/v0.10/lantern_room.wav remapped: res://assets/audio/v0.10/lantern_room.wav
+Loading resource: res://.godot/imported/lantern_room.wav-8be5cb16ce0b0fe3dc34ab05052db83e.sample remapped: res://.godot/imported/lantern_room.wav-8be5cb16ce0b0fe3dc34ab05052db83e.sample
+Completed load for: 'res://assets/audio/v0.10/lantern_room.wav' remapped 'res://assets/audio/v0.10/lantern_room.wav' at thread -1
+Loading resource: res://assets/audio/v0.10/danger_layer.wav remapped: res://assets/audio/v0.10/danger_layer.wav
+Loading resource: res://.godot/imported/danger_layer.wav-22dd1b947a8df7f9e5b29261c4215f10.sample remapped: res://.godot/imported/danger_layer.wav-22dd1b947a8df7f9e5b29261c4215f10.sample
+Completed load for: 'res://assets/audio/v0.10/danger_layer.wav' remapped 'res://assets/audio/v0.10/danger_layer.wav' at thread -1
+Loading resource: res://assets/generated/v0.10/battle-icons.png remapped: res://assets/generated/v0.10/battle-icons.png
+Loading resource: res://.godot/imported/battle-icons.png-d660442c12fa857aa8f1f64639d73b16.ctex remapped: res://.godot/imported/battle-icons.png-d660442c12fa857aa8f1f64639d73b16.ctex
+Completed load for: 'res://assets/generated/v0.10/battle-icons.png' remapped 'res://assets/generated/v0.10/battle-icons.png' at thread -1
+Loading resource: res://assets/generated/v0.8/actors/lan-actions.png remapped: res://assets/generated/v0.8/actors/lan-actions.png
+Loading resource: res://.godot/imported/lan-actions.png-c3da1e92faa03078a0ed3488cf22da82.ctex remapped: res://.godot/imported/lan-actions.png-c3da1e92faa03078a0ed3488cf22da82.ctex
+Completed load for: 'res://assets/generated/v0.8/actors/lan-actions.png' remapped 'res://assets/generated/v0.8/actors/lan-actions.png' at thread -1
+Loading resource: res://assets/audio/sfx/click.ogg remapped: res://assets/audio/sfx/click.ogg
+Loading resource: res://.godot/imported/click.ogg-3cad29b0a7122f4b91444dafe5dd3781.oggvorbisstr remapped: res://.godot/imported/click.ogg-3cad29b0a7122f4b91444dafe5dd3781.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/click.ogg' remapped 'res://assets/audio/sfx/click.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/upgrade.ogg remapped: res://assets/audio/sfx/upgrade.ogg
+Loading resource: res://.godot/imported/upgrade.ogg-b6dced840be01baa4fe19875e47af6ef.oggvorbisstr remapped: res://.godot/imported/upgrade.ogg-b6dced840be01baa4fe19875e47af6ef.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/upgrade.ogg' remapped 'res://assets/audio/sfx/upgrade.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/pickup.ogg remapped: res://assets/audio/sfx/pickup.ogg
+Loading resource: res://.godot/imported/pickup.ogg-d534237a2d5e21d010208d1b1f922806.oggvorbisstr remapped: res://.godot/imported/pickup.ogg-d534237a2d5e21d010208d1b1f922806.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/pickup.ogg' remapped 'res://assets/audio/sfx/pickup.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/victory.ogg remapped: res://assets/audio/sfx/victory.ogg
+Loading resource: res://.godot/imported/victory.ogg-bcc23b4c64ac12e6b9eced5784bc3d7b.oggvorbisstr remapped: res://.godot/imported/victory.ogg-bcc23b4c64ac12e6b9eced5784bc3d7b.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/victory.ogg' remapped 'res://assets/audio/sfx/victory.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/defeat.ogg remapped: res://assets/audio/sfx/defeat.ogg
+Loading resource: res://.godot/imported/defeat.ogg-8d7bf213297b65dd6156960f3dda87d9.oggvorbisstr remapped: res://.godot/imported/defeat.ogg-8d7bf213297b65dd6156960f3dda87d9.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/defeat.ogg' remapped 'res://assets/audio/sfx/defeat.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/shot.ogg remapped: res://assets/audio/sfx/shot.ogg
+Loading resource: res://.godot/imported/shot.ogg-a8754d8575c9b28437cbab9db73d8250.oggvorbisstr remapped: res://.godot/imported/shot.ogg-a8754d8575c9b28437cbab9db73d8250.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/shot.ogg' remapped 'res://assets/audio/sfx/shot.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/dash.ogg remapped: res://assets/audio/sfx/dash.ogg
+Loading resource: res://.godot/imported/dash.ogg-263d5822f084cbc7d9d091a6fc08a354.oggvorbisstr remapped: res://.godot/imported/dash.ogg-263d5822f084cbc7d9d091a6fc08a354.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/dash.ogg' remapped 'res://assets/audio/sfx/dash.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/hurt.ogg remapped: res://assets/audio/sfx/hurt.ogg
+Loading resource: res://.godot/imported/hurt.ogg-11e4883ebbf299c52caf3a4b4235a3d8.oggvorbisstr remapped: res://.godot/imported/hurt.ogg-11e4883ebbf299c52caf3a4b4235a3d8.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/hurt.ogg' remapped 'res://assets/audio/sfx/hurt.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/hit.ogg remapped: res://assets/audio/sfx/hit.ogg
+Loading resource: res://.godot/imported/hit.ogg-7552008ed55a2243e2e8e2ecf48c0d7d.oggvorbisstr remapped: res://.godot/imported/hit.ogg-7552008ed55a2243e2e8e2ecf48c0d7d.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/hit.ogg' remapped 'res://assets/audio/sfx/hit.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/kill.ogg remapped: res://assets/audio/sfx/kill.ogg
+Loading resource: res://.godot/imported/kill.ogg-a8417fce57eca7577807ee5e5ffd226f.oggvorbisstr remapped: res://.godot/imported/kill.ogg-a8417fce57eca7577807ee5e5ffd226f.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/kill.ogg' remapped 'res://assets/audio/sfx/kill.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/skill.ogg remapped: res://assets/audio/sfx/skill.ogg
+Loading resource: res://.godot/imported/skill.ogg-32d5d61b641ea736fe571a109cb6ca9c.oggvorbisstr remapped: res://.godot/imported/skill.ogg-32d5d61b641ea736fe571a109cb6ca9c.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/skill.ogg' remapped 'res://assets/audio/sfx/skill.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/boss.ogg remapped: res://assets/audio/sfx/boss.ogg
+Loading resource: res://.godot/imported/boss.ogg-c78617dba201f4ff57ca35b251790ac6.oggvorbisstr remapped: res://.godot/imported/boss.ogg-c78617dba201f4ff57ca35b251790ac6.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/boss.ogg' remapped 'res://assets/audio/sfx/boss.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/step1.ogg remapped: res://assets/audio/sfx/step1.ogg
+Loading resource: res://.godot/imported/step1.ogg-c34f005726a85771c6c86582517d2cce.oggvorbisstr remapped: res://.godot/imported/step1.ogg-c34f005726a85771c6c86582517d2cce.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/step1.ogg' remapped 'res://assets/audio/sfx/step1.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/step2.ogg remapped: res://assets/audio/sfx/step2.ogg
+Loading resource: res://.godot/imported/step2.ogg-325722e7675b5b85ff10d7e0e663b85b.oggvorbisstr remapped: res://.godot/imported/step2.ogg-325722e7675b5b85ff10d7e0e663b85b.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/step2.ogg' remapped 'res://assets/audio/sfx/step2.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/warning.ogg remapped: res://assets/audio/sfx/warning.ogg
+Loading resource: res://.godot/imported/warning.ogg-94d75e61b55c3d02c6ed0c7ba4851445.oggvorbisstr remapped: res://.godot/imported/warning.ogg-94d75e61b55c3d02c6ed0c7ba4851445.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/warning.ogg' remapped 'res://assets/audio/sfx/warning.ogg' at thread -1
+Loading resource: res://assets/audio/sfx/enemy_shot.ogg remapped: res://assets/audio/sfx/enemy_shot.ogg
+Loading resource: res://.godot/imported/enemy_shot.ogg-7c774989c1bde673cd68987b6a23b005.oggvorbisstr remapped: res://.godot/imported/enemy_shot.ogg-7c774989c1bde673cd68987b6a23b005.oggvorbisstr
+Completed load for: 'res://assets/audio/sfx/enemy_shot.ogg' remapped 'res://assets/audio/sfx/enemy_shot.ogg' at thread -1
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Leaked instance: OggPacketSequencePlayback:9223372135102154355 - Reference count: 1
+Leaked instance: AudioStreamPlaybackOggVorbis:9223372135085377140 - Reference count: 1
+Leaked instance: OggPacketSequence:9223372121864930984 - Reference count: 3
+Leaked instance: AudioStreamOggVorbis:9223372121881708201 - Reference count: 1
+Hint: Leaked instances typically happen when nodes are removed from the scene tree (with `remove_child()`) but not freed (with `free()` or `queue_free()`).
+Resource still in use: res://assets/audio/v0.9/city.ogg::OggPacketSequence_7bya2 (OggPacketSequence)
+Resource still in use: res://assets/audio/v0.9/city.ogg (AudioStreamOggVorbis)
+Orphan StringName: Music (static: 0, total: 2)
+StringName: 1 unclaimed string names at exit.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit.
+   at: clear (core/io/resource.cpp:817)

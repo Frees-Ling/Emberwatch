@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0/tools/native_release_probe.py", line 45, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0/tools/native_release_probe.py", line 36, in main
+    boot('v010-native-macos-first.txt')
+  File "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0/tools/native_release_probe.py", line 32, in boot
+    assert proc.returncode==0,text
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ERROR: `--main-pack` was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.
+To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.
+
+   at: setup (main/main.cpp:1894)
+

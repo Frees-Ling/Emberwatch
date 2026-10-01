@@ -1,40 +1,40 @@
-[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-r7zg8l7v
-[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-053951-26532
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-nh8e_eim
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-061515-29037
 [import] 二次导入错误行：0
-[sandbox_guard] OK  exit=0 script_errors=0 errors=0 0.3s | 15 sandbox-guard checks
-[art_ground] OK  exit=0 script_errors=0 errors=0 0.3s | 345 art-ground checks
-[state_vocab] OK  exit=0 script_errors=0 errors=0 0.3s | 5 state-vocab checks
-[smoke] OK  exit=0 script_errors=0 errors=0 2.4s | 199 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
-[expansion] OK  exit=0 script_errors=0 errors=0 5.2s | 115 expansion checks
-[progression] OK  exit=0 script_errors=0 errors=0 1.4s | 22 progression checks
-[gems] OK  exit=0 script_errors=0 errors=0 0.3s | 6 gem checks
-[terrain] OK  exit=0 script_errors=0 errors=0 1.4s | 12 terrain checks
-[story] OK  exit=0 script_errors=0 errors=0 1.7s | 142 story checks
-[achievements] OK  exit=0 script_errors=0 errors=0 2.4s | 316 achievement checks
-[runtime] OK  exit=0 script_errors=0 errors=0 3.4s | 52 runtime checks, 11 freeze probes
-[runtime_freeze] OK  exit=0 script_errors=0 errors=0 2.9s | 60 runtime-freeze checks; defend card, story, pause, upgrade, chapter change, death restart (real SceneTree frames)
-[debug] OK  exit=0 script_errors=0 errors=0 2.2s | 197 debug checks
-[field] OK  exit=0 script_errors=0 errors=0 1.7s | 99 field checks
-[warnings] OK  exit=0 script_errors=0 errors=0 1.5s | 56 warning lifecycle checks
-[v040] OK  exit=0 script_errors=0 errors=0 1.4s | 158 v040 checks
-[pacing] OK  exit=0 script_errors=0 errors=0 3.0s | 905 pacing checks
-[acts] OK  exit=0 script_errors=0 errors=0 1.6s | 2703 acts checks
-[dialogue_ui] OK  exit=0 script_errors=0 errors=0 7.7s | 550 dialogue_ui checks
-[overlay] OK  exit=0 script_errors=0 errors=0 1.5s | 152 overlay checks
-[tutorial] OK  exit=0 script_errors=0 errors=0 1.5s | 303 tutorial checks
-[difficulty] OK  exit=0 script_errors=0 errors=0 6.4s | 292 difficulty checks
-[ttk] OK  exit=0 script_errors=0 errors=0 24.0s | 33 ttk checks
-[metrics] OK  exit=0 script_errors=0 errors=0 1.5s | 45 metrics checks
-[interwoven] OK  exit=0 script_errors=0 errors=0 1.3s | interwoven 116 checks, 0 failures
-[interwoven_soak] OK  exit=0 script_errors=0 errors=0 26.3s | interwoven soak {"end_queue":0,"end_states":29,"evidence":"automated invulnerable stress, not human gameplay","failures":0,"kills":325,"logic_seconds":1800.05999999944,"peak_enemies":42,"seed":9007}
-[quit_smoke] OK  exit=0 script_errors=0 errors=0 1.9s | graceful exit; double close is idempotent; audio stopped
-[campaign_v08] OK  exit=0 script_errors=0 errors=0 2.2s | 54 campaign_v08 checks, failures 0
-[campaign_flow_v08] OK  exit=0 script_errors=0 errors=0 3.6s | 737 campaign_flow_v08 checks
-[campaign_ttk_v08] OK  exit=0 script_errors=0 errors=0 25.5s | 21 campaign_ttk_v08 checks
-[features_v09] OK  exit=0 script_errors=0 errors=0 2.1s | features_v09 673 checks, failures 0
-[features_v010] OK  exit=0 script_errors=0 errors=0 1.9s | features_v010 191 checks, 0 failures
-[weapon_input_v010] OK  exit=0 script_errors=0 errors=0 2.4s | weapon_input_v010 34 checks, 0 failures
-[completion_v010] OK  exit=0 script_errors=0 errors=0 2.1s | completion_v010 309 checks, failures 0
-[player_feedback] OK  exit=0 script_errors=0 errors=0 2.1s | player feedback 28 checks, failures 0
+[sandbox_guard] OK  exit=0 script_errors=0 errors=0 0.8s | 15 sandbox-guard checks
+[art_ground] OK  exit=0 script_errors=0 errors=0 0.9s | 345 art-ground checks
+[state_vocab] OK  exit=0 script_errors=0 errors=0 0.9s | 5 state-vocab checks
+[smoke] OK  exit=0 script_errors=0 errors=0 11.0s | 199 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+[expansion] OK  exit=0 script_errors=0 errors=0 23.8s | 115 expansion checks
+[progression] OK  exit=0 script_errors=0 errors=0 4.9s | 22 progression checks
+[gems] OK  exit=0 script_errors=0 errors=0 0.8s | 6 gem checks
+[terrain] OK  exit=0 script_errors=0 errors=0 4.2s | 12 terrain checks
+[story] OK  exit=0 script_errors=0 errors=0 6.1s | 142 story checks
+[achievements] OK  exit=0 script_errors=0 errors=0 9.9s | 316 achievement checks
+[runtime] OK  exit=0 script_errors=0 errors=0 6.8s | 52 runtime checks, 11 freeze probes
+[runtime_freeze] OK  exit=0 script_errors=0 errors=0 5.9s | 60 runtime-freeze checks; defend card, story, pause, upgrade, chapter change, death restart (real SceneTree frames)
+[debug] OK  exit=0 script_errors=0 errors=0 8.1s | 197 debug checks
+[field] OK  exit=0 script_errors=0 errors=0 6.1s | 99 field checks
+[warnings] OK  exit=0 script_errors=0 errors=0 4.8s | 56 warning lifecycle checks
+[v040] OK  exit=0 script_errors=0 errors=0 4.6s | 158 v040 checks
+[pacing] OK  exit=0 script_errors=0 errors=0 10.3s | 905 pacing checks
+[acts] OK  exit=0 script_errors=0 errors=0 4.8s | 2703 acts checks
+[dialogue_ui] OK  exit=0 script_errors=0 errors=0 12.1s | 550 dialogue_ui checks
+[overlay] OK  exit=0 script_errors=0 errors=0 4.5s | 152 overlay checks
+[tutorial] OK  exit=0 script_errors=0 errors=0 4.4s | 303 tutorial checks
+[difficulty] OK  exit=0 script_errors=0 errors=0 24.9s | 292 difficulty checks
+[ttk] OK  exit=0 script_errors=0 errors=0 97.8s | 33 ttk checks
+[metrics] OK  exit=0 script_errors=0 errors=0 4.5s | 45 metrics checks
+[interwoven] OK  exit=0 script_errors=0 errors=0 4.1s | interwoven 116 checks, 0 failures
+[interwoven_soak] OK  exit=0 script_errors=0 errors=0 115.5s | interwoven soak {"end_queue":0,"end_states":29,"evidence":"automated invulnerable stress, not human gameplay","failures":0,"kills":325,"logic_seconds":1800.05999999944,"peak_enemies":42,"seed":9007}
+[quit_smoke] OK  exit=0 script_errors=0 errors=0 4.9s | graceful exit; double close is idempotent; audio stopped
+[campaign_v08] OK  exit=0 script_errors=0 errors=0 5.4s | 54 campaign_v08 checks, failures 0
+[campaign_flow_v08] OK  exit=0 script_errors=0 errors=0 9.2s | 737 campaign_flow_v08 checks
+[campaign_ttk_v08] OK  exit=0 script_errors=0 errors=0 112.7s | 21 campaign_ttk_v08 checks
+[features_v09] OK  exit=0 script_errors=0 errors=0 5.7s | features_v09 673 checks, failures 0
+[features_v010] OK  exit=0 script_errors=0 errors=0 5.0s | features_v010 191 checks, 0 failures
+[weapon_input_v010] OK  exit=0 script_errors=0 errors=0 6.5s | weapon_input_v010 34 checks, 0 failures
+[completion_v010] OK  exit=0 script_errors=0 errors=0 5.2s | completion_v010 309 checks, failures 0
+[player_feedback] OK  exit=0 script_errors=0 errors=0 5.7s | player feedback 28 checks, failures 0
 [isolate] 真实 user:// 哈希前后一致：未被触碰
 RESULT: PASS

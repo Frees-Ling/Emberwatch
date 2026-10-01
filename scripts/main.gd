@@ -340,6 +340,10 @@ func _ready() -> void:
 	create_player()
 	show_menu()
 	show_update_notice()
+	# 原生发行验收显式请求正常退出，避免--quit-after强停混音线程。
+	# 仅无窗口且传入专用CLI参数时生效，不开放作弊或开发面板。
+	if DisplayServer.get_name()=="headless" and "--release-smoke-exit" in OS.get_cmdline_user_args():
+		get_tree().create_timer(3.0).timeout.connect(request_quit)
 
 ## 立绘载入（v0.4.1）：优先 assets/generated/portraits/<key>.png，其次沿用旧的 player_<key>.png，
 ## 再退到主角默认图与程序剪影。**缺图必须能跑**，所以这里只做存在性判断，不写死任何素材。
