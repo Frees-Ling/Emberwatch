@@ -67,7 +67,7 @@ def _e(title: str, path: str, desc: str = "", kind: str = "guide",
 CATEGORIES: list[Category] = [
     Category("start", "快速入门", "🚀", "第一次打开项目、跑起来、看懂它是怎么组织的。", [
         Section("从这里开始", [
-            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.8.1"),
+            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.9.0"),
             _e("文档总入口（Markdown）", "docs/README.md", "全部分类的手写索引，与本站导航一一对应。", "guide"),
             _e("创意与迭代工作台", "创意与迭代.md", "唯一的创意入口：每一轮的目标、取舍、证据与验证状态。", "record"),
             _e("Godot 制作教程", "Godot游戏制作教程.md", "面向零基础的 Godot 4 操作教程。", "guide"),
@@ -77,7 +77,7 @@ CATEGORIES: list[Category] = [
         Section("当前版本", [
             _e("v0.9.0 终幕觉醒", "docs/releases/v0.9.0.md", "章节三阶段首领、音乐、风险奖励与验收范围。", "record", version="v0.9.0"),
             _e("v0.9.0 章节终幕与声画设计", "docs/design/章节终幕与声画设计-v0.9.0.md", "三阶段生命池、音乐授权、玩法取舍与逐函数说明。", "design", version="v0.9.0"),
-            _e("v0.8.1 游玩指引与体验修正", "docs/releases/v0.8.1.md", "最新补丁：玩法指引、拖拽行囊、场景分层、小怪血量与发布验收。", "record", version="v0.8.1"),
+            _e("v0.8.1 游玩指引与体验修正", "docs/releases/v0.8.1.md", "历史补丁：玩法指引、拖拽行囊、场景分层、小怪血量与发布验收。", "record", version="v0.8.1"),
             _e("v0.8.0 完整篇章更新日志", "docs/releases/v0.8.0.md", "当前发布的功能、操作及下载。", "record", version="v0.8.0"),
             _e("v0.8.0 发布与验收", "docs/release-v0.8.0.md", "安装包、源码、附件哈希与验证范围。", "record", version="v0.8.0"),
             _e("完整篇章逐函数手册", "docs/code/完整篇章函数手册-v0.8.0.md", "当前新增函数、调用链、参数和原理。", "reference", version="v0.8.0"),

@@ -1,0 +1,21 @@
+{
+  "reason": "User requested source-only workspace; published cloud artifacts verified before deletion",
+  "removed": [
+    {
+      "path": "builds/macos/Emberwatch-v0.9.0-macos.dmg",
+      "bytes": 167884500,
+      "sha256": "47867f83866b6c1dbb4d037fdc4a350e38e18718da4805c77e0907eed5e52d69"
+    },
+    {
+      "path": "builds/windows/Emberwatch-v0.9.0-windows-x64.exe",
+      "bytes": 213980976,
+      "sha256": "6a48ff05e839846374553082c5e72309309cabb48d39ae68af0e0d1d22d344f9"
+    },
+    {
+      "path": "builds/Emberwatch-v0.9.0-source.zip",
+      "bytes": 228979574,
+      "sha256": "91a3cf2fc3f6aada3cc48f65183fd41f51b28c4f081344647c3f86a634125235"
+    }
+  ],
+  "reclaimed_bytes": 610845050
+}
