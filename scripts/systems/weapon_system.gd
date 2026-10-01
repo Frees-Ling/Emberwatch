@@ -58,6 +58,8 @@ func acquire(id: String,world: Node=null) -> bool:
 func swap(world: Node) -> bool:
 	if world.state != "playing" or switch_cd>0 or (world.depth_enabled and not world.campaign_world.switch_allowed()): return false
 	active=1-active; switch_cd=.75; empowered=true
+	# 切换立即终止旧武器的蓄力，不能在同一帧松开时释放旧武器攻击。
+	world.charged_attack.cancel()
 	world.player.shot_timer=minf(world.player.shot_timer,.1)
 	world.effects.ring(world.player.position,95,Color("86dce8"))
 	world.audio.play_sfx("weapon_switch",-8,.1)

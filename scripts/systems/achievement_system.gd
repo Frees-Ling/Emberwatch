@@ -1,4 +1,5 @@
 extends RefCounted
+const Storage = preload("res://scripts/systems/player_storage.gd")
 ## 事件驱动的本地成就系统（v2）。
 ##
 ## 设计约束：
@@ -24,8 +25,8 @@ var persist := true
 ## 测试可以注入固定日期，保证时间戳可重复。
 var timestamp_override := ""
 
-func _init(source: Variant = [], path: String = "user://achievements.cfg") -> void:
-	save_path = path
+func _init(source: Variant = [], path: String = "") -> void:
+	save_path = Storage.path("achievements.cfg") if path == "" else path
 	_load_definitions(source)
 	_load_save()
 	evaluate_meta()

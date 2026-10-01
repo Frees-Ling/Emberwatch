@@ -36,7 +36,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.9.0'
+VERSION_CONFIG = json.loads((ROOT / 'data/version.json').read_text())
+VERSION = VERSION_CONFIG['version'].removeprefix('v')
 
 parser = argparse.ArgumentParser(
     description='导入资源、（可选）跑隔离测试、导出 macOS/Windows 产物。')
@@ -138,6 +139,7 @@ for platform, preset, suffix in [('macos', 'macOS', 'dmg'), ('windows', 'Windows
 # ---------------- 4. 记录 ----------------
 manifest = {
     'version': VERSION,
+    'release_data_generation': VERSION_CONFIG['release_data_generation'],
     'commit': revision,
     'dirty': dirty,
     'godot': subprocess.check_output([godot, '--version'], text=True).strip(),

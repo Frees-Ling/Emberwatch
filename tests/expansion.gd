@@ -35,6 +35,8 @@ func run() -> void:
 	game.selected_mode = game.data.mode_index("campaign")
 	game.select_character(1)
 	game.launch_run()
+	check(game.state=="briefing" and game.ui.briefing_open(),"launch shows illustrated quickstart before prologue")
+	game.ui.briefing_layer.close()
 	check(game.state == "story" and "yin:intro" in game.archive.memories, "character prologue automatically follows launch")
 	game.resume()
 	check(game.state == "playing", "story continues to combat")

@@ -140,7 +140,8 @@ func use(world: Node, id: String) -> bool:
 			world.ui.toast("%s已投出：落点倒计时结束即爆炸，再按一次可提前引爆" % str(entry.name))
 		"flare":
 			actives.append({"item": id, "kind": "flare", "p": world.player.position, "radius": float(entry.get("radius", 120.0)), "left": float(entry.get("duration", 6.0))})
-			world.ui.toast("%s钉在原地：灯区内敌人迟缓" % str(entry.name))
+			world.vision.refresh(world)
+			world.ui.toast("%s钉在原地：照亮灯区并迟缓敌人，持续%.0f秒" % [str(entry.name), float(entry.get("duration", 6.0))])
 		"rain", "ember":
 			var tag := "wet" if str(entry.kind)=="rain" else "ash"
 			for e in world.enemies.duplicate():

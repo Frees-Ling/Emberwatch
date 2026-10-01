@@ -7,6 +7,7 @@ var depth_exposure:=0.0
 var depth_hazard_clock:=6.5
 var charges_spent:=0
 ## 七种首领通过招式数据组合，预警与结算共用已锁定的attack字典，不会说谎。
+var difficulty_extra_moves: Array=[]
 var identity := "gate"
 var title := "断链门卫"
 var moves: Array=[]
@@ -16,6 +17,7 @@ var weak_hits:=0
 var guard_active:=false
 var add_charge:=0
 func configure_identity(id: String,profile: Dictionary,world: Node) -> void:
+	difficulty_extra_moves=world.campaign_world.rules_for(world.director.difficulty).get("boss_extra_moves",[]).duplicate(true)
 	identity=id;title=str(profile.get("name",id));moves=profile.get("moves",[]).duplicate(true)
 	add_charge=world.campaign_world.tolls
 	var frames: SpriteFrames=AnimationAtlas.boss_frames(id)
@@ -54,6 +56,7 @@ func remaining_after_stage() -> float:
 func phase_ratio() -> float:
 	return clampf((hp-remaining_after_stage())/maxf(1,phase_hp[stage-1]),0,1) if finale else hp/maxf(1,max_hp)
 func take_damage(amount: float) -> bool:
+	if debug_invincible: return false
 	if not finale: return super.take_damage(amount)
 	if dead or amount<=0 or transition_left>0 or pending_stage>0: return false
 	if stage>=3: return super.take_damage(amount)
@@ -67,6 +70,7 @@ func available_moves() -> Array:
 	if stage>=2: result.append({"kind":"ring","warning":"ring","radius":150,"count":10,"windup":1.35,"recovery":2.5})
 	if stage>=3: result.append({"kind":"spiral","warning":"ring","radius":180,"count":14,"windup":1.6,"recovery":3.0})
 	if stage>=3: result.append({"kind":"fan","warning":"fan","radius":220,"count":9,"windup":1.2,"recovery":1.9})
+	result.append_array(difficulty_extra_moves)
 	return result
 
 func stage_for_ratio(ratio: float) -> int: return Phase.for_ratio(ratio)

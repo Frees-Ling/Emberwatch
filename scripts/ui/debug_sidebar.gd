@@ -18,7 +18,8 @@ const CATEGORIES := [
 	{"id": "difficulty", "name": "难度"},
 	{"id": "combat", "name": "战斗与状态"},
 	{"id": "achieve", "name": "成就"},
-	{"id": "save", "name": "存档与重置"}
+	{"id": "save", "name": "存档与重置"},
+	{"id":"player","name":"玩家"}, {"id":"map_tools","name":"地图机关"}, {"id":"build_tools","name":"构筑"}, {"id":"story_tools","name":"剧情因果"}, {"id":"performance","name":"性能"}, {"id":"time","name":"时间"}
 ]
 var world: Node
 var backdrop: ColorRect
@@ -26,7 +27,7 @@ var panel: PanelContainer
 var title_label: Label
 var badge: Label
 var search: LineEdit
-var category_row: HBoxContainer
+var category_row: HFlowContainer
 var list: VBoxContainer
 var scroll: ScrollContainer
 var status_label: Label
@@ -101,8 +102,8 @@ func build_header() -> HBoxContainer:
 	row.add_child(make_button("关闭（F12 / Esc）", func(): close_sidebar()))
 	return row
 
-func build_toolbar() -> HBoxContainer:
-	var row := HBoxContainer.new()
+func build_toolbar() -> VBoxContainer:
+	var row := VBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	search = LineEdit.new()
 	search.placeholder_text = "搜索：章节名 / 结局 / 模式 / 状态 / 重置…"
@@ -111,7 +112,7 @@ func build_toolbar() -> HBoxContainer:
 	search.add_theme_font_size_override("font_size", 15)
 	search.text_changed.connect(func(_text): apply_filter())
 	row.add_child(search)
-	category_row = HBoxContainer.new()
+	category_row = HFlowContainer.new()
 	category_row.add_theme_constant_override("separation", 4)
 	row.add_child(category_row)
 	for entry in CATEGORIES:
@@ -259,6 +260,7 @@ func rebuild() -> void:
 	build_legacy_rows()
 	build_difficulty_rows()
 	build_combat_rows()
+	build_developer_rows()
 	build_achievement_rows()
 	build_save_rows()
 	apply_filter()
@@ -427,3 +429,43 @@ func state_label(state: String) -> String:
 
 func kind_label(kind: String) -> String:
 	return {"survive": "生存", "purge": "肃清", "defend": "守灯", "duel": "决斗"}.get(kind, kind)
+
+func tool_action(command: String) -> void:
+	invoke(func(): return world.developer_tools.execute(command))
+
+func build_developer_rows() -> void:
+	var toggles := {"invincible":"无敌", "life":"无限生命", "resource":"无限角色资源", "shield":"无限护盾", "heal":"无限药剂", "bomb":"无限炸弹", "barrier":"无限护盾符", "skill":"无限技能与主动道具", "dash":"无限冲刺", "enemy_invincible":"敌人无敌", "pause_ai":"暂停敌人AI", "freeze":"冻结全场", "collisions":"显示碰撞", "paths":"显示路径", "aggro":"显示锁定/仇恨"}
+	for id in toggles:
+		add_tool(str(toggles[id]),"toggle:"+str(id))
+	for scale in [.5,1.0,2.0,4.0]: add_tool("模拟速度 "+str(scale)+"倍","speed:"+str(scale))
+	for level in [1,10,30,70,100]: add_tool("设置等级 "+str(level),"level:"+str(level))
+	for pair in [["经验+100","xp:100"],["灰币+100","gold:100"],["清除负面状态","clean"],["重置玩家","reset"],["清场","clear"],["击杀当前目标/消耗首领一阶段","kill"],["下一幕","next"],["动态封路切换","gate"],["重置地图机关","map_reset"],["完成目标","complete"],["切换武器","switch"],["填满行囊","full"],["清空行囊","empty"],["同伴倒下","ally:down"],["同伴恢复","ally:up"],["商人出现","merchant"]]: add_tool(pair[0],pair[1])
+	for kind in world.ENEMY_SCRIPTS:
+		add_tool("生成 "+str(kind),"spawn:"+str(kind));add_tool("生成精英 "+str(kind),"elite:"+str(kind))
+	for act in range(6): add_tool("跳到第%d幕"%(act+1),"act:"+str(act))
+	for event in ["escort","ritual","collapse","rescue","tide"]: add_tool("触发事件 "+event,"event:"+event)
+	for id in world.story.flags: add_tool("剧情旗标 "+str(id),"flag:"+str(id))
+	for id in world.weapons.catalog: add_tool("获得并装备 "+str(world.weapons.catalog[id].name),"weapon:"+str(id))
+	for id in world.weapons.relic_catalog: add_tool("获得遗物 "+str(world.weapons.relic_catalog[id].name),"relic:"+str(id))
+	for entry in world.data.items.items: add_tool("获得道具 "+str(entry.name),"item:"+str(entry.id))
+	for id in ["ice","fire","shock","wet","ash","black","bleed","frozen"]: add_tool("给当前敌人添加状态 "+id,"status:"+id)
+	for id in ["shatter","spread","chain","reverse","blood"]: add_tool("强制元素反应 "+id,"reaction:"+id)
+	add_row("performance","运行时性能快照",str(world.developer_tools.snapshot()),"性能 FPS 音源 存档",[{"label":"刷新","callback":rebuild}])
+func add_tool(title: String, command: String) -> void:
+	var kind: String=command.split(":")[0]
+	var category: String="combat"
+	if kind in ["level","xp","gold","clean","reset"] or (kind=="toggle" and command.split(":")[1] not in ["pause_ai","enemy_invincible","freeze","collisions","paths","aggro"]): category="player"
+	if kind in ["act","next","event","gate","map_reset","complete"]: category="map_tools"
+	if kind in ["weapon","switch","relic","item","empty","full","status","reaction"]: category="build_tools"
+	if kind in ["flag","ally","merchant"]: category="story_tools"
+	if kind=="speed": category="time"
+	add_row(category,title,"独立调试沙盒；正式成就及统计不记录",command,[{"label":"执行/切换","callback":tool_action.bind(command)}])
+
+var monitor_left:=0.0
+func _process(dt: float) -> void:
+	if not visible or not is_instance_valid(world.developer_tools): return
+	monitor_left-=dt
+	if monitor_left>0: return
+	monitor_left=.5
+	var metrics: Dictionary=world.developer_tools.snapshot()
+	status_label.text="FPS %d · 敌人 %d · 弹丸 %d · 掉落 %d · VFX %d · 寻路 %d · 音源 %d · 存档 %d字节 · 幕%d · %.1f倍"%[metrics.FPS,metrics["敌人"],metrics["弹丸"],metrics["掉落"],metrics["特效"],metrics["寻路请求"],metrics["音源"],metrics["存档字节"],metrics["幕"],metrics["速度"]]

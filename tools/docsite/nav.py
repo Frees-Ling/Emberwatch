@@ -67,6 +67,7 @@ def _e(title: str, path: str, desc: str = "", kind: str = "guide",
 CATEGORIES: list[Category] = [
     Category("start", "快速入门", "🚀", "第一次打开项目、跑起来、看懂它是怎么组织的。", [
         Section("从这里开始", [
+            _e("玩家完整玩法指南 · v0.10.0", "docs/learning/游戏玩法完整指南-v0.10.0.md", "从选角色到目标、双武器、灯具、冷却、首领与剧情的完整中文教程。", "guide", version="v0.10.0", note="开发版机制，尚未发布"),
             _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.9.0"),
             _e("文档总入口（Markdown）", "docs/README.md", "全部分类的手写索引，与本站导航一一对应。", "guide"),
             _e("创意与迭代工作台", "创意与迭代.md", "唯一的创意入口：每一轮的目标、取舍、证据与验证状态。", "record"),
@@ -75,6 +76,7 @@ CATEGORIES: list[Category] = [
             _e("目录与主场景节点树", "docs/learning/02-目录与主场景节点树.md", "找到场景、脚本和数据的归属。", "guide"),
         ]),
         Section("当前版本", [
+            _e("v0.10.0 真实反馈实施清单", "docs/plans/v0.10.0-真实游玩反馈实现清单.md", "用户原始指标、实现状态与最终验收。", "record", version="v0.10.0"),
             _e("v0.9.0 终幕觉醒", "docs/releases/v0.9.0.md", "章节三阶段首领、音乐、风险奖励与验收范围。", "record", version="v0.9.0"),
             _e("v0.9.0 章节终幕与声画设计", "docs/design/章节终幕与声画设计-v0.9.0.md", "三阶段生命池、音乐授权、玩法取舍与逐函数说明。", "design", version="v0.9.0"),
             _e("v0.8.1 游玩指引与体验修正", "docs/releases/v0.8.1.md", "历史补丁：玩法指引、拖拽行囊、场景分层、小怪血量与发布验收。", "record", version="v0.8.1"),

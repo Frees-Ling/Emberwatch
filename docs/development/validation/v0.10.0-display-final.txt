@@ -1,0 +1,18 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-e5xg7n7d
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-041920-21108
+[import] 二次导入错误行：0
+[dialogue_ui] OK  exit=0 script_errors=0 errors=0 7.8s | 550 dialogue_ui checks
+[features_v010_shots] OK  exit=0 script_errors=0 errors=0 4.2s | features_v010 screenshots 11, actual lamp brightness verified
+[capture] 回写 docs/boss-phase1-v0.10.0.png
+[capture] 回写 docs/boss-phase2-v0.10.0.png
+[capture] 回写 docs/boss-phase3-v0.10.0.png
+[capture] 回写 docs/cooldown-v0.10.0.png
+[capture] 回写 docs/developer-v0.10.0.png
+[capture] 回写 docs/home-v0.10.0.png
+[capture] 回写 docs/lamp-dark-v0.10.0.png
+[capture] 回写 docs/lamp-lit-v0.10.0.png
+[capture] 回写 docs/map-v0.10.0.png
+[capture] 回写 docs/quickstart-v0.10.0.png
+[capture] 回写 docs/rest-v0.10.0.png
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

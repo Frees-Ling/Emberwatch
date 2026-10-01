@@ -1,0 +1,760 @@
+{
+  "version": "v0.10.0",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "registered": true,
+      "sha256": "fea112aa88426a83612fb88bfae6d1658cf1a80ff7d5a7530619d3d19d619c39"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "registered": true,
+      "sha256": "1c1f20313e8c02811065db4bb8fa2bee273471d67e10a09fbeea0b6bcaab7465"
+    },
+    {
+      "path": "Godot游戏制作教程.md",
+      "registered": true,
+      "sha256": "7c6a0ea5b01a89d07d3492daaef1249985d0bc6db8be1cca4d6bb9bfb7b51e10"
+    },
+    {
+      "path": "README.md",
+      "registered": true,
+      "sha256": "93a92d24163a6bc8100953eb62abe1107613d72b5620a529c51d7990ec3eabef"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "registered": true,
+      "sha256": "97337b7fb40a7c36522345318650876a98bec2314ece4586e5f48defcbcd3c43"
+    },
+    {
+      "path": "assets/generated/README.md",
+      "registered": true,
+      "sha256": "ce91127f25539e7947e98cf46facd95494ef86185a74d773fc84f797e8297e1c"
+    },
+    {
+      "path": "assets/generated/animations/README.md",
+      "registered": true,
+      "sha256": "1a06e9b763b6795890c9d4d0a61ff64ff3da358c4f63e7befefe164d9916fcc2"
+    },
+    {
+      "path": "assets/generated/portraits/README.md",
+      "registered": true,
+      "sha256": "1c7ab4ee7d1fe65d963562d263a3201d7750339afb164599b89ac55070069c85"
+    },
+    {
+      "path": "docs/README.md",
+      "registered": true,
+      "sha256": "1ee5a4aa051c81dc09b32cd721d9707c140eb409a38edc6f816502f6252ad48e"
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "registered": true,
+      "sha256": "4e7baf607196ee8c0d36fe2c76bcb187fdace26c1dc41ddfaf109432720ade83"
+    },
+    {
+      "path": "docs/architecture/关卡与刷怪.md",
+      "registered": true,
+      "sha256": "66499c84f7bbe233d7f75a19aaec07a730886839648050905eb0f3bd2da9a9ea"
+    },
+    {
+      "path": "docs/architecture/剧情与存档.md",
+      "registered": true,
+      "sha256": "e4338ce8d720be633c0cc8b8bf2b73faa576548fd1d7acaad4bdc3019b5e870d"
+    },
+    {
+      "path": "docs/architecture/地图与地形.md",
+      "registered": true,
+      "sha256": "b1e1284674fdf7b2f8fb88ef870d0b2eadc1027b73654d595f34a1718760348c"
+    },
+    {
+      "path": "docs/architecture/场地对象.md",
+      "registered": true,
+      "sha256": "a3a5f9d84228493a73f1f5af503a5548c03e6d4027200b938c3f46b9d925e2ad"
+    },
+    {
+      "path": "docs/architecture/战斗系统.md",
+      "registered": true,
+      "sha256": "a4b4190d0858d7a497556696274fea4dd6e417aca5d7d13092653ccd6526af00"
+    },
+    {
+      "path": "docs/architecture/界面层.md",
+      "registered": true,
+      "sha256": "366bd9d658bfe6758206b4ef0cb55ad96ceed14eb83e97a86463fc21106a1d5c"
+    },
+    {
+      "path": "docs/architecture/角色与敌人.md",
+      "registered": true,
+      "sha256": "93b01150bbd3d1691e292700303d054ca56c9ed5a4f0417d74dfbbdf7fa8b032"
+    },
+    {
+      "path": "docs/architecture/道具与成长.md",
+      "registered": true,
+      "sha256": "3bcf4b7493259b05f5fec2acfd90907258b177cc2c64e08f71a8afe34ff6ada8"
+    },
+    {
+      "path": "docs/architecture/难度曲线.md",
+      "registered": true,
+      "sha256": "440be88934018dfae732aa1b6141f8b930a7ab022620b6937c080db496c7beac"
+    },
+    {
+      "path": "docs/architecture/音频.md",
+      "registered": true,
+      "sha256": "e84799a8fee5bf8276e256c7efce02f3e6cb44cfcea6201e678d70cbbec9db18"
+    },
+    {
+      "path": "docs/art/ART_BACKLOG.md",
+      "registered": true,
+      "sha256": "fc53c63693fb80f0b2fc1b72ca51397e04b6ff476765a4678b983f4ef54bed3b"
+    },
+    {
+      "path": "docs/code/README.md",
+      "registered": true,
+      "sha256": "8e4ca9ad5163d62cfd768cc7265f12ba5fa9bc2e4e514eb9d01d4892bbbdf939"
+    },
+    {
+      "path": "docs/code/scripts-actors.md",
+      "registered": true,
+      "sha256": "310bea4c76c75c6ae8e80c550b68b1c654042e6491497f2583ba8ecbac0d4a5f"
+    },
+    {
+      "path": "docs/code/scripts-main.md",
+      "registered": true,
+      "sha256": "cb32a6a998b9d6718ef8661c55e0ae82cc13a59cd866eea4961ed594f228b1ba"
+    },
+    {
+      "path": "docs/code/scripts-systems.md",
+      "registered": true,
+      "sha256": "57ada7aaf609ec02149f96bb45bda249fc8655bf024c0f555ddd6b66176eb615"
+    },
+    {
+      "path": "docs/code/scripts-ui.md",
+      "registered": true,
+      "sha256": "c9365c38638958125eb9ce72d0103bb601f251823474c2b0bbd40e4ff0a0a08d"
+    },
+    {
+      "path": "docs/code/tests-and-tools.md",
+      "registered": true,
+      "sha256": "e02aa471154ac06069adbe57bcc18e0b4247c3928457d06747f456274d87db92"
+    },
+    {
+      "path": "docs/code/交织构筑函数手册-v0.7.0.md",
+      "registered": true,
+      "sha256": "046d7e216e244df5551055e7b4bac7c1da4efac9f3b372e554cfe0fd8b2ee8ea"
+    },
+    {
+      "path": "docs/code/函数索引/README.md",
+      "registered": true,
+      "sha256": "e43fc21c6f9796ad2f477e843e83eaf2f16978b16d74757a6938f4458af12a89"
+    },
+    {
+      "path": "docs/code/完整篇章函数手册-v0.8.0.md",
+      "registered": true,
+      "sha256": "cbf588139fa1e950c0273a7d6d8cbb3f90ff3ec7ad6e31e2346d5f2fdf630c4a"
+    },
+    {
+      "path": "docs/design/UI与过场.md",
+      "registered": true,
+      "sha256": "596bc0e8d20f6d63bd1d2d952a654e8e52b28461584f6e70ed9072fd2ceb207e"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/00_README.md",
+      "registered": true,
+      "sha256": "9ffa4cfe12a38505dfed8319acc2253cb86f2ef46feedbf8f4ed26665e87e606"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/01_阶段性总诊断.md",
+      "registered": true,
+      "sha256": "df85f2a1723a2bf47a0ae21826d53c6138d1178dfd78a4b30730a0034a5cf8fd"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/02_核心玩法与战斗循环.md",
+      "registered": true,
+      "sha256": "66bb27582bf0e6cdacf7e22bf9d28113fe6ab66a80fd87d77599a51336ee81c5"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/03_爽感_留存_用户粘性设计.md",
+      "registered": true,
+      "sha256": "52ab747aac3603bf7a6f59038817ce6aeecd20e60a8a3780824b928c2b103871"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/04_背包_装备_道具_构筑体系.md",
+      "registered": true,
+      "sha256": "0ac37869479389780942a702e64fe81a39340359d858cd9055e71d27ece4c3c8"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/05_章节_地图_任务_特殊关卡.md",
+      "registered": true,
+      "sha256": "9834c72b93d3a980ed451007752761c093aa0c5c66ff19c04bf133462d090763"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/06_剧情_世界观_因果系统.md",
+      "registered": true,
+      "sha256": "6ddb384b7ca68968f2aa732554b505528b88ef9f794dbcb6979e3137ab9771bb"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/07_敌人_Boss_遭遇_难度系统.md",
+      "registered": true,
+      "sha256": "97afe7d5a29fb20658aae9ed2e61e5014c3a92be39c4cc1bd8cceafafcc20189"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/08_HUD_UI_信息架构.md",
+      "registered": true,
+      "sha256": "390cb4f53f8c0d726c507c380afc4814d3e0642cf43eb438c90cd306ebad34db"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/09_美术资产系统与视觉验收.md",
+      "registered": true,
+      "sha256": "8551fb566f07e5d88c38eb103a2d5fcbb49a807f3d9b0ade1264f49f04f777ad"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/10_音频_音乐_战斗反馈.md",
+      "registered": true,
+      "sha256": "35988b36d138bd2a261952e0a7320b58ef7187b782e510a9f214129e40885e3d"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/11_新手引导_解锁节奏_图鉴.md",
+      "registered": true,
+      "sha256": "34ea5a5281e14d36a5491013e8b3460ba92cad277b074875302fcf84351ed648"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/12_内测与朋友反馈整合.md",
+      "registered": true,
+      "sha256": "ebb7aef86d6fccb44d652b539cfd0a6ad6d0cb2770baeb90f3978983ad7611bf"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/13_竞品机制启发与边界.md",
+      "registered": true,
+      "sha256": "857bfa8e895cb03809b25fc6e695b8afe2da16ad2779cfc9b58854c3efd47ec9"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/14_阶段性深度验证方案.md",
+      "registered": true,
+      "sha256": "65abcd3d0ed32ddf6aac31b638f84231d493dcd6603858ea724fe700e89c8a41"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/15_完整Claude_自动开发提示词系统.md",
+      "registered": true,
+      "sha256": "54f811d23abc672fe26a48b8b243449aacca3cdf76f2f0c04f89ba57fcc27920"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/16_开发工作标准_自主循环_报告制度.md",
+      "registered": true,
+      "sha256": "6a378ad4755854de7ece1d0e3c5bd1f489d41ee065c712dc93e5178011ed6663"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/17_系统级验收标准.md",
+      "registered": true,
+      "sha256": "8209be26fd147f14649deb9de75c688c78807c66afe7eec517689f12369ce012"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/18_最终集中验收标准.md",
+      "registered": true,
+      "sha256": "1b38b45f6d3a4b72e56d22de0e7844208a174a4392232fcee5968107bc63508f"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/19_阶段报告与最终验收报告模板.md",
+      "registered": true,
+      "sha256": "06761326e000aebe0f4f3d63e44d883eed5509e1cbeef1eca065dc34b9104867"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/20_美术提示词与资产生产规范.md",
+      "registered": true,
+      "sha256": "a865d5214779f7e95ccd2416c7f0e04507db35978bcd2dbb6df67f0ff34ace7d"
+    },
+    {
+      "path": "docs/design/source/阶段性总包-20260930/21_历史商业化讨论补充.md",
+      "registered": true,
+      "sha256": "b7d0990caa1c5afa503d337e74d3671c0ebd8c50390ba3482892e7767a7448ce"
+    },
+    {
+      "path": "docs/design/交织构筑-v0.7.0.md",
+      "registered": true,
+      "sha256": "7895e84f8930ca76edf338091f4f72bda78797427ff57ca99d366f16dd217796"
+    },
+    {
+      "path": "docs/design/人物玩法与道具.md",
+      "registered": true,
+      "sha256": "66222729447ad7dc51d17b2aca90c12123b4a07d8ddf2744ac448f06291cb85c"
+    },
+    {
+      "path": "docs/design/伤害与等级升级.md",
+      "registered": true,
+      "sha256": "9cacaf8188bf4ade971d8656410de58d01d4d5cf8406a4c9f01d8dd1bcd956ed"
+    },
+    {
+      "path": "docs/design/伤害系统.md",
+      "registered": true,
+      "sha256": "752f9b83c3d6250f0534a9bdecaf14d3348f04a4a87ef58227c4303a71973e1c"
+    },
+    {
+      "path": "docs/design/关卡设计.md",
+      "registered": true,
+      "sha256": "335b66e1b84f56a1520dee51230326b0ee69265804d22f2a06f454259c20751e"
+    },
+    {
+      "path": "docs/design/剧情与关卡.md",
+      "registered": true,
+      "sha256": "22e4bcde1fe7054895741ce8150b912e14b68c68809e42b79c4a398335a5d0bb"
+    },
+    {
+      "path": "docs/design/剧情设计.md",
+      "registered": true,
+      "sha256": "769e6339bad6888b96982651bdd20876c863b8f66d87fdfc68b1db828c4326db"
+    },
+    {
+      "path": "docs/design/动画与特效.md",
+      "registered": true,
+      "sha256": "db02dcf76b8044f35cbef80d090dba75380cb960912efc6d7e8a14b88187a3ac"
+    },
+    {
+      "path": "docs/design/地图设计.md",
+      "registered": true,
+      "sha256": "d0f5b271a7fae27e14a363111886d5aadff056138d345064107be2db9a7193f2"
+    },
+    {
+      "path": "docs/design/完整篇章-v0.8.0.md",
+      "registered": true,
+      "sha256": "076c02d345049131275ec6e2648ac9bff22bd9335ba9793ea833fddb3baf816f"
+    },
+    {
+      "path": "docs/design/对话与新手说明.md",
+      "registered": true,
+      "sha256": "2342ba252cc0b5d2b042ce0e8bee210e2162c55dd751496c32556d4e65d62566"
+    },
+    {
+      "path": "docs/design/弹道与难度.md",
+      "registered": true,
+      "sha256": "033abe9779be49044016bce27afb50fe49fbe4355a298a976a510b8bd2ec3bd2"
+    },
+    {
+      "path": "docs/design/怪物与攻击.md",
+      "registered": true,
+      "sha256": "372f142904511ef8287d096985fe8f7726b7d1ba1d7107257f5c50c0b814178a"
+    },
+    {
+      "path": "docs/design/总体设计.md",
+      "registered": true,
+      "sha256": "a0068a3aff0286863b832fdd044fc9157dda1baf867308a3ee68ef63afb7094b"
+    },
+    {
+      "path": "docs/design/成就系统.md",
+      "registered": true,
+      "sha256": "587c3088153b73808bf3180327cc6887e9be05f9273a4919de15209803b49cf6"
+    },
+    {
+      "path": "docs/design/数值测算表.md",
+      "registered": true,
+      "sha256": "942af6f8b30b5d63fe2f39d7f652578ec00ef08b1debe53a67cd6d30f0f6f087"
+    },
+    {
+      "path": "docs/design/玩法设计.md",
+      "registered": true,
+      "sha256": "42f2da9ffa22f3c404f7410a17455880d530bc607c2cf310ce5c90f2788a302c"
+    },
+    {
+      "path": "docs/design/章节幕结构.md",
+      "registered": true,
+      "sha256": "906cc7c591eb3dafb8b80596e22af857c27d0606981ab3f5beaae6858e3f2cad"
+    },
+    {
+      "path": "docs/design/章节终幕与声画设计-v0.9.0.md",
+      "registered": true,
+      "sha256": "1c6b7011bd8884b32ff5d3a8ba7db53d86793b23654484072c77e353693acb94"
+    },
+    {
+      "path": "docs/design/章节节奏表.md",
+      "registered": true,
+      "sha256": "1d5a077f618db35f163baa8599f4f66a88e5f5897c5efe431800de7488ee58fc"
+    },
+    {
+      "path": "docs/design/等级设计.md",
+      "registered": true,
+      "sha256": "09e5a6937090940531119124db1271d7d245830ee9f2782509feb518f9b23cba"
+    },
+    {
+      "path": "docs/design/纵深玩法.md",
+      "registered": true,
+      "sha256": "ecb9d2eb695144dc8c4b3fe3328ba0c4cc37e26e1654cf834265ed09bba90bdf"
+    },
+    {
+      "path": "docs/design/难度曲线.md",
+      "registered": true,
+      "sha256": "9c09b62b218c01c0d65287050b66654bfb7fc917dd783735ca060f0a48242978"
+    },
+    {
+      "path": "docs/design/难度曲线数据表.md",
+      "registered": true,
+      "sha256": "16c2977991f4b53ec7112e740a4ae25124d5c93829055d9d18a26679525773ef"
+    },
+    {
+      "path": "docs/design/难度设计.md",
+      "registered": true,
+      "sha256": "8eb9e0d4eb6f1731b8b13ad742d74ba9f9327184cbf60f2220ada86e8b5829e0"
+    },
+    {
+      "path": "docs/design/音效与音乐.md",
+      "registered": true,
+      "sha256": "29807d4bb74cf0f0d50bedb8625958dea890fa2ea039c59800de8a3b5388317a"
+    },
+    {
+      "path": "docs/design/高伤害构筑与敌人存活时间.md",
+      "registered": true,
+      "sha256": "09bb170d2934b19df8bb4f2c5ad5bc36450f13d90a347a9f3736fb2118fd932f"
+    },
+    {
+      "path": "docs/development/2026-09-29-文档整理验收记录.md",
+      "registered": true,
+      "sha256": "786e55c39de354d77bfadf313069b25e14238ffb9b05b4c7fc9ccb2bce1b0532"
+    },
+    {
+      "path": "docs/development/ART_BACKLOG-v0.7.0.md",
+      "registered": true,
+      "sha256": "81eb76e41beea868c21f31daabb21d76ada0428564a730c097c3205d0698590d"
+    },
+    {
+      "path": "docs/development/ART_BACKLOG-v0.8.0.md",
+      "registered": true,
+      "sha256": "4745ed4d9a52f4dc884f8a0b89385b3bda2b54e24adff74ff27b449b88aa4582"
+    },
+    {
+      "path": "docs/development/AUTONOMOUS_STATUS.md",
+      "registered": true,
+      "sha256": "ef86441e7d3c3c6a0c5fbda4e8b2b8060977f965270847b47ef878adb0171690"
+    },
+    {
+      "path": "docs/development/RELEASE_GATE_GAPS.md",
+      "registered": true,
+      "sha256": "3e0e73d21b4a60c51f557003dd49bb564f0d255f138a38b909618096b88f9159"
+    },
+    {
+      "path": "docs/development/v0.6.0-发布后待办.md",
+      "registered": true,
+      "sha256": "c617e383e5fc8f5dd429aec292fc8c638e2f89c9f6b54200285cd881c16572dd"
+    },
+    {
+      "path": "docs/development/v0.7.0-实施与验收.md",
+      "registered": true,
+      "sha256": "d75fb3b313d5f8f1fc42b401822a57f2707a9d758bcf61dd6d2a82ea41fd8273"
+    },
+    {
+      "path": "docs/development/v0.8.0-续作交接.md",
+      "registered": true,
+      "sha256": "3057c9de4779d3ca95ae587588bf0a53d94d19c20b17ad5e902aa21f8ebc718b"
+    },
+    {
+      "path": "docs/development/版本编号规则.md",
+      "registered": true,
+      "sha256": "fb89061769b5f0b58bae6ef3da0066d94c34f6304db9e05e5f94255fb4dcc223"
+    },
+    {
+      "path": "docs/development/玩家意见与修正记录.md",
+      "registered": true,
+      "sha256": "10060977012e9cd17d4df77e59c7b84b4fd381ea9ab66bd7d04a2f2428d9cbe1"
+    },
+    {
+      "path": "docs/development/讨论包执行映射-v0.7.0.md",
+      "registered": true,
+      "sha256": "adb36c391d32674bf993d8e59d25b8466216e2ece65892759af36578f53d8095"
+    },
+    {
+      "path": "docs/engineering/导出与分发.md",
+      "registered": true,
+      "sha256": "d06a44bf0afd381456047842ba8f09dabc57e9d449daa0f7fd745442f2e57fc5"
+    },
+    {
+      "path": "docs/engineering/开发流程.md",
+      "registered": true,
+      "sha256": "c54fbce9fdd00b285a67a826c43c2c018bebae23c0ede28c0d27bc1bfce66b69"
+    },
+    {
+      "path": "docs/engineering/文档维护规范.md",
+      "registered": true,
+      "sha256": "25df4d3044f75cc327c018e2c0749d9af7dba5fe464a327683cc98627447a1e8"
+    },
+    {
+      "path": "docs/engineering/架构与算法.md",
+      "registered": true,
+      "sha256": "ac509b62b4b7d3be7466aa7de9239ba4e8adc4a0c052dbed01262f2bc967d845"
+    },
+    {
+      "path": "docs/generated/difficulty-report.md",
+      "registered": true,
+      "sha256": "b72f089bb4d9cb4fd5eb48f794f009d91defa6af61c1ccf08527db69b7aec259"
+    },
+    {
+      "path": "docs/learning/01-打开工程与第一局.md",
+      "registered": true,
+      "sha256": "3537a14aefff63aed9c6622857361aca9c7309b0555a60eb47beb7c78d63bfe1"
+    },
+    {
+      "path": "docs/learning/02-目录与主场景节点树.md",
+      "registered": true,
+      "sha256": "df6d266048f4880cab1e82f0b34b05b8d2778b7c43af36d412d4a3d62fd8c000"
+    },
+    {
+      "path": "docs/learning/03-GDScript语法与工程入口.md",
+      "registered": true,
+      "sha256": "4dba7dd894c931990bae749566fb73792e5f5348306d8c1882fb781367e5c965"
+    },
+    {
+      "path": "docs/learning/04-输入与帧循环.md",
+      "registered": true,
+      "sha256": "ed30ac4d954630a313bb4716c251693fd5fe6fd3d3cd5279c6ab3c4b8a11da48"
+    },
+    {
+      "path": "docs/learning/05-角色与敌人.md",
+      "registered": true,
+      "sha256": "6fc743d3477b63b966bd62e2a62e1350b0d890a52d435be78945ceff0ea13d87"
+    },
+    {
+      "path": "docs/learning/06-战斗系统.md",
+      "registered": true,
+      "sha256": "4ac5d7ad52a9073d98fdc38666452d10571084645219a478d812fbc88b2392c0"
+    },
+    {
+      "path": "docs/learning/07-关卡导演与刷怪.md",
+      "registered": true,
+      "sha256": "dca191e39e96d68545791f4eb12da34ab879e27fd22a8a47e3449f411c4cd39c"
+    },
+    {
+      "path": "docs/learning/08-难度与曲线.md",
+      "registered": true,
+      "sha256": "7ece242c5970b5d85084e36041ae56685b63dec113d4be5ded21924cf77487c2"
+    },
+    {
+      "path": "docs/learning/09-地图与场地.md",
+      "registered": true,
+      "sha256": "96454d3228e2fce02c2a71cd24ca4b2e0be6368a7bfe015ac420018fc3d173e1"
+    },
+    {
+      "path": "docs/learning/10-技能道具与升级.md",
+      "registered": true,
+      "sha256": "bc41bc3a2cbb5b32734023caa911efb2cadbd89a93fa1521b258328eb1774460"
+    },
+    {
+      "path": "docs/learning/11-剧情章节与结局.md",
+      "registered": true,
+      "sha256": "492b2aca5dd5d92d12b733b6b1b2e66fcdf3e7244e9dd5b6944772711101140e"
+    },
+    {
+      "path": "docs/learning/12-完整篇章系统与开发实践.md",
+      "registered": true,
+      "sha256": "56553f0c229b3e31cef1873ba5b2fd5dc16d047d4cb983689885a40915bbcd40"
+    },
+    {
+      "path": "docs/learning/README.md",
+      "registered": true,
+      "sha256": "05c54abb134b9695ea1ef4e30a16b2e1b7109f46fefd3b92321e88100426fff6"
+    },
+    {
+      "path": "docs/learning/全函数索引/01-main.md",
+      "registered": true,
+      "sha256": "221d9a7877f05800047e34f55639ee1f077cda93539e825a6f9f54b279a93830"
+    },
+    {
+      "path": "docs/learning/全函数索引/02-actors.md",
+      "registered": true,
+      "sha256": "51d7668c3489c3acf989e45cd77c91f88d9ca56c7fbd5c9a75d4fd13f8eba86b"
+    },
+    {
+      "path": "docs/learning/全函数索引/03-systems-战斗与关卡.md",
+      "registered": true,
+      "sha256": "d191d50a0fbc1c2eca8a9282935630d8d4f8de8a9539649450d7cfc60480cbfb"
+    },
+    {
+      "path": "docs/learning/全函数索引/04-systems-数据与流程.md",
+      "registered": true,
+      "sha256": "dc3163d596470dec40a678d44257061fea7018de61f082b1c2dfc8470c034125"
+    },
+    {
+      "path": "docs/learning/全函数索引/05-ui.md",
+      "registered": true,
+      "sha256": "be061f418840f1cc01738e9644246b66f92d2d5bd64e85184655bc8160c7ffd1"
+    },
+    {
+      "path": "docs/learning/全函数索引/06-tests.md",
+      "registered": true,
+      "sha256": "b4cea0c46685a1e7d38b43c5ce6334fcf862a5f3451078f5385dcf9a4822b695"
+    },
+    {
+      "path": "docs/learning/全函数索引/07-tools.md",
+      "registered": true,
+      "sha256": "7ad56331b892a33b3ace11a77186a920ad782b50938aa892030aa0d79dc5efb7"
+    },
+    {
+      "path": "docs/learning/全函数索引/08-增量函数.md",
+      "registered": true,
+      "sha256": "f8ee9191c07b80976ec08445c6720ae711ad7329ef9afea60fae9cd6fee72f5f"
+    },
+    {
+      "path": "docs/learning/全函数索引/README.md",
+      "registered": true,
+      "sha256": "1361a336c2ed4dd8a41a5c0f6f7de5c51a7f28315495fe73f178d70085ece92f"
+    },
+    {
+      "path": "docs/learning/游戏玩法完整指南-v0.10.0.md",
+      "registered": true,
+      "sha256": "ee563e4038798d1db07f363c2b13f03d73ca5629dd7adf078833c7910146b3c1"
+    },
+    {
+      "path": "docs/plans/v0.10.0-真实游玩反馈实现清单.md",
+      "registered": true,
+      "sha256": "5f2399000dc7261d149d37344be316d313dd53ee1d55bc544a85c072e14b0dfe"
+    },
+    {
+      "path": "docs/plans/v0.6.0-后续开发计划.md",
+      "registered": true,
+      "sha256": "09b14afb6065debf415b70dd5fbf3b9a24217201924ef32d22427b83d9becca4"
+    },
+    {
+      "path": "docs/plans/v0.8.0-完整实现清单.md",
+      "registered": true,
+      "sha256": "dc950dcc4182037ab0331c49e012fc6979857a1a77c594fab391efea5bf32cf6"
+    },
+    {
+      "path": "docs/qa/测试与试玩.md",
+      "registered": true,
+      "sha256": "d894947b3276fd58d71ab26ca124b8833995010eb9451eef841932f85c97214c"
+    },
+    {
+      "path": "docs/release-v0.1.0.md",
+      "registered": true,
+      "sha256": "fff858981ab2f13446591a956ae0a6d7bab79bd8ce2833795ff009254585a603"
+    },
+    {
+      "path": "docs/release-v0.2.0.md",
+      "registered": true,
+      "sha256": "f62e1bd51128c12dbd1ab8884d772688d2fea5ea6b26fb49755ad3d24d90988c"
+    },
+    {
+      "path": "docs/release-v0.2.1.md",
+      "registered": true,
+      "sha256": "34a84f3a6f907a8f4139a9944323924abec6947f2c470ad901cdf500f9dea5fd"
+    },
+    {
+      "path": "docs/release-v0.3.0.md",
+      "registered": true,
+      "sha256": "753b6ef4919c15bc016a3894bb1319c9d54706a8a818c4a0c06a144be03b9821"
+    },
+    {
+      "path": "docs/release-v0.4.0.md",
+      "registered": true,
+      "sha256": "51e5488d1bb6a7040d2f5bf6b7bd19dfdbff9428f8acb3ce843b4e517d175532"
+    },
+    {
+      "path": "docs/release-v0.5.0.md",
+      "registered": true,
+      "sha256": "334f41b22bbf2f8cda7a185a9b5088270a1f15ebaf5a048ed930bdc98a9b2033"
+    },
+    {
+      "path": "docs/release-v0.6.0.md",
+      "registered": true,
+      "sha256": "11668bec812113be617b65d54eacd90c633309e70eb93b658fd295344e08985c"
+    },
+    {
+      "path": "docs/release-v0.7.0.md",
+      "registered": true,
+      "sha256": "883283bc33ce2bed5879c8660d847d5e7f52eddac5eb91e0a02829e44216a7e1"
+    },
+    {
+      "path": "docs/release-v0.8.0.md",
+      "registered": true,
+      "sha256": "1f46c88b8cbd1ea0a45e64aa02da48c91b06dc0bcb5ddb0354fe15baa7e1dbd4"
+    },
+    {
+      "path": "docs/releases/v0.2.0.md",
+      "registered": true,
+      "sha256": "c7ad3644e3892335d1a35052ad5ad3fd324d1eb6bea1f447a33e6be064af7d86"
+    },
+    {
+      "path": "docs/releases/v0.2.1.md",
+      "registered": true,
+      "sha256": "4b4e35dd7228ad02c705a3b864bdebd1891037263eb390aaa37282d8742adb45"
+    },
+    {
+      "path": "docs/releases/v0.3.0.md",
+      "registered": true,
+      "sha256": "6b2ec8361a23ae1459cb50f31f837c11c83b28368fdf8e51e5ac668024ef63bf"
+    },
+    {
+      "path": "docs/releases/v0.4.0.md",
+      "registered": true,
+      "sha256": "dc92b10f2517ea5a9ac94b5a2e6821cf591026ca5000241a7f4cc371bab0933d"
+    },
+    {
+      "path": "docs/releases/v0.5.0.md",
+      "registered": true,
+      "sha256": "fbe56a7d47e42e5ed94e0ca94e67e84660ef1b37942574634cecc430ae65f7e4"
+    },
+    {
+      "path": "docs/releases/v0.6.0.md",
+      "registered": true,
+      "sha256": "4976d827ac966b6c2be7b09e6ac437a1335ee2392f6e6551154242c3bf509033"
+    },
+    {
+      "path": "docs/releases/v0.7.0.md",
+      "registered": true,
+      "sha256": "1a0444d2437929bb32426eedd5db9be845d1e8e4f1b968e40d185cb9d2568e7d"
+    },
+    {
+      "path": "docs/releases/v0.8.0.md",
+      "registered": true,
+      "sha256": "fd12c63d321192623dc97774a834d53b51bbd3778d5e809d7b77ccca74a61dcb"
+    },
+    {
+      "path": "docs/releases/v0.8.1.md",
+      "registered": true,
+      "sha256": "92e620427f2f44a57525509b280d0fc97f5b65f80f328d27b59285f8516ff390"
+    },
+    {
+      "path": "docs/releases/v0.9.0.md",
+      "registered": true,
+      "sha256": "677066a1694123ce23c65ddec1280729de05d5e07c6256d57dfcc8b6b35790eb"
+    },
+    {
+      "path": "docs/research/DeepSeek综合研究.md",
+      "registered": true,
+      "sha256": "0c40b169f844e493327adc788511ed653ad8e329e71c2b7845328f155e1e0f73"
+    },
+    {
+      "path": "docs/research/剧情与关卡研究.md",
+      "registered": true,
+      "sha256": "545a9c47d91d342d339949ba764139530a8e72c59e2471132b72797460b1dab5"
+    },
+    {
+      "path": "docs/research/叙事与界面研究.md",
+      "registered": true,
+      "sha256": "a1d1f5d89f3a35f98d4db1f1deac9a10b6dffeba27e403d13a72f2e5d618611f"
+    },
+    {
+      "path": "docs/research/肉鸽爽感与后期怪潮研究.md",
+      "registered": true,
+      "sha256": "599fd0a1182d34374b49c60c7fde0f90a0e8d38cf5845db68418dc237ebeb561"
+    },
+    {
+      "path": "docs/research/资料与证据.md",
+      "registered": true,
+      "sha256": "c231d3cf47bd32a8bbadc53e9242948aa127435acd1b9d8967286ebad3199c84"
+    },
+    {
+      "path": "docs/research/难度与节奏研究.md",
+      "registered": true,
+      "sha256": "0e8f8cc66752bdfc152a5f177c329cc5aa50bb76bd5e9c942e592761da303aa7"
+    },
+    {
+      "path": "创意与迭代.md",
+      "registered": true,
+      "sha256": "8449834c0ca9ca8f64a5f19bbf32be57705ee5f4fdbb8082cd8cc9d2a9bc37a3"
+    },
+    {
+      "path": "图片素材提示词.md",
+      "registered": true,
+      "sha256": "b9f30c77a19f7838fdf454ef409d230edd466e78ba5a5bb5c724b50046012e4a"
+    }
+  ],
+  "unregistered": [],
+  "missing_navigation": [],
+  "broken_links": [],
+  "code_files": 136,
+  "functions": 1372
+}

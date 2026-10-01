@@ -1,6 +1,7 @@
 extends RefCounted
 ## 章节身份、可见因果和动态通路。数据在campaign_v08.json，旧模式不装配。
 const Paths=preload("res://scripts/systems/path_network.gd")
+var difficulty_rules: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/difficulty_rules.json"))
 var navigation:=Paths.new()
 var chapters: Dictionary={}
 var regions: Dictionary={}
@@ -36,14 +37,17 @@ func setup_act(world: Node) -> void:
 		var rect:=Rect2(float(wall[0]),float(wall[1]),float(wall[2]),float(wall[3]))
 		if not rect.grow(65).has_point(world.player.position): walls.append(rect)
 	current_rules.clear()
-	if world.director.difficulty=="nightmare": current_rules.assign(["famine","mutation",["blood_price","seal","echo"][world.director.act_index%3]])
-	elif world.director.difficulty=="normal" and world.director.story_position>=3: current_rules.assign(["mutation"])
+	var rule: Dictionary=rules_for(world.director.difficulty)
+	if world.director.story_position>=int(rule.get("from_position",1)): current_rules.assign(rule.get("fixed",[]))
+	var rotating: Array=rule.get("rotating",[])
+	if not rotating.is_empty(): current_rules.append(str(rotating[world.director.act_index%rotating.size()]))
+	echo_clock=float(rule.get("echo_interval",12))
 	# 路闸先预警，6秒后启用；始终保留上下两条绕路，不围住目标。
 	gate=Rect2(430,300,28,140) if world.director.act_index%2==1 else Rect2()
 	navigation.setup(world.ARENA,world.map_theme.terrain.obstacles,walls)
 	validate_targets(world)
 	if "famine" in current_rules:
-		world.recovery.capacity*=.7
+		world.recovery.capacity*=float(rule.get("recovery_multiplier",1))
 	if "seal" in current_rules and world.expedition.mode=="": world.expedition.mode="ritual";world.expedition.needed=12
 	if "seal" in current_rules: world.ui.toast("封印：本幕次武器切换受限；完成祭印或坍塌目标解除。")
 func validate_targets(world: Node) -> void:
@@ -64,7 +68,7 @@ func tick(dt: float,world: Node) -> void:
 	if "echo" in current_rules:
 		echo_clock-=dt
 		if echo_clock<=0 and world.encounters.hazards.size()<6:
-			echo_clock=12
+			echo_clock=float(rules_for(world.director.difficulty).get("echo_interval",12))
 			world.encounters.hazards.append({"p":world.player.position,"radius":86.0,"delay":2.4})
 			world.ui.toast("幻影回响：你的旧位置即将被黑潮追上，移动离开。")
 	if gate.size!=Vector2.ZERO and not opened:
@@ -96,6 +100,10 @@ func purchase(world: Node) -> void:
 		tolls=mini(5,tolls+1);world.ui.toast("血价账已记下：本章首领增加一轮预警攻击，最多五轮。")
 func enemy_modifier(enemy: Node2D,world: Node) -> void:
 	if "mutation" in current_rules and enemy.elite:
-		enemy.affix=["armored","volatile","swift"][world.rng.randi_range(0,2)]
-		if enemy.affix=="swift": enemy.speed*=1.22
+		var pool: Array=difficulty_rules.elite_affixes
+		enemy.affix=str(pool[world.rng.randi_range(0,pool.size()-1)])
+		if enemy.affix=="swift": enemy.speed*=float(difficulty_rules.swift_multiplier)
 func region_color() -> Color: return Color(regions.get(str(entry.get("region","gate")),{}).get("color","547d89"))
+
+func rules_for(difficulty: String) -> Dictionary:
+	return difficulty_rules.get("rules",{}).get(difficulty,{})

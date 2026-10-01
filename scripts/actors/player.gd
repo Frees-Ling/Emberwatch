@@ -1,4 +1,5 @@
 extends "res://scripts/actors/actor_base.gd"
+var debug_invincible := false
 var shot_pattern := "straight"
 var unlocked_patterns: Array[String] = ["straight"]
 var bounces := 0
@@ -111,7 +112,7 @@ func heal(amount: float) -> float:
 	return hp - before
 
 func take_damage(amount: float) -> bool:
-	if invulnerable > 0:
+	if debug_invincible or invulnerable > 0:
 		return false
 	if shield_charges > 0:
 		shield_charges -= 1

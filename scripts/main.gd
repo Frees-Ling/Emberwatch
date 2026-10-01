@@ -3,6 +3,7 @@ extends Node2D
 ## 主协调器：生命周期、状态流转、系统连接。不实现具体敌人攻击或绘图。
 ## v0.3 起同时驱动两类关卡：旧三幕/猎场/无尽（data/stages.json）与长夜纪事章节图（data/story*.json）。
 const ARENA := Rect2(48, 126, 1184, 604)
+const Storage = preload("res://scripts/systems/player_storage.gd")
 const Data = preload("res://scripts/systems/game_data.gd")
 const ActorBase = preload("res://scripts/actors/actor_base.gd")
 const Player = preload("res://scripts/actors/player.gd")
@@ -111,7 +112,7 @@ var depth_relic_offers: Array[String] = []
 const RunSave = preload("res://scripts/systems/run_save.gd")
 var run_save := RunSave.new()
 const Discovery = preload("res://scripts/systems/discovery_archive.gd")
-var discovery := Discovery.new()
+var discovery: Discovery
 var inventory: Inventory
 var archive: Archive
 var achievements: Achievements
@@ -192,6 +193,10 @@ var last_ending: Dictionary = {}
 var last_result := ""
 var last_result_title := ""
 var last_result_text := ""
+const ChargedAttack=preload("res://scripts/systems/charged_attack.gd")
+var charged_attack:=ChargedAttack.new()
+const DeveloperTools=preload("res://scripts/systems/developer_tools.gd")
+var developer_tools: DeveloperTools
 var debug: DebugDirector
 var debug_overlay := false
 ## 新手说明的"看过就不再自动弹"状态（独立存档，见 tutorial_state.gd）。
@@ -210,11 +215,18 @@ func _ready() -> void:
 		queue_redraw()
 		return
 	get_tree().auto_accept_quit = false
+	var storage_error := Storage.prepare()
+	if storage_error != OK:
+		push_error("玩家数据世代清理失败，停止启动避免读取旧档：" + str(storage_error))
+		get_tree().quit(1)
+		return
+	discovery = Discovery.new()
 	rng.randomize()
 	data = Data.new()
 	version = str(data.release_notes.get("version", "版本未知")) + " · " + str(data.release_notes.get("title", ""))
 	selected_mode=data.mode_index("interwoven")
 	campaign_balance.setup(data.read_json("res://data/campaign_balance_v08.json"))
+	campaign_balance.load_baselines()
 	campaign_world.setup_data(data.read_json("res://data/campaign_v08.json"))
 	inventory = Inventory.new()
 	archive = Archive.new()
@@ -317,6 +329,7 @@ func _ready() -> void:
 	ui.setup(self)
 	add_child(ui)
 	debug = DebugDirector.new(self)
+	developer_tools=DeveloperTools.new(self)
 	debug.note("调试侧边栏就绪：F12 开关；跳转使用沙盒存档，不写真实进度")
 	create_player()
 	show_menu()
@@ -349,13 +362,19 @@ func speaker_info(name: String) -> Dictionary:
 
 func setup_inputs() -> void:
 	# F12 是调试侧边栏的主键；部分 Mac 键盘需要 Fn+F12，因此同时映射 F10 作为后备。
-	var mapping := {"weapon_switch":[KEY_V], "backpack":[KEY_I], "interact":[KEY_J], "move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M], "ally_order":[KEY_G], "item_1":[KEY_Z], "item_2":[KEY_X], "briefing":[KEY_H], "help":[KEY_F1], "dialogue_advance":[KEY_SPACE, KEY_ENTER, KEY_RIGHT], "debug_menu":[KEY_F12, KEY_F10]}
+	var mapping := {"weapon_switch":[KEY_V], "backpack":[KEY_I], "interact":[], "charge_attack":[], "move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "move_up":[KEY_W, KEY_UP], "move_down":[KEY_S, KEY_DOWN], "dash":[KEY_SPACE], "skill":[KEY_E], "pause":[KEY_ESCAPE], "heal":[KEY_Q], "barrier":[KEY_R], "bomb":[KEY_F], "build":[KEY_TAB], "pattern":[KEY_C], "chapter_map":[KEY_M], "ally_order":[KEY_G], "item_1":[KEY_Z], "item_2":[KEY_X], "briefing":[KEY_H], "help":[KEY_F1], "dialogue_advance":[KEY_SPACE, KEY_ENTER, KEY_RIGHT], "debug_menu":[KEY_F12, KEY_F10]}
 	for action in mapping:
 		if not InputMap.has_action(action): InputMap.add_action(action)
 		for code in mapping[action]:
 			var event := InputEventKey.new()
 			event.physical_keycode = code
 			if not InputMap.action_has_event(action, event): InputMap.action_add_event(action, event)
+
+	for action in ["interact","charge_attack"]:
+		if InputMap.action_get_events(action).is_empty():
+			var mouse:=InputEventMouseButton.new()
+			mouse.button_index=MOUSE_BUTTON_RIGHT if action=="interact" else MOUSE_BUTTON_LEFT
+			InputMap.action_add_event(action,mouse)
 
 func create_player() -> void:
 	if is_instance_valid(player):
@@ -522,7 +541,7 @@ func route_progress_text(route_id: String) -> String:
 
 func show_update_notice() -> void:
 	var config := ConfigFile.new()
-	config.load("user://updates.cfg")
+	config.load(Storage.path("updates.cfg"))
 	if config.get_value("updates", "last_seen", "") == data.release_notes.version: return
 	ui.display(data.release_notes.title, data.release_notes.summary)
 	for change in data.release_notes.changes:
@@ -532,7 +551,7 @@ func show_update_notice() -> void:
 func acknowledge_update() -> void:
 	var config := ConfigFile.new()
 	config.set_value("updates", "last_seen", data.release_notes.version)
-	var error := config.save("user://updates.cfg")
+	var error := config.save(Storage.path("updates.cfg"))
 	if error != OK: push_warning("更新说明状态保存失败：%s" % error)
 	show_menu()
 
@@ -682,7 +701,7 @@ func show_settings() -> void:
 	ui.button("人物手记 · 回响 · 结局收集", show_codex)
 	ui.button("成就 · 分类与总进度", show_achievements)
 	ui.button("章节图 · 因果账本", show_map)
-	ui.button("调试侧边栏 · 仅测试（F12）", open_debug_overlay)
+	if Storage.developer_enabled(): ui.button("调试侧边栏 · 仅测试（F12）", open_debug_overlay)
 	ui.button("完整素材与引擎许可", show_credits)
 	ui.button("退出游戏", request_quit)
 	ui.button("返回标题", show_menu)
@@ -709,7 +728,19 @@ func toggle_effects() -> void:
 # ---------------------------------------------------------------- 开局
 
 func launch_run() -> void:
-	start_run(selected_difficulty)
+	if ui.briefing_open(): return
+	state="briefing"
+	var profile: Dictionary=data.characters[selected_character]
+	var difficulty_name: String={"story":"简单：自动瞄准", "normal":"复杂：鼠标引导弹丸", "nightmare":"炼狱：限制视野与额外战场规则"}.get(selected_difficulty,selected_difficulty)
+	var texts: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/run_quickstart.json"))
+	texts=texts.duplicate(true)
+	texts.subtitle="%s · %s\n先看目标，再选站位和构筑。每次开局显示，可直接开始。"%[str(profile.name),difficulty_name]
+	for section in texts.sections:
+		for action in ["dash","skill","charge_attack","weapon_switch","interact","item_1","item_2","backpack","help","briefing","build"]:
+			section.body=str(section.body).replace("{"+action+"}",Keymap.label_for(action))
+	ui.panel.hide()
+	ui.briefing_layer.open(texts, [], func(_skip: bool): start_run(selected_difficulty), false)
+	ui.briefing_layer.start_button.text="知道了 · 开始守夜"
 
 ## `seed_override` 非 0 时用它固定本局的随机源。
 ##
@@ -775,7 +806,12 @@ func start_chronicle() -> void:
 
 ## 结局页重新走一局时，连同构筑、章节任务缓存与局内统计一起重置。
 func restart_chronicle() -> void:
-	start_run(director.difficulty)
+	restart_run(director.difficulty)
+
+## 面向玩家的新局入口：重开也先显示图文，start_run只负责实际创建本局。
+func restart_run(difficulty: String) -> void:
+	selected_difficulty=difficulty
+	launch_run()
 
 ## 章节开始：解析任务（含条件变体与上一章抉择的战场修正）、布置场上对象、播放章节卡与对话。
 func begin_chapter(chapter_id: String) -> void:
@@ -1170,7 +1206,7 @@ func chronicle_failed(title: String, detail: String) -> void:
 func restart_chapter() -> void:
 	if state == "quitting": return
 	if story.current == "" or not director.is_chronicle():
-		start_run(director.difficulty)
+		restart_run(director.difficulty)
 		return
 	# 重燃本章：run 级累计**不重置**，只推进尝试序号——否则报告分不出
 	# 「一次通过」与「重打三次」。
@@ -1548,7 +1584,7 @@ func resume() -> void:
 ## 打开调试侧边栏：暂停整棵场景树（Tween/动画/模拟一起停），这样剧情卡与战斗都不会在调试期间继续。
 ## 关闭由侧边栏自己做（它是 PROCESS_MODE_ALWAYS，暂停时仍能接收 F12/Esc）。
 func open_debug_overlay() -> void:
-	if state == "quitting" or debug_overlay: return
+	if not Storage.developer_enabled() or state == "quitting" or debug_overlay: return
 	debug_overlay = true
 	ui.show_debug()
 	get_tree().paused = true
@@ -1579,6 +1615,7 @@ func clear_combat_enemies() -> void:
 	grid.rebuild(enemies)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if not Engine.is_editor_hint() and not event.is_echo() and handle_charge_input(event): return
 	if Engine.is_editor_hint() or not event is InputEventKey or not event.pressed or event.echo: return
 	if event.is_action_pressed("debug_menu"):
 		open_debug_overlay()
@@ -1623,9 +1660,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if state == "playing":
 		if depth_enabled:
 			if event.is_action_pressed("weapon_switch"):
-				if elapsed >= 45 and campaign_world.switch_allowed(): weapons.swap(self)
-				elif elapsed >= 45: ui.toast("本幕武器封印：完成地图目标后解除。")
-				else: ui.toast("先学会移动与冲刺；45秒后开放双武器。")
+				if campaign_world.switch_allowed(): weapons.swap(self)
+				else: ui.toast("本幕武器封印：完成地图目标后解除。")
 			if event.is_action_pressed("interact"):
 				player.interact_pose=.4
 				expedition.interact(self)
@@ -1659,6 +1695,7 @@ func use_skill() -> bool:
 func _physics_process(dt: float) -> void:
 	if Engine.is_editor_hint(): return
 	if state == "playing": simulate(dt)
+	else: charged_attack.cancel()
 	# actors 混装 ActorBase 与场地对象（灯芯/次灯/誓言钟/守卫引用）：遍历必须做类型判断，禁止属性探测。
 	# 非模拟帧冻结 ActorBase 动画，恢复模拟时还原播放速度；场地对象没有动画接口，不受影响。
 	# 背景：v0.3.0 的 `actor.animation` 属性探测在守灯章节每帧抛 SCRIPT ERROR，并让本函数提前返回
@@ -1678,9 +1715,14 @@ func _physics_process(dt: float) -> void:
 
 func simulate(dt: float) -> void:
 	if state != "playing": return
+	charged_attack.tick(dt,self)
+	developer_tools.tick()
+	if developer_tools.enabled("freeze"): return
+	if debug.session_active: dt*=developer_tools.speed
 	if depth_enabled and weapons.impact > 0:
 		weapons.impact = maxf(0, weapons.impact-dt)
 		dt *= .2
+	audio.pressure=clampf(float(enemies.size())/maxf(1,float(director.current().cap)),0,1)
 	elapsed += dt
 	if depth_enabled:
 		campaign_world.tick(dt,self)
@@ -1695,7 +1737,7 @@ func simulate(dt: float) -> void:
 		if player.hp<player.max_hp*.35: music_key="depth_danger"
 		if is_instance_valid(warden) and warden.kind=="boss": music_key=["depth_boss","boss_phase2","boss_phase3"][clampi(warden.stage-1,0,2)]
 		audio.play_music(music_key)
-		if elapsed >= 45: tutorial_hint("depth_unlock","%s 切换双武器，切换后的首击获得蓄势。安全点按 %s 换装。"%[Keymap.label_for("weapon_switch"),Keymap.label_for("backpack")])
+		tutorial_hint("depth_unlock_v010","%s 切换双武器，切换后的首击获得蓄势。安全点按 %s 换装。"%[Keymap.label_for("weapon_switch"),Keymap.label_for("backpack")])
 	# 人口采样固定 0.5 秒一次（不逐帧记录）。峰值始终记；时间序列只在
 	# EMBERWATCH_METRICS=1 时累积，且环形缓冲有上限。
 	if depth_enabled: audio_cues.tick(self)
@@ -1739,7 +1781,7 @@ func simulate(dt: float) -> void:
 	grid.rebuild(enemies)
 	spawner.apply_elite_aura(self)
 	for enemy in enemies.duplicate():
-		if enemy.dead: continue
+		if enemy.dead or developer_tools.enabled("pause_ai"): continue
 		var enemy_before: Vector2=enemy.position
 		enemy.slow_time = maxf(0, enemy.slow_time - dt)
 		# 地图主题对敌人同样生效：风道推动、灰潮圈内迟缓（冰面用速度系数近似）。
@@ -1773,7 +1815,7 @@ func simulate(dt: float) -> void:
 	if has_ally():
 		ally.tick(dt, self)
 	grid.rebuild(enemies)
-	if player.shot_timer <= 0 and (not enemies.is_empty() or director.difficulty != "story"):
+	if not charged_attack.holding and player.shot_timer <= 0 and (not enemies.is_empty() or director.difficulty != "story"):
 		combat.fire(self)
 		player.shot_timer = weapons.interval(self) if depth_enabled else player.interval
 	if player.aura > 0 and player.aura_timer <= 0:
@@ -1892,16 +1934,13 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 		return null
 	if not ENEMY_SCRIPTS.has(kind): return null
 	var enemy: Node2D = ChapterBoss.new() if depth_enabled and kind=="boss" and not campaign_world.boss_entry().is_empty() else ENEMY_SCRIPTS[kind].new()
-	var stats: Dictionary = data.enemies[kind].duplicate()
+	var stats: Dictionary = campaign_balance.enemy_stats(kind,self)
 	stats.damage = float(stats.damage) * director.damage_scale() * director.mission_damage_scale()
 	var texture = textures.get(str(stats.asset), textures.get(str(stats.get("fallback", ""))))
 	enemy.setup(kind, stats, texture, float(director.current().scale) * director.hp_scale() * director.mission_hp_scale() * hp_scale, elite)
 	enemy.position = spawner.position_for(self, enemy.radius) if forced_position == Vector2.INF else forced_position
-	if depth_enabled and kind in ["summoner","sentinel","caster"]:
-		enemy.max_hp *= 2.0 + .25*director.story_position
-		enemy.hp = enemy.max_hp
-	if depth_enabled and kind=="boss":
-		enemy.max_hp *= 3.0
+	if depth_enabled:
+		enemy.max_hp *= campaign_balance.role_hp_multiplier(kind,director.story_position)
 		enemy.hp = enemy.max_hp
 	if depth_enabled:
 		enemy.navigation=campaign_world.navigation
@@ -2399,7 +2438,7 @@ func render_result() -> void:
 		]
 	else:
 		actions = [
-			{"label": "重新守夜", "callback": start_run.bind(director.difficulty)},
+			{"label": "重新守夜", "callback": restart_run.bind(director.difficulty)},
 			{"label": "返回标题", "callback": show_menu},
 		]
 	ui.action_row(actions, actions.size())
@@ -2620,3 +2659,17 @@ func save_run() -> void:
 	ui.toast(run_save.message)
 func restore_run() -> void:
 	if not run_save.restore(self): ui.toast(run_save.message)
+
+func handle_charge_input(event: InputEvent) -> bool:
+	if not event.is_action("charge_attack"): return false
+	if event.is_action_pressed("charge_attack"): charged_attack.begin(self)
+	elif event.is_action_released("charge_attack"): charged_attack.release(self)
+	get_viewport().set_input_as_handled()
+	return true
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or event is InputEventKey: return
+	if handle_charge_input(event): return
+	if event.is_action_pressed("interact") and state=="playing" and depth_enabled and not debug_overlay:
+		player.interact_pose=.4
+		expedition.interact(self)
+		get_viewport().set_input_as_handled()

@@ -37,7 +37,10 @@
     "cc0_city": "res://assets/audio/v0.9/city.ogg",
     "cc0_theme": "res://assets/audio/v0.9/theme.ogg",
     "cc0_hope": "res://assets/audio/v0.9/hope.ogg",
-    "cc0_battle": "res://assets/audio/v0.9/battle.ogg"
+    "cc0_battle": "res://assets/audio/v0.9/battle.ogg",
+    "night_wind": "res://assets/audio/v0.10/night_wind.wav",
+    "lantern_room": "res://assets/audio/v0.10/lantern_room.wav",
+    "danger_layer": "res://assets/audio/v0.10/danger_layer.wav"
   },
   "banks": {
     "story": {
@@ -125,17 +128,20 @@
     "depth_explore": [
       "cc0_city",
       "cc0_theme",
-      "depth_explore"
+      "depth_explore",
+      "night_wind"
     ],
     "depth_rest": [
       "cc0_piano",
       "depth_rest",
-      "cc0_city"
+      "cc0_city",
+      "lantern_room"
     ],
     "depth_shop": [
       "cc0_theme",
       "cc0_piano",
-      "depth_shop"
+      "depth_shop",
+      "lantern_room"
     ],
     "depth_battle": [
       "cc0_alleys",

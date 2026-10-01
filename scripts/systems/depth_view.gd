@@ -1,5 +1,6 @@
 extends Node2D
 ## 功能型视觉层；只绘制，不结算伤害。颜色之外用形状区分资源/危险。
+const Icon=preload("res://scripts/ui/icon_vocabulary.gd")
 const SceneArt=preload("res://scripts/systems/scene_art.gd")
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 const FONT = preload("res://assets/fonts/NotoSansSC-VF.ttf")
@@ -9,7 +10,10 @@ var icons: Dictionary = {}
 func _draw() -> void:
 	if not is_instance_valid(world) or not world.depth_enabled or world.state in ["menu","ending","won","lost"]: return
 	if ground_only: draw_ground()
-	else: draw_overlay()
+	else:
+		draw_overlay()
+		draw_debug_geometry()
+		draw_charge_meter()
 
 func draw_ground() -> void:
 	for wall in world.campaign_world.walls:
@@ -48,18 +52,18 @@ func draw_ground() -> void:
 		var color:=Color("6cdcc8") if ex.mode!="ritual" else Color("b99add")
 		draw_arc(ex.center,90 if ex.mode=="ritual" else 140,0,TAU,48,color,2)
 		draw_circle(ex.center,9,color)
-		draw_string(FONT,ex.center+Vector2(-90,-150),ex.target_text(),HORIZONTAL_ALIGNMENT_LEFT,-1,16,color)
+		Icon.paint(self,ex.mode,ex.center+Vector2(0,-135),38,color)
 	if ex.rescued and is_instance_valid(world.warden) and world.warden.kind=="boss" and world.warden.stage>=2:
 		draw_arc(ex.center,140,0,TAU,40,Color("e8bd77"),2)
 		draw_string(FONT,ex.center+Vector2(-65,155),"返城灯 · 周期护佑",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("e8bd77"))
 	for e in ex.events:
 		var color:=Color("9bdbcb") if e.id=="rescue" else (Color("ba92cf") if e.id=="rift" else Color("ffcf86"))
 		draw_marker(e.p,str(e.id),color)
-		draw_string(FONT,e.p+Vector2(-22,-28),{"rescue":"救援","rift":"契约","cache":"物资"}[e.id],HORIZONTAL_ALIGNMENT_LEFT,-1,16,color)
+		Icon.paint(self,e.id,e.p,26,color)
 	for h in ex.warning:
 		draw_circle(h.p,h.radius,Color(.8,.15,.22,.15))
 		draw_arc(h.p,h.radius,0,TAU,40,Color("ef657b"),3)
-		draw_string(FONT,h.p+Vector2(-20,0),"%.1f"%h.left,HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("ef657b"))
+		Icon.paint(self,"danger",h.p,32,Color("ef657b"))
 	for f in world.weapons.fields: draw_circle(f.p,45,Color(1,.35,.1,.18))
 
 func draw_overlay() -> void:
@@ -71,7 +75,7 @@ func draw_overlay() -> void:
 		var n:=0
 		for tag in tags:
 			var color: Color=world.weapons.react.COLORS.get(tag,Color.WHITE)
-			var icon: Texture2D=SceneArt.status("frozen" if tag=="ice" else str(tag))
+			var icon: Texture2D=Icon.texture("frozen" if tag=="ice" else str(tag))
 			if icon!=null: draw_texture_rect(icon,Rect2(enemy.position+Vector2(n*15-18,-enemy.radius-24),Vector2(14,14)),false)
 			else: draw_rect(Rect2(enemy.position+Vector2(n*9-18,-enemy.radius-16),Vector2(7,7)),color)
 			n+=1
@@ -83,7 +87,7 @@ func draw_overlay() -> void:
 	if p.invulnerable>0: status.append("invulnerable")
 	if "seal" in world.campaign_world.current_rules: status.append("seal")
 	for i in range(status.size()):
-		var icon: Texture2D=SceneArt.status(status[i])
+		var icon: Texture2D=Icon.texture(status[i])
 		if icon!=null: draw_texture_rect(icon,Rect2(p.position+Vector2(-40+i*21,-58),Vector2(20,20)),false)
 	if p.shield_charges>0 or p.invulnerable>0: draw_arc(p.position,p.radius+12,0,TAU,40,Color("88dced"),2)
 	if p.hp<p.max_hp*.35: draw_arc(p.position,p.radius+16,0,TAU,40,Color("f17b6f"),3)
@@ -109,15 +113,6 @@ func draw_overlay() -> void:
 	for i in range(world.weapons.relics.size()):
 		var id: String=world.weapons.relics[i]
 		if icons.has(id): draw_texture_rect(icons[id],Rect2(Vector2(50+i*42,685),Vector2(36,36)),false)
-	for i in range(world.items.slots.size()):
-		var id: String=world.items.slots[i]
-		var at:=Vector2(860+i*178,746)
-		if id=="":
-			draw_string(FONT,at+Vector2(0,22),"主动槽空缺",HORIZONTAL_ALIGNMENT_LEFT,130,14,Color("c2dedf"));continue
-		if icons.has(id): draw_texture_rect(icons[id],Rect2(at,Vector2(38,38)),false)
-		draw_string(FONT,at+Vector2(42,22),world.items.key_label_for(id)+" "+str(world.items.definition(id).name),HORIZONTAL_ALIGNMENT_LEFT,130,14,Color("c2dedf"))
-		var left: float=world.items.cooldown_left(id)
-		if left>0: draw_arc(at+Vector2(19,19),20,-PI/2,TAU*clampf(left/float(world.items.definition(id).cooldown),0,1)-PI/2,24,Color("e5b466"),3)
 
 func field(row: int,state: int,point: Vector2,size: float) -> void:
 	var texture: Texture2D=SceneArt.object(row,state)
@@ -127,6 +122,8 @@ func field(row: int,state: int,point: Vector2,size: float) -> void:
 func draw_marker(point: Vector2, id: String, color: Color) -> void:
 	draw_circle(point,23,Color(.02,.05,.07,.85))
 	draw_arc(point,23,0,TAU,28,Color(color,.6),1.5,true)
+	Icon.paint(self,id,point,30,color)
+	return
 	match id:
 		"rescue":
 			draw_line(point-Vector2(0,12),point+Vector2(0,12),color,5,true)
@@ -149,3 +146,20 @@ func draw_boss_bars(boss: Node) -> void:
 		draw_rect(Rect2(at,Vector2(140,9)),Color("342b35"))
 		draw_rect(Rect2(at,Vector2(140*fraction,9)),[Color("d99b5b"),Color("d88477"),Color("e76f97")][i])
 		draw_string(FONT,at+Vector2(0,23),"%d阶段 · %.1f倍生命"%[i+1,boss.phase_hp[i]/boss.phase_hp[0]],HORIZONTAL_ALIGNMENT_LEFT,140,11,Color("becbd0"))
+
+func draw_debug_geometry() -> void:
+	if not is_instance_valid(world.developer_tools) or not world.debug.session_active: return
+	for enemy in world.enemies:
+		if world.developer_tools.enabled("collisions"): draw_arc(enemy.position,enemy.radius,0,TAU,24,Color("63e8b5"),1,true)
+		if world.developer_tools.enabled("aggro"): draw_line(enemy.position,world.enemy_focus(enemy),Color("efb05e"),1,true)
+	if world.developer_tools.enabled("collisions"): draw_arc(world.player.position,world.player.radius,0,TAU,24,Color("97e7ff"),1,true)
+	if world.developer_tools.enabled("paths"):
+		for record in world.campaign_world.navigation.cache.values():
+			var points: Variant=record.get("points",PackedVector2Array())
+			if points is PackedVector2Array and points.size()>1: draw_polyline(points,Color("bbaaef"),1,true)
+
+func draw_charge_meter() -> void:
+	if not world.charged_attack.holding: return
+	var ratio: float=world.charged_attack.ratio()
+	var at: Vector2=world.player.position
+	draw_arc(at,world.player.radius+19,-PI/2,-PI/2+TAU*ratio,36,Color("ffcf86") if ratio<1 else Color("e5f5ff"),3,true)

@@ -1,0 +1,45 @@
+{
+  "version": "v0.10.0",
+  "status": "development_not_released",
+  "date": "2026-10-02",
+  "feedback": [
+    "F018",
+    "F019",
+    "F020",
+    "F021",
+    "F022"
+  ],
+  "initial_full_run": {
+    "suites": 34,
+    "passed": 33,
+    "failed": "dialogue_ui"
+  },
+  "corrective_validation": {
+    "dialogue_ui": 550,
+    "features_v010": 191,
+    "debug": 197,
+    "smoke": 199,
+    "expansion": 115,
+    "weapon_input_v010": 30,
+    "achievements": 316,
+    "docsite": 33,
+    "rendered_screenshots": 11,
+    "actual_lamp_pixel_brightness": "PASS"
+  },
+  "real_user_data_untouched": true,
+  "remaining": [
+    "F016全量条目最终统一验收与发布",
+    "F017首领组合招式",
+    "Windows实机",
+    "真人30分钟试听与平衡",
+    "完整分辨率及性能验收"
+  ],
+  "logs": {
+    "full-initial": "v0.10.0-full-initial.txt",
+    "display-final": "v0.10.0-display-final.txt",
+    "systems-final": "v0.10.0-systems-final.txt",
+    "controls-achievements": "v0.10.0-controls-achievements.txt",
+    "docsite": "v0.10.0-docsite.txt",
+    "feedback_final": "v0.10.0-feedback-final.txt"
+  }
+}

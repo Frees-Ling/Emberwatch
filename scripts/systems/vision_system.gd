@@ -6,6 +6,7 @@ var mask: ColorRect
 var material: ShaderMaterial
 var hint: Control
 var radius := 240.0
+var flare_lights := PackedVector3Array()
 const BLACKOUT_RATIO := 0.55
 func _ready() -> void:
 	layer = 1
@@ -28,4 +29,15 @@ func refresh(world: Node) -> void:
 	visible = world.director.difficulty == "nightmare" and world.state in ["playing", "paused", "upgrade", "relic", "build"]
 	material.set_shader_parameter("light_position", world.player.position)
 	material.set_shader_parameter("vision_radius", effective_radius(world))
+	# 暖色粒子不能穿透黑暗遮罩：将真实生效灯标送入同一视野着色器。
+	# 与道具系统8个活动效果上限一致；固定在使用落点，不随玩家移动。
+	flare_lights.clear()
+	for active in world.items.actives:
+		if active.get("kind", "") == "flare" and float(active.get("left", 0)) > 0 and flare_lights.size() < 8:
+			var at: Vector2=active.p
+			flare_lights.append(Vector3(at.x, at.y, float(active.radius)))
+	material.set_shader_parameter("flare_count", flare_lights.size())
+	var padded := flare_lights.duplicate()
+	padded.resize(8)
+	material.set_shader_parameter("flare_lights", padded)
 	hint.refresh(world, effective_radius(world))

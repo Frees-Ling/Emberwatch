@@ -48,7 +48,7 @@ func tick(dt: float, world: Node) -> void:
 	elif mode=="collapse" and not complete():
 		progress+=dt; hazard_clock-=dt
 		if hazard_clock<=0 and warning.size()<8:
-			hazard_clock=3
+			hazard_clock=float(world.campaign_world.rules_for(world.director.difficulty).get("collapse_interval",3))
 			warning.append({"p":world.player.position,"left":3.5,"radius":90.0})
 			world.audio.play_sfx("warning",-9,.2)
 	for i in range(warning.size()-1,-1,-1):

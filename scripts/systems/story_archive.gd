@@ -1,4 +1,5 @@
 extends RefCounted
+const Storage = preload("res://scripts/systems/player_storage.gd")
 ## 故事记录独立于局内构筑：章节记忆、结局、跨线回响都写在本机，不保存半局，也不提供永久数值强化。
 ## 所有容器都有上限，回响只保存剧情数据里声明 persist 的旗标。
 const MAX_MEMORIES := 96
@@ -12,8 +13,8 @@ var best_cycle := 0
 var save_path := "user://story.cfg"
 var persist := true
 
-func _init(path: String = "user://story.cfg") -> void:
-	save_path = path
+func _init(path: String = "") -> void:
+	save_path = Storage.path("story.cfg") if path == "" else path
 	var config := ConfigFile.new()
 	if config.load(save_path) != OK: return
 	for id in config.get_value("story", "memories", []):

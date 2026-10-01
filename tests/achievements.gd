@@ -264,6 +264,8 @@ func run() -> void:
 	game.chapter_missions["stale_chapter"] = {"kind": "purge"}
 	game.chapter_rewarded.append("stale_chapter")
 	game.restart_chronicle()
+	check(game.ui.briefing_open(), "结局重走先给图文教程")
+	game.ui.briefing_layer.close()
 	check(game.state == "story" and game.story.current != "", "结局重走从首章重新开始")
 	check(game.player.damage != 999 and game.chapter_missions.is_empty() == false and not game.chapter_missions.has("stale_chapter") and not "stale_chapter" in game.chapter_rewarded, "结局重走重置构筑与上一局章节缓存")
 	# 死亡/重开不会发成就

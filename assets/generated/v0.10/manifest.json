@@ -1,0 +1,46 @@
+{
+  "file": "battle-icons.png",
+  "layout": [
+    6,
+    5
+  ],
+  "size": [
+    1536,
+    1024
+  ],
+  "ids": [
+    "heal",
+    "barrier",
+    "bomb",
+    "backpack",
+    "dash",
+    "skill",
+    "escort",
+    "rescue",
+    "ritual",
+    "shop",
+    "altar",
+    "cache",
+    "danger",
+    "reward",
+    "story",
+    "blood_price",
+    "seal",
+    "mutation",
+    "echo",
+    "famine",
+    "gray_tide",
+    "frozen",
+    "fire",
+    "shock",
+    "bleed",
+    "slow",
+    "invulnerable",
+    "stun",
+    "ember",
+    "ashfall"
+  ],
+  "prompt_file": "图片素材提示词.md",
+  "generator": "built-in image_gen",
+  "original_preserved": true
+}

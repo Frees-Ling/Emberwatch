@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "rules": {
+    "story": {
+      "fixed": [],
+      "rotating": [],
+      "collapse_interval": 3,
+      "hazard_interval": 9,
+      "echo_interval": 12,
+      "recovery_multiplier": 1,
+      "escort_damage_multiplier": 1,
+      "boss_extra_moves": []
+    },
+    "normal": {
+      "fixed": [
+        "mutation"
+      ],
+      "from_position": 3,
+      "rotating": [],
+      "collapse_interval": 3,
+      "hazard_interval": 9,
+      "echo_interval": 12,
+      "recovery_multiplier": 1,
+      "escort_damage_multiplier": 1,
+      "boss_extra_moves": []
+    },
+    "nightmare": {
+      "fixed": [
+        "famine",
+        "mutation"
+      ],
+      "rotating": [
+        "blood_price",
+        "seal",
+        "echo"
+      ],
+      "collapse_interval": 2.5,
+      "hazard_interval": 7.5,
+      "echo_interval": 10,
+      "recovery_multiplier": 0.7,
+      "escort_damage_multiplier": 1.2,
+      "boss_extra_moves": [
+        {
+          "kind": "fan",
+          "warning": "fan",
+          "radius": 220,
+          "count": 5,
+          "windup": 1.4,
+          "recovery": 2.4
+        }
+      ]
+    }
+  },
+  "elite_affixes": [
+    "armored",
+    "volatile",
+    "swift"
+  ],
+  "swift_multiplier": 1.22
+}

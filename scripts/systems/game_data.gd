@@ -28,6 +28,9 @@ func _init() -> void:
 	upgrades = read_json("res://data/upgrades.json")
 	achievements = read_json("res://data/achievements.json")
 	release_notes = read_json("res://data/release_notes.json")
+	var version_config: Dictionary = read_json("res://data/version.json")
+	release_notes["version"] = version_config.version
+	release_notes["title"] = version_config.title
 	story = read_json("res://data/story.json")
 	items = read_json("res://data/items.json")
 	maps = read_json("res://data/maps.json")

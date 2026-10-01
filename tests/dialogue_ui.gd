@@ -279,7 +279,8 @@ func run() -> void:
 
 	# ---------------------------------------------------------- 5b. 战斗 HUD 底部行
 	print("[dialogue_ui] 5b 战斗 HUD 底部行不互相覆盖")
-	game.state = "playing"
+	game.force_play_state()
+	game.ui.refresh()
 	game.ui.hud.refresh()
 	await process_frame
 	var hud: Control = game.ui.hud
@@ -296,7 +297,16 @@ func run() -> void:
 		check(rect.end.y <= 800.0, "HUD 行 %s 在屏幕内（下沿 %.0f）" % [row[0], rect.end.y])
 		check(rect.size.y <= 24.0, "HUD 行 %s 是单行高度（%.0f）" % [row[0], rect.size.y])
 		previous_end = rect.end.y
-	check(previous_end > 0.0, "至少渲染了一行 HUD 底部信息")
+	# v0.10将常驻文字改成图标卡；仍验证真实可见内容和几何，不要求旧长行复活。
+	check(hud.icon_controls.size()==6, "底部六个资源与动作图标齐全")
+	var icon_rects: Array[Rect2]=[]
+	for id in hud.icon_controls:
+		var entry: Dictionary=hud.icon_controls[id]
+		check(entry.box.is_visible_in_tree() and entry.key_label.is_visible_in_tree(), "底部图标与动态键位可见："+id)
+		var rect:=Rect2(entry.box.position-Vector2(3,3),Vector2(76 if id in ["dash","skill"] else 56,56))
+		check(rect.end.x<=1280 and rect.end.y<=800, "图标卡不越界："+id)
+		for previous in icon_rects: check(not rect.intersects(previous), "图标卡不重叠："+id)
+		icon_rects.append(rect)
 	game.state = "story"
 
 	# ---------------------------------------------------------- 5c. 战斗 HUD 顶部行

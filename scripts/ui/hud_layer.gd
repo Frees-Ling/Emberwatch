@@ -28,6 +28,8 @@ const LEFT_COLUMN_W := 300.0
 const CENTER_X := 380.0
 const CENTER_W := 520.0
 const RIGHT_COLUMN_W := 320.0
+const Icon=preload("res://scripts/ui/icon_vocabulary.gd")
+var icon_controls: Dictionary={}
 var world: Node
 var top_bar: ColorRect
 var name_label: Label
@@ -52,6 +54,7 @@ var visible_chapter := ""
 
 func setup(controller: Node) -> void:
 	world = controller
+	setup_icon_bar()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_bar = ColorRect.new()
 	top_bar.color = Color(0.03, 0.06, 0.09, 0.78)
@@ -198,6 +201,7 @@ func refresh() -> void:
 		supply_label.position=Vector2(48,742)
 		cooldown_label.position=Vector2(760,742)
 		cooldown_label.size.x=472
+	refresh_icons()
 
 func refresh_depth() -> void:
 	for label in [name_label,status_label,changes_label,field_label,hint_label,item_label,mechanic_label]: label.visible=false
@@ -212,3 +216,71 @@ func refresh_depth() -> void:
 	cooldown_label.size.x=375
 	cooldown_label.text="%s 冲刺%s · %s 技能%s · %s 切换 · %s 交互"%[Keymap.label_for("dash"),"%.1f"%world.player.dash_cd if world.player.dash_cd>0 else "",Keymap.label_for("skill"),"%.1f"%world.player.skill_cd if world.player.skill_cd>0 else "",Keymap.label_for("weapon_switch"),Keymap.label_for("interact")]
 	cooldown_label.add_theme_font_size_override("font_size",14)
+
+func setup_icon_bar() -> void:
+	var actions:={"heal":"heal","barrier":"barrier","bomb":"bomb","backpack":"backpack","dash":"dash","skill":"skill"}
+	var index:=0
+	for id in actions:
+		var box:=TextureRect.new();box.position=Vector2(470+index*56,745);box.size=Vector2(32,32)
+		if id in ["dash","skill"]: box.position=Vector2(700 if id=="dash" else 778,743)
+		box.texture=Icon.texture(id);box.mouse_filter=Control.MOUSE_FILTER_STOP;box.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		add_child(box)
+		var label:=make_label(box.position+Vector2(28,18),17,Color("ffdf9f"),HORIZONTAL_ALIGNMENT_LEFT,38)
+		label.position.x=box.position.x+35
+		label.size.x=20
+		var key_label:=make_label(box.position+Vector2(0,33),11,Color("8fa8b2"),HORIZONTAL_ALIGNMENT_LEFT,55)
+		if id in ["dash","skill"]:
+			label.position=box.position+Vector2(31,0)
+			label.size.x=46
+			label.add_theme_font_size_override("font_size",22)
+			key_label.add_theme_font_size_override("font_size",12)
+		icon_controls[id]={"box":box,"label":label,"key_label":key_label,"action":actions[id]}
+		index+=1
+func refresh_icons() -> void:
+	# 常驻长说明消失；详情仍通过Tab、暂停和F1取得，原字段保留供旧接口访问。
+	for label in [hint_label,mechanic_label,changes_label,field_label,supply_label,cooldown_label,item_label]: label.visible=false
+	for id in icon_controls:
+		var entry: Dictionary=icon_controls[id]
+		var count: String=""
+		if world.inventory.supplies.has(id): count=str(world.inventory.supplies[id])
+		elif id=="dash": count="%.1f"%world.player.dash_cd if world.player.dash_cd>0 else "就绪"
+		elif id=="skill": count="%.1f"%world.player.skill_cd if world.player.skill_cd>0 else "就绪"
+		entry.label.text=count
+		if id in ["dash","skill"]:
+			entry.label.add_theme_color_override("font_color",Color("7fffe1") if count=="就绪" else Color("ffd274"))
+		entry.key_label.text=Keymap.label_for(entry.action)
+		entry.box.tooltip_text=Icon.LABELS[id]+" · "+Keymap.label_for(entry.action)
+		entry.box.modulate=Color("97d8e7") if count!="0" else Color("6b7683")
+	queue_redraw()
+func _draw() -> void:
+	if not is_instance_valid(world) or not is_instance_valid(world.player): return
+	for id in ["dash","skill"]:
+		if not icon_controls.has(id): continue
+		var left: float=world.player.dash_cd if id=="dash" else world.player.skill_cd
+		var duration: float=world.player.dash_interval if id=="dash" else world.player.skill_interval
+		var at: Vector2=icon_controls[id].box.position
+		var fraction: float=clampf(left/maxf(.1,duration),0,1)
+		draw_rect(Rect2(at-Vector2(3,3),Vector2(76,56)),Color("14262f"))
+		draw_rect(Rect2(at+Vector2(0,49),Vector2(70,5)),Color("40545f"))
+		draw_rect(Rect2(at+Vector2(0,49),Vector2(70*(1-fraction),5)),Color("ffd274") if left>0 else Color("7fffe1"))
+		if left>0: draw_arc(at+Vector2(16,16),20,-PI/2,-PI/2+TAU*fraction,28,Color("ffd274"),4,true)
+	draw_item_cooldowns()
+	for i in range(world.campaign_world.current_rules.size()):
+		Icon.paint(self,world.campaign_world.current_rules[i],Vector2(420+i*34,97),24,Color("e8b56b"))
+
+
+## 道具冷却属于公共HUD：旧模式也显示，不依赖完整篇章绘制层。
+func draw_item_cooldowns() -> void:
+	for i in range(world.items.slots.size()):
+		var id: String=world.items.slots[i]
+		var at:=Vector2(860+i*178,746)
+		if id=="":
+			draw_string(FONT,at+Vector2(0,22),"主动槽空缺",HORIZONTAL_ALIGNMENT_LEFT,130,14,Color("c2dedf"));continue
+		if world.depth_view.icons.has(id): draw_texture_rect(world.depth_view.icons[id],Rect2(at,Vector2(38,38)),false)
+		draw_string(FONT,at+Vector2(42,12),world.items.key_label_for(id)+" "+str(world.items.definition(id).name),HORIZONTAL_ALIGNMENT_LEFT,130,12,Color("c2dedf"))
+		var left: float=world.items.cooldown_left(id)
+		var fraction: float=clampf(left/maxf(.1,float(world.items.definition(id).cooldown)),0,1)
+		draw_string(FONT,at+Vector2(42,38),"%.1f秒"%left if left>0 else "就绪",HORIZONTAL_ALIGNMENT_LEFT,130,22,Color("ffd274") if left>0 else Color("7fffe1"))
+		draw_rect(Rect2(at+Vector2(42,42),Vector2(126,5)),Color("40545f"))
+		draw_rect(Rect2(at+Vector2(42,42),Vector2(126*(1-fraction),5)),Color("ffd274") if left>0 else Color("7fffe1"))
+		if left>0: draw_arc(at+Vector2(19,19),20,-PI/2,TAU*fraction-PI/2,24,Color("ffd274"),4)

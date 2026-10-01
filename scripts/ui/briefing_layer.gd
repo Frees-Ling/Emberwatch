@@ -93,6 +93,7 @@ func make_label(size: int, color: Color) -> Label:
 ## 打开说明。texts 已经由调用方替换过占位符。
 func open(texts: Dictionary, keys: Array, on_close: Callable, show_checkbox: bool = true) -> void:
 	on_done = on_close
+	start_button.text = "开始这一章（Esc 也可关闭）"
 	skip_future = false
 	always_button.visible = show_checkbox
 	always_button.button_pressed = true
@@ -125,11 +126,20 @@ func close() -> void:
 func build_section(section: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
-	var icon := BriefingIcon.new()
-	icon.kind = str(section.get("icon", "goal"))
+	var icon: Control
+	if section.has("art"):
+		var texture := TextureRect.new()
+		texture.texture=preload("res://scripts/ui/icon_vocabulary.gd").texture(str(section.art))
+		texture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		texture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon=texture
+	else:
+		var diagram := BriefingIcon.new()
+		diagram.kind = str(section.get("icon", "goal"))
+		diagram.key_text = Keymap.label_for("ally_order")
+		icon=diagram
 	# 示意图里出现的键位也走 Keymap（运行时读 InputMap）：示意图是最容易被忽略的一处，
 	# 一旦写死，"改了键但图没改"就会长期留在玩家眼前。
-	icon.key_text = Keymap.label_for("ally_order")
 	icon.custom_minimum_size = Vector2(128, 96)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE

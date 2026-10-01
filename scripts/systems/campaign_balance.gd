@@ -13,3 +13,15 @@ func hp_floor(kind: String,position: int,act_index: int,mode_hp: float,elite: bo
 	if seconds<=0: return 0
 	var act: float=1.0+float(data.get("act_growth",.06))*clampi(act_index,0,5)
 	return power_at(position)*seconds*act*mode_hp*(1.4 if elite else 1.0)
+
+var baselines: Dictionary={}
+func load_baselines() -> void:
+	baselines=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter_baselines.json"))
+func act_baseline(chapter: String,act: int) -> Dictionary:
+	return baselines.get("acts",{}).get(chapter+":"+str(act),{})
+func enemy_stats(kind: String,world: Node) -> Dictionary:
+	var entry:=act_baseline(world.story.current,world.director.act_index) if world.depth_enabled else {}
+	return entry.get("enemies",world.data.enemies).get(kind,{}).duplicate(true)
+func role_hp_multiplier(kind: String,position: int) -> float:
+	var row: Dictionary=baselines.get("depth_role_hp",{}).get(kind,{})
+	return float(row.get("base",1))+float(row.get("chapter_growth",0))*position

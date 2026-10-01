@@ -1,3 +1,5 @@
+> **v0.10.0开发中，尚未发布**：[任务与验收表](docs/plans/v0.10.0-真实游玩反馈实现清单.md) · [详细玩家指南](docs/learning/游戏玩法完整指南-v0.10.0.md) · [意见与修复证据](docs/development/玩家意见与修正记录.md)。当前公开安装包仍为v0.9.0。
+
 **已发布v0.9.0：终幕觉醒**：[本期设计与函数调用](docs/design/章节终幕与声画设计-v0.9.0.md) · [功能日志](docs/releases/v0.9.0.md)。[下载DMG、EXE与完整源码](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.9.0)。六附件云端摘要与大小一致，32套件和macOS原生启动通过；Windows实机及真人平衡体验待验。
 
 # 余烬守夜人 · Emberwatch

@@ -8,12 +8,13 @@ extends RefCounted
 ## - 条件章节与结局优先“按路径回放”（在章节图上做符号搜索得到真实可达路径），
 ##   回放后仍缺前置时才注入旗标，并把注入内容显式写进会话记录与界面标记。
 ## - 重置真实进度必须显式二次确认，并先把现有档案复制到 user://debug-backup/。
+const Storage=preload("res://scripts/systems/player_storage.gd")
 const Story = preload("res://scripts/systems/story_graph.gd")
 const Archive = preload("res://scripts/systems/story_archive.gd")
 const Achievements = preload("res://scripts/systems/achievement_system.gd")
-const SANDBOX_ARCHIVE := "user://debug-sandbox-story.cfg"
-const SANDBOX_ACHIEVEMENTS := "user://debug-sandbox-achievements.cfg"
-const BACKUP_DIR := "user://debug-backup"
+var SANDBOX_ARCHIVE := Storage.path("debug-sandbox-story.cfg")
+var SANDBOX_ACHIEVEMENTS := Storage.path("debug-sandbox-achievements.cfg")
+var BACKUP_DIR := Storage.path("debug-backup")
 const MAX_STATES := 4000
 const MAX_LOG := 40
 
@@ -23,6 +24,7 @@ var sandbox_archive
 var sandbox_achievements
 var real_archive
 var real_achievements
+var real_discovery
 var real_story
 var session_log: Array[String] = []
 var injected_flags: Array[String] = []
@@ -46,13 +48,16 @@ func note(text: String) -> void:
 
 ## 进入调试会话：换成沙盒存档/成就，并清空上一场战斗。重复调用是幂等的。
 func enter_session() -> void:
+	if not Storage.developer_enabled(): return
 	if session_active:
 		return
 	real_archive = world.archive
 	real_achievements = world.achievements
 	real_story = world.story
-	sandbox_archive = Archive.new(SANDBOX_ARCHIVE)
-	sandbox_achievements = Achievements.new(world.data.achievements, SANDBOX_ACHIEVEMENTS)
+	real_discovery = world.discovery
+	world.discovery=preload("res://scripts/systems/discovery_archive.gd").new(Storage.path("debug-sandbox-discovery.cfg"))
+	sandbox_archive = Archive.new(Storage.path("debug-sandbox-story.cfg"))
+	sandbox_achievements = Achievements.new(world.data.achievements, Storage.path("debug-sandbox-achievements.cfg"))
 	if not sandbox_achievements.unlocked.is_connected(world.on_achievement_unlocked):
 		sandbox_achievements.unlocked.connect(world.on_achievement_unlocked)
 	world.archive = sandbox_archive
@@ -67,9 +72,11 @@ func enter_session() -> void:
 func exit_session() -> void:
 	if not session_active:
 		return
+	world.developer_tools.reset()
 	world.archive = real_archive
 	world.achievements = real_achievements
 	world.story = real_story
+	world.discovery = real_discovery
 	session_active = false
 	note("结束调试会话：已换回真实档案与成就")
 
@@ -493,8 +500,8 @@ func reset_sandbox() -> String:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 			removed += 1
-	sandbox_archive = Archive.new(SANDBOX_ARCHIVE)
-	sandbox_achievements = Achievements.new(world.data.achievements, SANDBOX_ACHIEVEMENTS)
+	sandbox_archive = Archive.new(Storage.path("debug-sandbox-story.cfg"))
+	sandbox_achievements = Achievements.new(world.data.achievements, Storage.path("debug-sandbox-achievements.cfg"))
 	if session_active:
 		world.archive = sandbox_archive
 		world.achievements = sandbox_achievements
@@ -541,7 +548,7 @@ func _test_guard(path: String) -> bool:
 			break
 	if not under_script:
 		return true
-	if path == "user://story.cfg" or path == "user://achievements.cfg":
+	if path in ["user://story.cfg", "user://achievements.cfg", Storage.path("story.cfg"), Storage.path("achievements.cfg")]:
 		note("已阻止：自动化测试不允许重置默认真实存档路径（" + path + "），请改用临时路径")
 		return false
 	return true

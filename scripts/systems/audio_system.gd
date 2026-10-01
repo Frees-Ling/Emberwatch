@@ -1,4 +1,5 @@
 extends Node
+const Storage = preload("res://scripts/systems/player_storage.gd")
 ## 有限音效池、重复限流、独立总线、双轨淡入淡出与本地设置。
 var banks: Dictionary = {}
 var current_bank := "story"
@@ -13,6 +14,10 @@ var current_asset := ""
 var playlists: Dictionary={}
 var playlist_cursor: Dictionary={}
 var rotation_left := 90.0
+var recovery_count := 0
+var silent_seconds := 0.0
+var pressure_layer: AudioStreamPlayer
+var pressure := 0.0
 var fade: Tween
 var last_played: Dictionary = {}
 var played_events: Dictionary = {}
@@ -36,7 +41,8 @@ func setup() -> void:
 		if stream is AudioStreamOggVorbis: stream.loop = true
 		elif stream is AudioStreamWAV:
 			stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
-			stream.loop_end=stream.data.size()/2
+			var bytes_per_sample := 2 if stream.format == AudioStreamWAV.FORMAT_16_BITS else 1
+			stream.loop_end=stream.data.size() / (bytes_per_sample * (2 if stream.stereo else 1))
 		tracks[key] = stream
 	for i in range(16):
 		var voice := AudioStreamPlayer.new()
@@ -48,8 +54,13 @@ func setup() -> void:
 		player.bus = "Music"
 		add_child(player)
 		music.append(player)
+	pressure_layer=AudioStreamPlayer.new()
+	pressure_layer.bus="Music"
+	pressure_layer.stream=tracks.get("danger_layer")
+	pressure_layer.volume_db=-48
+	add_child(pressure_layer)
 	var settings := ConfigFile.new()
-	if settings.load("user://audio.cfg") == OK:
+	if settings.load(Storage.path("audio.cfg")) == OK:
 		for bus in volume:
 			volume[bus] = clampf(float(settings.get_value("audio", bus, volume[bus])), 0, 1)
 		muted = bool(settings.get_value("audio", "mute", false))
@@ -74,7 +85,7 @@ func save_settings() -> void:
 	var settings := ConfigFile.new()
 	for bus in volume: settings.set_value("audio", bus, volume[bus])
 	settings.set_value("audio", "mute", muted)
-	settings.save("user://audio.cfg")
+	settings.save(Storage.path("audio.cfg"))
 
 func play_sfx(key: String, gain_db: float = 0.0, cooldown: float = 0.06, pitch: float = 1.0) -> void:
 	if not sounds.has(key) and not depth_sounds.has(key): return
@@ -95,7 +106,9 @@ func play_sfx(key: String, gain_db: float = 0.0, cooldown: float = 0.06, pitch: 
 
 ## current_track保存情境，current_asset保存具体曲目，避免每帧重置播放列表。
 func play_music(key: String) -> void:
-	if key==current_track: return
+	if key==current_track:
+		ensure_music()
+		return
 	if not tracks.has(key): return
 	current_track=key;rotation_left=90.0
 	start_playlist_asset(key,true)
@@ -105,7 +118,10 @@ func start_playlist_asset(key: String, advance: bool) -> void:
 	var cursor:=int(playlist_cursor.get(key,0))
 	var asset:=str(candidates[cursor%candidates.size()])
 	if advance: playlist_cursor[key]=cursor+1
-	if asset==current_asset or not tracks.has(asset): return
+	if not tracks.has(asset): return
+	if asset==current_asset:
+		ensure_music()
+		return
 	current_asset=asset
 	if fade: fade.kill()
 	var previous:=music[active_music]
@@ -118,6 +134,14 @@ func start_playlist_asset(key: String, advance: bool) -> void:
 	fade.chain().tween_callback(previous.stop)
 func _process(dt: float) -> void:
 	if current_track=="" or tracks.is_empty(): return
+	ensure_music()
+	if pressure_layer and pressure_layer.stream:
+		var in_combat: bool=current_track in ["battle","depth_battle","depth_danger","depth_boss","boss_phase2","boss_phase3","depth_blackout","depth_event"]
+		var target: float=-25.0+pressure*8 if in_combat and pressure>.15 else -48.0
+		pressure_layer.volume_db=move_toward(pressure_layer.volume_db,target,dt*12)
+		if target>-48 and not pressure_layer.playing: pressure_layer.play()
+		elif target<=-48 and pressure_layer.volume_db<=-47: pressure_layer.stop()
+	if not music[active_music].playing: silent_seconds += dt
 	rotation_left-=dt
 	if rotation_left<=0:
 		rotation_left=90.0;start_playlist_asset(current_track,true)
@@ -134,6 +158,9 @@ func shutdown() -> void:
 	if fade:
 		fade.kill()
 		fade = null
+	if pressure_layer:
+		pressure_layer.stop()
+		pressure_layer.stream=null
 	for voice in voices:
 		voice.stop()
 		voice.stream = null
@@ -156,3 +183,16 @@ func set_difficulty(difficulty: String) -> void:
 	sounds.clear()
 	last_played.clear()
 	for key in banks[current_bank]: sounds[key] = load(banks[current_bank][key])
+
+## 只恢复当前目标声道；不把音乐静音设置当故障，不每帧重新开曲。
+func ensure_music() -> void:
+	if current_asset == "" or music.is_empty() or not tracks.has(current_asset): return
+	var active: AudioStreamPlayer = music[active_music]
+	if active.playing: return
+	if fade: fade.kill(); fade=null
+	for player in music:
+		if player != active: player.stop()
+	active.stream=tracks[current_asset]
+	active.volume_db=-7.0
+	active.play()
+	recovery_count += 1

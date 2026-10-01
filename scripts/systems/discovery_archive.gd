@@ -1,12 +1,15 @@
 extends RefCounted
+const Storage = preload("res://scripts/systems/player_storage.gd")
 ## 图鉴只解锁知识；按五秒合并写入，不在每只怪死亡时写磁盘。
 var encounters: Dictionary = {}
 var kills: Dictionary = {}
 var dirty := false
 var timer := 5.0
-func _init() -> void:
+var save_path := ""
+func _init(target: String = "") -> void:
+	save_path=Storage.path("discovery.cfg") if target=="" else target
 	var file:=ConfigFile.new()
-	if file.load("user://discovery.cfg")!=OK: return
+	if file.load(save_path)!=OK: return
 	for section in ["encounters","kills"]:
 		for id in file.get_section_keys(section) if file.has_section(section) else PackedStringArray():
 			if section=="encounters" and encounters.size()<16: encounters[id]=true
@@ -21,7 +24,7 @@ func flush(allowed: bool) -> void:
 	var file:=ConfigFile.new()
 	for id in encounters: file.set_value("encounters",id,true)
 	for id in kills: file.set_value("kills",id,kills[id])
-	if file.save("user://discovery.cfg")==OK: dirty=false
+	if file.save(save_path)==OK: dirty=false
 func tick(dt: float, allowed: bool) -> void:
 	timer-=dt
 	if timer<=0: timer=5; flush(allowed)

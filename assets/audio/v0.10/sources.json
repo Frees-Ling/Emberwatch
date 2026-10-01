@@ -1,0 +1,26 @@
+[
+  {
+    "id": "night_wind",
+    "author": "Emberwatch项目原创合成",
+    "source": "tools/create_feedback_audio.py",
+    "license": "CC0-1.0",
+    "seconds": 32,
+    "sha256": "35786ea1a44e3b91114f007c314573304cfcab00e3cfd771513990b2d2440d60"
+  },
+  {
+    "id": "lantern_room",
+    "author": "Emberwatch项目原创合成",
+    "source": "tools/create_feedback_audio.py",
+    "license": "CC0-1.0",
+    "seconds": 32,
+    "sha256": "c16b2501d2e7a1099c09fb982b0c29417627f383f1cfdf86d14378fadedcb27f"
+  },
+  {
+    "id": "danger_layer",
+    "author": "Emberwatch项目原创合成",
+    "source": "tools/create_feedback_audio.py",
+    "license": "CC0-1.0",
+    "seconds": 32,
+    "sha256": "d3fcec1435d18868d6fc129a0698edcece5c03ef2ab7b6e2b4ad9e0a8be3b111"
+  }
+]

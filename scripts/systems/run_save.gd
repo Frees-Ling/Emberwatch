@@ -1,4 +1,5 @@
 extends RefCounted
+const Storage = preload("res://scripts/systems/player_storage.gd")
 ## 校验包只反序列化纯Variant，不允许Object。写临时文件→轮换备份→原子改名。
 ## SceneTree节点按数据重建；旧instance_id在恢复后统一映射，避免穿透重复命中和状态丢失。
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
@@ -10,7 +11,7 @@ const OMIT := ["meta","chapters","order","position_cache","enemy_names","levels"
 var path := "user://run-v08.save"
 var message := ""
 var checkpoint_key:=""
-func _init(target: String = "user://run-v08.save") -> void: path=target
+func _init(target: String = "") -> void: path=Storage.path("run-v08.save") if target == "" else target
 static func script_names(object: Object) -> Array[String]:
 	var names: Array[String] = []
 	var script: Script=object.get_script()
@@ -43,7 +44,7 @@ static func resume_state(world: Node) -> String:
 	return "rest" if origin=="rest" else "playing"
 
 func snapshot(world: Node) -> Dictionary:
-	var result := {"schema":SCHEMA,"version":"0.8.0","character":world.character_id(),"difficulty":world.director.difficulty,"chapter":world.story.current,"seed":world.metrics.seed_value,"rng_state":world.rng.state,"saved_state":resume_state(world),"world":{},"story":capture(world.story,OMIT),"systems":{},"player":capture(world.player),"enemies":[],"fields":{},"gems":world.gems.duplicate(true),"projectiles":world.combat.projectiles.duplicate(true)}
+	var result := {"schema":SCHEMA,"version":Storage.metadata().version,"release_data_generation":Storage.metadata().release_data_generation,"character":world.character_id(),"difficulty":world.director.difficulty,"chapter":world.story.current,"seed":world.metrics.seed_value,"rng_state":world.rng.state,"saved_state":resume_state(world),"world":{},"story":capture(world.story,OMIT),"systems":{},"player":capture(world.player),"enemies":[],"fields":{},"gems":world.gems.duplicate(true),"projectiles":world.combat.projectiles.duplicate(true)}
 	for key in WORLD_FIELDS: result.world[key]=world.get(key)
 	for key in SYSTEMS: result.systems[key]=capture(world.get(key),OMIT)
 	result.systems["reactions"]=capture(world.weapons.react)

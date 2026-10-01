@@ -1,5 +1,6 @@
 extends "res://scripts/actors/actor_base.gd"
 ## 子类只决定攻击模式；伤害、弹丸和特效由 world.combat 处理。
+var debug_invincible := false
 var navigation: RefCounted
 var navigation_id := 0
 var affix := ""
@@ -154,3 +155,7 @@ func _draw() -> void:
 func animation_name(moving: bool) -> String:
 	if phase=="windup" and not dead and hit_flash<=0: return "special"
 	return super.animation_name(moving)
+
+func take_damage(amount: float) -> bool:
+	if debug_invincible: return false
+	return super.take_damage(amount)

@@ -1,4 +1,5 @@
 extends RefCounted
+const Storage = preload("res://scripts/systems/player_storage.gd")
 ## 新手说明的"看过就不再自动弹"状态。
 ##
 ## 单独写在 user://tutorial.cfg，与剧情档案（story.cfg）和成就（achievements.cfg）分开：
@@ -10,8 +11,8 @@ var path := "user://tutorial.cfg"
 var persist := true
 var seen: Dictionary = {}
 
-func _init(save_path: String = "user://tutorial.cfg") -> void:
-	path = save_path
+func _init(save_path: String = "") -> void:
+	path = Storage.path("tutorial.cfg") if save_path == "" else save_path
 	load_seen()
 
 func load_seen() -> void:
