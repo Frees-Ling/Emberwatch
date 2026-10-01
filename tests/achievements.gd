@@ -356,12 +356,18 @@ func run() -> void:
 	game.state = "menu"
 	game.ui.toast("菜单里的提示")
 	check(not game.ui.toast_visible(), "菜单下不显示战斗提示")
-	# 首页入口
+	# 首页集中档案入口必须真的能通往成就。
+	game.show_menu()
+	var records_button: Button=null
+	for child in game.ui.box.get_children():
+		if child is Button and child.text=="档案与设置": records_button=child
+	check(records_button!=null,"首页提供档案入口")
+	if records_button: records_button.pressed.emit()
 	var achievement_buttons := 0
 	for child in game.ui.box.get_children() + game.ui.footer.get_children():
 		if child is Button and "成就" in str(child.text):
 			achievement_buttons += 1
-	check(achievement_buttons >= 1, "首页有且至少一个成就入口")
+	check(achievement_buttons >= 1, "首页档案页有成就入口")
 	# ---------------- 9. 持久化（真实存档路径） ----------------
 	var save_path := "user://test-achievements-roundtrip.cfg"
 	DirAccess.remove_absolute(save_path)

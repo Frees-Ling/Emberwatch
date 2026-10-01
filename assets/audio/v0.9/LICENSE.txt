@@ -1,0 +1,3 @@
+All tracks are offered by their uploaders under CC0-1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+See sources.json for original pages, authors and SHA256. Original files retained unchanged.

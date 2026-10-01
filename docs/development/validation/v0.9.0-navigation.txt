@@ -1,0 +1,8 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-7rx25lp6
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-084002-94716
+[import] 二次导入错误行：0
+[story] OK  exit=0 script_errors=0 errors=0 1.7s | 142 story checks
+[achievements] OK  exit=0 script_errors=0 errors=0 2.5s | 315 achievement checks
+[overlay] OK  exit=0 script_errors=0 errors=0 1.4s | 152 overlay checks
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

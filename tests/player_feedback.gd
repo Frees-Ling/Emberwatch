@@ -32,9 +32,9 @@ func run():
  for kind in ["crawler","runner","brute","caster","archer","bomber","summoner","sentinel","boss"]:
   game.campaign_balance.data.common_enemy_hp_multiplier=1.0
   var a=game.spawn_enemy(kind,false,Vector2(350,300));var hp: float=a.max_hp
-  game.campaign_balance.data.common_enemy_hp_multiplier=3.5
+  game.campaign_balance.data.common_enemy_hp_multiplier=8.75
   var b=game.spawn_enemy(kind,false,Vector2(950,300))
-  check(is_equal_approx(b.max_hp,hp*(1.0 if kind=="boss" else 3.5)),"actual HP factor "+kind)
+  check(is_equal_approx(b.max_hp,hp*(1.0 if kind=="boss" else 8.75)),"actual HP factor "+kind)
   game.clear_combat_enemies()
  game.state="rest";game.EquipmentPage.open(game,"rest")
  var cells=buttons(game.ui.panel).filter(func(b):return b is Slot)

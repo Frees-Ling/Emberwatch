@@ -24,10 +24,10 @@ func run() -> void:
 		game.player.damage=103;game.player.interval=.15;game.player.shots=5;game.player.crit_chance=0;game.player.pierce=4
 		game.player.level=71;game.player.xp=0;game.player.invulnerable=9999
 		game.player.position=Vector2(640,430);game.weapons.slots.assign(["wind","ember"]);game.weapons.active=0
-		game.campaign_world.entry=game.campaign_world.entry.duplicate(true);game.campaign_world.entry.boss=id;game.campaign_world.act_index=5
+		game.campaign_world.entry=game.campaign_world.entry.duplicate(true);game.campaign_world.entry.boss=id;game.campaign_world.act_index=5;game.director.act_index=5
 		var boss=game.spawn_enemy("boss",false,Vector2(900,430))
 		var hp: float=boss.hp;var phases: Array=[];var duration:=0.0
-		for step in range(3600):
+		for step in range(12000):
 			if boss.dead: break
 			game.aim_override=boss.position;game.player.invulnerable=9999
 			if boss.stage not in phases: phases.append(boss.stage)
@@ -35,7 +35,7 @@ func run() -> void:
 			if game.state!="playing": break
 		records.append({"identity":id,"hp":hp,"seconds":duration,"dead":boss.dead,"phases":phases,"evidence":"fixed high build; no skills, no crit; automated single target, not human balance"})
 		check(boss.dead,"high build can finish "+id)
-		check(duration>=15,"high-build boss retains meaningful multi-pattern time "+id)
+		check(duration>=45,"high-build boss retains meaningful multi-pattern time "+id)
 		check(phases==[1,2,3],"actual combat visits all phases "+id)
 	print("CAMPAIGN-TTK: "+JSON.stringify(records))
 	print("PASS: %d campaign_ttk_v08 checks"%checks if failures==0 else "FAIL: campaign ttk")

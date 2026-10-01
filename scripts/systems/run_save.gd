@@ -1,6 +1,7 @@
 extends RefCounted
 ## 校验包只反序列化纯Variant，不允许Object。写临时文件→轮换备份→原子改名。
 ## SceneTree节点按数据重建；旧instance_id在恢复后统一映射，避免穿透重复命中和状态丢失。
+const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 const SCHEMA := 1
 const MAX_BYTES := 8 * 1024 * 1024
 const WORLD_FIELDS := ["kills","elapsed","choices","next_stage","gem_timer","chapter_missions","chapter_rewarded","shop_stock","shop_return_state","equipment_return","rest_offers","ally_order","ally_guard_kind","ally_guard_point","ally_guard_used","blackout","blackout_used","beacon_damaged","hazard_timer"]
@@ -145,7 +146,11 @@ func restore(world: Node) -> bool:
 	for record in d.enemies:
 		var enemy: Node2D=world.spawn_enemy(str(record.kind),bool(record.elite),record.position)
 		if enemy==null: continue
-		apply(enemy,record);enemy.navigation_id=enemy.get_instance_id();ids[int(record.old_id)]=enemy.get_instance_id()
+		apply(enemy,record)
+		# 旧存档没有新生命池字段，保留原战斗规则，避免载入时突然多出血条。
+		if enemy is ChapterBoss and not record.has("phase_hp"):
+			enemy.finale=false;enemy.phase_hp.clear()
+		enemy.navigation_id=enemy.get_instance_id();ids[int(record.old_id)]=enemy.get_instance_id()
 		if record.warden: world.warden=enemy
 		if record.duel: world.duel_target=enemy
 	for key in ["ally","beacon","oath_bell","altar"]:

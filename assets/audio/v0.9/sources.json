@@ -1,0 +1,65 @@
+[
+  {
+    "id": "alleys",
+    "page": "https://opengameart.org/content/dark-alleys-dark-times",
+    "download": "https://opengameart.org/sites/default/files/S31-Dark%20Alleys%2C%20Dark%20Times.ogg",
+    "license": "CC0-1.0",
+    "author": "Section31 / Section 31 - Tech",
+    "sha256": "2dc627e46b531add8bdd5f5eae8813d364ef6918ce73cda3eb36590c51144dcd",
+    "bytes": 6659988
+  },
+  {
+    "id": "intro",
+    "page": "https://opengameart.org/content/dark-intro",
+    "download": "https://opengameart.org/sites/default/files/Dark%20Intro_0.ogg",
+    "license": "CC0-1.0",
+    "author": "Nikke",
+    "sha256": "7bfe029fcc5cc73688e4b6ca13b8845fe80a4c73d775e5d2c52af30e7a5d75b0",
+    "bytes": 1629729
+  },
+  {
+    "id": "piano",
+    "page": "https://opengameart.org/content/dark-environment-horror-games",
+    "download": "https://opengameart.org/sites/default/files/GoshtPiano2.ogg",
+    "license": "CC0-1.0",
+    "author": "Kilua Boy",
+    "sha256": "34106a287f3f8d4f9de51418c9a2a9d7caf2dd430dffc9f1e86b49aae333547f",
+    "bytes": 1090529
+  },
+  {
+    "id": "city",
+    "page": "https://opengameart.org/content/emptycity-background-music",
+    "download": "https://opengameart.org/sites/default/files/EmptyCity.ogg",
+    "license": "CC0-1.0",
+    "author": "yd",
+    "sha256": "10cdeb8e7ede29f8afeedaec23f16297752a89aac36c37b06a0262b5190efaad",
+    "bytes": 2021058
+  },
+  {
+    "id": "theme",
+    "page": "https://opengameart.org/content/dark-theme",
+    "download": "https://opengameart.org/sites/default/files/theme_0.ogg",
+    "license": "CC0-1.0",
+    "author": "JaggedStone",
+    "sha256": "9a31b27f7db7e60e382345c9ec2127f3859efd730c3f640a7b2f2d5b24d91dc4",
+    "bytes": 1006663
+  },
+  {
+    "id": "hope",
+    "page": "https://opengameart.org/content/hopeorchestral-battle-music",
+    "download": "https://opengameart.org/sites/default/files/hope_orchestral_battle_music_bpm165_0.ogg",
+    "author": "MintoDog",
+    "license": "CC0-1.0",
+    "sha256": "1615903236286af59d14b4d71da3fc2518a3091ecdd8f162a50215b9b3d0f320",
+    "bytes": 2192846
+  },
+  {
+    "id": "battle",
+    "page": "https://opengameart.org/content/is-it-a-battle",
+    "download": "https://opengameart.org/sites/default/files/Battle%201_0.ogg",
+    "author": "Julie Damsgaard / Spring Spring",
+    "license": "CC0-1.0",
+    "sha256": "d2d6b43b34baf2cf31e51fa444b578c5f52b89020ac8278b869e9728f086d065",
+    "bytes": 3108446
+  }
+]

@@ -1,7 +1,7 @@
 # 代码手册 · 卷 5：测试与工具
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-10-01T04:53:13+08:00 ｜ 基线提交：`2f45fdf`（**有未提交改动**，本手册反映的是工作树内容。）
+> 生成时间：2026-10-01T08:44:57+08:00 ｜ 基线提交：`e116938`（**有未提交改动**，本手册反映的是工作树内容。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -22,7 +22,7 @@
 
 ## 测试套件 `tests/`
 
-共 46 个文件、273 个函数。
+共 48 个文件、280 个函数。
 
 运行方式（隔离沙盒，绝不写真实存档）：
 
@@ -33,10 +33,10 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 
 | 文件 | 行数 | 函数 | 继承 | 系统 |
 | --- | ---: | ---: | --- | --- |
-| `tests/achievements.gd` | 475 | 9 | `SceneTree` | 其他 |
+| `tests/achievements.gd` | 481 | 9 | `SceneTree` | 其他 |
 | `tests/acts.gd` | 467 | 11 | `SceneTree` | 其他 |
 | `tests/art_ground.gd` | 375 | 8 | `SceneTree` | 其他 |
-| `tests/campaign_flow_v08.gd` | 45 | 3 | `SceneTree` | 其他 |
+| `tests/campaign_flow_v08.gd` | 50 | 3 | `SceneTree` | 其他 |
 | `tests/campaign_perf_v08.gd` | 33 | 2 | `SceneTree` | 其他 |
 | `tests/campaign_ttk_v08.gd` | 43 | 3 | `SceneTree` | 其他 |
 | `tests/campaign_v08.gd` | 109 | 4 | `SceneTree` | 其他 |
@@ -47,6 +47,8 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/difficulty.gd` | 833 | 12 | `SceneTree` | 其他 |
 | `tests/drop_perf.gd` | 84 | 3 | `SceneTree` | 其他 |
 | `tests/expansion.gd` | 468 | 5 | `SceneTree` | 其他 |
+| `tests/features_v09.gd` | 88 | 4 | `SceneTree` | 其他 |
+| `tests/features_v09_shots.gd` | 25 | 3 | `SceneTree` | 其他 |
 | `tests/field.gd` | 576 | 9 | `SceneTree` | 其他 |
 | `tests/gems.gd` | 39 | 3 | `SceneTree` | 其他 |
 | `tests/hud_regression.gd` | 71 | 4 | `SceneTree` | 其他 |
@@ -56,7 +58,7 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/isolate_guard.gd` | 61 | 3 | `RefCounted` | 其他 |
 | `tests/metrics.gd` | 212 | 5 | `SceneTree` | 其他 |
 | `tests/metrics_probe.gd` | 279 | 9 | `SceneTree` | 其他 |
-| `tests/overlay.gd` | 303 | 12 | `SceneTree` | 其他 |
+| `tests/overlay.gd` | 304 | 12 | `SceneTree` | 其他 |
 | `tests/pacing.gd` | 419 | 14 | `SceneTree` | 其他 |
 | `tests/perf_probe.gd` | 222 | 6 | `SceneTree` | 其他 |
 | `tests/player_feedback.gd` | 55 | 4 | `SceneTree` | 其他 |

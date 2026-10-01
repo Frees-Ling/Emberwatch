@@ -54,7 +54,7 @@ func draw_ground() -> void:
 		draw_string(FONT,ex.center+Vector2(-65,155),"返城灯 · 周期护佑",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("e8bd77"))
 	for e in ex.events:
 		var color:=Color("9bdbcb") if e.id=="rescue" else (Color("ba92cf") if e.id=="rift" else Color("ffcf86"))
-		draw_rect(Rect2(e.p-Vector2(15,15),Vector2(30,30)),color,false,3)
+		draw_marker(e.p,str(e.id),color)
 		draw_string(FONT,e.p+Vector2(-22,-28),{"rescue":"救援","rift":"契约","cache":"物资"}[e.id],HORIZONTAL_ALIGNMENT_LEFT,-1,16,color)
 	for h in ex.warning:
 		draw_circle(h.p,h.radius,Color(.8,.15,.22,.15))
@@ -63,6 +63,8 @@ func draw_ground() -> void:
 	for f in world.weapons.fields: draw_circle(f.p,45,Color(1,.35,.1,.18))
 
 func draw_overlay() -> void:
+	if world.state=="playing" and is_instance_valid(world.warden) and world.warden is ChapterBoss and world.warden.finale:
+		draw_boss_bars(world.warden)
 	for enemy in world.enemies:
 		if enemy.dead: continue
 		var tags: Dictionary=world.weapons.react.states.get(enemy.get_instance_id(),{})
@@ -120,3 +122,30 @@ func draw_overlay() -> void:
 func field(row: int,state: int,point: Vector2,size: float) -> void:
 	var texture: Texture2D=SceneArt.object(row,state)
 	if texture!=null: draw_texture_rect(texture,Rect2(point-Vector2.ONE*size*.5,Vector2.ONE*size),false)
+
+## 功能标记：救援为十字、契约为裂隙菱形、物资为箱；颜色只是第二识别通道。
+func draw_marker(point: Vector2, id: String, color: Color) -> void:
+	draw_circle(point,23,Color(.02,.05,.07,.85))
+	draw_arc(point,23,0,TAU,28,Color(color,.6),1.5,true)
+	match id:
+		"rescue":
+			draw_line(point-Vector2(0,12),point+Vector2(0,12),color,5,true)
+			draw_line(point-Vector2(12,0),point+Vector2(12,0),color,5,true)
+		"rift":
+			draw_polyline(PackedVector2Array([point+Vector2(0,-15),point+Vector2(12,0),point+Vector2(0,15),point+Vector2(-12,0),point+Vector2(0,-15)]),color,2,true)
+			draw_line(point+Vector2(-4,-8),point+Vector2(4,8),color,3,true)
+		_:
+			draw_rect(Rect2(point-Vector2(12,9),Vector2(24,18)),color,false,2)
+			draw_line(point+Vector2(-12,-3),point+Vector2(12,-3),color,2)
+func draw_boss_bars(boss: Node) -> void:
+	var start:=Vector2(410,158)
+	draw_rect(Rect2(start-Vector2(12,0),Vector2(464,58)),Color(.02,.04,.06,.92))
+	var label: String=boss.title+" · 终幕 第%d/3阶段"%boss.stage
+	if boss.transition_left>0: label+=" · 形态变化 %.1f秒"%boss.transition_left
+	draw_string(FONT,start+Vector2(0,19),label,HORIZONTAL_ALIGNMENT_LEFT,440,16,Color("ffcf86"))
+	for i in range(3):
+		var at:=start+Vector2(i*148,30)
+		var fraction: float=0 if i<boss.stage-1 else (boss.phase_ratio() if i==boss.stage-1 else 1)
+		draw_rect(Rect2(at,Vector2(140,9)),Color("342b35"))
+		draw_rect(Rect2(at,Vector2(140*fraction,9)),[Color("d99b5b"),Color("d88477"),Color("e76f97")][i])
+		draw_string(FONT,at+Vector2(0,23),"%d阶段 · %.1f倍生命"%[i+1,boss.phase_hp[i]/boss.phase_hp[0]],HORIZONTAL_ALIGNMENT_LEFT,140,11,Color("becbd0"))

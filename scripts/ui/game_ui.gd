@@ -241,7 +241,10 @@ func style_button(control: Button, base: Color) -> void:
 	control.add_theme_stylebox_override("hover", hover)
 	control.add_theme_stylebox_override("focus", focus)
 	control.add_theme_stylebox_override("pressed", pressed)
-	control.add_theme_stylebox_override("disabled", normal)
+	var disabled := normal.duplicate()
+	disabled.bg_color=Color("10171e");disabled.border_color=Color("35424a")
+	control.add_theme_stylebox_override("disabled", disabled)
+	control.add_theme_color_override("font_disabled_color",Color("77868e"))
 
 ## 卡片式选择：用于首页角色/玩法/难度，当前项高亮并带 ◆ 标记。
 func cards(items: Array, selected: int, callback: Callable, per_row: int = 1, fixed: bool = false) -> void:

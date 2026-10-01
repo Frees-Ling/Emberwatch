@@ -179,15 +179,22 @@ func _draw() -> void:
 		elif i == 0 or str(ids[i - 1]) in graph.visited:
 			state = "open"
 		var color := node_color(state)
-		draw_circle(point, 24, Color(0.05, 0.08, 0.11, 1.0))
+		draw_circle(point, 26, Color(0.02, 0.04, 0.06, 1.0))
+		if state=="current": draw_arc(point,29,-PI*.8,PI*.8,32,Color("ffcf86"),2,true)
+		if state=="visited":
+			draw_polyline(PackedVector2Array([point+Vector2(13,-20),point+Vector2(18,-15),point+Vector2(27,-27)]),Color("79c9a5"),3,true)
+		if state=="locked":
+			draw_rect(Rect2(point+Vector2(-6,-32),Vector2(12,8)),Color("7a8c95"),false,1)
+			draw_arc(point+Vector2(0,-32),4,PI,TAU,10,Color("7a8c95"),1,true)
 		draw_circle(point, 20, Color(color.r, color.g, color.b, 0.28))
 		draw_arc(point, 22, 0, TAU, 36, color, 3 if state != "locked" else 1, true)
 		var chapter: Dictionary = graph.chapter(id)
-		draw_string(FONT, point + Vector2(-20, 6), str(chapter.get("index", i + 1)), HORIZONTAL_ALIGNMENT_CENTER, 40, 18, color)
+		draw_string(FONT, point + Vector2(-20, 6), str(int(chapter.get("index", i + 1))), HORIZONTAL_ALIGNMENT_CENTER, 40, 18, color)
 		draw_string(FONT, point + Vector2(-70, 52), str(chapter.get("title", "")), HORIZONTAL_ALIGNMENT_CENTER, 140, 15, Color("dfeaf0"))
 		draw_string(FONT, point + Vector2(-70, 70), str(chapter.get("chapter_label", "")), HORIZONTAL_ALIGNMENT_CENTER, 140, 12, Color("8fa9ad"))
 		if graph.has_choice(id):
 			draw_string(FONT, point + Vector2(-70, -32), "◆ 抉择", HORIZONTAL_ALIGNMENT_CENTER, 140, 13, Color("ffdf9f"))
+	draw_string(FONT,Vector2(88,GRAPH_RECT.end.y-12),"金色双环：当前 · 勾号：已走过 · 锁：未解锁 · 菱形：剧情抉择",HORIZONTAL_ALIGNMENT_LEFT,690,14,Color("a7bec8"))
 	# 右侧账本
 	draw_rect(LEDGER_RECT, Color(0.04, 0.07, 0.10, 0.85))
 	draw_rect(LEDGER_RECT, Color("2c4149"), false, 1)

@@ -482,6 +482,7 @@ func show_menu() -> void:
 		difficulty_items.append({"label": str(director.MODES[id].name), "detail": ""})
 	ui.cards(difficulty_items, difficulties.find(selected_difficulty), select_difficulty, 3, true)
 	ui.button("档案与设置",show_menu_records)
+	ui.button("退出游戏",request_quit,true)
 
 func show_mode_guide() -> void:
 	state="menu"
@@ -1605,7 +1606,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if state == "upgrade" and event.keycode in [KEY_1, KEY_2, KEY_3]:
 		choose_upgrade(int(event.keycode - KEY_1))
 	# 休整面板与升级面板一样支持数字键，长章节里可以一路 1/2/3 选下去。
-	if state == "rest" and event.keycode in [KEY_1, KEY_2, KEY_3]:
+	if state == "rest" and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
 		var pick := int(event.keycode - KEY_1)
 		if pick < rest_offers.size():
 			choose_rest(pick)
@@ -1913,6 +1914,7 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 		enemy.max_hp=maxf(enemy.max_hp,minimum)
 		if kind!="boss": enemy.max_hp*=float(campaign_balance.data.get("common_enemy_hp_multiplier",1.0))
 		enemy.hp=enemy.max_hp
+		if enemy is ChapterBoss: enemy.configure_finale(self)
 	enemy.died.connect(on_enemy_died)
 	actors.add_child(enemy)
 	enemies.append(enemy)
@@ -2040,6 +2042,9 @@ func on_act_finished(index: int, name: String) -> void:
 	audio.play_music("ambient")
 	audio.play_sfx("victory", -8, 0.25)
 	rest_offers = rests.roll(data.rests, rng, int(data.rests.get("offers", 3)))
+	if depth_enabled:
+		var risk: Dictionary=rests.risk_offer(data.rests,rng)
+		if not risk.is_empty(): rest_offers.append(risk)
 	show_rest_panel(index, name)
 
 ## 从行商返回时重画同一组候选，避免重复抽奖和重复推进幕。
@@ -2049,21 +2054,30 @@ func show_rest_panel(index: int, name: String) -> void:
 	ui.display("幕间休整 · 第 %d/%d 幕完成" % [index + 1, director.act_count()],
 		"刚打完：%s\n这一章还有 %d 幕，后面会更重。" % [name, director.act_count() - index - 1])
 	# 这一幕改变了什么：数据里的 act.after / act.after_if。只读，不写旗标。
-	var beats := act_after_lines(index)
-	beats.append_array(act_after_variants(index))
+	var beats := selected_rest_lines(index)
 	if not beats.is_empty():
 		ui.section("这一幕改变了什么（可直接跳过）")
 		for line in beats:
 			ui.speaker_line(str(line.get("who", "")), str(line.get("text", "")))
-	ui.section("选一项带进下一幕")
+	ui.section("选一项带进下一幕 · 风险选择会支付代价" if depth_enabled else "选一项带进下一幕")
 	for i in range(rest_offers.size()):
 		var offer: Dictionary = rest_offers[i]
 		var preview := rest_preview(offer)
-		ui.button("%d  %s\n%s\n%s" % [i + 1, str(offer.get("name", "")), str(offer.get("detail", "")), preview], choose_rest.bind(i))
-	ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, show_shop)
-	if depth_enabled: ui.button("整理行囊 · 武器与主动槽", EquipmentPage.open.bind(self,"rest"))
-	ui.button("什么都不要 · 直接继续", choose_rest.bind(-1))
+		var choice_button=ui.button("%d  %s\n%s\n%s" % [i + 1, str(offer.get("name", "")), str(offer.get("detail", "")), preview], choose_rest.bind(i))
+		choice_button.disabled=not rests.can_afford(self,offer)
+	if depth_enabled:
+		ui.action_row([{"label":"行商 · %d灰币"%inventory.gold,"callback":show_shop},{"label":"整理行囊","callback":EquipmentPage.open.bind(self,"rest")},{"label":"跳过奖励 · 继续","callback":choose_rest.bind(-1)}])
+	else:
+		ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, show_shop)
+		ui.button("什么都不要 · 直接继续", choose_rest.bind(-1))
 	if depth_enabled: run_save.checkpoint(self,true)
+
+## 休整展示只保留所选主角；剧情原始数据与旗标不变。
+func selected_rest_lines(index: int) -> Array:
+	var name: String=str(data.characters[selected_character].name).split(" · ")[0]
+	var all_lines := act_after_lines(index)
+	all_lines.append_array(act_after_variants(index))
+	return all_lines.filter(func(line): return str(line.get("who",""))==name)
 
 ## 取某一幕"打完之后"的剧情节拍。只读数据，不写旗标、不改关系，
 ## 因此不可能影响九种结局的可达性（tests/acts.gd 会断言这一点）。
@@ -2097,6 +2111,8 @@ func rest_preview(offer: Dictionary) -> String:
 	for key in effects:
 		var value := float(effects[key])
 		match str(key):
+			"hp_cost_fraction": parts.append("支付生命 %d"%ceili(player.max_hp*value))
+			"armor_cost": parts.append("护甲 %d → %d"%[int(player.armor),int(player.armor-value)])
 			"heal_fraction":
 				# 预览必须反映恢复预算：否则玩家会看到"生命 40 → 90"却只回了 12 点，
 				# 那是"界面在骗人"，比不给预览更糟。
@@ -2127,6 +2143,7 @@ func choose_rest(index: int) -> void:
 		return
 	var note := "放弃休整"
 	if index >= 0 and index < rest_offers.size():
+		if not rests.can_afford(self,rest_offers[index]): return
 		note = rests.apply(self, rest_offers[index], data.rests)
 	rest_offers.clear()
 	audio.play_sfx("upgrade", -6, 0.2)

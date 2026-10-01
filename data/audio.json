@@ -30,7 +30,14 @@
     "depth_event": "res://assets/audio/v0.8/depth_event.wav",
     "depth_shop": "res://assets/audio/v0.8/depth_shop.wav",
     "depth_blackout": "res://assets/audio/v0.8/depth_blackout.wav",
-    "depth_ending": "res://assets/audio/v0.8/depth_ending.wav"
+    "depth_ending": "res://assets/audio/v0.8/depth_ending.wav",
+    "cc0_alleys": "res://assets/audio/v0.9/alleys.ogg",
+    "cc0_intro": "res://assets/audio/v0.9/intro.ogg",
+    "cc0_piano": "res://assets/audio/v0.9/piano.ogg",
+    "cc0_city": "res://assets/audio/v0.9/city.ogg",
+    "cc0_theme": "res://assets/audio/v0.9/theme.ogg",
+    "cc0_hope": "res://assets/audio/v0.9/hope.ogg",
+    "cc0_battle": "res://assets/audio/v0.9/battle.ogg"
   },
   "banks": {
     "story": {
@@ -108,5 +115,55 @@
     "stun": "res://assets/audio/v0.8/stun.wav",
     "gate": "res://assets/audio/v0.8/gate.wav",
     "craft": "res://assets/audio/v0.8/craft.wav"
+  },
+  "playlists": {
+    "ambient": [
+      "cc0_city",
+      "ambient",
+      "cc0_theme"
+    ],
+    "depth_explore": [
+      "cc0_city",
+      "cc0_theme",
+      "depth_explore"
+    ],
+    "depth_rest": [
+      "cc0_piano",
+      "depth_rest",
+      "cc0_city"
+    ],
+    "depth_shop": [
+      "cc0_theme",
+      "cc0_piano",
+      "depth_shop"
+    ],
+    "depth_battle": [
+      "cc0_alleys",
+      "cc0_battle",
+      "depth_battle",
+      "cc0_hope"
+    ],
+    "battle": [
+      "cc0_battle",
+      "battle",
+      "cc0_hope"
+    ],
+    "depth_boss": [
+      "cc0_intro",
+      "depth_boss"
+    ],
+    "boss_phase2": [
+      "cc0_battle",
+      "boss_phase2"
+    ],
+    "boss_phase3": [
+      "cc0_hope",
+      "boss_phase3"
+    ],
+    "depth_ending": [
+      "cc0_piano",
+      "depth_ending",
+      "cc0_theme"
+    ]
   }
 }

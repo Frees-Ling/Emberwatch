@@ -23,15 +23,30 @@ func roll(source: Dictionary, rng: RandomNumberGenerator, count: int) -> Array:
 		pool.remove_at(index)
 	return picked
 
+## 只在完整篇章附加一项风险选择，保留三项普通候选。
+func risk_offer(source: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var pool: Array=source.get("risk_entries",[])
+	return pool[rng.randi_range(0,pool.size()-1)].duplicate(true) if not pool.is_empty() else {}
+func can_afford(world: Node, entry: Dictionary) -> bool:
+	var e: Dictionary=entry.get("effects",{})
+	return world.player.hp>world.player.max_hp*float(e.get("hp_cost_fraction",0)) and world.player.armor>=float(e.get("armor_cost",0))
+
 ## 应用一项休整。返回一句给玩家看的结果说明。
 ## 所有效果都有上限：补给 3、护甲 8、速度 340，避免长章节里数值无限膨胀。
 func apply(world: Node, entry: Dictionary, source: Dictionary) -> String:
+	if not can_afford(world,entry): return "资源不足，未支付代价"
 	var effects: Dictionary = entry.get("effects", {})
 	var notes: Array[String] = []
 	var max_supply := int(source.get("max_supply", 3))
 	for key in effects:
 		var value := float(effects[key])
 		match str(key):
+			"hp_cost_fraction":
+				world.player.hp-=world.player.max_hp*value
+				notes.append("支付生命 %d"%ceili(world.player.max_hp*value))
+			"armor_cost":
+				world.player.armor-=value
+				notes.append("护甲 -%d"%int(value))
 			"heal_fraction":
 				var healed: float = world.player.heal(world.player.max_hp * value)
 				notes.append("生命 +%d" % roundi(healed) if healed > 0.0 else "生命已满（或本幕恢复用尽）")

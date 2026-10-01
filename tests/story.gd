@@ -314,7 +314,7 @@ func run() -> void:
 	game.show_menu()
 	check(game.state == "menu" and not game.ui.hud.visible, "标题页隐藏战斗HUD")
 	var buttons: int = count_buttons(game.ui.box)
-	check(buttons >= 9, "标题页卡片与按钮数量：" + str(buttons))
+	check(buttons >= 6, "精简标题页保留角色卡片与玩法/帮助/档案入口：" + str(buttons))
 	game.show_map()
 	check(game.state == "map" and game.ui.map_open(), "章节图可以打开")
 	game.close_map()

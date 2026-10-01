@@ -43,3 +43,15 @@ static func boss_frames(id: String) -> SpriteFrames:
 			result.add_frame(name,atlas)
 	cache[key]=result
 	return result
+
+## 两列七行：列=阶段2/3，行=七个章节身份；原图保留透明通道。
+static func boss_form(id: String, stage: int) -> Texture2D:
+	var row: int=["gate","tower","list","oath","ash","loom","heart"].find(id)
+	var path:="res://assets/generated/v0.9/boss-transformations.png"
+	if stage<2 or stage>3 or row<0 or not ResourceLoader.exists(path): return null
+	var key:=path+":"+id+":"+str(stage)
+	if cache.has(key): return cache[key]
+	var source: Texture2D=load(path)
+	var cell:=Vector2(source.get_width()/2.0,source.get_height()/7.0)
+	var tile:=AtlasTexture.new();tile.atlas=source;tile.region=Rect2(Vector2(stage-2,row)*cell,cell)
+	cache[key]=tile;return tile

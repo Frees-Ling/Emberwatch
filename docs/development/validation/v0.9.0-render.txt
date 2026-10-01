@@ -1,0 +1,17 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-s4uzaqwx
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-083449-93122
+[import] 二次导入错误行：0
+[smoke] OK  exit=0 script_errors=0 errors=0 2.3s | 196 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+[expansion] OK  exit=0 script_errors=0 errors=0 5.6s | 114 expansion checks
+[features_v09] OK  exit=0 script_errors=0 errors=0 2.1s | features_v09 673 checks, failures 0
+[campaign_flow_v08] OK  exit=0 script_errors=0 errors=0 3.5s | 737 campaign_flow_v08 checks
+[features_v09_shots] OK  exit=0 script_errors=0 errors=0 4.2s | features_v09 screenshots 6
+[capture] 回写 docs/boss-phase1-v0.9.0.png
+[capture] 回写 docs/boss-phase2-v0.9.0.png
+[capture] 回写 docs/boss-phase3-v0.9.0.png
+[capture] 回写 docs/home-v0.9.0.png
+[capture] 回写 docs/map-v0.9.0.png
+[capture] 回写 docs/rest-v0.9.0.png
+[campaign_perf_v08] OK  exit=0 script_errors=0 errors=0 7.2s | campaign real-render performance sample, no state/error failure; timings descriptive
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

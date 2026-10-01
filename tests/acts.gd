@@ -315,7 +315,7 @@ func run() -> void:
 				if sub is Label:
 					rest_text += (sub as Label).text + " "
 			rest_text += "\n"
-	var first_beat := str((game.director.acts()[0] as Dictionary).get("after", [{}])[0].get("text", ""))
+	var first_beat := str(game.selected_rest_lines(0)[0].get("text", ""))
 	check(first_beat != "" and rest_text.contains(first_beat),
 		"休整页渲染了刚打完那一幕的节拍：" + first_beat.substr(0, 20))
 	check(rest_text.contains("这一幕改变了什么"), "休整页有明确的节拍分区")

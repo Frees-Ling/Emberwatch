@@ -1,0 +1,26 @@
+{
+  "file": "assets/generated/v0.9/boss-transformations.png",
+  "size": [
+    948,
+    1659
+  ],
+  "mode": "RGBA",
+  "columns": 2,
+  "rows": 7,
+  "row_ids": [
+    "gate",
+    "tower",
+    "list",
+    "oath",
+    "ash",
+    "loom",
+    "heart"
+  ],
+  "column_stages": [
+    2,
+    3
+  ],
+  "generator": "built-in imagegen",
+  "prompt_file": "图片素材提示词.md",
+  "original_v08_images_preserved": true
+}

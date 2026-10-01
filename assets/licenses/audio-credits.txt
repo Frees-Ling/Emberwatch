@@ -22,3 +22,22 @@ No endorsement by these creators is implied. Audio files are unchanged; gain/pit
 Godot license: https://godotengine.org/license/
 
 2026-09-28 v0.2: 48 Kenney CC0 SFX, three distinct 16-event banks (simple / complex / inferno). Two CC0 music loops remain shared. Individual paths, original filenames and hashes: audio-manifest.json.
+
+
+v0.9.0新增音乐，作者在发布页标为CC0-1.0。文件未修改：
+alleys — Section31 / Section 31 - Tech
+https://opengameart.org/content/dark-alleys-dark-times
+intro — Nikke
+https://opengameart.org/content/dark-intro
+piano — Kilua Boy
+https://opengameart.org/content/dark-environment-horror-games
+city — yd
+https://opengameart.org/content/emptycity-background-music
+theme — JaggedStone
+https://opengameart.org/content/dark-theme
+hope — MintoDog
+https://opengameart.org/content/hopeorchestral-battle-music
+battle — Julie Damsgaard / Spring Spring
+https://opengameart.org/content/is-it-a-battle
+https://creativecommons.org/publicdomain/zero/1.0/
+摘要与下载地址：assets/audio/v0.9/sources.json

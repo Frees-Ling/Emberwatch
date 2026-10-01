@@ -197,7 +197,8 @@ func run() -> void:
 	# 从结局页返回标题，再从标题打开章节图并返回。
 	check(press_button("切换角色"), "结局页『切换角色』可用")
 	check(game.state == "menu", "回到标题页（实际 %s）" % game.state)
-	check(press_button("章节图"), "标题页也能打开章节图")
+	check(press_button("档案与设置"),"标题页可进入档案")
+	check(press_button("章节图"), "标题档案页可打开章节图")
 	check(game.state == "map", "标题页打开后进入 map")
 	game.close_map()
 	check(game.state == "menu" and panel_visible(), "标题页返回后恢复标题页")

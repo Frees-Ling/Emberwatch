@@ -29,7 +29,12 @@ func run() -> void:
 			check(is_instance_valid(game.warden),"goal requests boss "+str(chapter_id)+":"+str(index))
 			if not is_instance_valid(game.warden): break
 			identities.append(game.warden.identity)
-			game.warden.take_damage(game.warden.hp+1)
+			var boss=game.warden
+			if boss.finale:
+				for phase_index in range(3):
+					boss.take_damage(boss.hp+1)
+					if not boss.dead: boss.tick(boss.transition_seconds,game)
+			else: boss.take_damage(boss.hp+1)
 			if index<5:
 				check(game.state=="rest","boss death enters rest")
 				game.show_shop();game.return_from_shop();check(game.state=="rest","merchant return preserves rest")

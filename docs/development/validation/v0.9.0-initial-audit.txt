@@ -1,0 +1,98 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-qinxqrou
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-083534-93350
+[import] 二次导入错误行：0
+[sandbox_guard] OK  exit=0 script_errors=0 errors=0 0.3s | 15 sandbox-guard checks
+[art_ground] OK  exit=0 script_errors=0 errors=0 0.3s | 345 art-ground checks
+[state_vocab] OK  exit=0 script_errors=0 errors=0 0.3s | 5 state-vocab checks
+[smoke] OK  exit=0 script_errors=0 errors=0 2.8s | 196 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+[expansion] OK  exit=0 script_errors=0 errors=0 5.2s | 114 expansion checks
+[progression] OK  exit=0 script_errors=0 errors=0 1.4s | 22 progression checks
+[gems] OK  exit=0 script_errors=0 errors=0 0.3s | 6 gem checks
+[terrain] OK  exit=0 script_errors=0 errors=0 1.3s | 12 terrain checks
+[story] FAIL exit=1 script_errors=0 errors=1 1.7s | 
+---- story 输出尾部 ----
+[story] 5 实际流程
+[story] 6 决斗与肃清
+[story] 7 章节事件
+[story] 8 同行者
+[story] 9 结局路径
+[story]   path lan -> lan_complete
+[story]   path lan -> lan_tragedy
+[story]   path lan -> lan_quiet
+[story]   path yin -> yin_complete
+[story]   path yin -> yin_tragedy
+[story]   path yin -> yin_quiet
+[story]   path suo -> suo_complete
+[story]   path suo -> suo_tragedy
+[story]   path suo -> suo_quiet
+[story] 10 状态上限
+[story] 11 回响
+[story] 12 界面层
+ERROR: FAIL: 标题页卡片与按钮数量：6
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/story.gd:22)
+       [1] run (res://tests/story.gd:317)
+[story] 13 旧模式
+[story] 14 缺图回退
+FAIL: 142 story checks
+-------------------------
+[achievements] FAIL exit=1 script_errors=0 errors=1 2.5s | 
+---- achievements 输出尾部 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] achievements 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-083534-93350
+ERROR: FAIL: 首页有且至少一个成就入口
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/achievements.gd:18)
+       [1] run (res://tests/achievements.gd:364)
+FAIL: 314 achievement checks
+-------------------------
+[runtime] OK  exit=0 script_errors=0 errors=0 3.4s | 52 runtime checks, 11 freeze probes
+[runtime_freeze] OK  exit=0 script_errors=0 errors=0 2.9s | 60 runtime-freeze checks; defend card, story, pause, upgrade, chapter change, death restart (real SceneTree frames)
+[debug] OK  exit=0 script_errors=0 errors=0 2.1s | 197 debug checks
+[field] OK  exit=0 script_errors=0 errors=0 1.8s | 99 field checks
+[warnings] OK  exit=0 script_errors=0 errors=0 1.4s | 56 warning lifecycle checks
+[v040] OK  exit=0 script_errors=0 errors=0 1.4s | 158 v040 checks
+[pacing] OK  exit=0 script_errors=0 errors=0 2.9s | 905 pacing checks
+[acts] OK  exit=0 script_errors=0 errors=0 1.5s | 2703 acts checks
+[dialogue_ui] OK  exit=0 script_errors=0 errors=0 7.7s | 532 dialogue_ui checks
+[overlay] FAIL exit=1 script_errors=0 errors=2 1.4s | 
+---- overlay 输出尾部 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] overlay 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261001-083534-93350
+[overlay] 1 结局页 → 章节图 → 返回
+[overlay] 2 返回后按钮可用性
+ERROR: FAIL: 标题页也能打开章节图
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/overlay.gd:30)
+       [1] run (res://tests/overlay.gd:200)
+ERROR: FAIL: 标题页打开后进入 map
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/overlay.gd:30)
+       [1] run (res://tests/overlay.gd:201)
+[overlay] 3 失败页 → 章节图 → 返回
+[overlay] 4 暂停与战斗中的章节图往返
+[overlay] 5 成就页与章节图互跳
+[overlay] 6 章节图右栏排版
+FAIL: 151 checks, 2 failures
+OVERLAY-CLEAN: checks=151 failures=2
+-------------------------
+[tutorial] OK  exit=0 script_errors=0 errors=0 1.5s | 303 tutorial checks
+[difficulty] OK  exit=0 script_errors=0 errors=0 6.3s | 292 difficulty checks
+[ttk] OK  exit=0 script_errors=0 errors=0 28.5s | 33 ttk checks
+[metrics] OK  exit=0 script_errors=0 errors=0 1.5s | 45 metrics checks
+[interwoven] OK  exit=0 script_errors=0 errors=0 1.3s | interwoven 116 checks, 0 failures
+[interwoven_soak] OK  exit=0 script_errors=0 errors=0 27.5s | interwoven soak {"end_queue":0,"end_states":23,"evidence":"automated invulnerable stress, not human gameplay","failures":0,"kills":255,"logic_seconds":1800.09999999945,"peak_enemies":42,"seed":9007}
+[quit_smoke] OK  exit=0 script_errors=0 errors=0 2.0s | graceful exit; double close is idempotent; audio stopped
+[campaign_v08] OK  exit=0 script_errors=0 errors=0 2.1s | 54 campaign_v08 checks, failures 0
+[campaign_flow_v08] OK  exit=0 script_errors=0 errors=0 3.7s | 737 campaign_flow_v08 checks
+[campaign_ttk_v08] OK  exit=0 script_errors=0 errors=0 29.9s | 21 campaign_ttk_v08 checks
+[features_v09] OK  exit=0 script_errors=0 errors=0 2.2s | features_v09 673 checks, failures 0
+[player_feedback] OK  exit=0 script_errors=0 errors=0 2.1s | player feedback 28 checks, failures 0
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: FAIL story,achievements,overlay
