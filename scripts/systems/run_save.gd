@@ -92,6 +92,8 @@ func _read(target: String, world: Node) -> Dictionary:
 	if bytes.size()!=length or digest(bytes)!=checksum: return {}
 	var d: Variant=bytes_to_var(bytes)
 	if not d is Dictionary or int(d.get("schema",0))!=SCHEMA: return {}
+	# 即使外部手工放回旧备份，也不能绕过当前发布世代。
+	if str(d.get("release_data_generation",""))!=str(Storage.metadata().release_data_generation): return {}
 	for key in ["systems","world","player","story","fields"]:
 		if not d.get(key) is Dictionary: return {}
 	if not world.story.chapters.has(str(d.get("chapter",""))) or str(d.get("character","")) not in ["lan","yin","suo"]: return {}

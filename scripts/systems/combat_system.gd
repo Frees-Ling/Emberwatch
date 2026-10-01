@@ -2,7 +2,7 @@ extends RefCounted
 ## 统一伤害与弹丸管理。每发弹丸记录发射时伤害，升级不改变飞行中弹丸。
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 var projectiles: Array[Dictionary] = []
-const MAX_PROJECTILES := 240
+static var MAX_PROJECTILES := preload("res://scripts/systems/runtime_budget.gd").value("projectiles",240)
 
 func fire(world: Node) -> void:
 	if world.depth_enabled:
@@ -107,6 +107,7 @@ func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bo
 				hurt_enemy(world, enemy, amount)
 				if world.state != "playing": return
 	else:
+		if world.depth_enabled and p.distance_to(world.expedition.center)<radius+30: world.expedition.hurt_escort(world,amount)
 		if world.player.position.distance_to(p) < radius + world.player.radius:
 			hurt_player(world, amount)
 		if world.has_ally() and world.ally.position.distance_to(p) < radius + world.ally.radius:
@@ -157,6 +158,8 @@ func tick(dt: float, world: Node) -> void:
 					break
 				if world.state != "playing": break
 		else:
+			if world.depth_enabled and world.expedition.mode=="escort" and not world.expedition.complete() and swept_circle_time(previous,bullet.p,world.expedition.center,30+bullet.radius)>=0:
+				world.expedition.hurt_escort(world,bullet.damage);hit=true
 			if swept_circle_time(previous, bullet.p, world.player.position, world.player.radius + bullet.radius) >= 0:
 				hurt_player(world, bullet.damage)
 				hit = true

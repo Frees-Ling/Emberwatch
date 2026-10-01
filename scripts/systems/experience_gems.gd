@@ -1,6 +1,6 @@
 extends RefCounted
 ## 地面经验结晶的有界存放与拾取。战斗控制器只接收一次汇总反馈。
-const MAX_GEMS := 180
+static var MAX_GEMS := preload("res://scripts/systems/runtime_budget.gd").value("gems",180)
 const PICKUP_RADIUS_SQ := 20.0 * 20.0
 const MAGNET_SPEED := 400.0
 
@@ -38,3 +38,9 @@ static func collect(gems: Array[Dictionary], player_position: Vector2, magnet: f
 			count += 1
 			gems.remove_at(i)
 	return {"xp": gained, "count": count}
+
+## 切幕预算降低时合并溢出经验，保持总量；最多180格，不删经验。
+static func trim_budget(gems: Array[Dictionary]) -> void:
+	while gems.size()>MAX_GEMS:
+		var excess: Dictionary=gems.pop_back()
+		deposit(gems,excess.p,int(excess.value))

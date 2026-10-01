@@ -9,17 +9,17 @@
     {
       "path": "CHANGELOG.md",
       "registered": true,
-      "sha256": "1c1f20313e8c02811065db4bb8fa2bee273471d67e10a09fbeea0b6bcaab7465"
+      "sha256": "7fc5058c7ddff7e523ac7e8a9b1ff3a956740637599faac9656a53f75bacc3f8"
     },
     {
       "path": "Godot游戏制作教程.md",
       "registered": true,
-      "sha256": "7c6a0ea5b01a89d07d3492daaef1249985d0bc6db8be1cca4d6bb9bfb7b51e10"
+      "sha256": "fc14069bcf6a91687b7d63c69325d397847a714f9b5b9f6c6d1eb0c2f24cc47a"
     },
     {
       "path": "README.md",
       "registered": true,
-      "sha256": "93a92d24163a6bc8100953eb62abe1107613d72b5620a529c51d7990ec3eabef"
+      "sha256": "f3ce217accf4ab53586b027c16baa43d5c0f3c076209656cfac074eba342664c"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -44,7 +44,7 @@
     {
       "path": "docs/README.md",
       "registered": true,
-      "sha256": "1ee5a4aa051c81dc09b32cd721d9707c140eb409a38edc6f816502f6252ad48e"
+      "sha256": "7b0884dbacc72423bb585a0a35c0f17d0a747a747b2c78b48c46e9380450adb2"
     },
     {
       "path": "docs/architecture/README.md",
@@ -109,32 +109,32 @@
     {
       "path": "docs/code/README.md",
       "registered": true,
-      "sha256": "8e4ca9ad5163d62cfd768cc7265f12ba5fa9bc2e4e514eb9d01d4892bbbdf939"
+      "sha256": "4630abf00f5d852def7969e3a0007a02280f5b0d14a154f58988f2092021042f"
     },
     {
       "path": "docs/code/scripts-actors.md",
       "registered": true,
-      "sha256": "310bea4c76c75c6ae8e80c550b68b1c654042e6491497f2583ba8ecbac0d4a5f"
+      "sha256": "5cc5a2227891e276e438f346883153b0b093ee411b05f4d34c5f845b0acc525f"
     },
     {
       "path": "docs/code/scripts-main.md",
       "registered": true,
-      "sha256": "cb32a6a998b9d6718ef8661c55e0ae82cc13a59cd866eea4961ed594f228b1ba"
+      "sha256": "6b89816e29ffa47c011179f7ad1b8b662a3019863d0b2cc87f7a495e48ec548d"
     },
     {
       "path": "docs/code/scripts-systems.md",
       "registered": true,
-      "sha256": "57ada7aaf609ec02149f96bb45bda249fc8655bf024c0f555ddd6b66176eb615"
+      "sha256": "e783c159ff38ad8db59b0553ef9678e854af95a13fe7eefbbbc8d24d8052c62b"
     },
     {
       "path": "docs/code/scripts-ui.md",
       "registered": true,
-      "sha256": "c9365c38638958125eb9ce72d0103bb601f251823474c2b0bbd40e4ff0a0a08d"
+      "sha256": "430e6ba13294f6a5e965954f9d7bfcba862497c93032e1dda8b6412015fbac61"
     },
     {
       "path": "docs/code/tests-and-tools.md",
       "registered": true,
-      "sha256": "e02aa471154ac06069adbe57bcc18e0b4247c3928457d06747f456274d87db92"
+      "sha256": "e203658ecce4aea0bebd0a078096dad0359cf81607b72dff966780401d8f0cf1"
     },
     {
       "path": "docs/code/交织构筑函数手册-v0.7.0.md",
@@ -144,7 +144,7 @@
     {
       "path": "docs/code/函数索引/README.md",
       "registered": true,
-      "sha256": "e43fc21c6f9796ad2f477e843e83eaf2f16978b16d74757a6938f4458af12a89"
+      "sha256": "b22a9d0a4d9b61fd66cb558f21d1c9cba610291ae4d09dfa69e904e0001cca3b"
     },
     {
       "path": "docs/code/完整篇章函数手册-v0.8.0.md",
@@ -342,6 +342,11 @@
       "sha256": "587c3088153b73808bf3180327cc6887e9be05f9273a4919de15209803b49cf6"
     },
     {
+      "path": "docs/design/战场可读性与开发工具-v0.10.0.md",
+      "registered": true,
+      "sha256": "6b8c7a77dcdcee019058ef8e581fb3a1f50a4dc0b1b69df344ae41b621fbf5bd"
+    },
+    {
       "path": "docs/design/数值测算表.md",
       "registered": true,
       "sha256": "942af6f8b30b5d63fe2f39d7f652578ec00ef08b1debe53a67cd6d30f0f6f087"
@@ -442,6 +447,11 @@
       "sha256": "3057c9de4779d3ca95ae587588bf0a53d94d19c20b17ad5e902aa21f8ebc718b"
     },
     {
+      "path": "docs/development/validation/v0.10.0-final-acceptance.md",
+      "registered": true,
+      "sha256": "40a887e2371a8f73ca730b5bd4c9a7a1db2bf4a77f9a10e9e77e7fd9d998d516"
+    },
+    {
       "path": "docs/development/版本编号规则.md",
       "registered": true,
       "sha256": "fb89061769b5f0b58bae6ef3da0066d94c34f6304db9e05e5f94255fb4dcc223"
@@ -449,7 +459,7 @@
     {
       "path": "docs/development/玩家意见与修正记录.md",
       "registered": true,
-      "sha256": "10060977012e9cd17d4df77e59c7b84b4fd381ea9ab66bd7d04a2f2428d9cbe1"
+      "sha256": "1c121ef47dc00dfc1ad45b8e73de7429dde848ea9a833d3d8c943f4fc3d50c43"
     },
     {
       "path": "docs/development/讨论包执行映射-v0.7.0.md",
@@ -594,12 +604,12 @@
     {
       "path": "docs/learning/游戏玩法完整指南-v0.10.0.md",
       "registered": true,
-      "sha256": "ee563e4038798d1db07f363c2b13f03d73ca5629dd7adf078833c7910146b3c1"
+      "sha256": "4b05edbfd3f2e7bb119676bb8d6b6802c1072c76d477521cb182ce60ee9bdfe6"
     },
     {
       "path": "docs/plans/v0.10.0-真实游玩反馈实现清单.md",
       "registered": true,
-      "sha256": "5f2399000dc7261d149d37344be316d313dd53ee1d55bc544a85c072e14b0dfe"
+      "sha256": "4744c40765393b9280a100ca75cc185480e00d108dd7ae7eedaaa713e6608321"
     },
     {
       "path": "docs/plans/v0.6.0-后续开发计划.md",
@@ -660,6 +670,11 @@
       "path": "docs/release-v0.8.0.md",
       "registered": true,
       "sha256": "1f46c88b8cbd1ea0a45e64aa02da48c91b06dc0bcb5ddb0354fe15baa7e1dbd4"
+    },
+    {
+      "path": "docs/releases/v0.10.0.md",
+      "registered": true,
+      "sha256": "c65752f2ce46dc9d1d6bce8cdb37703bab45e7fdbf21ed86240b5e69acdddf68"
     },
     {
       "path": "docs/releases/v0.2.0.md",
@@ -744,7 +759,7 @@
     {
       "path": "创意与迭代.md",
       "registered": true,
-      "sha256": "8449834c0ca9ca8f64a5f19bbf32be57705ee5f4fdbb8082cd8cc9d2a9bc37a3"
+      "sha256": "4a3bae6f62be952dea689f37aa894195cf8df88db918f8b1f6e0bb8ca79365a0"
     },
     {
       "path": "图片素材提示词.md",
@@ -755,6 +770,6 @@
   "unregistered": [],
   "missing_navigation": [],
   "broken_links": [],
-  "code_files": 136,
-  "functions": 1372
+  "code_files": 141,
+  "functions": 1391
 }

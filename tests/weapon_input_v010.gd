@@ -43,6 +43,22 @@ func run() -> void:
 		game.charged_attack.tick(.8,game);await press_v()
 		check(str(game.weapons.current().id)==second,"switch resumes after seal removed: "+character)
 		check(not game.charged_attack.holding and not game.charged_attack.release(game),"switch immediately cancels old charge: "+character)
+	game.start_run("story",101012);game.force_play_state();game.campaign_world.current_rules.clear()
+	var old_switch: Array=InputMap.action_get_events("weapon_switch")
+	InputMap.action_erase_events("weapon_switch")
+	var binding:=InputEventKey.new();binding.physical_keycode=KEY_B;InputMap.action_add_event("weapon_switch",binding)
+	var initial: int=game.weapons.active
+	var press:=InputEventKey.new();press.physical_keycode=KEY_B;press.keycode=KEY_B;press.pressed=true;Input.parse_input_event(press);await process_frame
+	check(game.weapons.active!=initial,"actual rebound keyboard switches weapons")
+	check(preload("res://scripts/systems/keymap_text.gd").label_for("weapon_switch")=="B","UI reads current rebound key")
+	InputMap.action_erase_events("weapon_switch")
+	for event in old_switch: InputMap.action_add_event("weapon_switch",event)
+	var pad:=InputEventJoypadButton.new();pad.button_index=JOY_BUTTON_X;InputMap.action_add_event("skill",pad)
+	pad=InputEventJoypadButton.new();pad.button_index=JOY_BUTTON_X;pad.pressed=true;game.player.skill_cd=0
+	Input.parse_input_event(pad);await process_frame
+	check(game.player.skill_cd>0,"actual gamepad skill shares keyboard action pipeline")
+	check(preload("res://scripts/systems/keymap_text.gd").label_for("skill").contains("手柄"),"HUD gamepad binding readable")
+	InputMap.action_erase_event("skill",pad)
 	game.audio.shutdown();await create_timer(1).timeout
 	game.quit_flow();game.queue_free();await process_frame
 	print("PASS: weapon_input_v010 %d checks, %d failures"%[checks,failures])

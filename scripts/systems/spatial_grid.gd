@@ -1,7 +1,7 @@
 extends RefCounted
 ## 均匀空间哈希：查询局部碰撞/分离邻居，避免逐弹丸扫描整个敌群。
 ## 每格只收录中心；查询扩张应包含目标最大碰撞半径。
-var cell_size := 96.0
+var cell_size := float(preload("res://scripts/systems/runtime_budget.gd").value("spatial_cell_size",96))
 var cells: Dictionary = {}
 func cell(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / cell_size), floori(p.y / cell_size))

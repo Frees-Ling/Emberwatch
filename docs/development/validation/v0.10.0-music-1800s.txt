@@ -1,0 +1,35 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-kwmghmj_
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-051818-25196
+[import] 二次导入错误行：0
+---- music_live_v010 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] music_live_v010 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-051818-25196
+[music-live] audio_driver=CoreAudio
+[music-live] second=0 context=ambient asset=cc0_city
+[music-live] second=90 context=depth_explore asset=cc0_city
+[music-live] second=180 context=depth_battle asset=cc0_alleys
+[music-live] second=270 context=depth_event asset=depth_event
+[music-live] second=360 context=depth_blackout asset=depth_blackout
+[music-live] second=450 context=depth_rest asset=cc0_piano
+[music-live] second=540 context=depth_shop asset=cc0_theme
+[music-live] second=630 context=depth_boss asset=cc0_intro
+[music-live] second=720 context=boss_phase2 asset=cc0_battle
+[music-live] second=810 context=boss_phase3 asset=cc0_hope
+[music-live] second=900 context=depth_ending asset=cc0_piano
+[music-live] second=990 context=ambient asset=cc0_theme
+[music-live] second=1080 context=depth_explore asset=depth_explore
+[music-live] second=1170 context=depth_battle asset=cc0_battle
+[music-live] second=1260 context=depth_event asset=depth_event
+[music-live] second=1350 context=depth_blackout asset=depth_blackout
+[music-live] second=1440 context=depth_rest asset=depth_rest
+[music-live] second=1530 context=depth_shop asset=depth_shop
+[music-live] second=1620 context=depth_boss asset=depth_boss
+[music-live] second=1710 context=boss_phase2 asset=cc0_battle
+[music-live] wall_seconds=1800.8 max_sources=3 recoveries=2
+PASS: music_live_v010 3582 checks, failures 0
+
+---- 输出结束 ----
+[music_live_v010] OK  exit=0 script_errors=0 errors=0 1802.2s | music_live_v010 3582 checks, failures 0
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

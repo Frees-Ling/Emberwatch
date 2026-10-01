@@ -64,7 +64,7 @@ const MELEE_KINDS := ["crawler", "runner", "brute", "bomber", "boss"]
 ## 独立预算会把同屏数量推高到原来的 64 之上。**加成不是无条件的**：
 ## 它是曲线里的一个显式数字（data/difficulty.json → swarm.hard_cap_bonus），
 ## 可以随时调回 0，而旧三幕 / 猎场 / 无尽完全不受影响。
-const HARD_ENEMY_CAP := 64
+static var HARD_ENEMY_CAP := preload("res://scripts/systems/runtime_budget.gd").value("enemies_base",64)
 
 ## 本局的硬上限。敌人数量是性能护栏，不是难度旋钮——这个函数只让**长夜纪事**
 ## 拿到 swarm 加成，其它模式仍严格等于 HARD_ENEMY_CAP。
@@ -107,6 +107,7 @@ var expedition := Expedition.new()
 var depth_ground: Node2D
 var depth_view: Node2D
 var depth_enabled := false
+var battlefield_clip: Control
 var equipment_return := "playing"
 var depth_relic_offers: Array[String] = []
 const RunSave = preload("res://scripts/systems/run_save.gd")
@@ -220,6 +221,7 @@ func _ready() -> void:
 		push_error("玩家数据世代清理失败，停止启动避免读取旧档：" + str(storage_error))
 		get_tree().quit(1)
 		return
+	print("[Emberwatch] version=%s domain=%s developer_tools=%s"%[Storage.metadata().get("version",""),Storage.domain(),Storage.developer_enabled()])
 	discovery = Discovery.new()
 	rng.randomize()
 	data = Data.new()
@@ -316,6 +318,10 @@ func _ready() -> void:
 	add_child(actors)
 	effects = Effects.new()
 	add_child(effects)
+	battlefield_clip=preload("res://scripts/ui/battlefield_clip.gd").new()
+	battlefield_clip.world=self;battlefield_clip.position=ARENA.position;battlefield_clip.size=ARENA.size
+	add_child(battlefield_clip)
+	for drawing in [view,depth_ground,ground_light,actors,effects,depth_view]: drawing.reparent(battlefield_clip,true)
 	audio = Audio.new()
 	add_child(audio)
 	audio.setup()
@@ -692,7 +698,7 @@ func show_codex() -> void:
 
 func show_settings() -> void:
 	state = "settings"
-	ui.display("声音与视觉", "音效 Kenney · 音乐 SkyleTheFrench / Theodore Kerr\n48个CC0音效分三套难度音效库，2首循环音乐。")
+	ui.display("声音与视觉", "音效 Kenney · 音乐 SkyleTheFrench / Theodore Kerr\n三套难度音效库、多种探索/战斗/首领/休整曲目与动态压力层。")
 	for bus in ["Master", "Music", "SFX"]:
 		ui.slider({"Master":"总音量", "Music":"音乐", "SFX":"音效"}[bus], audio.volume[bus], audio.set_volume.bind(bus))
 	ui.button("静音：%s" % ("开" if audio.muted else "关"), toggle_mute)
@@ -1615,8 +1621,12 @@ func clear_combat_enemies() -> void:
 	grid.rebuild(enemies)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	handle_action_input(event)
+
+func handle_action_input(event: InputEvent) -> void:
+	if debug_overlay: return
 	if not Engine.is_editor_hint() and not event.is_echo() and handle_charge_input(event): return
-	if Engine.is_editor_hint() or not event is InputEventKey or not event.pressed or event.echo: return
+	if Engine.is_editor_hint() or not event.is_pressed() or event.is_echo(): return
 	if event.is_action_pressed("debug_menu"):
 		open_debug_overlay()
 		return
@@ -1640,14 +1650,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if state == "playing":
 			open_pause_menu()
 		elif state == "paused": resume()
-	if state == "upgrade" and event.keycode in [KEY_1, KEY_2, KEY_3]:
+	if state == "upgrade" and event is InputEventKey and event.keycode in [KEY_1, KEY_2, KEY_3]:
 		choose_upgrade(int(event.keycode - KEY_1))
 	# 休整面板与升级面板一样支持数字键，长章节里可以一路 1/2/3 选下去。
-	if state == "rest" and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
+	if state == "rest" and event is InputEventKey and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
 		var pick := int(event.keycode - KEY_1)
 		if pick < rest_offers.size():
 			choose_rest(pick)
-	if state == "choice" and event.keycode in [KEY_1, KEY_2, KEY_3]:
+	if state == "choice" and event is InputEventKey and event.keycode in [KEY_1, KEY_2, KEY_3]:
 		var options: Array = story.options_for(story.current)
 		var picked := int(event.keycode - KEY_1)
 		if picked >= 0 and picked < options.size():
@@ -1701,7 +1711,7 @@ func _physics_process(dt: float) -> void:
 	# 背景：v0.3.0 的 `actor.animation` 属性探测在守灯章节每帧抛 SCRIPT ERROR，并让本函数提前返回
 	# （HUD/视野/重绘全部停摆）。修复走 ActorBase 的显式接口，v0.4 起由 tests/runtime.gd 与
 	# tests/runtime_freeze.gd 双重回归。
-	var animation_frozen := state != "playing"
+	var animation_frozen := state != "playing" or developer_tools.enabled("freeze")
 	for actor in actors.get_children():
 		if actor is ActorBase:
 			actor.set_animation_frozen(animation_frozen)
@@ -1715,13 +1725,14 @@ func _physics_process(dt: float) -> void:
 
 func simulate(dt: float) -> void:
 	if state != "playing": return
-	charged_attack.tick(dt,self)
 	developer_tools.tick()
 	if developer_tools.enabled("freeze"): return
 	if debug.session_active: dt*=developer_tools.speed
+	charged_attack.tick(dt,self)
 	if depth_enabled and weapons.impact > 0:
 		weapons.impact = maxf(0, weapons.impact-dt)
 		dt *= .2
+	effects.auto_reduce=Engine.get_frames_per_second()>0 and Engine.get_frames_per_second()<preload("res://scripts/systems/runtime_budget.gd").value("lod_particles_from_fps",40)
 	audio.pressure=clampf(float(enemies.size())/maxf(1,float(director.current().cap)),0,1)
 	elapsed += dt
 	if depth_enabled:
@@ -1933,6 +1944,9 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 			metrics.note_spawn(source, Metrics.SPAWN_BLOCKED_HARD_CAP)
 		return null
 	if not ENEMY_SCRIPTS.has(kind): return null
+	if depth_enabled and source=="director" and not elite and kind in ["brute","archer","caster","sentinel"]:
+		var row: Dictionary=campaign_balance.act_baseline(story.current,director.act_index)
+		elite=rng.randf()<float(row.get("elite_rate",0))
 	var enemy: Node2D = ChapterBoss.new() if depth_enabled and kind=="boss" and not campaign_world.boss_entry().is_empty() else ENEMY_SCRIPTS[kind].new()
 	var stats: Dictionary = campaign_balance.enemy_stats(kind,self)
 	stats.damage = float(stats.damage) * director.damage_scale() * director.mission_damage_scale()
@@ -2043,7 +2057,13 @@ func apply_act_environment() -> void:
 	# 放在这里而不是 begin_chapter，是因为 max_hp 会在幕间休整/升级后变高，
 	# 只在章节开头算一次会让后面几幕的预算按旧上限缩水。
 	if recovery != null and is_instance_valid(player):
-		recovery.begin_act(curve.recovery_fraction(director.difficulty), player.max_hp, director.act_index)
+		var baseline: Dictionary=campaign_balance.act_baseline(story.current,director.act_index) if depth_enabled else {}
+		var drops: Dictionary=baseline.get("drop_budget",{})
+		ExperienceGems.MAX_GEMS=mini(preload("res://scripts/systems/runtime_budget.gd").value("gems",180),int(drops.get("gems",180)))
+		ExperienceGems.trim_budget(gems)
+		inventory.carry_cap=clampi(int(drops.get("supplies_each",3)),1,3)
+		var fractions: Dictionary=baseline.get("recovery_fraction",{})
+		recovery.begin_act(float(fractions.get(director.difficulty,curve.recovery_fraction(director.difficulty))), player.max_hp, director.act_index)
 	campaign_world.setup_act(self)
 	if depth_enabled:
 		for enemy in enemies: enemy.navigation=campaign_world.navigation
@@ -2668,8 +2688,4 @@ func handle_charge_input(event: InputEvent) -> bool:
 	return true
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or event is InputEventKey: return
-	if handle_charge_input(event): return
-	if event.is_action_pressed("interact") and state=="playing" and depth_enabled and not debug_overlay:
-		player.interact_pose=.4
-		expedition.interact(self)
-		get_viewport().set_input_as_handled()
+	handle_action_input(event)

@@ -434,12 +434,26 @@ func tool_action(command: String) -> void:
 	invoke(func(): return world.developer_tools.execute(command))
 
 func build_developer_rows() -> void:
+	for pair in [["等级（1～100）","level",100],["经验增量","xp",100000],["灰币增量","gold",100000]]:
+		add_row("player",pair[0],"输入精确数值，再点击应用；操作进入独立沙盒",pair[1],[])
+		var line: HBoxContainer=rows.back().node.get_child(0)
+		var input:=SpinBox.new();input.min_value=1 if pair[1]=="level" else 0;input.max_value=pair[2];input.value=1 if pair[1]=="level" else 100;input.custom_minimum_size=Vector2(110,32)
+		line.add_child(input)
+		line.add_child(make_button("应用",func(): tool_action(str(pair[1])+":"+str(int(input.value)))))
+	add_row("story_tools","设置任意因果Flag","输入英文内部标识，勾选=真；应用后写入调试沙盒","因果 Flag",[])
+	var flag_row: HBoxContainer=rows.back().node.get_child(0)
+	var flag_input:=LineEdit.new();flag_input.placeholder_text="例如 lan_truth_public";flag_input.max_length=64;flag_input.custom_minimum_size=Vector2(140,32)
+	var flag_value:=CheckButton.new();flag_value.text="真";flag_value.button_pressed=true
+	flag_row.add_child(flag_input);flag_row.add_child(flag_value)
+	flag_row.add_child(make_button("应用",func():
+		var id:=flag_input.text.strip_edges()
+		if id!="" and not id.contains(":"): tool_action("set_flag:"+id+":"+str(flag_value.button_pressed))))
 	var toggles := {"invincible":"无敌", "life":"无限生命", "resource":"无限角色资源", "shield":"无限护盾", "heal":"无限药剂", "bomb":"无限炸弹", "barrier":"无限护盾符", "skill":"无限技能与主动道具", "dash":"无限冲刺", "enemy_invincible":"敌人无敌", "pause_ai":"暂停敌人AI", "freeze":"冻结全场", "collisions":"显示碰撞", "paths":"显示路径", "aggro":"显示锁定/仇恨"}
 	for id in toggles:
-		add_tool(str(toggles[id]),"toggle:"+str(id))
+		add_tool(str(toggles[id])+ (" · 已开" if world.developer_tools.enabled(id) else " · 已关"),"toggle:"+str(id))
 	for scale in [.5,1.0,2.0,4.0]: add_tool("模拟速度 "+str(scale)+"倍","speed:"+str(scale))
 	for level in [1,10,30,70,100]: add_tool("设置等级 "+str(level),"level:"+str(level))
-	for pair in [["经验+100","xp:100"],["灰币+100","gold:100"],["清除负面状态","clean"],["重置玩家","reset"],["清场","clear"],["击杀当前目标/消耗首领一阶段","kill"],["下一幕","next"],["动态封路切换","gate"],["重置地图机关","map_reset"],["完成目标","complete"],["切换武器","switch"],["填满行囊","full"],["清空行囊","empty"],["同伴倒下","ally:down"],["同伴恢复","ally:up"],["商人出现","merchant"]]: add_tool(pair[0],pair[1])
+	for pair in [["经验+100","xp:100"],["灰币+100","gold:100"],["清除负面状态","clean"],["重置玩家","reset"],["清场","clear"],["击杀当前目标/消耗首领一阶段","kill"],["下一幕","next"],["动态封路切换","gate"],["重置地图机关","map_reset"],["完成目标","complete"],["切换武器","switch"],["填满行囊","full"],["清空行囊","empty"],["同伴倒下","ally:down"],["同伴恢复","ally:up"],["商人出现","merchant:on"],["商人离开","merchant:off"]]: add_tool(pair[0],pair[1])
 	for kind in world.ENEMY_SCRIPTS:
 		add_tool("生成 "+str(kind),"spawn:"+str(kind));add_tool("生成精英 "+str(kind),"elite:"+str(kind))
 	for act in range(6): add_tool("跳到第%d幕"%(act+1),"act:"+str(act))
@@ -457,7 +471,7 @@ func add_tool(title: String, command: String) -> void:
 	if kind in ["level","xp","gold","clean","reset"] or (kind=="toggle" and command.split(":")[1] not in ["pause_ai","enemy_invincible","freeze","collisions","paths","aggro"]): category="player"
 	if kind in ["act","next","event","gate","map_reset","complete"]: category="map_tools"
 	if kind in ["weapon","switch","relic","item","empty","full","status","reaction"]: category="build_tools"
-	if kind in ["flag","ally","merchant"]: category="story_tools"
+	if kind in ["flag","set_flag","ally","merchant"]: category="story_tools"
 	if kind=="speed": category="time"
 	add_row(category,title,"独立调试沙盒；正式成就及统计不记录",command,[{"label":"执行/切换","callback":tool_action.bind(command)}])
 
@@ -469,3 +483,4 @@ func _process(dt: float) -> void:
 	monitor_left=.5
 	var metrics: Dictionary=world.developer_tools.snapshot()
 	status_label.text="FPS %d · 敌人 %d · 弹丸 %d · 掉落 %d · VFX %d · 寻路 %d · 音源 %d · 存档 %d字节 · 幕%d · %.1f倍"%[metrics.FPS,metrics["敌人"],metrics["弹丸"],metrics["掉落"],metrics["特效"],metrics["寻路请求"],metrics["音源"],metrics["存档字节"],metrics["幕"],metrics["速度"]]
+	status_label.text+="\n场景 %s · 章节 %s · 音乐 %s"%[metrics["场景"],metrics["章节"],metrics["音乐"]]

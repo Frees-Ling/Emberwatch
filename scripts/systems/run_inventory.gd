@@ -5,6 +5,7 @@ var supplies := {"heal":1, "barrier":1, "bomb":1}
 var reserve := {"heal":0, "barrier":0, "bomb":0}
 var offers: Array = []
 var pickups: Array[Dictionary] = []
+var carry_cap:=3
 var gold := 0
 var chest_spawned := false
 var orbit_clock := 0.0
@@ -110,7 +111,7 @@ func on_kill(world: Node, enemy: Node2D) -> void:
 ## 储备不参与战斗快捷键，在安全点转移；两处总量不凭空增加。
 func stock(id: String, amount: int = 1) -> int:
 	if not supplies.has(id) or amount<=0: return 0
-	var carry := mini(amount,3-int(supplies[id]))
+	var carry := mini(amount,carry_cap-int(supplies[id]))
 	supplies[id]+=carry
 	var stored := mini(12-int(reserve[id]),amount-carry)
 	reserve[id]+=stored
@@ -119,5 +120,5 @@ func stock(id: String, amount: int = 1) -> int:
 	return overflow
 func restock() -> void:
 	for id in supplies:
-		var amount := mini(3-int(supplies[id]),int(reserve[id]))
+		var amount := mini(carry_cap-int(supplies[id]),int(reserve[id]))
 		supplies[id]+=amount; reserve[id]-=amount

@@ -49,6 +49,8 @@ static func event_text(event: InputEvent) -> String:
 			MOUSE_BUTTON_LEFT: return "鼠标左键"
 			MOUSE_BUTTON_RIGHT: return "鼠标右键"
 			MOUSE_BUTTON_MIDDLE: return "鼠标中键"
+	if event is InputEventJoypadButton: return "手柄键%d"%event.button_index
+	if event is InputEventJoypadMotion: return "手柄轴%d%s"%[event.axis,"+" if event.axis_value>0 else "−"]
 	return ""
 
 ## 把 data/tutorial.json 里的 [{action, label, note}] 补全成可显示的 [{keys, label, note}]。

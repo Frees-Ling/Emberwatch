@@ -130,12 +130,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.015,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -252,12 +291,56 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.03,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -374,12 +457,50 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -496,12 +617,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -618,12 +778,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -740,12 +943,51 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -862,12 +1104,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.03,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -984,12 +1265,56 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -1106,12 +1431,50 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -1228,12 +1591,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -1350,12 +1752,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -1472,12 +1917,51 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -1594,12 +2078,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -1716,12 +2239,56 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -1838,12 +2405,50 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -1960,12 +2565,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -2082,12 +2726,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -2204,12 +2891,51 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -2328,12 +3054,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -2452,12 +3217,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -2576,12 +3380,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -2700,12 +3548,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -2824,12 +3710,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -2948,12 +3873,55 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -3071,12 +4039,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -3194,12 +4201,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -3317,12 +4363,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -3440,12 +4530,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -3563,12 +4691,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -3686,12 +4857,51 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -3809,12 +5019,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -3932,12 +5181,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -4055,12 +5343,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -4178,12 +5510,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -4301,12 +5671,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -4424,12 +5833,69 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "heart",
+      "boss_parameters": {
+        "profile": {
+          "name": "借火的旧王",
+          "color": "ec7964",
+          "hp": 1.5,
+          "counter": "三阶段轮换锁线、落潮、环射；救援可削弱召唤，契约会追加黑潮。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 380,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "brute",
+                "caster"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -4549,12 +6015,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -4674,12 +6179,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -4799,12 +6343,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -4924,12 +6512,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -5049,12 +6675,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -5174,12 +6839,69 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "heart",
+      "boss_parameters": {
+        "profile": {
+          "name": "借火的旧王",
+          "color": "ec7964",
+          "hp": 1.5,
+          "counter": "三阶段轮换锁线、落潮、环射；救援可削弱召唤，契约会追加黑潮。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 380,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "brute",
+                "caster"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -5297,12 +7019,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.015,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -5420,12 +7181,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.03,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -5543,12 +7343,50 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -5666,12 +7504,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -5789,12 +7666,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -5912,12 +7832,56 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -6034,12 +7998,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.03,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -6156,12 +8159,56 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -6278,12 +8325,50 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -6400,12 +8485,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -6522,12 +8646,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "tower",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -6644,12 +8811,51 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -6767,12 +8973,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -6890,12 +9135,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -7013,12 +9297,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -7136,12 +9464,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -7259,12 +9625,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -7382,12 +9791,51 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -7506,12 +9954,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -7630,12 +10117,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -7754,12 +10280,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -7878,12 +10448,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8002,12 +10610,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8126,12 +10773,55 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8250,12 +10940,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8374,12 +11103,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8498,12 +11266,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8622,12 +11434,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8746,12 +11596,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "ash",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8870,12 +11763,51 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -8995,12 +11927,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -9120,12 +12091,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -9245,12 +12255,50 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -9370,12 +12418,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -9495,12 +12582,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "list",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -9620,12 +12750,56 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -9745,12 +12919,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -9870,12 +13083,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -9995,12 +13247,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -10120,12 +13416,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -10245,12 +13579,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -10370,12 +13743,69 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "heart",
+      "boss_parameters": {
+        "profile": {
+          "name": "借火的旧王",
+          "color": "ec7964",
+          "hp": 1.5,
+          "counter": "三阶段轮换锁线、落潮、环射；救援可削弱召唤，契约会追加黑潮。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 380,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "brute",
+                "caster"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -10493,12 +13923,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.015,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -10616,12 +14085,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.03,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -10739,12 +14247,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -10862,12 +14414,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -10985,12 +14575,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -11108,12 +14737,55 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -11230,12 +14902,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.03,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -11352,12 +15063,56 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -11474,12 +15229,50 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -11596,12 +15389,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -11718,12 +15550,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "gate",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -11840,12 +15715,51 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -11963,12 +15877,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.045,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -12086,12 +16039,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -12209,12 +16201,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -12332,12 +16368,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -12455,12 +16529,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -12578,12 +16691,55 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -12701,12 +16857,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.06,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -12824,12 +17019,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -12947,12 +17181,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -13070,12 +17348,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -13193,12 +17510,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -13316,12 +17676,50 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -13440,12 +17838,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.075,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -13564,12 +18001,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -13688,12 +18164,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -13812,12 +18332,51 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -13936,12 +18495,55 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "oath",
+      "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -14060,12 +18662,50 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -14184,12 +18824,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.09,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -14308,12 +18987,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -14432,12 +19150,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -14556,12 +19318,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -14680,12 +19480,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "loom",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -14804,12 +19643,55 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "loom",
+      "boss_parameters": {
+        "profile": {
+          "name": "缄灯织母",
+          "color": "93b491",
+          "hp": 1.15,
+          "counter": "先拆召唤的祭司；灯下并不总安全，观察延迟落点。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "summoner",
+                "archer"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 12
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -14929,12 +19811,51 @@
       "count": 26,
       "spawn_interval": 1.15,
       "elite_at": 60,
+      "elite_rate": 0.105,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "gate",
+      "boss_parameters": {
+        "profile": {
+          "name": "断链门卫",
+          "color": "d99b5b",
+          "hp": 1.05,
+          "counter": "门卫正面减伤；绕到背后，踩碎两枚锁印后反击。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 320,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 3
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -15054,12 +19975,51 @@
       "count": 30,
       "spawn_interval": 1.02,
       "elite_at": 128,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "tower",
+      "boss_parameters": {
+        "profile": {
+          "name": "失声钟匠",
+          "color": "ac95db",
+          "hp": 1.1,
+          "counter": "钟声环射会留出缝隙；看放射刻度，停止直线退后。",
+          "moves": [
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 100,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -15179,12 +20139,56 @@
       "count": 32,
       "spawn_interval": 0.96,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "list",
+      "boss_parameters": {
+        "profile": {
+          "name": "无名巡簿者",
+          "color": "82c7cd",
+          "hp": 1.08,
+          "counter": "名单召唤支援单位；先处理术士，再从扇形边缘接近。",
+          "moves": [
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "caster",
+                "sentinel"
+              ]
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 160,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -15304,12 +20308,50 @@
       "count": 34,
       "spawn_interval": 0.9,
       "elite_at": 141,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "oath",
+      "boss_parameters": {
+        "profile": {
+          "name": "不动誓碑",
+          "color": "96aab6",
+          "hp": 1.2,
+          "counter": "冲锋锁定后横向闪避；不要被墙角封住，仪式锁印是反击窗口。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 360,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "area",
+              "warning": "area",
+              "radius": 135,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -15429,12 +20471,51 @@
       "count": 36,
       "spawn_interval": 0.86,
       "elite_at": 135,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
-      "boss": "heart",
+      "boss": "ash",
+      "boss_parameters": {
+        "profile": {
+          "name": "灰渡摆舟人",
+          "color": "c18472",
+          "hp": 1.1,
+          "counter": "落潮预警逐个落下；在留白里换位，别站在第二次回声上。",
+          "moves": [
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 120,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "fan",
+              "warning": "fan",
+              "radius": 130,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 5
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,
@@ -15554,12 +20635,69 @@
       "count": 38,
       "spawn_interval": 0.82,
       "elite_at": 108,
+      "elite_rate": 0.12,
       "elite_affixes": [
         "armored",
         "volatile",
         "swift"
       ],
       "boss": "heart",
+      "boss_parameters": {
+        "profile": {
+          "name": "借火的旧王",
+          "color": "ec7964",
+          "hp": 1.5,
+          "counter": "三阶段轮换锁线、落潮、环射；救援可削弱召唤，契约会追加黑潮。",
+          "moves": [
+            {
+              "kind": "charge",
+              "warning": "line",
+              "radius": 380,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "ring",
+              "warning": "ring",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "count": 10
+            },
+            {
+              "kind": "tide",
+              "warning": "area",
+              "radius": 170,
+              "windup": 1.4,
+              "recovery": 2.8
+            },
+            {
+              "kind": "summon",
+              "warning": "summon",
+              "radius": 150,
+              "windup": 1.4,
+              "recovery": 2.8,
+              "pool": [
+                "brute",
+                "caster"
+              ]
+            },
+            {
+              "kind": "echo",
+              "warning": "area",
+              "radius": 140,
+              "windup": 1.4,
+              "recovery": 2.8
+            }
+          ]
+        },
+        "phase_hp": [
+          1.0,
+          1.4,
+          1.8
+        ],
+        "transition_seconds": 2.0
+      },
       "recovery_fraction": {
         "story": 1.6,
         "normal": 1.15,

@@ -1,0 +1,41 @@
+name: Windows 发布包原生验收
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 待验收的Release标签（可为草稿）
+        required: true
+        default: v0.10.0
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - name: 下载对应发布附件
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          New-Item -ItemType Directory -Force builds/ci | Out-Null
+          gh release download $env:RELEASE_TAG --pattern '*windows-x64.exe' --pattern 'manifest.json' --dir builds/ci
+          if ($LASTEXITCODE -ne 0) { throw 'Release附件下载失败' }
+          New-Item -ItemType Directory -Force builds/ci/previous | Out-Null
+          gh release download v0.9.0 --pattern '*windows-x64.exe' --dir builds/ci/previous
+          if ($LASTEXITCODE -ne 0) { throw '旧Release附件下载失败' }
+      - name: 真实Windows启动、世代清零、同世代保存
+        shell: pwsh
+        run: python tools/windows_release_probe.py --folder builds/ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-native-release-evidence
+          path: |
+            builds/ci/*.json
+            builds/ci/*.txt
+          retention-days: 7

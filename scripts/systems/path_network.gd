@@ -2,12 +2,13 @@ extends RefCounted
 ## 小型A*网格 + 单帧预算 + 路径缓存。正常直线无遮挡时不寻路；有障碍才重算。
 ## 对角线不能穿角；缓存最多120实体，目标移动一格或地图版本变化才失效。
 const CELL := 48.0
-const LIMIT := 6
+var LIMIT := preload("res://scripts/systems/runtime_budget.gd").value("path_requests_per_frame",6)
 var astar := AStarGrid2D.new()
 var arena := Rect2(48,126,1184,604)
 var walls: Array[Rect2] = []
 var circles: Array[Dictionary] = []
 var cache: Dictionary = {}
+var cache_cap:=preload("res://scripts/systems/runtime_budget.gd").value("path_cache",120)
 var frame_budget := LIMIT
 var generation := 0
 var searches := 0
@@ -62,7 +63,7 @@ func waypoint(id: int,start: Vector2,target: Vector2) -> Vector2:
 		if frame_budget<=0: return start
 		frame_budget-=1;searches+=1
 		entry={"goal":destination,"points":astar.get_point_path(origin,destination,true)}
-		if cache.size()<120 or cache.has(id): cache[id]=entry
+		if cache.size()<cache_cap or cache.has(id): cache[id]=entry
 	var points: PackedVector2Array=entry.points
 	while points.size()>1 and start.distance_to(points[0])<CELL*.7: points.remove_at(0)
 	entry.points=points

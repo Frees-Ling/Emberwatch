@@ -30,6 +30,7 @@ const CENTER_W := 520.0
 const RIGHT_COLUMN_W := 320.0
 const Icon=preload("res://scripts/ui/icon_vocabulary.gd")
 var icon_controls: Dictionary={}
+var rule_controls: Array[TextureRect]=[]
 var world: Node
 var top_bar: ColorRect
 var name_label: Label
@@ -236,6 +237,10 @@ func setup_icon_bar() -> void:
 			key_label.add_theme_font_size_override("font_size",12)
 		icon_controls[id]={"box":box,"label":label,"key_label":key_label,"action":actions[id]}
 		index+=1
+	for i in range(5):
+		var box:=TextureRect.new();box.position=Vector2(420+i*34,85);box.size=Vector2(24,24)
+		box.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;box.mouse_filter=Control.MOUSE_FILTER_STOP
+		add_child(box);rule_controls.append(box)
 func refresh_icons() -> void:
 	# 常驻长说明消失；详情仍通过Tab、暂停和F1取得，原字段保留供旧接口访问。
 	for label in [hint_label,mechanic_label,changes_label,field_label,supply_label,cooldown_label,item_label]: label.visible=false
@@ -251,6 +256,11 @@ func refresh_icons() -> void:
 		entry.key_label.text=Keymap.label_for(entry.action)
 		entry.box.tooltip_text=Icon.LABELS[id]+" · "+Keymap.label_for(entry.action)
 		entry.box.modulate=Color("97d8e7") if count!="0" else Color("6b7683")
+	for i in range(rule_controls.size()):
+		var box: TextureRect=rule_controls[i];box.visible=i<world.campaign_world.current_rules.size()
+		if box.visible:
+			var id: String=world.campaign_world.current_rules[i];box.texture=Icon.texture(id)
+			box.tooltip_text=Icon.description(id)
 	queue_redraw()
 func _draw() -> void:
 	if not is_instance_valid(world) or not is_instance_valid(world.player): return
@@ -265,8 +275,7 @@ func _draw() -> void:
 		draw_rect(Rect2(at+Vector2(0,49),Vector2(70*(1-fraction),5)),Color("ffd274") if left>0 else Color("7fffe1"))
 		if left>0: draw_arc(at+Vector2(16,16),20,-PI/2,-PI/2+TAU*fraction,28,Color("ffd274"),4,true)
 	draw_item_cooldowns()
-	for i in range(world.campaign_world.current_rules.size()):
-		Icon.paint(self,world.campaign_world.current_rules[i],Vector2(420+i*34,97),24,Color("e8b56b"))
+
 
 
 ## 道具冷却属于公共HUD：旧模式也显示，不依赖完整篇章绘制层。

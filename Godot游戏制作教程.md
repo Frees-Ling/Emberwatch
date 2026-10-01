@@ -320,3 +320,34 @@ macOS发布前需要核对DMG挂载和应用版本；Windows在macOS交叉导出
 完整篇章每章最后一幕有三个独立首领生命阶段；1/2/3阶段消耗后推进，2秒转场暂停输出。查看 `docs/design/章节终幕与声画设计-v0.9.0.md` 的函数调用表，再通过网页逐函数手册读取实际源码。休整按1～4选择奖励；风险奖励明确支付当前生命/护甲，资源不足灰显；下方固定行商/行囊/继续。
 
 音乐配置在 `data/audio.json`：music登记资源，playlists按情境组合曲目；不要在每帧随机换歌，逻辑情境不变只由音频节点每90秒轮换，双播放器交叉淡入淡出。新增素材先核验作者发布页许可，记录作者/原网址/文件摘要到sources.json，游戏内许可页同步。新首领阶段图集是2列7行，列对应阶段2/3，行对应七种身份；不要打乱图集顺序。原图与完整提示词保留，缺新图仍有回退。
+
+
+## v0.10.0：当前工程的完整开发与发布入口
+
+当前功能与代码以[详细系统原理](docs/design/战场可读性与开发工具-v0.10.0.md)、[玩家图文教程](docs/learning/游戏玩法完整指南-v0.10.0.md)、[真实反馈实施清单](docs/plans/v0.10.0-真实游玩反馈实现清单.md)为准；前文各版本保留作为学习历史。
+
+### 本轮开发顺序
+
+1. 先在意见台账登记需求，再改数据或系统代码；不要只改截图对应文字。
+2. 改章幕原始数据后执行 `python3 tools/rebuild_encounter_baselines.py`；固定基线先装配，玩家因果随后覆盖。
+3. 修改机制完成后，用隔离运行器做全量验收；不要直接运行测试脚本污染真实进度。
+4. 图标、布局和照明改动要跑真实渲染并查看图片；4K探针使用16:10游戏区域3456×2160。
+5. 音乐长期检查 `python3 tools/test_isolated.py --suites music_live_v010` 使用真实30分钟和CoreAudio。它与加速战斗压力是两种证据。
+6. `python3 tools/rebuild_docs_index.py`生成全部函数手册、代码索引和正式分类清单；再运行`python3 tools/check_release_sources.py`，核对版本、素材、数值与导航。
+7. 重启本地文档站 `python3 tools/serve_docs.py --port 8767`，在网页搜索新版日志与函数；检查 `python3 tools/check_docsite.py --base http://127.0.0.1:8767`。
+
+### 导出DMG和EXE
+
+用官方Godot 4.7.2及同版本模板，菜单“项目→导出”已有macOS和Windows Desktop预设。唯一版本源`data/version.json`更新后执行`python3 tools/sync_version.py`；不要把目录名当版本或改历史标签。
+
+完成验收、提交为干净来源后，运行`python3 tools/build.py --export-only`。这只跳过已经完成的测试，不跳过资源导入、来源检查或导出错误检查。输出在`builds/macos/Emberwatch-v0.10.0-macos.dmg`和`builds/windows/Emberwatch-v0.10.0-windows-x64.exe`，附manifest与SHA256摘要。源码/模板不一致、导出ERROR、资源或索引缺失应停止发布。
+
+`python3 tools/native_release_probe.py --dmg builds/macos/Emberwatch-v0.10.0-macos.dmg`挂载真实DMG并检查版本、临时签名、原生启动。为保护真实进度，它使用同源码、仅改变用户目录的隔离PCK；这个差异明确记录，不冒充直接读取玩家目录。
+
+Windows工作流“Windows 发布包原生验收”下载对应草稿Release的真实EXE与清单，在干净Windows主机上启动旧v0.9.0，再验新包清零、同世代保留、开发功能禁用与零脚本错误。CI检查通过不等于Windows真人长时间试玩。
+
+### 发布附件与存档清零
+
+每个发行包提升发布世代，本期`v0.10.0-r1`。首次运行新的世代会清除全部旧玩家数据，包括自动/备份/调试档；同世代普通重开保留新进度。必须在日志与安装说明中告诉玩家，不能悄悄迁移或恢复旧备份。
+
+GitHub Release包含DMG、EXE、源码ZIP、验收报告、manifest和SHA256SUMS六附件。先上传草稿，核对云端字节数和SHA、确认标签冻结提交，再发布。发布后立即更新README、CHANGELOG、日志、验收表、正式导航与搜索索引并推送。只清理云端核对过的本地重复大包，保留开发文件与证据。

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "enemies_base": 64,
+  "projectiles": 240,
+  "gems": 180,
+  "particles": 320,
+  "rings": 32,
+  "labels": 60,
+  "death_echoes": 24,
+  "path_requests_per_frame": 6,
+  "path_cache": 120,
+  "lod_particles_from_fps": 40,
+  "spatial_cell_size": 96,
+  "notes": "空间碰撞查询必须保持每帧；只限制路径重算、纯视觉粒子与统计采样，不延迟伤害结算。",
+  "enemies_chronicle_bonus_max": 32
+}

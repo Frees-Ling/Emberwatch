@@ -573,6 +573,14 @@ func consume_pending() -> Dictionary:
 func mission_for(id: String) -> Dictionary:
 	var entry: Dictionary = chapter(id)
 	var objective: Dictionary = (entry.get("objective", {}) as Dictionary).duplicate(true)
+	# 固定编译基线先装配，之后再叠加关卡个性和玩家抉择，避免覆盖因果奖励。
+	var baselines: Dictionary=preload("res://scripts/systems/campaign_balance.gd").compiled_baselines()
+	var act_rows: Array=objective.get("acts",[])
+	for index in range(act_rows.size()):
+		var row: Dictionary=baselines.get("acts",{}).get(id+":"+str(index),{})
+		for key in ["pool","spawn_interval","scale","elite_at","enemy_hp","enemy_damage"]:
+			if row.has(key): act_rows[index][key]=row[key].duplicate(true) if row[key] is Array else row[key]
+		if row.has("count"): act_rows[index]["cap"]=row.count
 	# 关卡个性先合并：抉择/变体的战场修正随后覆盖它（玩家选择优先于章节预设）。
 	_merge_level(id, objective)
 	var changes: Array = []
@@ -701,6 +709,14 @@ func _parse_altar(objective: Dictionary) -> Dictionary:
 	return result
 
 func _merge_objective(objective: Dictionary, patch: Dictionary, changes: Array) -> void:
+	# 章级因果也作用于已编译的逐幕基线，不让act显式字段遮掉选择代价。
+	for act in objective.get("acts",[]):
+		for key in ["enemy_hp","enemy_damage","spawn_interval"]:
+			if patch.has(key) and act.has(key): act[key]=maxf(.2 if key=="spawn_interval" else .01,float(act[key])*float(patch[key]))
+		if act.has("pool"):
+			for kind in patch.get("pool_add",[]):
+				if kind not in act.pool: act.pool.append(kind)
+			for kind in patch.get("pool_remove",[]):act.pool.erase(kind)
 	if patch.has("pool_add"):
 		for kind in patch.pool_add:
 			if not str(kind) in objective.get("pool", []):

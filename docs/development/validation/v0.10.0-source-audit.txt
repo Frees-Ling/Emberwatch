@@ -1,0 +1,11 @@
+{
+  "version": "v0.10.0",
+  "generation": "v0.10.0-r1",
+  "baselines": 126,
+  "code_files": 141,
+  "functions": 1391,
+  "unregistered": 0,
+  "broken_links": 0,
+  "identical_document_groups": [],
+  "status": "passed"
+}

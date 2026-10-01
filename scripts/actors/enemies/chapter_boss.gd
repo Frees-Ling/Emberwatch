@@ -16,6 +16,11 @@ var weak_spots: Array[Vector2]=[]
 var weak_hits:=0
 var guard_active:=false
 var add_charge:=0
+var combo_data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/boss_combos.json"))
+var combo_queue: Array[Dictionary]=[]
+var combo_name := ""
+var combo_started := 0
+var combo_steps := 0
 func configure_identity(id: String,profile: Dictionary,world: Node) -> void:
 	difficulty_extra_moves=world.campaign_world.rules_for(world.director.difficulty).get("boss_extra_moves",[]).duplicate(true)
 	identity=id;title=str(profile.get("name",id));moves=profile.get("moves",[]).duplicate(true)
@@ -44,10 +49,11 @@ func configure_finale(world: Node) -> void:
 	finale=world.director.act_index>=world.director.act_count()-1
 	if not finale: return
 	var baseline:=max_hp
+	var row: Dictionary=world.campaign_balance.act_baseline(world.story.current,world.director.act_index).get("boss_parameters",{})
 	phase_hp.clear()
-	for factor in world.campaign_balance.data.get("finale_phase_hp",[1.0,1.4,1.8]): phase_hp.append(baseline*float(factor))
+	for factor in row.get("phase_hp",world.campaign_balance.data.get("finale_phase_hp",[1.0,1.4,1.8])): phase_hp.append(baseline*float(factor))
 	max_hp=phase_hp.reduce(func(total,value):return total+value,0.0);hp=max_hp
-	transition_seconds=float(world.campaign_balance.data.get("finale_transition_seconds",2.0))
+	transition_seconds=float(row.get("transition_seconds",world.campaign_balance.data.get("finale_transition_seconds",2.0)))
 	world.ui.toast("章节终幕 · "+title+"：三阶段生命依次耗尽；转阶段期间暂时不能造成伤害。")
 func remaining_after_stage() -> float:
 	var total:=0.0
@@ -65,7 +71,7 @@ func take_damage(amount: float) -> bool:
 	if hp<=boundary: pending_stage=stage+1
 	return true
 func available_moves() -> Array:
-	if not finale: return moves
+	if not finale: return moves.duplicate(true)+difficulty_extra_moves
 	var result: Array=moves.slice(0,mini(moves.size(),2 if stage==1 else moves.size())).duplicate(true)
 	if stage>=2: result.append({"kind":"ring","warning":"ring","radius":150,"count":10,"windup":1.35,"recovery":2.5})
 	if stage>=3: result.append({"kind":"spiral","warning":"ring","radius":180,"count":14,"windup":1.6,"recovery":3.0})
@@ -76,6 +82,7 @@ func available_moves() -> Array:
 func stage_for_ratio(ratio: float) -> int: return Phase.for_ratio(ratio)
 func enter_stage(world: Node,next_stage: int) -> void:
 	barrage_waves=0
+	combo_queue.clear();combo_name=""
 	stage=next_stage;stage_flash=.8;pattern=0;depth_exposure=2.5
 	attack_timer=1.0;phase="approach";clear_warning()
 	world.effects.ring(position,140+stage*40,Color("ff9b8d"))
@@ -113,14 +120,17 @@ func tick(dt: float,world: Node) -> void:
 		velocity=Vector2.ZERO;windup-=dt
 		if windup<=0:
 			execute(world);pattern+=1;phase="approach";clear_warning();attack_pose=.3
-			attack_timer=maxf(1.2,float(attack.get("recovery",2.8))-.22*(stage-1))
+			if not combo_queue.is_empty():
+				attack_timer=float(combo_data.between_attacks)
+				combo_steps+=1
+			else:
+				attack_timer=maxf(float(combo_data.after_combo) if combo_name!="" else 1.2,float(attack.get("recovery",2.8))-.22*(stage-1))
+				combo_name=""
 			depth_exposure=1.5 if weak_hits>0 else .8
 	else:
 		move_to(world.player.position,speed*(.8+.12*stage),dt)
 		if attack_timer<=0 and world.can_begin_attack(self) and not moves.is_empty():
-			var pool:=available_moves()
-			attack=pool[pattern%pool.size()].duplicate(true)
-			if stage>=2 and identity=="heart": attack=pool[(pattern+stage)%pool.size()].duplicate(true)
+			attack=select_attack()
 			phase="windup";begin_windup(world,maxf(1.0,float(attack.get("windup",1.4))))
 			aim=(world.player.position-position).normalized()
 			warning_kind=str(attack.get("warning",KIND_AREA));warning_line=warning_kind in ["line","fan"]
@@ -131,6 +141,21 @@ func tick(dt: float,world: Node) -> void:
 		if phase=="windup" and world.player.position.distance_to(p)<42:
 			weak_hits=mini(2,weak_hits+1);depth_exposure=3;world.effects.text(p,"场地锁印已碎",Color("86dfcc"));world.achieve("boss_lock_broken",{"identity":identity});weak_spots.erase(p);break
 	contact(world);animate_tick(dt);apply_form()
+
+## 连招是有上限的顺序队列：每一步重新锁位置、申请预警名额，再结算。
+## 不把多种伤害同帧叠到玩家身上；转阶段清队列，末步提供反击恢复窗口。
+func select_attack() -> Dictionary:
+	if not combo_queue.is_empty(): return combo_queue.pop_front()
+	if pattern%int(combo_data.cadence)==int(combo_data.cadence)-1:
+		var options: Array=combo_data.identities.get(identity,[]).filter(func(c): return stage>=int(c.min_stage))
+		if not options.is_empty():
+			var combo: Dictionary=options[combo_started%options.size()]
+			combo_started+=1;combo_name=str(combo.name)
+			for kind in combo.sequence.slice(0,int(combo_data.max_chain)):
+				combo_queue.append(combo_data.templates[kind].duplicate(true))
+			return combo_queue.pop_front()
+	var pool:=available_moves()
+	return pool[(pattern+stage if stage>=2 and identity=="heart" else pattern)%pool.size()].duplicate(true)
 func execute(world: Node) -> void:
 	var amount:=contact_damage*(1+.12*(stage-1))
 	match str(attack.get("kind","area")):

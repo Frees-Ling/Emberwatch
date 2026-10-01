@@ -1,7 +1,7 @@
 # 代码手册 · 卷 5：测试与工具
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-10-02T04:35:10+08:00 ｜ 基线提交：`4cff43d`（**有未提交改动**，本手册反映的是工作树内容。）
+> 生成时间：2026-10-02T05:54:55+08:00 ｜ 基线提交：`0e20265`（**有未提交改动**，本手册反映的是工作树内容。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -22,7 +22,7 @@
 
 ## 测试套件 `tests/`
 
-共 51 个文件、290 个函数。
+共 54 个文件、299 个函数。
 
 运行方式（隔离沙盒，绝不写真实存档）：
 
@@ -42,6 +42,7 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/campaign_v08.gd` | 109 | 4 | `SceneTree` | 其他 |
 | `tests/campaign_v08_shots.gd` | 35 | 3 | `SceneTree` | 其他 |
 | `tests/capture.gd` | 219 | 5 | `SceneTree` | 其他 |
+| `tests/completion_v010.gd` | 84 | 3 | `SceneTree` | 其他 |
 | `tests/debug.gd` | 328 | 5 | `SceneTree` | 其他 |
 | `tests/dialogue_ui.gd` | 594 | 9 | `SceneTree` | 其他 |
 | `tests/difficulty.gd` | 833 | 12 | `SceneTree` | 其他 |
@@ -60,12 +61,14 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/isolate_guard.gd` | 61 | 3 | `RefCounted` | 其他 |
 | `tests/metrics.gd` | 212 | 5 | `SceneTree` | 其他 |
 | `tests/metrics_probe.gd` | 279 | 9 | `SceneTree` | 其他 |
+| `tests/music_live_v010.gd` | 36 | 3 | `SceneTree` | 其他 |
 | `tests/overlay.gd` | 304 | 12 | `SceneTree` | 其他 |
 | `tests/pacing.gd` | 419 | 14 | `SceneTree` | 其他 |
 | `tests/perf_probe.gd` | 222 | 6 | `SceneTree` | 其他 |
 | `tests/player_feedback.gd` | 55 | 4 | `SceneTree` | 其他 |
 | `tests/progression.gd` | 66 | 3 | `SceneTree` | 其他 |
 | `tests/quit_smoke.gd` | 20 | 2 | `SceneTree` | 其他 |
+| `tests/readability_perf_v010.gd` | 50 | 3 | `SceneTree` | 其他 |
 | `tests/repro.gd` | 156 | 7 | `SceneTree` | 其他 |
 | `tests/repro_rest.gd` | 165 | 10 | `SceneTree` | 其他 |
 | `tests/runtime.gd` | 264 | 7 | `SceneTree` | 其他 |
@@ -83,7 +86,7 @@ python3 tools/test_isolated.py --suites smoke,field  # 指定套件
 | `tests/v041_shots.gd` | 129 | 5 | `SceneTree` | 其他 |
 | `tests/v060_shots.gd` | 171 | 4 | `SceneTree` | 其他 |
 | `tests/warnings.gd` | 205 | 3 | `SceneTree` | 其他 |
-| `tests/weapon_input_v010.gd` | 49 | 4 | `SceneTree` | 其他 |
+| `tests/weapon_input_v010.gd` | 65 | 4 | `SceneTree` | 其他 |
 
 ## 工具 `tools/`
 

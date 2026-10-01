@@ -47,7 +47,11 @@ func draw_ground() -> void:
 		var stand: Texture2D=SceneArt.prop(6 if world.state=="shop" else 7)
 		if stand!=null: draw_texture_rect(stand,Rect2(70,560,120,110),false)
 	var ex=world.expedition
-	if ex.mode=="escort": field(0,2 if ex.complete() else 1,ex.center,90)
+	if ex.mode=="escort":
+		field(0,2 if ex.complete() else 1,ex.center,90)
+		draw_rect(Rect2(ex.center+Vector2(-44,54),Vector2(88,6)),Color("342b35"))
+		draw_rect(Rect2(ex.center+Vector2(-44,54),Vector2(88*ex.escort_hp/ex.escort_max_hp,6)),Color("6cdcc8") if ex.escort_hp>ex.escort_max_hp*.35 else Color("ef657b"))
+		draw_string(FONT,ex.center+Vector2(-42,78),"灯车 %d/%d"%[ex.escort_hp,ex.escort_max_hp],HORIZONTAL_ALIGNMENT_LEFT,100,13,Color("c2dedf"))
 	if ex.mode!="" and not ex.complete():
 		var color:=Color("6cdcc8") if ex.mode!="ritual" else Color("b99add")
 		draw_arc(ex.center,90 if ex.mode=="ritual" else 140,0,TAU,48,color,2)
@@ -123,21 +127,10 @@ func draw_marker(point: Vector2, id: String, color: Color) -> void:
 	draw_circle(point,23,Color(.02,.05,.07,.85))
 	draw_arc(point,23,0,TAU,28,Color(color,.6),1.5,true)
 	Icon.paint(self,id,point,30,color)
-	return
-	match id:
-		"rescue":
-			draw_line(point-Vector2(0,12),point+Vector2(0,12),color,5,true)
-			draw_line(point-Vector2(12,0),point+Vector2(12,0),color,5,true)
-		"rift":
-			draw_polyline(PackedVector2Array([point+Vector2(0,-15),point+Vector2(12,0),point+Vector2(0,15),point+Vector2(-12,0),point+Vector2(0,-15)]),color,2,true)
-			draw_line(point+Vector2(-4,-8),point+Vector2(4,8),color,3,true)
-		_:
-			draw_rect(Rect2(point-Vector2(12,9),Vector2(24,18)),color,false,2)
-			draw_line(point+Vector2(-12,-3),point+Vector2(12,-3),color,2)
 func draw_boss_bars(boss: Node) -> void:
 	var start:=Vector2(410,158)
 	draw_rect(Rect2(start-Vector2(12,0),Vector2(464,58)),Color(.02,.04,.06,.92))
-	var label: String=boss.title+" · 终幕 第%d/3阶段"%boss.stage
+	var label: String=(boss.combo_name if boss.combo_name!="" else boss.title)+" · 终幕 第%d/3阶段"%boss.stage
 	if boss.transition_left>0: label+=" · 形态变化 %.1f秒"%boss.transition_left
 	draw_string(FONT,start+Vector2(0,19),label,HORIZONTAL_ALIGNMENT_LEFT,440,16,Color("ffcf86"))
 	for i in range(3):

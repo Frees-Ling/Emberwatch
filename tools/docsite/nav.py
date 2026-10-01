@@ -67,8 +67,8 @@ def _e(title: str, path: str, desc: str = "", kind: str = "guide",
 CATEGORIES: list[Category] = [
     Category("start", "快速入门", "🚀", "第一次打开项目、跑起来、看懂它是怎么组织的。", [
         Section("从这里开始", [
-            _e("玩家完整玩法指南 · v0.10.0", "docs/learning/游戏玩法完整指南-v0.10.0.md", "从选角色到目标、双武器、灯具、冷却、首领与剧情的完整中文教程。", "guide", version="v0.10.0", note="开发版机制，尚未发布"),
-            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.9.0"),
+            _e("玩家完整玩法指南 · v0.10.0", "docs/learning/游戏玩法完整指南-v0.10.0.md", "从选角色到目标、双武器、灯具、冷却、首领与剧情的完整中文教程。", "guide", version="v0.10.0", note="本轮发布状态与验证边界见版本日志"),
+            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.10.0"),
             _e("文档总入口（Markdown）", "docs/README.md", "全部分类的手写索引，与本站导航一一对应。", "guide"),
             _e("创意与迭代工作台", "创意与迭代.md", "唯一的创意入口：每一轮的目标、取舍、证据与验证状态。", "record"),
             _e("Godot 制作教程", "Godot游戏制作教程.md", "面向零基础的 Godot 4 操作教程。", "guide"),
@@ -76,16 +76,21 @@ CATEGORIES: list[Category] = [
             _e("目录与主场景节点树", "docs/learning/02-目录与主场景节点树.md", "找到场景、脚本和数据的归属。", "guide"),
         ]),
         Section("当前版本", [
+            _e("v0.10.0 版本日志与统一验收", "docs/releases/v0.10.0.md", "本期功能、数据清零、原生包及云端发布结果。", "record", version="v0.10.0"),
+            _e("v0.10.0 系统原理与调用手册", "docs/design/战场可读性与开发工具-v0.10.0.md", "数据基线、连招、调试、音乐、输入与性能的实际实现。", "reference", version="v0.10.0"),
             _e("v0.10.0 真实反馈实施清单", "docs/plans/v0.10.0-真实游玩反馈实现清单.md", "用户原始指标、实现状态与最终验收。", "record", version="v0.10.0"),
+            _e("v0.10.0 最终集中验收", "docs/development/validation/v0.10.0-final-acceptance.md", "35套件、真实渲染、1800秒音乐、原生包与发布证据。", "record", version="v0.10.0"),
+        ]),
+        Section("历史版本与既有手册", [
             _e("v0.9.0 终幕觉醒", "docs/releases/v0.9.0.md", "章节三阶段首领、音乐、风险奖励与验收范围。", "record", version="v0.9.0"),
             _e("v0.9.0 章节终幕与声画设计", "docs/design/章节终幕与声画设计-v0.9.0.md", "三阶段生命池、音乐授权、玩法取舍与逐函数说明。", "design", version="v0.9.0"),
             _e("v0.8.1 游玩指引与体验修正", "docs/releases/v0.8.1.md", "历史补丁：玩法指引、拖拽行囊、场景分层、小怪血量与发布验收。", "record", version="v0.8.1"),
-            _e("v0.8.0 完整篇章更新日志", "docs/releases/v0.8.0.md", "当前发布的功能、操作及下载。", "record", version="v0.8.0"),
+            _e("v0.8.0 完整篇章更新日志", "docs/releases/v0.8.0.md", "历史功能、操作及下载。", "record", version="v0.8.0"),
             _e("v0.8.0 发布与验收", "docs/release-v0.8.0.md", "安装包、源码、附件哈希与验证范围。", "record", version="v0.8.0"),
-            _e("完整篇章逐函数手册", "docs/code/完整篇章函数手册-v0.8.0.md", "当前新增函数、调用链、参数和原理。", "reference", version="v0.8.0"),
+            _e("完整篇章逐函数手册", "docs/code/完整篇章函数手册-v0.8.0.md", "v0.8新增函数、调用链、参数和原理。", "reference", version="v0.8.0"),
             _e("全工程逐函数索引", "docs/code/README.md", "全部源码、函数索引与调用方式。", "reference"),
-            _e("完整篇章开发实践", "docs/learning/12-完整篇章系统与开发实践.md", "当前地图、首领、存档、物品和导出教程。", "guide", version="v0.8.0"),
-            _e("完整篇章系统设计", "docs/design/完整篇章-v0.8.0.md", "当前机制、算法与数据规则。", "design", version="v0.8.0"),
+            _e("完整篇章开发实践", "docs/learning/12-完整篇章系统与开发实践.md", "既有地图、首领、存档、物品和导出教程。", "guide", version="v0.8.0"),
+            _e("完整篇章系统设计", "docs/design/完整篇章-v0.8.0.md", "v0.8机制、算法与数据规则。", "design", version="v0.8.0"),
         ]),
         Section("历史版本", [
             _e("v0.7.0 交织构筑", "docs/releases/v0.7.0.md", "开发预发布：双武器与剧情后果。", "record", version="v0.7.0"),

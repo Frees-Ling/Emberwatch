@@ -14,9 +14,13 @@ func hp_floor(kind: String,position: int,act_index: int,mode_hp: float,elite: bo
 	var act: float=1.0+float(data.get("act_growth",.06))*clampi(act_index,0,5)
 	return power_at(position)*seconds*act*mode_hp*(1.4 if elite else 1.0)
 
+static var compiled: Dictionary={}
+static func compiled_baselines() -> Dictionary:
+	if compiled.is_empty(): compiled=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter_baselines.json"))
+	return compiled
 var baselines: Dictionary={}
 func load_baselines() -> void:
-	baselines=JSON.parse_string(FileAccess.get_file_as_string("res://data/encounter_baselines.json"))
+	baselines=compiled_baselines()
 func act_baseline(chapter: String,act: int) -> Dictionary:
 	return baselines.get("acts",{}).get(chapter+":"+str(act),{})
 func enemy_stats(kind: String,world: Node) -> Dictionary:

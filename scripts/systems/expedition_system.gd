@@ -2,6 +2,9 @@ extends RefCounted
 const Backpack=preload("res://scripts/systems/backpack_system.gd")
 const Keymap=preload("res://scripts/systems/keymap_text.gd")
 ## 本章并行目标与三种可取舍活动。不自行处理输入/节点/存档。
+var escort_hp:=120.0
+var escort_max_hp:=120.0
+var escort_hit_cooldown:=0.0
 var mode := ""
 var progress := 0.0
 var needed := 30.0
@@ -22,6 +25,7 @@ func reset_run() -> void:
 
 func setup(act: int) -> void:
 	mode=["","escort","ritual","shelter","collapse",""][clampi(act,0,5)]
+	escort_hp=escort_max_hp;escort_hit_cooldown=0
 	progress=0; phase_clock=0; hazard_clock=3; clock=0; event_index=0
 	needed=30 if mode!="ritual" else 18
 	center=Vector2(640,430); warning.clear(); events.clear(); waiting.clear()
@@ -33,8 +37,10 @@ func target_text() -> String:
 	return "%s %d/%d" % [names.get(mode,""),int(progress),int(needed)] if mode!="" and not complete() else ""
 
 func tick(dt: float, world: Node) -> void:
-	clock+=dt; phase_clock+=dt
+	clock+=dt; phase_clock+=dt;escort_hit_cooldown=maxf(0,escort_hit_cooldown-dt)
 	if mode=="escort" and not complete():
+		for enemy in world.grid.query_circle(center,65):
+			if not enemy.dead and enemy.position.distance_to(center)<enemy.radius+30: hurt_escort(world,enemy.contact_damage);break
 		if world.player.position.distance_to(center)<130:
 			progress+=dt; center.x=640+progress*8
 	elif mode=="ritual" and not complete():
@@ -69,6 +75,10 @@ func tick(dt: float, world: Node) -> void:
 
 func interact(world: Node) -> bool:
 	if world.state!="playing": return false
+	if mode=="escort" and not complete() and world.player.position.distance_to(center)<70 and escort_hp<escort_max_hp:
+		if world.inventory.supplies.heal<=0: world.ui.toast("修补灯车需要一份回复药。也可以先清理靠近灯车的敌人。");return true
+		world.inventory.supplies.heal-=1;escort_hp=minf(escort_max_hp,escort_hp+45)
+		world.audio.play_sfx("pickup",-8,.2);world.ui.toast("一份回复药修补45点灯车耐久。");return true
 	for e in events:
 		if e.p.distance_to(world.player.position)<90:
 			waiting=e.duplicate(); events.erase(e)
@@ -117,3 +127,14 @@ func resolve(world: Node, accept: bool) -> void:
 				elif Backpack.entries(world).size()>=8 or not world.items.grant("rain_vial"): world.inventory.gold+=8
 	world.state="playing"; world.ui.panel.hide()
 	world.ui.toast("弥：你伸出的手，会在以后的路上回来。" if accept else "弥：我记下了这次绕路。不是每一盏灯都能救。")
+
+## 车体受击有独立0.8秒保护；炼狱提高损伤。不会占用玩家恢复预算。
+func hurt_escort(world: Node,amount: float) -> bool:
+	if mode!="escort" or complete() or escort_hit_cooldown>0 or amount<=0: return false
+	escort_hit_cooldown=.8
+	var multiplier:=float(world.campaign_world.rules_for(world.director.difficulty).get("escort_damage_multiplier",1))
+	escort_hp=maxf(0,escort_hp-amount*multiplier)
+	world.effects.text(center-Vector2(0,40),"灯车 -%d"%roundi(amount*multiplier),Color("ef657b"))
+	world.audio.play_sfx("hurt",-8,.2)
+	if escort_hp<=0: world.director.phase="failed";world.director.mission_failed.emit("灯车被摧毁；清理近身敌人，或靠近灯车用交互键消耗回复药修补。")
+	return true

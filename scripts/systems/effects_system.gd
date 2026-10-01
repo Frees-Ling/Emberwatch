@@ -6,13 +6,16 @@ var rings: Array[Dictionary] = []
 var labels: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var reduced_motion := false
+var auto_reduce := false
+var particle_cap:=preload("res://scripts/systems/runtime_budget.gd").value("particles",320)
+var ring_cap:=preload("res://scripts/systems/runtime_budget.gd").value("rings",32)
 
 func burst(p: Vector2, color: Color, count: int = 8) -> void:
-	for i in range(mini(count, 320 - particles.size())):
+	for i in range(mini(count if not (reduced_motion or auto_reduce) else mini(count,2), particle_cap - particles.size())):
 		particles.append({"p": p, "v": Vector2.RIGHT.rotated(rng.randf() * TAU) * rng.randf_range(45, 150), "life": 0.45, "max": 0.45, "color": color})
 
 func ring(p: Vector2, radius: float, color: Color) -> void:
-	if rings.size() < 32:
+	if rings.size() < ring_cap:
 		rings.append({"p": p, "r": radius, "life": 0.45, "color": color})
 
 func text(p: Vector2, value: String, color: Color, size: int = 17) -> void:
@@ -32,7 +35,7 @@ func text(p: Vector2, value: String, color: Color, size: int = 17) -> void:
 ##   · 显示为 `数值 ×N`，N ≥ 2 才显示
 ## 上限仍是 60：合并不提高占用，只提高同样的上限能承载的命中数。
 
-const MAX_LABELS := 60
+static var MAX_LABELS := preload("res://scripts/systems/runtime_budget.gd").value("labels",60)
 const MERGE_RADIUS := 52.0
 const MERGE_WINDOW := 0.22
 ## 连杀合并：窗口内累计到 COMBO_MIN 只才播一次合并反馈。
@@ -117,7 +120,7 @@ func combo_pending() -> int:
 
 func death_echo(actor: Node2D) -> void:
 	if actor.animation==null or not actor.animation.sprite_frames.has_animation("death"): return
-	if death_echoes.size()>=24: death_echoes.pop_front()
+	if death_echoes.size()>=preload("res://scripts/systems/runtime_budget.gd").value("death_echoes",24): death_echoes.pop_front()
 	death_echoes.append({"p":actor.position,"frames":actor.animation.sprite_frames,"age":0.0,"size":actor.radius*3.4,"flip":actor.sprite.flip_h})
 
 func tick(dt: float) -> void:
@@ -171,7 +174,7 @@ func _draw() -> void:
 		var size:=Vector2.ONE*float(echo.size)
 		if echo.flip: size.x=-size.x
 		draw_texture_rect(texture,Rect2(at-size*.5,size),false,Color(1,1,1,1-float(echo.age)/.65))
-	if not reduced_motion:
+	if not (reduced_motion or auto_reduce):
 		for particle in particles:
 			var c: Color = particle.color
 			c.a = particle.life / particle.max

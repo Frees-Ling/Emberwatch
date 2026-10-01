@@ -123,6 +123,9 @@ else:
     if 'RESULT: PASS' not in (out / 'isolated-tests.log').read_text():
         sys.exit('隔离测试没有返回 RESULT: PASS，请查看 builds/isolated-tests.log')
 
+# 构建前要求当前正式导航与单一版本来源通过只读检查。
+run('release-source-audit',[sys.executable,str(ROOT/'tools/check_release_sources.py')])
+
 # ---------------- 3. 导出 ----------------
 files = []
 for platform, preset, suffix in [('macos', 'macOS', 'dmg'), ('windows', 'Windows Desktop', 'exe')]:

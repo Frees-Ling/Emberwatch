@@ -1,0 +1,68 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-z2bo3lij
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-053637-26337
+[import] 二次导入错误行：0
+---- smoke 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] smoke 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-053637-26337
+[Emberwatch] version=v0.10.0 domain=automated_test developer_tools=true
+PASS: 199 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+
+---- 输出结束 ----
+[smoke] OK  exit=0 script_errors=0 errors=0 2.7s | 199 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+---- expansion 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] expansion 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-053637-26337
+[Emberwatch] version=v0.10.0 domain=automated_test developer_tools=true
+PASS: 115 expansion checks
+
+---- 输出结束 ----
+[expansion] OK  exit=0 script_errors=0 errors=0 5.5s | 115 expansion checks
+---- completion_v010 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] completion_v010 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-053637-26337
+[Emberwatch] version=v0.10.0 domain=automated_test developer_tools=true
+PASS: completion_v010 309 checks, failures 0
+
+---- 输出结束 ----
+[completion_v010] OK  exit=0 script_errors=0 errors=0 2.1s | completion_v010 309 checks, failures 0
+---- features_v010_shots 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] features_v010_shots 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-053637-26337
+[Emberwatch] version=v0.10.0 domain=automated_test developer_tools=true
+2026-10-02 05:37:03.875 Godot[26364:4196283] error messaging the mach port for IMKCFRunLoopWakeUpReliable
+PASS: features_v010 screenshots 11, actual lamp brightness verified
+
+---- 输出结束 ----
+[features_v010_shots] OK  exit=0 script_errors=0 errors=0 5.3s | features_v010 screenshots 11, actual lamp brightness verified
+[capture] 回写 docs/boss-phase1-v0.10.0.png
+[capture] 回写 docs/boss-phase2-v0.10.0.png
+[capture] 回写 docs/boss-phase3-v0.10.0.png
+[capture] 回写 docs/cooldown-v0.10.0.png
+[capture] 回写 docs/developer-v0.10.0.png
+[capture] 回写 docs/home-v0.10.0.png
+[capture] 回写 docs/lamp-dark-v0.10.0.png
+[capture] 回写 docs/lamp-lit-v0.10.0.png
+[capture] 回写 docs/map-v0.10.0.png
+[capture] 回写 docs/quickstart-v0.10.0.png
+[capture] 回写 docs/rest-v0.10.0.png
+---- readability_perf_v010 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] readability_perf_v010 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-053637-26337
+[Emberwatch] version=v0.10.0 domain=automated_test developer_tools=true
+READABILITY-PERF: [{"enemies":96,"evidence":"Apple M4 real renderer; bounded stress; not human play or Windows benchmark","gems":180,"p50_ms":22.003,"p95_ms":35.244,"particles":106,"projectiles":51,"rendered_game_area":"(1728, 1080)","samples":100,"screen_resolution":"(1920, 1080)"},{"enemies":96,"evidence":"Apple M4 real renderer; bounded stress; not human play or Windows benchmark","gems":180,"p50_ms":23.366,"p95_ms":28.928,"particles":303,"projectiles":75,"rendered_game_area":"(2304, 1440)","samples":100,"screen_resolution":"(2560, 1440)"},{"enemies":96,"evidence":"Apple M4 real renderer; bounded stress; not human play or Windows benchmark","gems":180,"p50_ms":23.904,"p95_ms":33.77,"particles":303,"projectiles":108,"rendered_game_area":"(3456, 2160)","samples":100,"screen_resolution":"(3840, 2160)"}]
+PASS: readability_perf_v010 16 checks, failures 0
+
+---- 输出结束 ----
+[readability_perf_v010] OK  exit=0 script_errors=0 errors=0 13.2s | readability_perf_v010 16 checks, failures 0
+[capture] 回写 docs/readability-1920-v0.10.0.png
+[capture] 回写 docs/readability-2560-v0.10.0.png
+[capture] 回写 docs/readability-3840-v0.10.0.png
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

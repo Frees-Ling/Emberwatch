@@ -108,7 +108,7 @@ func swarm_kinds() -> Array:
 
 func swarm_hard_cap_bonus() -> int:
 	var cfg: Dictionary = data.get("swarm", {})
-	return maxi(0, int(cfg.get("hard_cap_bonus", 0)))
+	return mini(preload("res://scripts/systems/runtime_budget.gd").value("enemies_chronicle_bonus_max",32),maxi(0, int(cfg.get("hard_cap_bonus", 0))))
 
 func spawn_multiplier(position: int, act_index: int, difficulty: String) -> float:
 	var profile := maxf(0.2, act_profile(act_index))

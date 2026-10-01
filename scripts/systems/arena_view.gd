@@ -446,7 +446,9 @@ func _draw() -> void:
 	for hazard in world.encounters.hazards:
 		draw_circle(hazard.p, hazard.radius, Color(0.8, 0.15, 0.3, 0.2))
 		draw_arc(hazard.p, hazard.radius, 0, TAU, 40, Color("ff779d"), 3, true)
-		draw_string(font, hazard.p - Vector2(24, 0), "落焰", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffbbc8"))
+		preload("res://scripts/ui/icon_vocabulary.gd").paint(self,"ashfall",hazard.p,34,Color("ff779d"))
+		var sweep: float=clampf(float(hazard.delay)/2.4,0,1)
+		draw_arc(hazard.p,hazard.radius+5,-PI/2,-PI/2+TAU*sweep,32,Color("ffbbc8"),2,true)
 	for bomb in world.items.pending:
 		var at: Vector2 = bomb.get("p", bomb.to)
 		# 落点倒计时：实心圈随时间收紧 + 秒数，投掷物与爆炸范围都一眼可辨。
