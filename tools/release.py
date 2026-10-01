@@ -21,7 +21,11 @@ def digest(path):
     with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 
 def release(tag):
-    return api(f'repos/{REPO}/releases/tags/{tag}')
+    try:return api(f'repos/{REPO}/releases/tags/{tag}')
+    except subprocess.CalledProcessError:
+        for item in api(f'repos/{REPO}/releases?per_page=100'):
+            if item['tag_name']==tag:return item
+        raise
 
 def verify(tag,manifest):
     """逐附件核对云端摘要/大小；同时核对冻结标签，不移动历史。"""

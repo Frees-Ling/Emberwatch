@@ -7,7 +7,8 @@ on:
         required: true
         default: v0.10.0
 permissions:
-  contents: read
+  # 草稿Release仅仓库具有推送权限的令牌可见；用于发布前原生验收。
+  contents: write
 jobs:
   native:
     runs-on: windows-latest
