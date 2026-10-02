@@ -1,0 +1,23 @@
+{
+  "reason": "user requested source-only local retention; exact public cloud digests confirmed before removing redundant released packs",
+  "release": "https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.11.0",
+  "status": "passed",
+  "removed": [
+    {
+      "path": "builds/macos/Emberwatch-v0.11.0-macos.dmg",
+      "size": 170431778,
+      "sha256": "f3540d7e696cd300327c3c45be7f3ea1f14240b9fc970676dfbfd8cceeb34467"
+    },
+    {
+      "path": "builds/windows/Emberwatch-v0.11.0-windows-x64.exe",
+      "size": 214817720,
+      "sha256": "15db69da866b407d0ad9f28977b55b5c1f50c7e3453a759ae16c035e615003ef"
+    },
+    {
+      "path": "builds/Emberwatch-v0.11.0-source.zip",
+      "size": 268049628,
+      "sha256": "76ed6e5a88dbfa5fa5d14176b13c2da81cee16130e378886ec44926191be8f44"
+    }
+  ],
+  "freed_bytes": 653299126
+}

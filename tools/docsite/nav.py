@@ -77,7 +77,7 @@ CATEGORIES: list[Category] = [
         ]),
         Section("当前版本", [
             _e("工程身份与唯一开发根", "PROJECT_IDENTITY.md", "编辑器、终端、AI、Git统一工程。", "reference"),
-            _e("当前发布与开发版本", "docs/CURRENT_VERSION.md", "已发布v0.10.0，专项目标v0.11.0。", "record"),
+            _e("当前发布与开发版本", "docs/CURRENT_VERSION.md", "当前已发布v0.11.0，唯一开发根Emberwatch。", "record"),
             _e("v0.11.0 专项实时任务表", "docs/plans/v0.11.0-工程收敛与UI重构实时任务表.md", "逐项实现后集中验收；进度持续更新。", "plan", version="v0.11.0"),
             _e("v0.11.0 专项完整原始需求", "docs/plans/v0.11.0-专项原始需求.md", "工程收敛、Release预检、HUD重构与完整验收指标。", "reference", version="v0.11.0"),
             _e("v0.10.0 版本日志与统一验收", "docs/releases/v0.10.0.md", "本期功能、数据清零、原生包及云端发布结果。", "record", version="v0.10.0"),
@@ -414,7 +414,7 @@ for category in CATEGORIES:
     elif category.key == "start":
         category.sections.insert(0, Section("当前界面指南", [_e("v0.11.0 玩家界面指南", "docs/learning/游戏玩法完整指南-v0.11.0.md", "十格战斗栏、状态与规则、物资计数。", "guide", version="v0.11.0")]))
     elif category.key == "release":
-        category.sections.insert(0, Section("当前专项", [_e("v0.11.0 更新说明", "docs/releases/v0.11.0.md", "开发与发布状态分开记录。", "record", version="v0.11.0"), _e("工程收敛历史资料", "docs/archive/README.md", "旧目录独有字节与可追溯路径。", "record")]))
+        category.sections.insert(0, Section("当前专项", [_e("v0.11.0 更新说明", "docs/releases/v0.11.0.md", "已发布；完整双平台、资产与数据世代证据。", "record", version="v0.11.0"), _e("工程收敛历史资料", "docs/archive/README.md", "旧目录独有字节与可追溯路径。", "record")]))
     elif category.key == "qa":
         category.sections.insert(0, Section("当前集中验收", [_e("v0.11.0 最终验收", "docs/development/validation/v0.11.0-final-acceptance.md", "集中验收真实证据与边界。", "record", version="v0.11.0")]))
 

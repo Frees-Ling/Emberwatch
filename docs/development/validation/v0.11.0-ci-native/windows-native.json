@@ -1,0 +1,16 @@
+{
+  "platform": "Windows native GitHub Actions",
+  "artifact": "Emberwatch-v0.11.0-windows-x64.exe",
+  "sha256": "15db69da866b407d0ad9f28977b55b5c1f50c7e3453a759ae16c035e615003ef",
+  "source_commit": "8361d9b5e100297498f41899949640931827e0ca",
+  "generation": "v0.11.0-r1",
+  "previous_tag": "v0.10.0",
+  "previous_native_boot": true,
+  "old_forced_exit_resource_diagnostics": [],
+  "old_data_removed": true,
+  "same_generation_preserved": true,
+  "developer_panel_disabled": true,
+  "script_errors": 0,
+  "errors": 0,
+  "status": "passed"
+}

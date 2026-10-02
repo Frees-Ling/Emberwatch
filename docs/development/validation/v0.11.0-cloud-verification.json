@@ -1,0 +1,39 @@
+{
+  "tag": "v0.11.0",
+  "source_commit": "8361d9b5e100297498f41899949640931827e0ca",
+  "draft": false,
+  "url": "https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.11.0",
+  "assets": [
+    {
+      "file": "Emberwatch-v0.11.0-macos.dmg",
+      "size": 170431778,
+      "sha256": "f3540d7e696cd300327c3c45be7f3ea1f14240b9fc970676dfbfd8cceeb34467"
+    },
+    {
+      "file": "Emberwatch-v0.11.0-windows-x64.exe",
+      "size": 214817720,
+      "sha256": "15db69da866b407d0ad9f28977b55b5c1f50c7e3453a759ae16c035e615003ef"
+    },
+    {
+      "file": "Emberwatch-v0.11.0-source.zip",
+      "size": 268049628,
+      "sha256": "76ed6e5a88dbfa5fa5d14176b13c2da81cee16130e378886ec44926191be8f44"
+    },
+    {
+      "file": "Release-report-v0.11.0.md",
+      "size": 1089,
+      "sha256": "9810011cc7592456d4bbef9712d059b771b095e542a7e30c20b1a49fdde2bb4c"
+    },
+    {
+      "file": "manifest.json",
+      "size": 2484,
+      "sha256": "cb4aab8f151f35f9be87dc7393d5bd9ca98dd3a3a08ac58214b7d97f42f2ac42"
+    },
+    {
+      "file": "SHA256SUMS.txt",
+      "size": 464,
+      "sha256": "df1fd236053028a61987b80032feffece7293a9c562416f0f2278dbb906b3bfc"
+    }
+  ],
+  "status": "passed"
+}
