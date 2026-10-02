@@ -74,13 +74,13 @@ def hash_real_user_data() -> dict:
                 result[f"debug-backup/{entry.name}"] = hashlib.sha256(entry.read_bytes()).hexdigest()
     return result
 
-def build_sandbox() -> tuple:
+def build_sandbox(copy_function=shutil.copy2) -> tuple:
     stamp = time.strftime("%Y%m%d-%H%M%S")
     sandbox_name = f"EmberwatchSandbox-{stamp}-{os.getpid()}"
     project = pathlib.Path(tempfile.mkdtemp(prefix="emberwatch-test-"))
     os.chmod(project, 0o700)
     for folder in COPY_DIRS:
-        shutil.copytree(ROOT / folder, project / folder, symlinks=False,
+        shutil.copytree(ROOT / folder, project / folder, symlinks=False, copy_function=copy_function,
                         ignore=shutil.ignore_patterns("*.uid", ".godot", "__pycache__"))
     for name in COPY_FILES:
         source = ROOT / name

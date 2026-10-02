@@ -2,7 +2,7 @@
 """挂载真实DMG，用其发行二进制运行同源码隔离配置PCK；不读取真实玩家目录。
 正式包外壳/签名/版本与代码均验收；隔离PCK仅改custom_user_dir_name。
 """
-import argparse,hashlib,json,os,re,shutil,subprocess,tempfile,uuid
+import argparse,ctypes,hashlib,json,os,re,shutil,subprocess,tempfile,uuid
 from pathlib import Path
 from test_isolated import build_sandbox,find_godot,prepare_project,hash_real_user_data
 from project_identity import require_root
@@ -10,9 +10,17 @@ require_root()
 
 ROOT=Path(__file__).resolve().parents[1]
 def run(args,**kwargs):return subprocess.run(args,check=True,text=True,capture_output=True,**kwargs)
+def clone_copy(source, destination):
+    """APFS写时复制，修改私有副本不会写回源码；其它文件系统回退普通复制。"""
+    libc = ctypes.CDLL(None, use_errno=True)
+    if hasattr(libc, 'clonefile') and libc.clonefile(os.fsencode(source), os.fsencode(destination), 0) == 0:
+        shutil.copystat(source, destination)
+        return destination
+    return shutil.copy2(source, destination)
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--dmg',required=True);args=parser.parse_args()
-    before=hash_real_user_data();project,sandbox_name=build_sandbox();name='EmberwatchNativeProbe-'+uuid.uuid4().hex
+    before=hash_real_user_data();project,sandbox_name=build_sandbox(copy_function=clone_copy);name='EmberwatchNativeProbe-'+uuid.uuid4().hex
     user=Path.home()/'Library/Application Support'/name
     out=ROOT/'builds';mount=Path(tempfile.mkdtemp(prefix='emberwatch-dmg-'));app_copy=Path(tempfile.mkdtemp(prefix='emberwatch-native-app-'));godot=find_godot();mounted=False
     try:
@@ -25,9 +33,10 @@ def main():
         meta=json.loads((ROOT/'data/version.json').read_text());assert info==meta['version'].removeprefix('v')
         signature=run(['codesign','--verify','--deep','--strict',str(app)]);(out/'macos-signature.txt').write_text(signature.stdout+signature.stderr)
         original_binary=next((app/'Contents/MacOS').iterdir())
-        copied=app_copy/app.name;shutil.copytree(app,copied)
-        packs=list((copied/'Contents/Resources').glob('*.pck'));assert len(packs)==1
-        shutil.copyfile(pack,packs[0])
+        copied=app_copy/app.name
+        original_packs=list((app/"Contents/Resources").glob("*.pck"));assert len(original_packs)==1
+        shutil.copytree(app,copied,ignore=shutil.ignore_patterns("*.pck"),copy_function=clone_copy)
+        shutil.move(pack, copied/"Contents/Resources"/original_packs[0].name)
         # 官方4.7发行模板禁用main-pack路径覆盖；只在临时app内替换隔离配置PCK。
         executable=copied/'Contents/MacOS'/original_binary.name
         assert hashlib.sha256(executable.read_bytes()).hexdigest()==hashlib.sha256(original_binary.read_bytes()).hexdigest()

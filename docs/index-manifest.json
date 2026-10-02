@@ -124,32 +124,32 @@
     {
       "path": "docs/code/README.md",
       "registered": true,
-      "sha256": "68985a2decc686d0aa8a966874a51df806292917d29309d9abb110d704607ad4"
+      "sha256": "98fe36f201553d752941a52615e5825feaf214a10391928fe81327521e35cb2d"
     },
     {
       "path": "docs/code/scripts-actors.md",
       "registered": true,
-      "sha256": "01cf9095325a5e0580b00cb909a87ff4417fcf2d75d397cadd42de1de033da47"
+      "sha256": "ea6b12acb1d1336f8ac8f0d65c7a75ebe29e99f930d631fd3fac1e8d913ba4fd"
     },
     {
       "path": "docs/code/scripts-main.md",
       "registered": true,
-      "sha256": "ceae3aa2bde690c95d66adf94f8c6fa0fc090ef15ad99935864e613a44f9c672"
+      "sha256": "181232d84c91a29aa7dcc8fc235aa8a6c5c5595f519dc235fc5703444ae7d8b4"
     },
     {
       "path": "docs/code/scripts-systems.md",
       "registered": true,
-      "sha256": "eb7a65f3394f4e742c91b2b21c4cca1d36c48b1c71784b470e2f09561ada86ac"
+      "sha256": "893e061b7fba8ec9bad583ce6d06c0c7277a154daf8b083b1da1d98acc62574d"
     },
     {
       "path": "docs/code/scripts-ui.md",
       "registered": true,
-      "sha256": "4e2e58aa7e8fe3aa67033c4910fa04f41533be854858008168d9c921fc019d6d"
+      "sha256": "12ed62d4e10d0e03b453ccdc5a7dabe243edc8634496dffde1d3d3016e692844"
     },
     {
       "path": "docs/code/tests-and-tools.md",
       "registered": true,
-      "sha256": "91ca5e0bf1178f2d87ba1b7fdf6748b3ca2a4ed0f314332362b106c40b28d157"
+      "sha256": "5cac32f65fe2c4cd1b107a613a0d95a375cbba0a3eac0dd312ca51255a8a0fa5"
     },
     {
       "path": "docs/code/交织构筑函数手册-v0.7.0.md",
@@ -159,7 +159,7 @@
     {
       "path": "docs/code/函数索引/README.md",
       "registered": true,
-      "sha256": "ac7281538e2d777b428f2a00ebbc05d160ee8f62957fdd2c4068a72019df7a7d"
+      "sha256": "6d664f3fb071760efff46d65be40832b60d2c588eb7278a2b1e797047c1870d4"
     },
     {
       "path": "docs/code/完整篇章函数手册-v0.8.0.md",
