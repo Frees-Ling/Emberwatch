@@ -1,6 +1,6 @@
-**v0.10.0统一验收与发布准备中。** [当前版本日志](releases/v0.10.0.md) · [实施与验收清单](plans/v0.10.0-真实游玩反馈实现清单.md) · [详细玩家指南](learning/游戏玩法完整指南-v0.10.0.md) · [新增系统原理与调用](design/战场可读性与开发工具-v0.10.0.md)。公开安装包仍为v0.9.0；下方旧版资料为历史参考。
+**已发布v0.10.0。** [当前版本日志](releases/v0.10.0.md) · [实施与验收清单](plans/v0.10.0-真实游玩反馈实现清单.md) · [详细玩家指南](learning/游戏玩法完整指南-v0.10.0.md) · [新增系统原理与调用](design/战场可读性与开发工具-v0.10.0.md)。[本期安装包](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.10.0)；下方旧版资料为历史参考。
 
-**已发布v0.9.0：终幕觉醒**：[终幕与声画设计、函数用法及研究来源](design/章节终幕与声画设计-v0.9.0.md)。[版本日志与云端核验](releases/v0.9.0.md) · [安装包](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.9.0)。
+**历史版本v0.9.0：终幕觉醒**：[终幕与声画设计、函数用法及研究来源](design/章节终幕与声画设计-v0.9.0.md)。[版本日志与云端核验](releases/v0.9.0.md) · [安装包](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.9.0)。
 
 # 项目文档入口
 
@@ -167,6 +167,10 @@ python3 tools/serve_docs.py
 - [Godot 制作教程](../Godot游戏制作教程.md)
 - [打开工程与第一局](learning/01-打开工程与第一局.md)
 - [目录与主场景节点树](learning/02-目录与主场景节点树.md)
+- [工程身份与唯一开发根](../PROJECT_IDENTITY.md)
+- [当前发布与开发版本](CURRENT_VERSION.md)
+- [v0.11.0 专项实时任务表](plans/v0.11.0-工程收敛与UI重构实时任务表.md)
+- [v0.11.0 专项完整原始需求](plans/v0.11.0-专项原始需求.md)
 - [v0.10.0 版本日志与统一验收](releases/v0.10.0.md)
 - [v0.10.0 系统原理与调用手册](design/战场可读性与开发工具-v0.10.0.md)
 - [v0.10.0 真实反馈实施清单](plans/v0.10.0-真实游玩反馈实现清单.md)

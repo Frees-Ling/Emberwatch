@@ -1,0 +1,66 @@
+{
+  "version": "0.10.0",
+  "release_data_generation": "v0.10.0-r1",
+  "commit": "839f359df00d1d77111b244507896653c180dc3a",
+  "dirty": false,
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "macos_signing": "ad-hoc; not notarized",
+  "windows_signing": "unsigned",
+  "windows_runtime_test": {
+    "platform": "Windows native GitHub Actions",
+    "artifact": "Emberwatch-v0.10.0-windows-x64.exe",
+    "sha256": "7392b9e7bc9e5cd0deba8751e3cc58bcdfa897db3a938d45678213c2b12e205c",
+    "source_commit": "839f359df00d1d77111b244507896653c180dc3a",
+    "generation": "v0.10.0-r1",
+    "old_v09_native_boot": true,
+    "old_forced_exit_resource_diagnostics": [],
+    "old_data_removed": true,
+    "same_generation_preserved": true,
+    "developer_panel_disabled": true,
+    "script_errors": 0,
+    "errors": 0,
+    "status": "passed"
+  },
+  "tests": "unified isolated regression + rendered pressure + 1800s CoreAudio; source validation report",
+  "assets": [
+    {
+      "file": "Emberwatch-v0.10.0-macos.dmg",
+      "size": 170787461,
+      "sha256": "abe5cc94b7ed55083c6b07bc5ae4bce073fbd9b6225a7fdc69b4856d2e120d27"
+    },
+    {
+      "file": "Emberwatch-v0.10.0-windows-x64.exe",
+      "size": 218012504,
+      "sha256": "7392b9e7bc9e5cd0deba8751e3cc58bcdfa897db3a938d45678213c2b12e205c"
+    },
+    {
+      "file": "Emberwatch-v0.10.0-source.zip",
+      "size": 252259409,
+      "sha256": "85941cc489665a5657cba48687c8721d3041d7ebea519f72b09258720552445c"
+    },
+    {
+      "file": "Release-report-v0.10.0.md",
+      "size": 1019,
+      "sha256": "424f683cd19c13018f78bd73e1fbdc9742234262fe2d014cb94ed66289ce19e2"
+    }
+  ],
+  "macos_native_test": {
+    "source_commit": "839f359df00d1d77111b244507896653c180dc3a",
+    "version": "v0.10.0",
+    "generation": "v0.10.0-r1",
+    "dmg_verified": true,
+    "bundle_version": "0.10.0",
+    "signature": "ad-hoc verified, not notarized",
+    "native_release_binary": true,
+    "isolated_full_code_pack": true,
+    "pack_configuration_delta": "only custom user directory name in physically isolated app copy; resource seal differs only in private copy; original DMG signature verified",
+    "public_binary_sha256": "a6c8cb82318ed498ea2e779e6e8e13cb79101fbd7e8cca4815a46fdb42846c8d",
+    "old_data_removed": true,
+    "same_generation_preserved": true,
+    "developer_panel_disabled": true,
+    "real_user_hash_unchanged": true,
+    "script_errors": 0,
+    "errors": 0,
+    "status": "passed"
+  }
+}

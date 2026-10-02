@@ -1,0 +1,19 @@
+{
+  "source_commit": "839f359df00d1d77111b244507896653c180dc3a",
+  "version": "v0.10.0",
+  "generation": "v0.10.0-r1",
+  "dmg_verified": true,
+  "bundle_version": "0.10.0",
+  "signature": "ad-hoc verified, not notarized",
+  "native_release_binary": true,
+  "isolated_full_code_pack": true,
+  "pack_configuration_delta": "only custom user directory name in physically isolated app copy; resource seal differs only in private copy; original DMG signature verified",
+  "public_binary_sha256": "a6c8cb82318ed498ea2e779e6e8e13cb79101fbd7e8cca4815a46fdb42846c8d",
+  "old_data_removed": true,
+  "same_generation_preserved": true,
+  "developer_panel_disabled": true,
+  "real_user_hash_unchanged": true,
+  "script_errors": 0,
+  "errors": 0,
+  "status": "passed"
+}

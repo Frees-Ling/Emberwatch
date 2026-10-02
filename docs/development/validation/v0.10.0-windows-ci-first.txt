@@ -1,0 +1,19 @@
+native	下载对应发布附件	﻿2026-10-01T22:38:03.7029127Z ##[group]Run New-Item -ItemType Directory -Force builds/ci | Out-Null
+native	下载对应发布附件	2026-10-01T22:38:03.7029745Z ^[[36;1mNew-Item -ItemType Directory -Force builds/ci | Out-Null^[[0m
+native	下载对应发布附件	2026-10-01T22:38:03.7030366Z ^[[36;1mgh release download $env:RELEASE_TAG --pattern '*windows-x64.exe' --pattern 'manifest.json' --dir builds/ci^[[0m
+native	下载对应发布附件	2026-10-01T22:38:03.7030992Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw 'Release附件下载失败' }^[[0m
+native	下载对应发布附件	2026-10-01T22:38:03.7031442Z ^[[36;1mNew-Item -ItemType Directory -Force builds/ci/previous | Out-Null^[[0m
+native	下载对应发布附件	2026-10-01T22:38:03.7031983Z ^[[36;1mgh release download v0.9.0 --pattern '*windows-x64.exe' --dir builds/ci/previous^[[0m
+native	下载对应发布附件	2026-10-01T22:38:03.7032481Z ^[[36;1mif ($LASTEXITCODE -ne 0) { throw '旧Release附件下载失败' }^[[0m
+native	下载对应发布附件	2026-10-01T22:38:03.7670432Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+native	下载对应发布附件	2026-10-01T22:38:03.7671127Z env:
+native	下载对应发布附件	2026-10-01T22:38:03.7676595Z   GH_TOKEN: ***
+native	下载对应发布附件	2026-10-01T22:38:03.7676909Z   RELEASE_TAG: v0.10.0
+native	下载对应发布附件	2026-10-01T22:38:03.7677226Z ##[endgroup]
+native	下载对应发布附件	2026-10-01T22:38:08.0133966Z release not found
+native	下载对应发布附件	2026-10-01T22:38:08.2462142Z ^[[31;1mException: ^[[0mD:\a\_temp\e7e8aea9-fa12-429a-bdc5-2483bd0d4fa0.ps1:4^[[0m
+native	下载对应发布附件	2026-10-01T22:38:08.2464003Z ^[[31;1m^[[0m^[[36;1mLine |^[[0m
+native	下载对应发布附件	2026-10-01T22:38:08.2465098Z ^[[31;1m^[[0m^[[36;1m^[[36;1m   4 | ^[[0m if ($LASTEXITCODE -ne 0) { ^[[36;1mthrow 'Release附件下载失败'^[[0m }^[[0m
+native	下载对应发布附件	2026-10-01T22:38:08.2466216Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m     | ^[[31;1m                            ~~~~~~~~~~~~~~~~~~~~~^[[0m
+native	下载对应发布附件	2026-10-01T22:38:08.2467279Z ^[[31;1m^[[0m^[[36;1m^[[36;1m^[[0m^[[36;1m^[[0m^[[36;1m^[[31;1m^[[31;1m^[[36;1m     | ^[[31;1mRelease附件下载失败^[[0m
+native	下载对应发布附件	2026-10-01T22:38:08.3021919Z ##[error]Process completed with exit code 1.

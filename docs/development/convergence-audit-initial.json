@@ -1,0 +1,94 @@
+[
+  {
+    "directory": "/Users/freesling/Develop/GameTest/.claude",
+    "git": false,
+    "project": false,
+    "children": []
+  },
+  {
+    "directory": "/Users/freesling/Develop/GameTest/.vscode",
+    "git": false,
+    "project": false,
+    "children": [
+      "settings.json"
+    ]
+  },
+  {
+    "directory": "/Users/freesling/Develop/GameTest/Emberwatch",
+    "git": true,
+    "project": true,
+    "root": "/Users/freesling/Develop/GameTest/Emberwatch",
+    "remote": "origin\tgit@github.com:Frees-Ling/Emberwatch.git (fetch)\norigin\tgit@github.com:Frees-Ling/Emberwatch.git (push)",
+    "branch": "feature/v0.6.0-docsite",
+    "head": "4cff43d docs(release): record verified v0.9.0 publication and package cleanup",
+    "status": "M project.godot",
+    "untracked": "",
+    "local_commits": "",
+    "branches": "* feature/v0.6.0-docsite 4cff43d [origin/feature/v0.6.0-docsite] docs(release): record verified v0.9.0 publication and package cleanup\n  main                   ffd5433 [origin/main: behind 26] merge: include main hotfixes in v0.6 release",
+    "stashes": "stash@{0}: On feature/v0.6.0-docsite: local pre-v0.8 staged docs and editor metadata preserved 2026-10-01",
+    "worktrees": "/Users/freesling/Develop/GameTest/Emberwatch 4cff43d [feature/v0.6.0-docsite]",
+    "diff_bytes": 952,
+    "staged_bytes": 0
+  },
+  {
+    "directory": "/Users/freesling/Develop/GameTest/Emberwatch-v0.6.0",
+    "git": true,
+    "project": true,
+    "root": "",
+    "remote": "",
+    "branch": "",
+    "head": "",
+    "status": "",
+    "untracked": "",
+    "local_commits": "",
+    "branches": "",
+    "stashes": "",
+    "worktrees": "",
+    "diff_bytes": 0,
+    "staged_bytes": 0
+  },
+  {
+    "directory": "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0",
+    "git": true,
+    "project": true,
+    "root": "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0",
+    "remote": "origin\tgit@github.com:Frees-Ling/Emberwatch.git (fetch)\norigin\tgit@github.com:Frees-Ling/Emberwatch.git (push)",
+    "branch": "main",
+    "head": "da69704 fix(release): resolve draft releases and permit native CI downloads",
+    "status": "M project.godot",
+    "untracked": "",
+    "local_commits": "",
+    "branches": "feature/v0.6.0-docsite           f154955 [origin/feature/v0.6.0-docsite: behind 14] fix(docsite): 待决策无法选择、未登记文档看不见\n  feature/v0.7.0-interwoven-builds 5c0624c build: package adopted assets from a clean v0.7 release source\n  feature/v0.8.0-complete-campaign 6b73b65 [origin/feature/v0.8.0-complete-campaign] docs: document complete campaign APIs, tutorials and v0.8 acceptance evidence\n* main                             da69704 [origin/main] fix(release): resolve draft releases and permit native CI downloads",
+    "stashes": "",
+    "worktrees": "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0 da69704 [main]",
+    "diff_bytes": 952,
+    "staged_bytes": 0
+  },
+  {
+    "directory": "/Users/freesling/Develop/GameTest/audit-workspace",
+    "git": false,
+    "project": false,
+    "children": [
+      ".last-dirty-id",
+      "SNAPSHOT-b5a9885c-identity.txt",
+      "SNAPSHOT-b5a9885c-modified.txt",
+      "ART_AUDIT_FINDINGS.md",
+      "deltas",
+      "EVIDENCE_REGISTRY.md",
+      ".dirty-history.log",
+      "RELEASE_GATE_GAPS.md",
+      "REPO_MAP.md",
+      "SNAPSHOT-b5a9885c-untracked.txt",
+      "AUTONOMOUS_STATUS.md",
+      "SNAPSHOT-B-20260929-022702-identity.txt"
+    ]
+  },
+  {
+    "directory": "/Users/freesling/Develop/GameTest/userdata-snapshots",
+    "git": false,
+    "project": false,
+    "children": [
+      "before-debug-qa-20260928-155821"
+    ]
+  }
+]

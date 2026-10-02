@@ -76,6 +76,10 @@ CATEGORIES: list[Category] = [
             _e("目录与主场景节点树", "docs/learning/02-目录与主场景节点树.md", "找到场景、脚本和数据的归属。", "guide"),
         ]),
         Section("当前版本", [
+            _e("工程身份与唯一开发根", "PROJECT_IDENTITY.md", "编辑器、终端、AI、Git统一工程。", "reference"),
+            _e("当前发布与开发版本", "docs/CURRENT_VERSION.md", "已发布v0.10.0，专项目标v0.11.0。", "record"),
+            _e("v0.11.0 专项实时任务表", "docs/plans/v0.11.0-工程收敛与UI重构实时任务表.md", "逐项实现后集中验收；进度持续更新。", "plan", version="v0.11.0"),
+            _e("v0.11.0 专项完整原始需求", "docs/plans/v0.11.0-专项原始需求.md", "工程收敛、Release预检、HUD重构与完整验收指标。", "reference", version="v0.11.0"),
             _e("v0.10.0 版本日志与统一验收", "docs/releases/v0.10.0.md", "本期功能、数据清零、原生包及云端发布结果。", "record", version="v0.10.0"),
             _e("v0.10.0 系统原理与调用手册", "docs/design/战场可读性与开发工具-v0.10.0.md", "数据基线、连招、调试、音乐、输入与性能的实际实现。", "reference", version="v0.10.0"),
             _e("v0.10.0 真实反馈实施清单", "docs/plans/v0.10.0-真实游玩反馈实现清单.md", "用户原始指标、实现状态与最终验收。", "record", version="v0.10.0"),

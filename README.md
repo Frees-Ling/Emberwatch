@@ -1,6 +1,6 @@
 # 余烬守夜人 · Emberwatch
 
-**v0.10.0 · 战场可读性与开发工具，发布候选验收中。** 当前公开包为 [v0.9.0](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.9.0)。本轮全部任务的状态、检查与发布结果在[实施验收表](docs/plans/v0.10.0-真实游玩反馈实现清单.md)中登记。
+**已发布v0.10.0 · 战场可读性与开发工具。** [下载macOS DMG、Windows EXE及完整源码](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.10.0)。本轮全部任务的状态、检查与发布结果在[实施验收表](docs/plans/v0.10.0-真实游玩反馈实现清单.md)中登记。
 
 原创 Godot 4.7.2、2D俯视角肉鸽：三位守夜人、21章126幕、人物因果和九种结局。默认推荐完整篇章；其它玩法在集中选择页说明目标与节奏，供玩家自行选择。
 
