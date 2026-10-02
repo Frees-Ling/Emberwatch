@@ -1,7 +1,7 @@
 # 代码手册 · 卷 2：系统层 scripts/systems/
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-10-02T09:03:28+08:00 ｜ 基线提交：`ec0077b`（工作树干净。）
+> 生成时间：2026-10-02T09:05:44+08:00 ｜ 基线提交：`f0df20d`（工作树干净。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
