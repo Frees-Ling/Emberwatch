@@ -6,6 +6,9 @@ prepare后执行Windows原生验收workflow，取回windows-native.json。
 """
 import argparse, hashlib, json, os, re, subprocess, sys
 from pathlib import Path
+from project_identity import require_root
+require_root()
+
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'builds'
 REPO='Frees-Ling/Emberwatch'
@@ -43,11 +46,11 @@ def verify(tag,manifest):
 
 def bundle_report(tag,manifest,windows=None):
     """将源码和实际验收报告补齐为六附件，草稿阶段可补入Windows证据。"""
-    mac=json.loads((OUT/'v010-native-macos.json').read_text())
+    mac=json.loads((OUT/f'{tag}-native-macos.json').read_text())
     assert mac['status']=='passed' and mac['generation']==manifest['release_data_generation'] and mac['source_commit']==manifest['commit']
     report=OUT/f'Release-report-{tag}.md'
     report.write_text(f'# 余烬守夜人 {tag} 发布验收\n\n冻结源码：`{manifest["commit"]}`；Godot：{manifest["godot"]}。\n\n'
-        '完整技术验收、原始日志、压力采样与1800秒CoreAudio检查见源码 `docs/development/validation/v0.10.0-final-acceptance.md`。\n\n'
+        f'本期集中技术验收与渲染记录见源码 `docs/development/validation/{tag}-final-acceptance.md`。音乐系统沿用v0.10.0已验证的1800秒CoreAudio证据；本期不冒充新的长期真人试听。\n\n'
         'macOS：真实DMG挂载、签名、版本通过；发行二进制SHA保持原样；临时app副本替换同源码隔离PCK（副本资源封印不同，不改发行二进制），旧世代清零、同世代保留、正式域禁用开发工具通过。配置差异只为玩家目录隔离。\n\n'
         +(f'Windows：GitHub Actions原生运行本次真实EXE，旧版真实启动、全清、同世代保留、开发工具禁用通过。SHA256 `{windows["sha256"]}`。\n\n' if windows else 'Windows：等待草稿附件原生CI，尚未公开。\n\n')
         +f'数据世代：`{manifest["release_data_generation"]}`；更新会清空全部旧玩家数据，同世代保留新进度。\n\n'
@@ -56,12 +59,12 @@ def bundle_report(tag,manifest,windows=None):
     if not source.exists():run('git','archive','--format=zip',f'--prefix=Emberwatch-{tag}/','-o',str(source),manifest['commit'])
     base=[a for a in manifest['assets'] if a['file'].endswith(('.dmg','.exe'))]
     base.extend({'file':p.name,'size':p.stat().st_size,'sha256':digest(p)} for p in (source,report))
-    manifest.update(assets=base,macos_native_test=mac,windows_runtime_test=windows or 'pending native CI on draft',tests='unified isolated regression + rendered pressure + 1800s CoreAudio; source validation report')
+    manifest.update(assets=base,macos_native_test=mac,windows_runtime_test=windows or 'pending native CI on draft',tests='current unified isolated regression + rendered pressure; prior unchanged music evidence linked in source')
     (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     (OUT/'SHA256SUMS.txt').write_text(''.join(f'{a["sha256"]}  {a["file"]}\n' for a in base)+f'{digest(OUT/"manifest.json")}  manifest.json\n')
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--phase',choices=['prepare','publish','verify'],default='prepare');parser.add_argument('--windows-evidence',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--phase',choices=['prepare','publish','verify'],default='prepare');parser.add_argument('--windows-evidence',type=Path);parser.add_argument('--previous-tag',default='v0.10.0');parser.add_argument('--dispatch-native',action='store_true');args=parser.parse_args()
     meta=json.loads((ROOT/'data/version.json').read_text());tag=meta['version'];assert re.fullmatch(r'v\d+\.\d+\.\d+',tag)
     manifest=json.loads((OUT/'manifest.json').read_text());assert not manifest['dirty'] and manifest['version']==tag[1:]
     assert manifest['release_data_generation']==meta['release_data_generation']
@@ -91,5 +94,10 @@ def main():
         run('gh','release','upload',tag,str(OUT/f'Release-report-{tag}.md'),str(OUT/'manifest.json'),str(OUT/'SHA256SUMS.txt'),'--clobber')
         verify(tag,manifest)
         run('gh','release','edit',tag,'--draft=false','--prerelease','--notes-file',str(ROOT/f'docs/releases/{tag}.md'))
+    if args.phase=='prepare':
+        verify(tag,manifest)
+        run(sys.executable,'tools/release_preflight.py','--tag',tag,'--previous',args.previous_tag,'--folder',str(OUT/'ci'))
+        if args.dispatch_native:
+            run('gh','workflow','run','windows-release.yml','--ref','main','-f',f'tag={tag}','-f',f'previous_tag={args.previous_tag}')
     result=verify(tag,manifest);(OUT/f'{tag}-cloud-verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

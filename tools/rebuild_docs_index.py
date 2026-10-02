@@ -2,6 +2,9 @@
 """统一生成导航manifest、分类目录、代码/搜索索引，并检查文档入口及内部文件链接。"""
 from pathlib import Path
 import sys,json,re,urllib.parse,hashlib
+from project_identity import require_root
+require_root()
+
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from docsite import nav,codeindex,codemanual

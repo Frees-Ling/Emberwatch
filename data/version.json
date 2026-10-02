@@ -1,6 +1,12 @@
 {
-  "version": "v0.10.0",
-  "title": "战场可读性与开发工具",
-  "release_data_generation": "v0.10.0-r1",
-  "developer_tools_enabled": true
+  "version": "v0.11.0",
+  "title": "工程收敛与统一HUD",
+  "release_data_generation": "v0.11.0-r1",
+  "developer_tools_enabled": true,
+  "required_documents": [
+    "docs/releases/v0.11.0.md",
+    "docs/plans/v0.11.0-工程收敛与UI重构实时任务表.md",
+    "docs/learning/游戏玩法完整指南-v0.11.0.md",
+    "docs/design/工程收敛与统一HUD-v0.11.0.md"
+  ]
 }

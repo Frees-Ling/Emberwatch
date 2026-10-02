@@ -20,6 +20,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from project_identity import require_root
+require_root()
+
 from docsite import app, codeindex, codemanual, config, seed  # noqa: E402
 
 

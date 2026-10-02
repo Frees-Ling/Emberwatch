@@ -1,0 +1,5 @@
+::error::ASSET_MISSING: v0.11.0 缺 Emberwatch-v0.11.0-windows-x64.exe；先上传全部附件再触发CI%0AASSET_MISSING: v0.11.0 缺 Emberwatch-v0.11.0-macos.dmg；先上传全部附件再触发CI%0AASSET_MISSING: v0.11.0 缺 Emberwatch-v0.11.0-source.zip；先上传全部附件再触发CI%0AASSET_MISSING: v0.11.0 缺 Release-report-v0.11.0.md；先上传全部附件再触发CI%0AASSET_MISSING: v0.11.0 缺 SHA256SUMS.txt；先上传全部附件再触发CI
+::error::ASSET_CASE: 预期 Emberwatch-v0.11.0-windows-x64.exe，实际 Emberwatch-v0.11.0-Windows-x64.exe
+::error::PREVIOUS_DRAFT: 上一版必须已公开发布
+::error::AUTH: GitHub认证不可用；token [REDACTED] is invalid
+PASS: release preflight 25 diagnostic checks; mocked responses, not native CI

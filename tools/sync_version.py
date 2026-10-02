@@ -2,6 +2,9 @@
 """版本唯一手写入口data/version.json，其它构建/运行元数据由本工具同步。"""
 from pathlib import Path
 import json,re
+from project_identity import require_root
+require_root()
+
 ROOT=Path(__file__).resolve().parents[1]
 def sync():
     source=json.loads((ROOT/'data/version.json').read_text()); version=source['version'].removeprefix('v')

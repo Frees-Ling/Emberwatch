@@ -14,7 +14,10 @@ def main():
     assert not root.exists(),'CI主机必须没有游戏数据'
     old_exe=next((folder/'previous').glob('*.exe'))
     old_log=folder/'windows-old-boot.txt'
-    old_run=subprocess.run([str(old_exe.resolve()),'--headless','--quit-after','180','--log-file',str(old_log.resolve())],capture_output=True,text=True,encoding='utf8',errors='replace',timeout=90)
+    old_tag=json.loads((folder/'release-preflight.json').read_text(encoding='utf8'))['previous_tag']
+    old_args=['--headless','--log-file',str(old_log.resolve())]
+    old_args+=['--','--release-smoke-exit'] if tuple(map(int,old_tag[1:].split('.'))) >= (0,10,0) else ['--quit-after','180']
+    old_run=subprocess.run([str(old_exe.resolve()),*old_args],capture_output=True,text=True,encoding='utf8',errors='replace',timeout=90)
     assert old_run.returncode==0 and root.exists(),'旧版真实启动失败'
     old_text=old_log.read_text(encoding='utf8');assert 'SCRIPT ERROR' not in old_text,'旧版脚本启动报错'
     old_errors=re.findall(r'^ERROR:.*$',old_text,re.M)
@@ -24,7 +27,7 @@ def main():
     old=['story.cfg','achievements.cfg','run-v08.save','run-v08.save.bak','discovery.cfg','audio.cfg','updates.cfg','debug-backup/old.cfg','domains/debug/old.cfg','domains/release/old.save']
     for name in old:
         target=root/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text('legacy sentinel')
-    (root/'release-generation.cfg').write_text('[release]\ngeneration="v0.9.0-r1"\n',encoding='utf8')
+    (root/'release-generation.cfg').write_text('[release]\ngeneration="legacy-preflight-generation"\n',encoding='utf8')
     def boot(name):
         r=subprocess.run([str(exe.resolve()),'--headless','--log-file',str((folder/name).resolve()),'--','--release-smoke-exit'],capture_output=True,text=True,encoding='utf8',errors='replace',timeout=90)
         output=r.stdout+r.stderr+((folder/name).read_text(encoding='utf8') if (folder/name).exists() else '');(folder/name).write_text(output,encoding='utf8')
@@ -36,6 +39,6 @@ def main():
     assert not any((root/name).exists() and (root/name).read_text(encoding='utf8',errors='replace')=='legacy sentinel' for name in old),'旧档未清零'
     sentinel=root/'domains/release/same-generation.keep';sentinel.write_text('new player')
     boot('windows-second-boot.txt');assert sentinel.read_text()=='new player','同世代错误地清零'
-    result={'platform':'Windows native GitHub Actions','artifact':entry['file'],'sha256':digest,'source_commit':meta['commit'],'generation':meta['release_data_generation'],'old_v09_native_boot':True,'old_forced_exit_resource_diagnostics':old_errors,'old_data_removed':True,'same_generation_preserved':True,'developer_panel_disabled':True,'script_errors':0,'errors':0,'status':'passed'}
+    result={'platform':'Windows native GitHub Actions','artifact':entry['file'],'sha256':digest,'source_commit':meta['commit'],'generation':meta['release_data_generation'],'previous_tag':old_tag,'previous_native_boot':True,'old_forced_exit_resource_diagnostics':old_errors,'old_data_removed':True,'same_generation_preserved':True,'developer_panel_disabled':True,'script_errors':0,'errors':0,'status':'passed'}
     (folder/'windows-native.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8');print(json.dumps(result,ensure_ascii=False))
 if __name__=='__main__':main()

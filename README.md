@@ -1,3 +1,5 @@
+> 本轮开发：v0.11.0工程收敛与统一HUD。已公开v0.10.0；[专项实时状态](docs/plans/v0.11.0-工程收敛与UI重构实时任务表.md)。唯一工程目录Emberwatch，不使用带版本号副本。
+
 # 余烬守夜人 · Emberwatch
 
 **已发布v0.10.0 · 战场可读性与开发工具。** [下载macOS DMG、Windows EXE及完整源码](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.10.0)。本轮全部任务的状态、检查与发布结果在[实施验收表](docs/plans/v0.10.0-真实游玩反馈实现清单.md)中登记。

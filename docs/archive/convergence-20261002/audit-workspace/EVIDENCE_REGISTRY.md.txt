@@ -1,0 +1,57 @@
+# Evidence Registry
+
+> 已核实事实的紧凑索引。后续引用写 ID（如 `BAL-001`）即可，**不得**为同一事实重复读同一组文件，
+> 除非标记 `CROSS CHECK REQUIRED`。
+>
+> Snapshot 列：`b5a9885c` = 冻结快照 20260929-013327（HEAD `d6c7d30`）。
+> `live@HH:MM` = 在活动工作树上按时刻核实的读取，会漂移。
+
+| ID | Fact | Source | Snapshot | Confidence |
+|---|---|---|---|---|
+| **SEC-001** | `tests/isolate_guard.gd:11` 允许用 `EMBERWATCH_TEST_SANDBOX` 环境变量伪造沙盒，可写真实 `user://`。该变量全仓库仅此一处引用，`test_isolated.py` 不设置它（走 `:82` 的 `custom_user_dir_name`）→ 纯冗余分支 | `tests/isolate_guard.gd:10-15`；`tools/test_isolated.py:82` | `live@01:39` | High |
+| **SEC-002** | `guard-isolation.py`（审计会话改的版本）已覆盖 `-s` 短参 / `$EMBERWATCH_GODOT` / 换行分隔符 / `cd`+`--path` / 大小写 / `sh -c`；自检 34/34。**未获实现会话合并**，两份拷贝位于两工作树 `.claude/hooks/` | 文件自检输出 | `live@01:24` | High |
+| **REPO-001** | 5 个目录是**同一仓库的 worktree**，共享 `test/.git` 对象库与分支引用。`CLAUDE.md` 称「各自是独立 git 仓库」= **STALE DOCUMENTATION** | `git worktree list`；`../Emberwatch-v0.6.0/.git` 内容 | `live@01:0x` | High |
+| **BAL-001** | `threat_budget` 单位 = Threat Cost（Σ COSTS）；`cap` 单位 = 敌人**实体数**。两者量纲不同，不可直接比较。早先「cap 截断预算」结论**作废** | `spawn_director.gd:104-119`；`main.gd:1498` | `b5a9885c` | High |
+| **BAL-002** | COSTS：crawler 1.0 / runner 1.7 / brute 3.0 / caster 2.5 / boss 8.0 / archer 2.5 / bomber 2.0 / summoner 4.0 / sentinel 3.5 | `spawn_director.gd:3` | `b5a9885c` | High |
+| **BAL-003** | 按 combo 权重加权后 MeanCost = **1.940**；逐 combo 离散极大：tide 1.340 → storm 3.125。故「哪个闸门生效」取决于当前 combo | `data/spawns.json` + BAL-002 | `b5a9885c` | High |
+| **BAL-004** | 各章 `cap` 取值集合 {26,28,30,32,34,36,38,42}，出现次数 21/2/24/26/21/27/23/3；缺省 32 | `data/story_*.json`；`story_graph.gd:595` | `b5a9885c` | High |
+| **BAL-005** | 敌人**单体**接触伤害 21 章完全不变 | `data/enemies.json` | `b5a9885c` | High |
+| **BAL-006** | ~~出怪池加权平均接触伤害 +52%~~ **已作废（见 BAL-012）**。正确口径下按路线为 **岚 +23% / 砚 +31% / 朔 +7%**（章级均值 `lan_1_gate` 12.64→`lan_6_heart` 15.58；`yin_1_list` 11.88→`yin_6_arrow` 15.59；`suo_1_awake` 13.67→`suo_6_light` 14.56）。**故 `难度曲线.md` §1.1「第1章与第7章打人一样疼」基本成立**，我先前的「说过头」判断亦作废 | 幕级 `pool ∪ pool_add` + `data/enemies.json` | `b5a9885c` | High |
+| **BAL-012** | **实际驱动刷怪的是幕级池**：`stage_director.gd:103-108 act_value()` 优先返回幕自己的键，而 **126/126 幕全部自带 `pool`** → 章节级 `objective.pool` **永不被读**（死数据）。任何用章节级 pool 做的统计都无效 | `stage_director.gd:103-108,187`；脚本统计 126/126 | `b5a9885c` | High |
+| **BAL-007** | 固定种子在 **`difficulty.gd`**(seed:175→start_run:178) 与 **`pacing.gd`**(seed:223→start_run:226) 被 `main.gd:609 rng.randomize()` 冲掉；`smoke`/`acts`/`expansion` 顺序正确、**有效** | `tests/*.gd`；`main.gd:600,609` | `live@01:39` | High |
+| **BAL-008** | 全仓库**不存在** `RunMetrics` / `spawn_blocked_*` / `blocked_budget` / `blocked_cap`。三个闸门（`spawn_director.gd:71`、`:119`、`main.gd:1498`）**静默无记录** → 约束归属问题当前**无法回答** | grep | `live@01:39` | High |
+| **BAL-009** | `tools/difficulty_report.py` 是**解析式复算**（只 import argparse/json/pathlib，不启动 Godot），basis = `ANALYTICAL`。优点：`--check` 在文档过期时返回 1，形成防漂移自检 | `tools/difficulty_report.py` docstring | `b5a9885c` | High |
+| **BAL-010** | `data/difficulty.json`：positions=**6**；hp `[1.0,1.08,1.17,1.27,1.38,1.5]`；damage `[1.0,…,1.8]`；budget `[1.0,…,1.4]`；spawn `[1.0,…,0.85]`；elite `[0,0,0,1,1,1]`；act_profile `[0.86,1.0,0.88,1.06,1.18,1.34]` | `data/difficulty.json` | `b5a9885c` | High |
+| **BAL-011** | 多章 warden HP 疑似常数 **1145**（→ 第1章与末章守卫战数值相同） | `docs/design/难度曲线.md:125-128` | `b5a9885c` | **REQUIRES REVALIDATION** |
+| **TEST-001** | 快照全套 `test_isolated.py`：**PASS**，18 套件，`script_errors=0 errors=0`，真实 `user://` 未被触碰 | 运行输出 01:38 | 快照 `b5a9885c` | High |
+| **TEST-002** | `difficulty` 为新套件 248 checks；`tutorial` 135→279；`dialogue_ui` 469→507；`field` 由 FAIL 转 OK | 同上 | 快照 `b5a9885c` | High |
+| **DOC-001** | `docs/design/难度曲线.md` 的 chapter_curve 表**现已与 `data/difficulty.json` 吻合**（先前 7 位置 vs 6 的漂移**已由实现会话修复**） | 文档 `:196-200` vs BAL-010 | `b5a9885c` | High |
+
+## PHASE 1 审计（24 agent，2026-09-29 01:5x）新增证据
+
+| ID | Fact | Source | Confidence |
+|---|---|---|---|
+| **REPO-002** | **v0.5.0 tag 指向 = 当前 HEAD `d6c7d304`** → v0.6.0 的实现基线就是已发布版本源码 | `git rev-parse v0.5.0^{}` | High |
+| **REPO-003** | GitHub 6 个 Release **全部是 prerelease**；v0.3.0 是 **draft**（附件仅 manifest+SHA256）；`/releases/latest` → **404**；仓库**无 CI**（不存在 `.github/`）→ tag/Release/附件全手工 | `gh api` | High |
+| **REPO-004** | `data/` 实为 **22** 个 JSON（非 19）；`scripts/systems/` 32 个 `.gd`，`main.gd` preload 26 个 | 脚本统计 | High |
+| **BAL-013** | **旧模式回归**：`main.gd:1612`(未提交) 把并发蓄力上限接到 `curve.windup_cap()`，而 `stage_director.gd:398-403` 对非长夜纪事 `return 1` → 旧三幕/猎场/无尽的该上限由 2/3/4 **静默降为恒定 2** | 代码 | High（**待实现会话确认是否有意**） |
+| **BAL-014** | `relics.json` **只有 id/name/description，无数值字段**；数值硬编码在 `run_inventory.gd:27-44`。违反「平衡改数据」约定 | 代码+数据 | High |
+| **BAL-015** | `item_system.gd:9 const MAX_PENDING := 8` **全项目零引用**，`pending`/`actives` 实际无上限 → 违反 `AGENTS.md:33`「所有可增长容器有上限」 | 代码 | High |
+| **BAL-016** | 种子失效实为 **3 个套件**（我先前漏了）：`difficulty.gd:175`、`pacing.gd:223`、**`v060_shots.gd:43`** | 代码 | High |
+| **BAL-017** | `state` 实际赋值 21 个；**4 个幽灵值从未被赋值**（`camp`/`dialogue`/`credits`/`lost_choice`），判据散落 6 文件、无共享常量 | 代码 | High |
+| **BAL-018** | 死字段清单：`stages.json` 的 `final_boss`/`boss_hp_scale`；`spawns.json` 的 `patience` 块；`items.json` 的 `slot_keys` | 代码 | High |
+| **BAL-019** | 成就 **64** 条；旗标 **77**（文档称 71 → STALE DOCUMENTATION） | `data/story.json` | High |
+| **BAL-020** | 新增 4 系统的接线有 **3 处悬空**：`altar.facts()` 从未并入 `chapter_facts()`；`ward_link.link_events/last_event` 只写不读；`recovery` 不在 `clear_combat()` 重置 | 代码 | High |
+
+## 已作废的旧结论（勿再引用）
+
+| 旧结论 | 现状 |
+|---|---|
+| `difficulty.gd` / `difficulty_report.py` / `难度与节奏研究.md` 缺失 | 作废（SEC 无、见 REPO_MAP） |
+| 「教程完全没动」 | 作废 |
+| `character_kit.gd` 没被碰过 | 作废 |
+| 未提交 29 项 | 作废（快照 84，live 85） |
+| 「cap 截断预算」 | 作废（BAL-001 量纲错误） |
+| 「5 个套件固定种子失效」 | 收窄为 **3 个**（BAL-016，我漏了 `v060_shots.gd`） |
+| **「出怪池伤害 +52%」** | **作废** — 拿死字段 `objective.pool` 算出。正确为 +7%~+31%，朔线仅 +7%（BAL-006/BAL-012） |
+| 「预算是约束、cap 不绑定」与「cap 截断预算」 | 两者均作废（BAL-001 量纲错误；真值需 BAL-008 的计数） |

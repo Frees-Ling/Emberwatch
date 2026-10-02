@@ -35,6 +35,9 @@ import shutil
 import subprocess
 import sys
 
+from project_identity import require_root
+require_root()
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_CONFIG = json.loads((ROOT / 'data/version.json').read_text())
 VERSION = VERSION_CONFIG['version'].removeprefix('v')

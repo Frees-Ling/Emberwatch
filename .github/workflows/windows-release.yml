@@ -5,6 +5,10 @@ on:
       tag:
         description: 待验收的Release标签（可为草稿）
         required: true
+        default: v0.11.0
+      previous_tag:
+        description: 上一公开版本（用于真实升级与清零验收）
+        required: true
         default: v0.10.0
 permissions:
   # 草稿Release仅仓库具有推送权限的令牌可见；用于发布前原生验收。
@@ -16,19 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag }}
-      - name: 下载对应发布附件
+          ref: main # 先用当前诊断工具核对标签；非法Tag也必须有四证据
+      - name: 身份与Release资产Preflight，完整后才下载
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-        run: |
-          New-Item -ItemType Directory -Force builds/ci | Out-Null
-          gh release download $env:RELEASE_TAG --pattern '*windows-x64.exe' --pattern 'manifest.json' --dir builds/ci
-          if ($LASTEXITCODE -ne 0) { throw 'Release附件下载失败' }
-          New-Item -ItemType Directory -Force builds/ci/previous | Out-Null
-          gh release download v0.9.0 --pattern '*windows-x64.exe' --dir builds/ci/previous
-          if ($LASTEXITCODE -ne 0) { throw '旧Release附件下载失败' }
+          PREVIOUS_TAG: ${{ inputs.previous_tag }}
+        run: python tools/release_preflight.py --tag $env:RELEASE_TAG --previous $env:PREVIOUS_TAG --folder builds/ci --download
       - name: 真实Windows启动、世代清零、同世代保存
         shell: pwsh
         run: python tools/windows_release_probe.py --folder builds/ci

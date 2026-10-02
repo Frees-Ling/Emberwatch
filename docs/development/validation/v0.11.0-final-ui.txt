@@ -1,0 +1,77 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-ry6w_h7e
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-085614-43096
+[import] 二次导入错误行：0
+---- smoke 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] smoke 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-085614-43096
+[Emberwatch] version=v0.11.0 domain=automated_test developer_tools=true
+PASS: 199 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+
+---- 输出结束 ----
+[smoke] OK  exit=0 script_errors=0 errors=0 2.7s | 199 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+---- field 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] field 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-085614-43096
+[Emberwatch] version=v0.11.0 domain=automated_test developer_tools=true
+PASS: 99 field checks
+FIELD-CLEAN: checks=99 failures=0
+
+---- 输出结束 ----
+[field] OK  exit=0 script_errors=0 errors=0 1.8s | 99 field checks
+---- dialogue_ui 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] dialogue_ui 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-085614-43096
+[Emberwatch] version=v0.11.0 domain=automated_test developer_tools=true
+[dialogue_ui] 1 说话人信息层与旁白状态
+[dialogue_ui] 2 立绘载入与缺图回退
+[dialogue_ui] 3 布局几何
+[dialogue_ui] 4 长文本与滚动
+[dialogue_ui] 5 窄画布
+[dialogue_ui] 5b 战斗 HUD 底部行不互相覆盖
+[dialogue_ui] 5c 战斗 HUD 顶部行不越界、场地行有上限
+[dialogue_ui] 5d 零击杀目标与三栏长文本
+[dialogue_ui] 6 对话数据校验
+[dialogue_ui] 7 旧三幕台词拆分
+PASS: 550 dialogue_ui checks
+DIALOGUE-UI-CLEAN: checks=550 failures=0
+
+---- 输出结束 ----
+[dialogue_ui] OK  exit=0 script_errors=0 errors=0 7.6s | 550 dialogue_ui checks
+---- hud_v011 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] hud_v011 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-085614-43096
+[Emberwatch] version=v0.11.0 domain=automated_test developer_tools=true
+PASS: hud_v011 547 checks, failures 0
+
+---- 输出结束 ----
+[hud_v011] OK  exit=0 script_errors=0 errors=0 1.9s | hud_v011 547 checks, failures 0
+---- hud_regression 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] hud_regression 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-085614-43096
+[Emberwatch] version=v0.11.0 domain=automated_test developer_tools=true
+PASS: 14 HUD checks
+
+---- 输出结束 ----
+[hud_regression] OK  exit=0 script_errors=0 errors=0 2.1s | 14 HUD checks
+---- readability_perf_v011 完整输出 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M4
+
+[isolate] readability_perf_v011 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-085614-43096
+[Emberwatch] version=v0.11.0 domain=automated_test developer_tools=true
+READABILITY-PERF: [{"enemies":96,"evidence":"Apple M4 real renderer; bounded stress; not human play or Windows benchmark","gems":180,"p50_ms":20.641,"p95_ms":27.463,"particles":298,"projectiles":51,"rendered_game_area":"(1728, 1080)","samples":100,"screen_resolution":"(1920, 1080)"},{"enemies":96,"evidence":"Apple M4 real renderer; bounded stress; not human play or Windows benchmark","gems":180,"p50_ms":22.486,"p95_ms":29.21,"particles":300,"projectiles":75,"rendered_game_area":"(2304, 1440)","samples":100,"screen_resolution":"(2560, 1440)"},{"enemies":96,"evidence":"Apple M4 real renderer; bounded stress; not human play or Windows benchmark","gems":180,"p50_ms":25.466,"p95_ms":31.631,"particles":145,"projectiles":108,"rendered_game_area":"(3456, 2160)","samples":100,"screen_resolution":"(3840, 2160)"}]
+PASS: readability_perf_v011 16 checks, failures 0
+
+---- 输出结束 ----
+[readability_perf_v011] OK  exit=0 script_errors=0 errors=0 12.7s | readability_perf_v011 16 checks, failures 0
+[capture] 回写 docs/readability-1920-v0.11.0.png
+[capture] 回写 docs/readability-2560-v0.11.0.png
+[capture] 回写 docs/readability-3840-v0.11.0.png
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

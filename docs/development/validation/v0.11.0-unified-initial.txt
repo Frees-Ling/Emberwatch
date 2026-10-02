@@ -1,0 +1,66 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-hyt7y3hy
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-084748-40453
+[import] 二次导入错误行：0
+[sandbox_guard] OK  exit=0 script_errors=0 errors=0 0.3s | 15 sandbox-guard checks
+[art_ground] OK  exit=0 script_errors=0 errors=0 0.3s | 345 art-ground checks
+[state_vocab] OK  exit=0 script_errors=0 errors=0 0.3s | 5 state-vocab checks
+[smoke] FAIL exit=1 script_errors=0 errors=1 2.8s | 
+---- smoke 输出尾部 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] smoke 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-084748-40453
+[Emberwatch] version=v0.11.0 domain=automated_test developer_tools=true
+ERROR: FAIL: HUD objective follows the chapter
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/smoke.gd:14)
+       [1] run (res://tests/smoke.gd:195)
+FAIL: 199 checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak
+-------------------------
+[expansion] OK  exit=0 script_errors=0 errors=0 5.2s | 115 expansion checks
+[progression] OK  exit=0 script_errors=0 errors=0 1.4s | 22 progression checks
+[gems] OK  exit=0 script_errors=0 errors=0 0.3s | 6 gem checks
+[terrain] OK  exit=0 script_errors=0 errors=0 1.4s | 12 terrain checks
+[story] OK  exit=0 script_errors=0 errors=0 1.7s | 142 story checks
+[achievements] OK  exit=0 script_errors=0 errors=0 2.4s | 316 achievement checks
+[runtime] OK  exit=0 script_errors=0 errors=0 3.5s | 52 runtime checks, 11 freeze probes
+[runtime_freeze] OK  exit=0 script_errors=0 errors=0 2.9s | 60 runtime-freeze checks; defend card, story, pause, upgrade, chapter change, death restart (real SceneTree frames)
+[debug] OK  exit=0 script_errors=0 errors=0 2.1s | 197 debug checks
+[field] FAIL exit=1 script_errors=0 errors=1 1.8s | 
+---- field 输出尾部 ----
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[isolate] field 运行在沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261002-084748-40453
+[Emberwatch] version=v0.11.0 domain=automated_test developer_tools=true
+ERROR: FAIL: 缺图时 HUD 场地状态行仍然有文本
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/field.gd:63)
+       [1] run (res://tests/field.gd:520)
+FAIL: 99 field checks
+FIELD-CLEAN: checks=99 failures=1
+-------------------------
+[warnings] OK  exit=0 script_errors=0 errors=0 1.4s | 56 warning lifecycle checks
+[v040] OK  exit=0 script_errors=0 errors=0 1.4s | 158 v040 checks
+[pacing] OK  exit=0 script_errors=0 errors=0 3.1s | 905 pacing checks
+[acts] OK  exit=0 script_errors=0 errors=0 1.5s | 2703 acts checks
+[dialogue_ui] OK  exit=0 script_errors=0 errors=0 7.7s | 550 dialogue_ui checks
+[overlay] OK  exit=0 script_errors=0 errors=0 1.5s | 152 overlay checks
+[tutorial] OK  exit=0 script_errors=0 errors=0 1.5s | 303 tutorial checks
+[difficulty] OK  exit=0 script_errors=0 errors=0 6.6s | 292 difficulty checks
+[ttk] OK  exit=0 script_errors=0 errors=0 24.7s | 33 ttk checks
+[metrics] OK  exit=0 script_errors=0 errors=0 1.5s | 45 metrics checks
+[interwoven] OK  exit=0 script_errors=0 errors=0 1.4s | interwoven 116 checks, 0 failures
+[interwoven_soak] OK  exit=0 script_errors=0 errors=0 26.7s | interwoven soak {"end_queue":0,"end_states":29,"evidence":"automated invulnerable stress, not human gameplay","failures":0,"kills":325,"logic_seconds":1800.05999999944,"peak_enemies":42,"seed":9007}
+[quit_smoke] OK  exit=0 script_errors=0 errors=0 2.1s | graceful exit; double close is idempotent; audio stopped
+[campaign_v08] OK  exit=0 script_errors=0 errors=0 2.1s | 54 campaign_v08 checks, failures 0
+[campaign_flow_v08] OK  exit=0 script_errors=0 errors=0 3.7s | 737 campaign_flow_v08 checks
+[campaign_ttk_v08] OK  exit=0 script_errors=0 errors=0 25.6s | 21 campaign_ttk_v08 checks
+[features_v09] OK  exit=0 script_errors=0 errors=0 2.3s | features_v09 673 checks, failures 0
+[features_v010] OK  exit=0 script_errors=0 errors=0 2.0s | features_v010 191 checks, 0 failures
+[weapon_input_v010] OK  exit=0 script_errors=0 errors=0 2.4s | weapon_input_v010 34 checks, 0 failures
+[completion_v010] OK  exit=0 script_errors=0 errors=0 2.0s | completion_v010 309 checks, failures 0
+[player_feedback] OK  exit=0 script_errors=0 errors=0 2.1s | player feedback 28 checks, failures 0
+[hud_v011] OK  exit=0 script_errors=0 errors=0 1.9s | hud_v011 547 checks, failures 0
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: FAIL smoke,field

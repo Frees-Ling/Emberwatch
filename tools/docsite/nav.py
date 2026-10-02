@@ -348,8 +348,8 @@ for category in CATEGORIES:
             _e("v0.7.0 历史素材清单", "docs/development/ART_BACKLOG-v0.7.0.md", "上期来源与接入记录。", "record", version="v0.7.0"),
         ]))
     elif category.key in {"release", "changelog"}:
-        category.sections.insert(0, Section("当前版本与上一版", [
-            _e("v0.8.0 完整篇章更新说明", "docs/releases/v0.8.0.md", "最新已发布版本的功能与验证边界。", "record", version="v0.8.0"),
+        category.sections.insert(0, Section("历史版本参考", [
+            _e("v0.8.0 完整篇章更新说明", "docs/releases/v0.8.0.md", "历史发布版本的功能与验证边界。", "record", version="v0.8.0"),
             _e("v0.8.0 发布验收", "docs/release-v0.8.0.md", "下载、源码、附件摘要与测试。", "record", version="v0.8.0"),
             _e("v0.7.0 历史更新说明", "docs/releases/v0.7.0.md", "上一功能版本。", "record", version="v0.7.0"),
         ]))
@@ -405,6 +405,18 @@ for category in CATEGORIES:
             _e("v0.8.0 完整篇章开发实践", "docs/learning/12-完整篇章系统与开发实践.md", "当前机制、扩展方法、测试及导出操作。", "guide", version="v0.8.0"),
         ]))
 
+
+
+# 当前专项正式入库，历史工程原稿只在迁移资料入口列出。
+for category in CATEGORIES:
+    if category.key == "design":
+        category.sections.insert(0, Section("当前HUD与工程设计", [_e("v0.11.0 工程与HUD函数手册", "docs/design/工程收敛与统一HUD-v0.11.0.md", "组件设计、调用流程与发布诊断。", "reference", version="v0.11.0")]))
+    elif category.key == "start":
+        category.sections.insert(0, Section("当前界面指南", [_e("v0.11.0 玩家界面指南", "docs/learning/游戏玩法完整指南-v0.11.0.md", "十格战斗栏、状态与规则、物资计数。", "guide", version="v0.11.0")]))
+    elif category.key == "release":
+        category.sections.insert(0, Section("当前专项", [_e("v0.11.0 更新说明", "docs/releases/v0.11.0.md", "开发与发布状态分开记录。", "record", version="v0.11.0"), _e("工程收敛历史资料", "docs/archive/README.md", "旧目录独有字节与可追溯路径。", "record")]))
+    elif category.key == "qa":
+        category.sections.insert(0, Section("当前集中验收", [_e("v0.11.0 最终验收", "docs/development/validation/v0.11.0-final-acceptance.md", "集中验收真实证据与边界。", "record", version="v0.11.0")]))
 
 def all_paths() -> list[str]:
     """导航里登记的全部仓库相对路径，供启动自检使用。"""

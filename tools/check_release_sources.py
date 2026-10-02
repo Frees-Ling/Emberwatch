@@ -18,7 +18,7 @@ def main():
     audio=json.loads((ROOT/'data/audio.json').read_text())
     for value in audio['music'].values():assert (ROOT/value.removeprefix('res://')).exists(),value
     index=json.loads((ROOT/'docs/index-manifest.json').read_text());assert index['version']==version and not any(index[x] for x in ['unregistered','missing_navigation','broken_links'])
-    required=[f'docs/releases/{version}.md',f'docs/plans/{version}-真实游玩反馈实现清单.md',f'docs/learning/游戏玩法完整指南-{version}.md',f'docs/design/战场可读性与开发工具-{version}.md']
+    required=meta.get("required_documents") or [f'docs/releases/{version}.md',f'docs/plans/{version}-真实游玩反馈实现清单.md',f'docs/learning/游戏玩法完整指南-{version}.md',f'docs/design/战场可读性与开发工具-{version}.md']
     registered={x['path'] for x in index['files'] if x['registered']}
     assert set(required)<=registered,'当前版本文档必须正式登记'
     # 同一正文的副本用于排查；历史原稿/索引可以有合法重复，不擅自删除。

@@ -1,12 +1,17 @@
 extends RefCounted
 ## 同一语义只有一个图标入口；原生SVG支持高分辨率缩放，不烘焙中文文字。
 const ALIASES := {"low":"danger","shelter":"escort","safe":"invulnerable","switch":"backpack","heavy":"stun","wind":"dash","shield":"barrier","ice":"frozen","rift":"echo","collapse":"danger","wet":"gray_tide","ash":"ashfall","black":"echo"}
-const LABELS := {"heal":"回复药","barrier":"护盾符","bomb":"爆燃瓶","backpack":"行囊","dash":"冲刺","skill":"角色技能","escort":"护送","rescue":"救援","ritual":"仪式","shop":"行商","altar":"祭坛","cache":"物资","danger":"危险区","reward":"奖励","story":"剧情目标","blood_price":"血价","seal":"封印","mutation":"异变","echo":"幻影","famine":"恢复受限","gray_tide":"灰潮","frozen":"冻结","fire":"灼烧","shock":"感电","bleed":"流血","slow":"减速","invulnerable":"无敌","stun":"眩晕","ember":"角色资源","ashfall":"落焰"}
+const LABELS := {"heal":"回复药","barrier":"护盾符","bomb":"爆燃瓶","backpack":"行囊","dash":"冲刺","skill":"角色技能","escort":"护送","rescue":"救援","ritual":"仪式","shop":"行商","altar":"祭坛","cache":"物资","danger":"危险区","reward":"奖励","story":"剧情目标","blood_price":"血价","seal":"封印","mutation":"异变","echo":"幻影","famine":"恢复受限","gray_tide":"灰潮","frozen":"冻结","fire":"灼烧","shock":"感电","bleed":"流血","slow":"减速","invulnerable":"无敌","stun":"眩晕","ember":"角色资源","ashfall":"落焰","gold":"灰币","material":"灰烬碎片"}
 const ATLAS_IDS := ["heal", "barrier", "bomb", "backpack", "dash", "skill", "escort", "rescue", "ritual", "shop", "altar", "cache", "danger", "reward", "story", "blood_price", "seal", "mutation", "echo", "famine", "gray_tide", "frozen", "fire", "shock", "bleed", "slow", "invulnerable", "stun", "ember", "ashfall"]
 static var cache: Dictionary={}
 static func texture(id: String) -> Texture2D:
 	var key: String=ALIASES.get(id,id)
 	if cache.has(key): return cache[key]
+	if key in ["gold", "material"]:
+		var path := "res://assets/generated/v0.11/" + key + ".png"
+		if ResourceLoader.exists(path):
+			cache[key] = load(path)
+			return cache[key]
 	var cell_index:=ATLAS_IDS.find(key)
 	var atlas_path:="res://assets/generated/v0.10/battle-icons.png"
 	if cell_index>=0 and ResourceLoader.exists(atlas_path):

@@ -1,0 +1,17 @@
+AUDIT SNAPSHOT
+Timestamp:        20260929-013327
+HEAD:             d6c7d304aae4195b6fb6797babee7ded2a267ffa
+Branch:           feature/v0.6.0-difficulty-depth
+Dirty:            YES
+Porcelain total:  84
+  Modified:       43
+  Untracked:      41
+  Added:          0
+  Deleted:        0
+Untracked listed: 42
+Patch hash:       74c6e922aed4de9310d247a7973aeef27b31c84d6224e6181876beb86fda0a8d
+Untracked hash:   36b18d9d73f789d7e453f54a138c72d1a5f2a099235cdbe024301b665bef098b
+SNAPSHOT ID:      b5a9885c36fad732d1a347615dd37b5c074b0d5cf94664578e1e236111fb57a6
+Files copied:     563
+Porcelain after copy: 84  (漂移: 无)
+Scope:            Current v0.6 development worktree, frozen at 20260929-013327.

@@ -517,7 +517,7 @@ func run() -> void:
 	game.simulate(3.0)
 	check(game.lamp_chain.lit_count() == 1, "缺图时次灯仍然能充能点亮")
 	game.vision.refresh(game)
-	check(game.ui.hud.field_label.text != "" or game.state != "playing", "缺图时 HUD 场地状态行仍然有文本")
+	check(game.ui.hud.objective_icon.tooltip_text != "" or game.state != "playing", "缺图时目标图标保留场地机制悬停说明")
 	game.begin_chapter("lan_3_yin")
 	fast_forward()
 	var declared: int = int((game.chapter_mission.get("bell", {}) as Dictionary).get("oaths", 0))

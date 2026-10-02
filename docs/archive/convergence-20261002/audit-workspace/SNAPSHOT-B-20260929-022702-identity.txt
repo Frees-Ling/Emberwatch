@@ -1,0 +1,12 @@
+AUDIT SNAPSHOT B
+Timestamp:        20260929-022702
+HEAD:             d6c7d304aae4195b6fb6797babee7ded2a267ffa
+Branch:           feature/v0.6.0-difficulty-depth
+Porcelain total:  86
+SNAPSHOT ID:      5d7b4261471af2e000920b5b609afbad8512bfa4c440d5bb6cd2bd2df7c85886
+Peer session:     EXITED (ListAgents 无可达 agent)
+Delta vs b5a9885c: 4 files
+  D1 图片素材提示词.md            (doc, 01:37:25)
+  D2 docs/research/剧情与关卡研究.md (doc, new, 01:39:45)
+  D3 scripts/ui/briefing_layer.gd (code, Keymap 化, 228→234 行)
+  D4 tests/tutorial.gd            (code, +scan_hardcoded_keys, 372→411 行)

@@ -1,0 +1,111 @@
+# Emberwatch — Autonomous Status
+
+> 压缩状态快照。历史交给 git，细节交给 `EVIDENCE_REGISTRY.md`。
+> 本文件位于仓库之外（`GameTest/audit-workspace/`），因正式工作树写权限属实现会话。
+> 待实现会话停止后应移入 `docs/development/`。
+
+## Roles
+
+| 角色 | 会话 | 写权限 | 状态 |
+|---|---|---|---|
+| **Autonomous Developer** | **本会话** | **完整**（用户 2026-09-29 明确授权） | **ACTIVE** |
+| ~~Implementation~~ | `emberwatch-v0-6-0-d7` | — | **EXITED** |
+
+跨会话消息：`NOT DELIVERED`（未获批准即过期，不重发；对端已退出，已无意义）。
+循环语义：**completion-relative 60 秒**（非固定每分钟 cron；旧 cron `a7bf44c1` 已删除）。
+
+## Checkpoint — 2026-09-29 02:3x
+
+86 项 dirty state 已全部落盘为 3 个可审阅提交，工作区 **porcelain = 0**，已推送。
+
+| Commit | 内容 | 规模 |
+|---|---|---|
+| `5a9948f` | `feat(v0.6)` 章压力包络、恢复预算、护佑与祭坛、帮助系统 | 59 文件 +4523/-166 |
+| `2f842d9` | `docs(v0.6)` 设计文档、研究留痕、运行截图、发布说明 | 26 文件 +2110/-11 |
+| `3a9e773` | `chore(claude)` 隔离测试护栏结构化判定 | 3 文件 +426 |
+
+远端：`origin/feature/v0.6.0-difficulty-depth`（新建，已绑定 upstream）
+验证证据：全量 `tools/test_isolated.py` —— 18 套件全绿，零 SCRIPT ERROR，真实 `user://` 未被触碰。
+
+**未能按特性拆分的原因（已记录）**：`main.gd`（难度 +60 行 / 教程 +29 行）、
+`game_ui.gd`、`hud_layer.gd`、`game_data.gd`、`tests/tutorial.gd`、`tests/dialogue_ui.gd`、
+`tools/test_isolated.py`、`CHANGELOG.md` 共 8 个文件同时承载两条线，按特性拆会打断单文件。
+按 §20「安全第一」，改按代码 / 文档 / 工具三条可安全分开的边界拆。
+
+## Now
+
+- Snapshot **`b5a9885c`**（HEAD `d6c7d30`，84 dirty，563 文件含未跟踪）冻结于 2026-09-29 01:33:27
+- 快照全套测试 **PASS**（18 套件，零 SCRIPT ERROR，真实 `user://` 未触碰）
+- 两个审计收尾中：PHASE 1 汇总阶段；视觉/音频/叙事 11 视角运行中
+
+## Snapshot B（20260929-022702）
+
+```
+SNAPSHOT ID: 5d7b4261471af2e000920b5b609afbad8512bfa4c440d5bb6cd2bd2df7c85886
+HEAD: d6c7d304   Porcelain: 86   Peer session: EXITED
+```
+
+**Delta vs `b5a9885c` = 4 文件**，只对变更面审计（§16）：
+
+| 文件 | 性质 |
+|---|---|
+| `scripts/ui/briefing_layer.gd` | 代码：示意图键位改为 `Keymap.label_for("ally_order")`（228→234 行） |
+| `tests/tutorial.gd` | 代码：新增 `scan_hardcoded_keys()` 守卫测试（372→411 行） |
+| `图片素材提示词.md` | 文档 |
+| `docs/research/剧情与关卡研究.md` | 文档（新增） |
+
+**Delta 审计结论：PASS。** 受影响 4 套件（`smoke,tutorial,dialogue_ui,overlay`）全绿，
+`tutorial` 断言 279→280（新守卫生效），真实 `user://` 未被触碰。**无回归。**
+证据：`deltas/delta-b5a9885c-to-B.diff`（89 行）。
+
+## Done Recently
+
+- **产出 `test/v1.0-素材需求.md`**（29 项待处理素材：MISSING 6 / REDESIGN 21 / REPLACE 2），
+  含 Canonical 定义、负面清单、A 批次 15 项完整生图提示词、B 批次 14 项字段、占位规范、9 条验收标准
+- 建立 1 分钟自治审计循环（cron job `a7bf44c1`），变更门控：无变化则空转结束
+
+- 冻结快照 + 身份（`SNAPSHOT-b5a9885c-*.txt`）
+- `REPO_MAP.md`（脚本生成：76 模块 / 19 数据表 / 21 测试 / 15 工具）
+- `EVIDENCE_REGISTRY.md`（18 条已核实事实 + 6 条作废结论）
+- 核实 P0-1（沙盒可伪造，仍在）、P0-2（种子失效，收窄为 2 套件）、P0-4（报告工具是解析式）、P1-1（约束归属无工具可答）
+
+## Next
+
+1. 等实现会话产生新批次 → 冻结 **Snapshot B** → 只做 **Delta Audit**（§16）
+2. 按 `RELEASE_GATE_GAPS.md` 的推进顺序跟踪 4 项阻断缺口
+3. 不再启动新审计 swarm（§40/§48）；日常轮次 1 main + 0–2 specialist
+
+## Artifacts
+
+| 文件 | 内容 |
+|---|---|
+| `REPO_MAP.md` | 脚本生成的仓库索引（76 模块/19→22 数据表/21 测试/15 工具） |
+| `EVIDENCE_REGISTRY.md` | 29 条已核实事实（ID 可引用）+ 作废结论表 |
+| `RELEASE_GATE_GAPS.md` | v1.0.0 逐 Gate 差距分析，4 项阻断缺口 + 18 项次级 |
+| `ART_AUDIT_FINDINGS.md` | 美术审计 151 条发现聚合（脚本直接聚合，未经二次 LLM 重述） |
+| `SNAPSHOT-b5a9885c-*.txt` | 快照身份与变更清单 |
+
+**材料缺陷登记**：美术审计 workflow 的最终 `report` 字段被截断（343 行，停在 Enemy Audit），
+缺失 Boss/Environment/UI-VFX/Audio/Narrative/Art Debt/Roadmap/Human Review 章节；
+其 11 个视角的原始结构化产出完整，`ART_AUDIT_FINDINGS.md` 直接由原始数据聚合，不依赖该报告。
+另：`asset-matrix` 的一条 `findings` 为生成残片（`{"title":"verifi",...}`），聚合时已剔除。
+
+## Known Risks
+
+| ID | 风险 | 状态 |
+|---|---|---|
+| ~~SEC-001~~ | 测试隔离可被环境变量伪造 | ✅ **已修复** `07cf87d`，A/B 实证 + 15 条断言守卫 |
+| ~~P0-3~~ | 86 项未提交、无 checkpoint | ✅ **已提交并推送**（3 批 + 本批） |
+| BAL-007 | `difficulty.gd` / `pacing.gd` / `v060_shots.gd` 三套件固定种子为空操作 | 待修 |
+| BAL-008 | 无运行时闸门计数 → 无法判定 budget vs cap 谁在约束，**据此调参是盲调** | 待修（下一轮） |
+| BAL-013 | 旧模式并发蓄力上限由 2/3/4 静默降为恒定 2 | 待确认是否有意 |
+| BAL-015 | `item_system.gd:9 MAX_PENDING` 零引用 → `pending`/`actives` 无上限 | 待修 |
+| BAL-014 | `relics.json` 无数值字段，硬编码于 `run_inventory.gd:27-44` | 待修 |
+
+## External Blockers
+
+未评估。Apple 公证凭据 / Windows 签名证书 / 商店账号状态未知，需登记为 `EXTERNAL BLOCKER`，不阻塞其余工作。
+
+## Stable
+
+`test/`（main，v0.5.0）自 HEAD 未变；`assets/` 自 HEAD 未变（美术审计读取不受施工影响）。

@@ -51,7 +51,7 @@ func run() -> void:
 	check(game.ui.hud.icon_controls.skill.label.text=="4.2","skill remaining seconds visible")
 	check(game.ui.hud.icon_controls.skill.label.get_theme_font_size("font_size")>=22,"large skill countdown")
 	game.player.skill_cd=0;game.ui.refresh()
-	check(game.ui.hud.icon_controls.skill.label.text=="就绪","explicit ready state")
+	check(game.ui.hud.icon_controls.skill.label.text=="" and game.ui.hud.hotbar.skill.available,"ready state uses bright icon without redundant text")
 	for weapon in ["frost","thunder","ember","wind"]:
 		game.clear_combat_enemies();game.player.position=Vector2(640,400)
 		game.weapons.slots[0]=weapon;game.weapons.active=0;game.charged_attack.recovery=0

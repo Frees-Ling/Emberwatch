@@ -192,7 +192,7 @@ func run() -> void:
 	game.resume()
 	game.ui.refresh()
 	check(game.state == "playing" and game.ui.hud.visible, "chronicle battle HUD visible")
-	check(game.objective_line().length() > 6 and game.ui.hud.objective_label.text == game.objective_line(), "HUD objective follows the chapter")
+	check(game.objective_line().length() > 6 and not game.ui.hud.objective_label.text.is_empty() and game.ui.hud.objective_label.tooltip_text == game.objective_line(), "HUD objective follows the chapter")
 	check(game.ui.hud.get_index() > game.ui.vignette.get_index(), "HUD stays above the danger edge")
 	check(game.enemies.size() <= 64 and game.gems.size() <= 180 and game.combat.projectiles.size() <= 240, "bounded containers")
 	print(("PASS" if failures == 0 else "FAIL") + ": %d checks; combat, FSM attacks, swept collision, spatial oracle, safe spawn, progression, campaign, restart, soak" % checks)

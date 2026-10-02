@@ -1,7 +1,7 @@
 # 代码手册 · 卷 3：界面层 scripts/ui/
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-10-02T08:14:15+08:00 ｜ 基线提交：`da69704`（**有未提交改动**，本手册反映的是工作树内容。）
+> 生成时间：2026-10-02T08:58:31+08:00 ｜ 基线提交：`3678468`（**有未提交改动**，本手册反映的是工作树内容。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -22,7 +22,7 @@
 
 ---
 
-本卷覆盖 **16** 个文件、**223** 个函数。
+本卷覆盖 **18** 个文件、**231** 个函数。
 
 ---
 
@@ -61,7 +61,7 @@
 - **参数**：`at`：Vector2、`size`：int、`color`：Color
 - **返回值**：声明为 `Label`；函数体有 1 处 `return`：第 80 行 `return label`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 16 处
+- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 17 处
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`add_theme_font_size_override`、`add_theme_color_override`、`add_child`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
@@ -251,7 +251,7 @@
 - **参数**：`size`：int、`color`：Color
 - **返回值**：声明为 `Label`；函数体有 1 处 `return`：第 91 行 `return label`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 16 处
+- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 17 处
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`add_theme_font_size_override`、`add_theme_color_override`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
@@ -1294,7 +1294,7 @@
 - **参数**：`size`：int、`color`：Color、`align`：int（默认 `HORIZONTAL_ALIGNMENT_LEFT`）
 - **返回值**：声明为 `Label`；函数体有 1 处 `return`：第 229 行 `return label`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 16 处
+- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 17 处
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`add_theme_font_size_override`、`add_theme_color_override`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
@@ -2476,7 +2476,7 @@
 - **参数**：无
 - **返回值**：声明为 `void`；函数体有 1 处 `return`：第 646 行 `return`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_physics_process`（scripts/main.gd:1709）、`use`（scripts/systems/item_system.gd:109）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_perf_v08.gd:8）、`shot`（tests/campaign_v08_shots.gd:8） 等 25 处
+- **静态调用方**：`_physics_process`（scripts/main.gd:1709）、`use`（scripts/systems/item_system.gd:109）、`refresh_depth`（scripts/ui/hud_layer.gd:186）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_perf_v08.gd:8） 等 28 处
 - **关键算法/控制流**：3 个分支判断；调用 `is_instance_valid`、`toast_tick`、`get_physics_process_delta_time`、`tick`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
@@ -2519,7 +2519,7 @@
 - **参数**：`size`：int、`color`：Color
 - **返回值**：声明为 `Label`；函数体有 1 处 `return`：第 94 行 `return label`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 16 处
+- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 17 处
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`add_theme_font_size_override`、`maxi`、`add_theme_color_override`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
@@ -2735,9 +2735,9 @@
 
 ---
 
-## `scripts/ui/hud_layer.gd`
+## `scripts/ui/hotbar_slot.gd`
 
-**系统归属**：界面层 ｜ **行数**：295 ｜ **函数**：10
+**系统归属**：界面层 ｜ **行数**：64 ｜ **函数**：4
 
 **继承**：`Control` ｜ **class_name**：`（无）`
 
@@ -2745,54 +2745,162 @@
 
 **读取的数据文件**：无直接读取
 
-**依赖的脚本**：`scripts/systems/keymap_text.gd`、`scripts/ui/icon_vocabulary.gd`
+**依赖的脚本**：`scripts/ui/ui_tokens.gd`
+
+
+### 函数清单
+
+#### `_init`
+
+- **位置**：`scripts/ui/hotbar_slot.gd:13`（成员函数，函数体 11 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：对象构造时调用
+- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **关键算法/控制流**：0 个分支判断；调用 `new`、`add_child`、`caption`
+- **状态变化**：`icon`、`label`、`key_label`、`count_label`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `caption`
+
+- **位置**：`scripts/ui/hotbar_slot.gd:25`（成员函数，函数体 8 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`font_size`：int、`color`：Color
+- **返回值**：声明为 `Label`；函数体有 1 处 `return`：第 33 行 `return result`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_init`（scripts/ui/hotbar_slot.gd:13）
+- **关键算法/控制流**：0 个分支判断；调用 `new`、`add_theme_font_override`、`add_theme_font_size_override`、`add_theme_color_override`、`add_child`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `set_state`
+
+- **位置**：`scripts/ui/hotbar_slot.gd:34`（成员函数，函数体 22 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`texture`：Texture2D、`key`：String、`count`：String、`left`：float、`total`：float、`selected`：bool、`enabled`：bool、`description`：String
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`refresh_icons`（scripts/ui/hud_layer.gd:188）、`refresh_statuses`（scripts/ui/hud_layer.gd:244）
+- **关键算法/控制流**：0 个分支判断；调用 `maxf`、`minf`、`Vector2`、`Color`、`queue_redraw`
+- **状态变化**：`remaining`、`duration`、`active`、`available`
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `_draw`
+
+- **位置**：`scripts/ui/hotbar_slot.gd:57`（成员函数，函数体 7 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
+- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **关键算法/控制流**：2 个分支判断；调用 `draw_style_box`、`frame`、`Rect2`、`clampf`、`draw_rect`、`Vector2`、`maxf`、`Color`、`draw_arc`、`draw_line`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/ui/hud_layer.gd`
+
+**系统归属**：界面层 ｜ **行数**：260 ｜ **函数**：12
+
+**继承**：`Control` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：`scripts/systems/keymap_text.gd`、`scripts/ui/hotbar_slot.gd`、`scripts/ui/icon_vocabulary.gd`、`scripts/ui/ui_tokens.gd`
 
 
 ### 函数清单
 
 #### `setup`
 
-- **位置**：`scripts/ui/hud_layer.gd:56`（成员函数，函数体 46 行）
+- **位置**：`scripts/ui/hud_layer.gd:61`（成员函数，函数体 28 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`controller`：Node
 - **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
 - **静态调用方**：`_ready`（scripts/main.gd:214）、`create_player`（scripts/main.gd:389）、`start_run`（scripts/main.gd:766）、`setup_mission_actors`（scripts/main.gd:1012）、`spawn_altar`（scripts/main.gd:1044） 等 26 处
-- **关键算法/控制流**：0 个分支判断；调用 `setup_icon_bar`、`new`、`Color`、`Vector2`、`add_child`、`make_label`、`make_rect`
-- **状态变化**：`world`、`top_bar`、`name_label`、`hp_label`、`hp_track`、`hp_fill`、`status_label`、`title_label`、`objective_label`、`changes_label`、`xp_label`、`xp_track`、`xp_fill`、`supply_label`、`cooldown_label`、`field_label`、`kit_label`、`item_label`、`mechanic_label`、`hint_label`
+- **关键算法/控制流**：0 个分支判断；调用 `make_rect`、`Vector2`、`Color`、`make_label`、`make_icon`、`texture`、`hidden_label`、`setup_icon_bar`
+- **状态变化**：`world`、`top_bar`、`name_label`、`hp_label`、`hp_track`、`hp_fill`、`status_label`、`title_label`、`objective_label`、`objective_icon`、`xp_label`、`xp_track`、`xp_fill`、`kit_label`、`resource_track`、`resource_fill`、`changes_label`、`field_label`、`mechanic_label`、`item_label`、`supply_label`、`cooldown_label`、`hint_label`
 - **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：`tests/campaign_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/completion_v010.gd`、`tests/dialogue_ui.gd`
 
 #### `make_label`
 
-- **位置**：`scripts/ui/hud_layer.gd:104`（成员函数，函数体 13 行）
+- **位置**：`scripts/ui/hud_layer.gd:91`（成员函数，函数体 11 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
-- **参数**：`at`：Vector2、`size`：int、`color`：Color、`align`：int（默认 `HORIZONTAL_ALIGNMENT_LEFT`）、`width`：float（默认 `-1.0`）
-- **返回值**：声明为 `Label`；函数体有 1 处 `return`：第 117 行 `return control`
+- **参数**：`at`：Vector2、`font_size`：int、`color`：Color、`align`：int（默认 `HORIZONTAL_ALIGNMENT_LEFT`）、`width`：float（默认 `-1.0`）
+- **返回值**：声明为 `Label`；函数体有 1 处 `return`：第 102 行 `return label`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 16 处
-- **关键算法/控制流**：1 个分支判断；调用 `new`、`add_theme_font_size_override`、`add_theme_color_override`、`Color`、`add_theme_constant_override`、`add_child`
+- **静态调用方**：`setup`（scripts/ui/achievement_page.gd:24）、`setup`（scripts/ui/briefing_layer.gd:28）、`build_section`（scripts/ui/briefing_layer.gd:126）、`build_keys`（scripts/ui/briefing_layer.gd:161）、`_build_title_row`（scripts/ui/dialogue_layer.gd:131） 等 17 处
+- **关键算法/控制流**：0 个分支判断；调用 `new`、`add_theme_font_override`、`add_theme_font_size_override`、`add_theme_color_override`、`Vector2`、`maxf`、`add_child`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `hidden_label`
+
+- **位置**：`scripts/ui/hud_layer.gd:103`（成员函数，函数体 3 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`at`：Vector2、`width`：float
+- **返回值**：声明为 `Label`；函数体有 1 处 `return`：第 106 行 `return label`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`setup`（scripts/ui/hud_layer.gd:61）
+- **关键算法/控制流**：0 个分支判断；调用 `make_label`、`hide`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `make_rect`
 
-- **位置**：`scripts/ui/hud_layer.gd:119`（成员函数，函数体 7 行）
+- **位置**：`scripts/ui/hud_layer.gd:107`（成员函数，函数体 7 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`at`：Vector2、`box_size`：Vector2、`color`：Color
-- **返回值**：声明为 `ColorRect`；函数体有 1 处 `return`：第 126 行 `return rect`
+- **返回值**：声明为 `ColorRect`；函数体有 1 处 `return`：第 114 行 `return rect`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup`（scripts/ui/hud_layer.gd:56）
+- **静态调用方**：`setup`（scripts/ui/hud_layer.gd:61）
 - **关键算法/控制流**：0 个分支判断；调用 `new`、`add_child`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
+#### `make_icon`
+
+- **位置**：`scripts/ui/hud_layer.gd:115`（成员函数，函数体 8 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`at`：Vector2、`box_size`：Vector2
+- **返回值**：声明为 `TextureRect`；函数体有 1 处 `return`：第 123 行 `return icon`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`setup`（scripts/ui/hud_layer.gd:61）、`setup_icon_bar`（scripts/ui/hud_layer.gd:124）
+- **关键算法/控制流**：0 个分支判断；调用 `new`、`add_child`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+#### `setup_icon_bar`
+
+- **位置**：`scripts/ui/hud_layer.gd:124`（成员函数，函数体 25 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`setup`（scripts/ui/hud_layer.gd:61）
+- **关键算法/控制流**：5 个分支判断；调用 `size`、`new`、`Vector2`、`add_child`、`make_icon`、`append`、`hide`、`texture`、`make_label`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
 #### `tick`
 
-- **位置**：`scripts/ui/hud_layer.gd:129`（成员函数，函数体 1 行）
-- **用途**：提示改由 GameUI 的独立提示层绘制，HUD 隐藏时也要能看见。
+- **位置**：`scripts/ui/hud_layer.gd:150`（成员函数，函数体 1 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`_dt`：float
 - **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
@@ -2804,87 +2912,74 @@
 
 #### `refresh`
 
-- **位置**：`scripts/ui/hud_layer.gd:132`（成员函数，函数体 73 行）
+- **位置**：`scripts/ui/hud_layer.gd:152`（成员函数，函数体 33 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体有 1 处 `return`：第 134 行 `return`
+- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_physics_process`（scripts/main.gd:1709）、`use`（scripts/systems/item_system.gd:109）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_perf_v08.gd:8）、`shot`（tests/campaign_v08_shots.gd:8） 等 25 处
-- **关键算法/控制流**：8 个分支判断；调用 `is_instance_valid`、`clampf`、`maxf`、`ceili`、`roundi`、`Color`、`mode_name`、`current`、`get`、`create_tween` 等 26 个
-- **状态变化**：`visible_chapter`
-- **边界条件**：提前返回处即边界条件，见上方 return 列表
+- **静态调用方**：`_physics_process`（scripts/main.gd:1709）、`use`（scripts/systems/item_system.gd:109）、`refresh_depth`（scripts/ui/hud_layer.gd:186）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_perf_v08.gd:8） 等 28 处
+- **关键算法/控制流**：1 个分支判断；调用 `is_instance_valid`、`current`、`ceili`、`roundi`、`clampf`、`maxf`、`Color`、`current_act`、`get`、`target_text` 等 20 个
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/achievements.gd`、`tests/campaign_perf_v08.gd`、`tests/campaign_v08_shots.gd`、`tests/capture.gd`
 
 #### `refresh_depth`
 
-- **位置**：`scripts/ui/hud_layer.gd:207`（成员函数，函数体 12 行）
+- **位置**：`scripts/ui/hud_layer.gd:186`（成员函数，函数体 1 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`refresh`（scripts/ui/hud_layer.gd:132）
-- **关键算法/控制流**：1 个分支判断；调用 `current_act`、`get`、`target_text`、`progress_text`、`xp_needed`、`Vector2`、`label_for`、`add_theme_font_size_override`
+- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **关键算法/控制流**：0 个分支判断；调用 `refresh`
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
-- **相关测试**：静态匹配未找到引用该函数的测试
-
-#### `setup_icon_bar`
-
-- **位置**：`scripts/ui/hud_layer.gd:221`（成员函数，函数体 22 行）
-- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
-- **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
-- **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup`（scripts/ui/hud_layer.gd:56）
-- **关键算法/控制流**：4 个分支判断；调用 `new`、`Vector2`、`texture`、`add_child`、`make_label`、`Color`、`add_theme_font_size_override`、`append`
-- **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `refresh_icons`
 
-- **位置**：`scripts/ui/hud_layer.gd:244`（成员函数，函数体 20 行）
+- **位置**：`scripts/ui/hud_layer.gd:188`（成员函数，函数体 55 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`refresh`（scripts/ui/hud_layer.gd:132）
-- **关键算法/控制流**：8 个分支判断；调用 `has`、`add_theme_color_override`、`Color`、`label_for`、`size`、`texture`、`description`、`queue_redraw`
+- **静态调用方**：`refresh`（scripts/ui/hud_layer.gd:152）
+- **关键算法/控制流**：13 个分支判断；调用 `texture`、`get`、`begins_with`、`size`、`cooldown_left`、`definition`、`has`、`set_state`、`label_for`、`refresh_statuses` 等 12 个
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
-#### `_draw`
+#### `refresh_statuses`
 
-- **位置**：`scripts/ui/hud_layer.gd:265`（成员函数，函数体 12 行）
+- **位置**：`scripts/ui/hud_layer.gd:244`（成员函数，函数体 13 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
 - **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
-- **调用时机**：节点需要重绘时由引擎调用（仅 CanvasItem）
-- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
-- **关键算法/控制流**：4 个分支判断；调用 `is_instance_valid`、`has`、`clampf`、`maxf`、`draw_rect`、`Rect2`、`Vector2`、`Color`、`draw_arc`、`draw_item_cooldowns`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`refresh_icons`（scripts/ui/hud_layer.gd:188）
+- **关键算法/控制流**：6 个分支判断；调用 `append`、`size`、`set_state`、`texture`、`maxf`、`description`、`add_theme_font_size_override`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 #### `draw_item_cooldowns`
 
-- **位置**：`scripts/ui/hud_layer.gd:282`（成员函数，函数体 13 行）
-- **用途**：道具冷却属于公共HUD：旧模式也显示，不依赖完整篇章绘制层。
+- **位置**：`scripts/ui/hud_layer.gd:258`（成员函数，函数体 2 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：无
-- **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_draw`（scripts/ui/hud_layer.gd:265）
-- **关键算法/控制流**：4 个分支判断；调用 `size`、`Vector2`、`draw_string`、`Color`、`has`、`draw_texture_rect`、`Rect2`、`key_label_for`、`definition`、`cooldown_left` 等 14 个
+- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **关键算法/控制流**：0 个分支判断；调用 未识别到对其它函数的调用
 - **状态变化**：未识别到对本文件成员变量的写入
-- **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **边界条件**：函数体无提前返回；无分支，线性执行
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
 
 ## `scripts/ui/icon_vocabulary.gd`
 
-**系统归属**：界面层 ｜ **行数**：29 ｜ **函数**：3
+**系统归属**：界面层 ｜ **行数**：34 ｜ **函数**：3
 
 **继承**：`RefCounted` ｜ **class_name**：`（无）`
 
@@ -2899,25 +2994,25 @@
 
 #### `texture`
 
-- **位置**：`scripts/ui/icon_vocabulary.gd:7`（静态函数，函数体 14 行）
+- **位置**：`scripts/ui/icon_vocabulary.gd:7`（静态函数，函数体 19 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
-- **返回值**：声明为 `Texture2D`；函数体有 1 处 `return`：第 21 行 `return cache[key]`
+- **返回值**：声明为 `Texture2D`；函数体有 2 处 `return`：第 14 行 `return cache[key]`；第 26 行 `return cache[key]`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`draw_overlay`（scripts/systems/depth_view.gd:73）、`build_section`（scripts/ui/briefing_layer.gd:126）、`setup_icon_bar`（scripts/ui/hud_layer.gd:221）、`refresh_icons`（scripts/ui/hud_layer.gd:244）、`paint`（scripts/ui/icon_vocabulary.gd:22）
-- **关键算法/控制流**：3 个分支判断；调用 `get`、`has`、`find`、`exists`、`get_size`、`Vector2`、`new`、`Rect2`
+- **静态调用方**：`draw_overlay`（scripts/systems/depth_view.gd:73）、`build_section`（scripts/ui/briefing_layer.gd:126）、`setup`（scripts/ui/hud_layer.gd:61）、`setup_icon_bar`（scripts/ui/hud_layer.gd:124）、`refresh`（scripts/ui/hud_layer.gd:152） 等 9 处
+- **关键算法/控制流**：5 个分支判断；调用 `get`、`has`、`exists`、`find`、`get_size`、`Vector2`、`new`、`Rect2`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
-- **相关测试**：静态匹配未找到引用该函数的测试
+- **相关测试**：`tests/hud_v011.gd`
 
 #### `paint`
 
-- **位置**：`scripts/ui/icon_vocabulary.gd:22`（静态函数，函数体 2 行）
+- **位置**：`scripts/ui/icon_vocabulary.gd:27`（静态函数，函数体 2 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`canvas`：CanvasItem、`id`：String、`at`：Vector2、`size`：float、`color`：Color（默认 `Color.WHITE`）
 - **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`draw_ground`（scripts/systems/depth_view.gd:18）、`draw_marker`（scripts/systems/depth_view.gd:126）
+- **静态调用方**：`_draw`（scripts/systems/arena_view.gd:370）、`draw_ground`（scripts/systems/depth_view.gd:18）、`draw_marker`（scripts/systems/depth_view.gd:117）
 - **关键算法/控制流**：1 个分支判断；调用 `texture`、`draw_texture_rect`、`Rect2`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
@@ -2925,12 +3020,12 @@
 
 #### `description`
 
-- **位置**：`scripts/ui/icon_vocabulary.gd:26`（静态函数，函数体 3 行）
+- **位置**：`scripts/ui/icon_vocabulary.gd:31`（静态函数，函数体 3 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`id`：String
-- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 29 行 `return str(LABELS.get(key,"未知标记"))+"："+str(explanations.get(key,"在F1教程或Tab详情中查看机制。"))`
+- **返回值**：声明为 `String`；函数体有 1 处 `return`：第 34 行 `return str(LABELS.get(key,"未知标记"))+"："+str(explanations.get(key,"在F1教程或Tab详情中查看机制。"))`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`setup_act`（scripts/systems/campaign_world.gd:33）、`refresh_icons`（scripts/ui/hud_layer.gd:244）
+- **静态调用方**：`setup_act`（scripts/systems/campaign_world.gd:33）、`refresh_icons`（scripts/ui/hud_layer.gd:188）、`refresh_statuses`（scripts/ui/hud_layer.gd:244）
 - **关键算法/控制流**：0 个分支判断；调用 `get`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
@@ -2940,7 +3035,7 @@
 
 ## `scripts/ui/inventory_slot.gd`
 
-**系统归属**：界面层 ｜ **行数**：17 ｜ **函数**：3
+**系统归属**：界面层 ｜ **行数**：24 ｜ **函数**：4
 
 **继承**：`Button` ｜ **class_name**：`（无）`
 
@@ -2948,19 +3043,19 @@
 
 **读取的数据文件**：无直接读取
 
-**依赖的脚本**：`scripts/systems/backpack_system.gd`
+**依赖的脚本**：`scripts/systems/backpack_system.gd`、`scripts/ui/ui_tokens.gd`
 
-**声明的信号**：`transferred`（第 3 行）
+**声明的信号**：`transferred`（第 4 行）
 
 
 ### 函数清单
 
 #### `_get_drag_data`
 
-- **位置**：`scripts/ui/inventory_slot.gd:9`（成员函数，函数体 4 行）
+- **位置**：`scripts/ui/inventory_slot.gd:10`（成员函数，函数体 4 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`_at`：Vector2
-- **返回值**：声明为 `Variant`；函数体有 1 处 `return`：第 13 行 `return payload.duplicate()`
+- **返回值**：声明为 `Variant`；函数体有 1 处 `return`：第 14 行 `return payload.duplicate()`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
 - **关键算法/控制流**：1 个分支判断；调用 `is_empty`、`get`、`can_equip`、`new`、`name_of`、`set_drag_preview`、`duplicate`
@@ -2970,10 +3065,10 @@
 
 #### `_can_drop_data`
 
-- **位置**：`scripts/ui/inventory_slot.gd:14`（成员函数，函数体 1 行）
+- **位置**：`scripts/ui/inventory_slot.gd:15`（成员函数，函数体 1 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`_at`：Vector2、`data`：Variant
-- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 15 行 `return data is Dictionary and Backpack.can_move(world,data,target,slot,previous)`
+- **返回值**：声明为 `bool`；函数体有 1 处 `return`：第 16 行 `return data is Dictionary and Backpack.can_move(world,data,target,slot,previous)`
 - **调用时机**：下划线开头但不在已知引擎回调表中，需人工确认调用时机。
 - **静态调用方**：`run`（tests/player_feedback.gd:19）
 - **关键算法/控制流**：0 个分支判断；调用 `can_move`
@@ -2983,7 +3078,7 @@
 
 #### `_drop_data`
 
-- **位置**：`scripts/ui/inventory_slot.gd:16`（成员函数，函数体 1 行）
+- **位置**：`scripts/ui/inventory_slot.gd:17`（成员函数，函数体 1 行）
 - **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
 - **参数**：`_at`：Vector2、`data`：Variant
 - **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
@@ -2993,6 +3088,19 @@
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
 - **相关测试**：`tests/player_feedback.gd`
+
+#### `_ready`
+
+- **位置**：`scripts/ui/inventory_slot.gd:20`（成员函数，函数体 4 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：无
+- **返回值**：声明为 `void`；函数体没有 `return`；无分支
+- **调用时机**：节点进入场景树后由引擎调用一次
+- **静态调用方**：静态匹配未找到调用方（可能是引擎回调、信号处理函数，或只被外部脚本调用）
+- **关键算法/控制流**：0 个分支判断；调用 `add_theme_stylebox_override`、`frame`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：函数体无提前返回；无分支，线性执行
+- **相关测试**：静态匹配未找到引用该函数的测试
 
 ---
 
@@ -3031,7 +3139,7 @@
 - **参数**：`world`：Node
 - **返回值**：声明为 `void`；函数体没有 `return`；有分支但全部汇合到末尾
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`_physics_process`（scripts/main.gd:1709）、`use`（scripts/systems/item_system.gd:109）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_perf_v08.gd:8）、`shot`（tests/campaign_v08_shots.gd:8） 等 25 处
+- **静态调用方**：`_physics_process`（scripts/main.gd:1709）、`use`（scripts/systems/item_system.gd:109）、`refresh_depth`（scripts/ui/hud_layer.gd:186）、`run`（tests/achievements.gd:20）、`run`（tests/campaign_perf_v08.gd:8） 等 28 处
 - **关键算法/控制流**：1 个分支判断；调用 `level_for`、`bool`、`set_shader_parameter`、`pulse_for`
 - **状态变化**：`level`
 - **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
@@ -3195,6 +3303,36 @@
 - **关键算法/控制流**：1 个分支判断；调用 `create_tween`、`tween_property`、`duration`、`tween_callback`、`is_valid`、`call`
 - **状态变化**：`tween`
 - **边界条件**：函数体无提前返回；分支判断见「关键算法/控制流」
+- **相关测试**：静态匹配未找到引用该函数的测试
+
+---
+
+## `scripts/ui/ui_tokens.gd`
+
+**系统归属**：界面层 ｜ **行数**：21 ｜ **函数**：1
+
+**继承**：`RefCounted` ｜ **class_name**：`（无）`
+
+**职责**：源码文件头未写注释。
+
+**读取的数据文件**：无直接读取
+
+**依赖的脚本**：无 preload 依赖
+
+
+### 函数清单
+
+#### `frame`
+
+- **位置**：`scripts/ui/ui_tokens.gd:15`（静态函数，函数体 6 行）
+- **用途**：**源码未写注释**，用途需读函数体；本手册不代为推断。
+- **参数**：`active`：bool（默认 `false`）
+- **返回值**：声明为 `StyleBoxFlat`；函数体有 1 处 `return`：第 21 行 `return style`
+- **调用时机**：由调用方决定；见上方调用方列表。
+- **静态调用方**：`_draw`（scripts/ui/hotbar_slot.gd:57）、`_ready`（scripts/ui/inventory_slot.gd:20）
+- **关键算法/控制流**：0 个分支判断；调用 `new`、`Color`、`set_border_width_all`、`set_corner_radius_all`
+- **状态变化**：未识别到对本文件成员变量的写入
+- **边界条件**：提前返回处即边界条件，见上方 return 列表
 - **相关测试**：静态匹配未找到引用该函数的测试
 
 ---

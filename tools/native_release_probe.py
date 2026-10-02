@@ -5,6 +5,9 @@
 import argparse,hashlib,json,os,re,shutil,subprocess,tempfile,uuid
 from pathlib import Path
 from test_isolated import build_sandbox,find_godot,prepare_project,hash_real_user_data
+from project_identity import require_root
+require_root()
+
 ROOT=Path(__file__).resolve().parents[1]
 def run(args,**kwargs):return subprocess.run(args,check=True,text=True,capture_output=True,**kwargs)
 def main():
@@ -39,13 +42,13 @@ def main():
             assert not re.search(r'SCRIPT ERROR|^ERROR:',text,re.M),text
             assert 'domain=release developer_tools=false' in text
             assert meta['release_data_generation'] in (user/'release-generation.cfg').read_text()
-        boot('v010-native-macos-first.txt')
+        boot(meta['version']+'-native-macos-first.txt')
         assert not any((user/x).exists() and (user/x).read_text(errors='replace')=='legacy sentinel' for x in old)
-        marker=user/'domains/release/same-generation.keep';marker.write_text('new progress');boot('v010-native-macos-second.txt');assert marker.read_text()=='new progress'
+        marker=user/'domains/release/same-generation.keep';marker.write_text('new progress');boot(meta['version']+'-native-macos-second.txt');assert marker.read_text()=='new progress'
         assert before==hash_real_user_data(),'真实玩家数据被改变'
         source_commit=run(['git','rev-parse','HEAD'],cwd=ROOT,env=dict(os.environ,DEVELOPER_DIR='/Library/Developer/CommandLineTools')).stdout.strip()
         report={'source_commit':source_commit,'version':meta['version'],'generation':meta['release_data_generation'],'dmg_verified':True,'bundle_version':info,'signature':'ad-hoc verified, not notarized','native_release_binary':True,'isolated_full_code_pack':True,'pack_configuration_delta':'only custom user directory name in physically isolated app copy; resource seal differs only in private copy; original DMG signature verified', 'public_binary_sha256':hashlib.sha256(original_binary.read_bytes()).hexdigest(),'old_data_removed':True,'same_generation_preserved':True,'developer_panel_disabled':True,'real_user_hash_unchanged':True,'script_errors':0,'errors':0,'status':'passed'}
-        (out/'v010-native-macos.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(json.dumps(report,ensure_ascii=False))
+        (out/(meta['version']+'-native-macos.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print(json.dumps(report,ensure_ascii=False))
     finally:
         if mounted:subprocess.run(['hdiutil','detach',str(mount)],capture_output=True)
         shutil.rmtree(project,ignore_errors=True);shutil.rmtree(mount,ignore_errors=True);shutil.rmtree(app_copy,ignore_errors=True);shutil.rmtree(user,ignore_errors=True)

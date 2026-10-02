@@ -1,0 +1,10 @@
+{
+  "repository": "Frees-Ling/Emberwatch",
+  "current_tag": "v999.999.999",
+  "previous_tag": "v0.10.0",
+  "status": "failed",
+  "releases": {},
+  "errors": [
+    "TAG_OR_ACCESS: 无法读取 v999.999.999；检查仓库身份、标签存在与令牌权限；api repos/Frees-Ling/Emberwatch/git/ref/tags/v999.999.999: gh: Not Found (HTTP 404)"
+  ]
+}

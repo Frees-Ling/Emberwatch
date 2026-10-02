@@ -1,7 +1,7 @@
 # 代码手册 · 卷 4：角色与敌人 scripts/actors/
 
 > **自动生成，请勿手改。** 由 `python3 -m tools.docsite.codemanual` 从当前源码提取。
-> 生成时间：2026-10-02T08:14:15+08:00 ｜ 基线提交：`da69704`（**有未提交改动**，本手册反映的是工作树内容。）
+> 生成时间：2026-10-02T08:58:31+08:00 ｜ 基线提交：`3678468`（**有未提交改动**，本手册反映的是工作树内容。）
 >
 > 重新生成：`python3 tools/serve_docs.py --build`
 
@@ -521,7 +521,7 @@ Node2D
 - **参数**：无
 - **返回值**：声明为 `float`；函数体有 1 处 `return`：第 63 行 `return clampf((hp-remaining_after_stage())/maxf(1,phase_hp[stage-1]),0,1) if finale else hp/maxf(1,max_hp)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`draw_boss_bars`（scripts/systems/depth_view.gd:130）
+- **静态调用方**：`draw_boss_bars`（scripts/systems/depth_view.gd:121）
 - **关键算法/控制流**：0 个分支判断；调用 `clampf`、`remaining_after_stage`、`maxf`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表
@@ -1078,7 +1078,7 @@ Node2D
 - **参数**：无
 - **返回值**：声明为 `int`；函数体有 2 处 `return`：第 130 行 `return 5 + level * 3`；第 136 行 `return base + linear * level + ceili(bend * late * late)`
 - **调用时机**：由调用方决定；见上方调用方列表。
-- **静态调用方**：`resume`（scripts/main.gd:1574）、`force_play_state`（scripts/main.gd:1611）、`simulate`（scripts/main.gd:1730）、`level_up`（scripts/main.gd:2407）、`sheet_text`（scripts/ui/character_sheet.gd:100） 等 12 处
+- **静态调用方**：`resume`（scripts/main.gd:1574）、`force_play_state`（scripts/main.gd:1611）、`simulate`（scripts/main.gd:1730）、`level_up`（scripts/main.gd:2407）、`sheet_text`（scripts/ui/character_sheet.gd:100） 等 11 处
 - **关键算法/控制流**：1 个分支判断；调用 `is_empty`、`maxi`、`get`、`maxf`、`ceili`
 - **状态变化**：未识别到对本文件成员变量的写入
 - **边界条件**：提前返回处即边界条件，见上方 return 列表

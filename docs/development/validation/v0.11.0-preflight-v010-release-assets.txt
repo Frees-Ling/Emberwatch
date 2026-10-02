@@ -1,0 +1,15 @@
+[current] v0.10.0 draft=False
+Emberwatch-v0.10.0-windows-x64.exe	size=218012504	state=uploaded	digest=sha256:7392b9e7bc9e5cd0deba8751e3cc58bcdfa897db3a938d45678213c2b12e205c
+Emberwatch-v0.10.0-macos.dmg	size=170787461	state=uploaded	digest=sha256:abe5cc94b7ed55083c6b07bc5ae4bce073fbd9b6225a7fdc69b4856d2e120d27
+Emberwatch-v0.10.0-source.zip	size=252259409	state=uploaded	digest=sha256:85941cc489665a5657cba48687c8721d3041d7ebea519f72b09258720552445c
+Release-report-v0.10.0.md	size=1019	state=uploaded	digest=sha256:424f683cd19c13018f78bd73e1fbdc9742234262fe2d014cb94ed66289ce19e2
+SHA256SUMS.txt	size=464	state=uploaded	digest=sha256:cf95536e0d90b6f2ae541a98f90be8e82903b24ae0c4f6115e2b8b6be6bff6d3
+manifest.json	size=2439	state=uploaded	digest=sha256:cec0bbbc764fdbe5e51e47376ffe3e067b8731fbcdfbeeb4d8b6db8c7803c365
+
+[previous] v0.9.0 draft=False
+Release-report-v0.9.0.md	size=2383	state=uploaded	digest=sha256:8b52d0da8eded2fa0572dd6e8105dd51a73e8545fb4b974a7cb689ca9dc9763d
+Emberwatch-v0.9.0-windows-x64.exe	size=213980976	state=uploaded	digest=sha256:6a48ff05e839846374553082c5e72309309cabb48d39ae68af0e0d1d22d344f9
+manifest.json	size=1942	state=uploaded	digest=sha256:1ec8920e2e2ac958a5c1bad7b4d18ee19c187dc19320fed82589d23908be5bfb
+Emberwatch-v0.9.0-macos.dmg	size=167884500	state=uploaded	digest=sha256:47867f83866b6c1dbb4d037fdc4a350e38e18718da4805c77e0907eed5e52d69
+Emberwatch-v0.9.0-source.zip	size=228979574	state=uploaded	digest=sha256:91a3cf2fc3f6aada3cc48f65183fd41f51b28c4f081344647c3f86a634125235
+SHA256SUMS.txt	size=460	state=uploaded	digest=sha256:f5b28b65cb05ab721b3d6203e4803fea74257ecfb506bd5f9694841d5a45a54e

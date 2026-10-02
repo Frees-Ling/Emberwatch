@@ -1,7 +1,7 @@
 # 函数索引（从当前源码生成）
 
-> **自动生成，请勿手改。** 生成时间：2026-10-02T08:14:15+08:00 ｜ 基线提交：`da69704`。
-> 共 **141** 个文件、**1391** 个函数。
+> **自动生成，请勿手改。** 生成时间：2026-10-02T08:58:31+08:00 ｜ 基线提交：`3678468`。
+> 共 **145** 个文件、**1405** 个函数。
 >
 > 这是**行号级**索引；带完整说明的版本见同目录其余各卷。
 > 网页端可在「函数索引」页按名称搜索：`python3 tools/serve_docs.py` 后打开 `/funcindex`。
@@ -592,18 +592,18 @@
 | `combat_actions` | 634 | `—` | `Array` | 0 |
 | `combat_action_label` | 656 | `action_id: String` | `String` | 2 |
 
-### `scripts/systems/depth_view.gd`（158 行，8 个函数）
+### `scripts/systems/depth_view.gd`（149 行，8 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
 | `_draw` | 10 | `—` | `void` | 3 |
 | `draw_ground` | 18 | `—` | `void` | 22 |
-| `draw_overlay` | 73 | `—` | `void` | 23 |
-| `field` | 121 | `row: int, state: int, point: Vector2, size: float` | `void` | 1 |
-| `draw_marker` | 126 | `point: Vector2, id: String, color: Color` | `void` | 0 |
-| `draw_boss_bars` | 130 | `boss: Node` | `void` | 2 |
-| `draw_debug_geometry` | 143 | `—` | `void` | 8 |
-| `draw_charge_meter` | 154 | `—` | `void` | 1 |
+| `draw_overlay` | 73 | `—` | `void` | 19 |
+| `field` | 112 | `row: int, state: int, point: Vector2, size: float` | `void` | 1 |
+| `draw_marker` | 117 | `point: Vector2, id: String, color: Color` | `void` | 0 |
+| `draw_boss_bars` | 121 | `boss: Node` | `void` | 2 |
+| `draw_debug_geometry` | 134 | `—` | `void` | 8 |
+| `draw_charge_meter` | 145 | `—` | `void` | 1 |
 
 ### `scripts/systems/developer_tools.gd`（99 行，6 个函数）
 
@@ -1231,7 +1231,7 @@
 | `ledger` | 147 | `world: Node` | `String` | 3 |
 | `rebuild_routes` | 154 | `—` | `void` | 1 |
 
-## scripts/ui/ — 16 个文件、223 个函数
+## scripts/ui/ — 18 个文件、231 个函数
 
 ### `scripts/ui/achievement_page.gd`（255 行，10 个函数）
 
@@ -1482,36 +1482,48 @@
 | `add_field` | 330 | `id: String, data: Dictionary` | `void` | 0 |
 | `_unhandled_input` | 336 | `event: InputEvent` | `void` | 2 |
 
-### `scripts/ui/hud_layer.gd`（295 行，10 个函数）
+### `scripts/ui/hotbar_slot.gd`（64 行，4 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
-| `setup` | 56 | `controller: Node` | `void` | 0 |
-| `make_label` | 104 | `at: Vector2, size: int, color: Color, align: int, width: float` | `Label` | 1 |
-| `make_rect` | 119 | `at: Vector2, box_size: Vector2, color: Color` | `ColorRect` | 0 |
-| `tick` | 129 | `_dt: float` | `void` | 0 |
-| `refresh` | 132 | `—` | `void` | 8 |
-| `refresh_depth` | 207 | `—` | `void` | 1 |
-| `setup_icon_bar` | 221 | `—` | `void` | 4 |
-| `refresh_icons` | 244 | `—` | `void` | 8 |
-| `_draw` | 265 | `—` | `void` | 4 |
-| `draw_item_cooldowns` | 282 | `—` | `void` | 4 |
+| `_init` | 13 | `—` | `void` | 0 |
+| `caption` | 25 | `font_size: int, color: Color` | `Label` | 0 |
+| `set_state` | 34 | `texture: Texture2D, key: String, count: String, left: float, total: float, selected: bool, enabled: bool, description: String` | `void` | 0 |
+| `_draw` | 57 | `—` | `void` | 2 |
 
-### `scripts/ui/icon_vocabulary.gd`（29 行，3 个函数）
+### `scripts/ui/hud_layer.gd`（260 行，12 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
-| `texture` | 7 | `id: String` | `Texture2D` | 3 |
-| `paint` | 22 | `canvas: CanvasItem, id: String, at: Vector2, size: float, color: Color` | `void` | 1 |
-| `description` | 26 | `id: String` | `String` | 0 |
+| `setup` | 61 | `controller: Node` | `void` | 0 |
+| `make_label` | 91 | `at: Vector2, font_size: int, color: Color, align: int, width: float` | `Label` | 0 |
+| `hidden_label` | 103 | `at: Vector2, width: float` | `Label` | 0 |
+| `make_rect` | 107 | `at: Vector2, box_size: Vector2, color: Color` | `ColorRect` | 0 |
+| `make_icon` | 115 | `at: Vector2, box_size: Vector2` | `TextureRect` | 0 |
+| `setup_icon_bar` | 124 | `—` | `void` | 5 |
+| `tick` | 150 | `_dt: float` | `void` | 0 |
+| `refresh` | 152 | `—` | `void` | 1 |
+| `refresh_depth` | 186 | `—` | `void` | 0 |
+| `refresh_icons` | 188 | `—` | `void` | 13 |
+| `refresh_statuses` | 244 | `—` | `void` | 6 |
+| `draw_item_cooldowns` | 258 | `—` | `void` | 0 |
 
-### `scripts/ui/inventory_slot.gd`（17 行，3 个函数）
+### `scripts/ui/icon_vocabulary.gd`（34 行，3 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
-| `_get_drag_data` | 9 | `_at: Vector2` | `Variant` | 1 |
-| `_can_drop_data` | 14 | `_at: Vector2, data: Variant` | `bool` | 0 |
-| `_drop_data` | 16 | `_at: Vector2, data: Variant` | `void` | 1 |
+| `texture` | 7 | `id: String` | `Texture2D` | 5 |
+| `paint` | 27 | `canvas: CanvasItem, id: String, at: Vector2, size: float, color: Color` | `void` | 1 |
+| `description` | 31 | `id: String` | `String` | 0 |
+
+### `scripts/ui/inventory_slot.gd`（24 行，4 个函数）
+
+| 函数 | 行 | 形参 | 返回 | 分支 |
+| --- | ---: | --- | --- | ---: |
+| `_get_drag_data` | 10 | `_at: Vector2` | `Variant` | 1 |
+| `_can_drop_data` | 15 | `_at: Vector2, data: Variant` | `bool` | 0 |
+| `_drop_data` | 17 | `_at: Vector2, data: Variant` | `void` | 1 |
+| `_ready` | 20 | `—` | `void` | 0 |
 
 ### `scripts/ui/low_health_vignette.gd`（39 行，4 个函数）
 
@@ -1536,7 +1548,13 @@
 | `_unhandled_input` | 108 | `event: InputEvent` | `void` | 3 |
 | `flash` | 118 | `on_mid: Callable` | `void` | 1 |
 
-## tests/ — 54 个文件、299 个函数
+### `scripts/ui/ui_tokens.gd`（21 行，1 个函数）
+
+| 函数 | 行 | 形参 | 返回 | 分支 |
+| --- | ---: | --- | --- | ---: |
+| `frame` | 15 | `active: bool` | `StyleBoxFlat` | 0 |
+
+## tests/ — 56 个文件、305 个函数
 
 ### `tests/achievements.gd`（483 行，9 个函数）
 
@@ -1762,6 +1780,14 @@
 | `fast_forward` | 23 | `—` | `void` | 2 |
 | `run` | 30 | `—` | `void` | 3 |
 
+### `tests/hud_v011.gd`（78 行，3 个函数）
+
+| 函数 | 行 | 形参 | 返回 | 分支 |
+| --- | ---: | --- | --- | ---: |
+| `_initialize` | 8 | `—` | `void` | 1 |
+| `check` | 11 | `value: bool, message: String` | `void` | 1 |
+| `run` | 16 | `—` | `void` | 6 |
+
 ### `tests/interwoven.gd`（160 行，5 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
@@ -1899,6 +1925,14 @@
 | `run` | 9 | `—` | `void` | 1 |
 
 ### `tests/readability_perf_v010.gd`（50 行，3 个函数）
+
+| 函数 | 行 | 形参 | 返回 | 分支 |
+| --- | ---: | --- | --- | ---: |
+| `_initialize` | 8 | `—` | `void` | 1 |
+| `check` | 11 | `value: bool, label: String` | `void` | 1 |
+| `run` | 14 | `—` | `void` | 6 |
+
+### `tests/readability_perf_v011.gd`（50 行，3 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |

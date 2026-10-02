@@ -1,0 +1,89 @@
+### scripts/ui/briefing_layer.gd
+--- /tmp/emberwatch-audit/snap-20260929-013327/tree/scripts/ui/briefing_layer.gd	2026-09-29 01:09:54
++++ scripts/ui/briefing_layer.gd	2026-09-29 01:35:10
+@@ -127,6 +127,9 @@
+ 	row.add_theme_constant_override("separation", 16)
+ 	var icon := BriefingIcon.new()
+ 	icon.kind = str(section.get("icon", "goal"))
++	# 示意图里出现的键位也走 Keymap（运行时读 InputMap）：示意图是最容易被忽略的一处，
++	# 一旦写死，"改了键但图没改"就会长期留在玩家眼前。
++	icon.key_text = Keymap.label_for("ally_order")
+ 	icon.custom_minimum_size = Vector2(128, 96)
+ 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+ 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+@@ -173,6 +176,8 @@
+ ## 示意图：每种图标都对应一条真实规则，用程序绘制，缺素材也能显示。
+ class BriefingIcon extends Control:
+ 	var kind := "goal"
++	## 需要在图里显示的键位文本，由 build_section 从 Keymap 填进来（空则退回文字描述）。
++	var key_text := ""
+ 
+ 	func _draw() -> void:
+ 		var w := size.x
+@@ -211,7 +216,8 @@
+ 				draw_colored_polygon(PackedVector2Array([
+ 					Vector2(w * 0.74, mid.y), Vector2(w * 0.66, mid.y - 6), Vector2(w * 0.66, mid.y + 6)]), Color("ffcf86"))
+ 				draw_circle(Vector2(w * 0.80, mid.y), 7, Color("ffdf9f"))
+-				draw_string(FONT, Vector2(0, h - 8), "G 键指令", HORIZONTAL_ALIGNMENT_CENTER, w, 12, Color("9ab4b8"))
++				draw_string(FONT, Vector2(0, h - 8), (key_text + " 键指令") if key_text != "" else "同伴指令",
++				HORIZONTAL_ALIGNMENT_CENTER, w, 12, Color("9ab4b8"))
+ 			"bell":
+ 				# 誓言钟：钟体 + 打断进度环
+ 				draw_colored_polygon(PackedVector2Array([
+
+### tests/tutorial.gd
+--- /tmp/emberwatch-audit/snap-20260929-013327/tree/tests/tutorial.gd	2026-09-29 01:30:13
++++ tests/tutorial.gd	2026-09-29 01:35:00
+@@ -88,6 +88,39 @@
+ 		result.append_array(all_labels(child))
+ 	return result
+ 
++## 扫描界面源码里"像是写死的键位提示"的字面量。
++##
++## 判定口径故意保守：只抓**冒号/空格开头的单字母键 + 中文动作词**这类形态
++## （例如 `"Q 回复药`、`"Tab 关闭"`），不抓普通文本，避免误报。
++## 例外：keymap_text.gd 自己（它就是键名表）、以及注释行。
++func scan_hardcoded_keys() -> Array:
++	var patterns := [
++		"\"Q ", "\"R ", "\"F ", "\"E ", "\"G ", "\"Z ", "\"X ", "\"C ", "\"M ",
++		"\"Tab ", "\"Esc ", "\"WASD", "\"空格", "空格 /", "\"F12",
++	]
++	var files := [
++		"res://scripts/main.gd",
++		"res://scripts/ui/game_ui.gd", "res://scripts/ui/hud_layer.gd",
++		"res://scripts/ui/dialogue_layer.gd", "res://scripts/ui/character_sheet.gd",
++		"res://scripts/ui/briefing_layer.gd", "res://scripts/ui/help_layer.gd",
++		"res://scripts/ui/chapter_map.gd", "res://scripts/ui/achievement_page.gd",
++	]
++	var found: Array = []
++	for path in files:
++		if not FileAccess.file_exists(path):
++			continue
++		var line_no := 0
++		for raw in FileAccess.get_file_as_string(path).split("\n"):
++			line_no += 1
++			var line := str(raw).strip_edges()
++			if line.begins_with("#") or line.begins_with("##"):
++				continue
++			for pattern in patterns:
++				if line.contains(pattern):
++					found.append("%s:%d %s" % [path.get_file(), line_no, line.substr(0, 60)])
++					break
++	return found
++
+ func run() -> void:
+ 	game = load("res://scenes/main.tscn").instantiate()
+ 	root.add_child(game)
+@@ -281,6 +314,12 @@
+ 	for key in ["altar", "ward", "surge", "recovery", "lamp"]:
+ 		check(fields.has(key), "新玩法 %s 有教程条目" % key)
+ 
++	# 界面文案里不能再出现写死的键位：所有给玩家看的键都必须来自 Keymap（InputMap）。
++	# 做法是扫源码而不是扫运行结果——写死的键位只在"改过键之后"才暴露，
++	# 而那时已经晚了。这条扫描是"集中同步校验"的机器化版本。
++	var hardcoded := scan_hardcoded_keys()
++	check(hardcoded.is_empty(), "界面源码里没有写死的键位提示：" + str(hardcoded))
++
+ 	# 打开冻结：战斗中开教程，模拟必须停住。
+ 	game.selected_mode = game.data.mode_index("chronicle")
+ 	game.start_run("story")

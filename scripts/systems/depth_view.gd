@@ -82,6 +82,8 @@ func draw_overlay() -> void:
 			var icon: Texture2D=Icon.texture("frozen" if tag=="ice" else str(tag))
 			if icon!=null: draw_texture_rect(icon,Rect2(enemy.position+Vector2(n*15-18,-enemy.radius-24),Vector2(14,14)),false)
 			else: draw_rect(Rect2(enemy.position+Vector2(n*9-18,-enemy.radius-16),Vector2(7,7)),color)
+			var remaining: float = float(tags[tag])
+			draw_string(FONT, enemy.position+Vector2(n*20-18,-enemy.radius-9), "%.1f" % remaining, HORIZONTAL_ALIGNMENT_LEFT, 20, 9, Color("c2dedf"))
 			n+=1
 	var p=world.player
 	var status: Array[String]=[]
@@ -105,18 +107,7 @@ func draw_overlay() -> void:
 		else:
 			var side:=dir.orthogonal()
 			draw_polyline(PackedVector2Array([p.position,p.position+dir*35+side*14,p.position+dir*70-side*12,p.position+dir*float(entry.radius)]),Color("c59fff"),5,true)
-	# 槽位固定等宽，所有文案裁剪在自己的盒子内。
-	for i in range(2):
-		var id: String=world.weapons.slots[i]
-		var at:=Vector2(50+i*205,746)
-		draw_rect(Rect2(at,Vector2(196,42)),Color(.04,.08,.11,.9))
-		draw_rect(Rect2(at,Vector2(196,42)),Color("e8b56b") if i==world.weapons.active else Color("506878"),false,2)
-		if icons.has(id): draw_texture_rect(icons[id],Rect2(at+Vector2(5,2),Vector2(38,38)),false)
-		draw_string(FONT,at+Vector2(48,25),str(world.weapons.catalog[id].name),HORIZONTAL_ALIGNMENT_LEFT,140,17,Color("e2dbcf"))
-
-	for i in range(world.weapons.relics.size()):
-		var id: String=world.weapons.relics[i]
-		if icons.has(id): draw_texture_rect(icons[id],Rect2(Vector2(50+i*42,685),Vector2(36,36)),false)
+	# 武器与遗物入口由统一HUD组件呈现，世界绘制层不再跨层画Hotbar。
 
 func field(row: int,state: int,point: Vector2,size: float) -> void:
 	var texture: Texture2D=SceneArt.object(row,state)
