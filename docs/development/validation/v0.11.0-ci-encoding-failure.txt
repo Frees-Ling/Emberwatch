@@ -1,0 +1,24 @@
+native	身份与Release资产Preflight，完整后才下载	﻿2026-10-02T01:04:18.3007057Z ##[group]Run python tools/release_preflight.py --tag $env:RELEASE_TAG --previous $env:PREVIOUS_TAG --folder builds/ci --download
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:18.3008057Z ^[[36;1mpython tools/release_preflight.py --tag $env:RELEASE_TAG --previous $env:PREVIOUS_TAG --folder builds/ci --download^[[0m
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:18.3541109Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:18.3541485Z env:
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:18.3544103Z   GH_TOKEN: ***
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:18.3544302Z   RELEASE_TAG: v999.999.999
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:18.3544519Z   PREVIOUS_TAG: v0.10.0
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:18.3544722Z ##[endgroup]
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7358195Z Traceback (most recent call last):
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7359421Z   File "D:\a\Emberwatch\Emberwatch\tools\release_preflight.py", line 114, in <module>
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7360396Z     main()
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7429235Z   File "D:\a\Emberwatch\Emberwatch\tools\release_preflight.py", line 107, in main
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7431436Z     require_root()
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7432385Z   File "D:\a\Emberwatch\Emberwatch\tools\project_identity.py", line 32, in require_root
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7433696Z     'version': json.loads((ROOT/'data/version.json').read_text())['version']}
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7465566Z                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7466599Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\pathlib.py", line 1028, in read_text
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7515320Z     return f.read()
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7515867Z            ^^^^^^^^
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7517109Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\encodings\cp1252.py", line 23, in decode
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7552699Z     return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7553612Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.7554671Z UnicodeDecodeError: 'charmap' codec can't decode byte 0x8d in position 244: character maps to <undefined>
+native	身份与Release资产Preflight，完整后才下载	2026-10-02T01:04:19.9052025Z ##[error]Process completed with exit code 1.

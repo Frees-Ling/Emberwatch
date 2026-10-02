@@ -4,7 +4,7 @@
 prepare后执行Windows原生验收workflow，取回windows-native.json。
 公开版本附件与冻结标签绝不覆盖。
 """
-import argparse, hashlib, json, os, re, subprocess, sys
+import argparse, hashlib, json, os, re, subprocess, sys, zipfile
 from pathlib import Path
 from project_identity import require_root
 require_root()
@@ -15,6 +15,10 @@ REPO='Frees-Ling/Emberwatch'
 
 def run(*args,capture=False):
     env=dict(os.environ,DEVELOPER_DIR='/Library/Developer/CommandLineTools') if sys.platform=='darwin' else os.environ.copy()
+    # 当前gh身份进行HTTPS推送，绕过不可用的本机SSH密钥代理；只对本次命令生效。
+    if args[:2] == ('git', 'push'):
+        args = ('git','-c','url.https://github.com/.insteadOf=git@github.com:',
+                '-c','credential.helper=','-c','credential.helper=!gh auth git-credential',*args[1:])
     return subprocess.run(args,cwd=ROOT,env=env,check=True,text=True,capture_output=capture)
 
 def api(path):
@@ -56,6 +60,9 @@ def bundle_report(tag,manifest,windows=None):
         +f'数据世代：`{manifest["release_data_generation"]}`；更新会清空全部旧玩家数据，同世代保留新进度。\n\n'
         'macOS临时签名、未经公证；Windows未商业签名。自动化不等同真人完整体验、试听和全硬件性能保证。\n',encoding='utf8')
     source=OUT/f'Emberwatch-{tag}-source.zip'
+    if source.exists():
+        with zipfile.ZipFile(source) as archive:
+            if archive.comment.decode('ascii') != manifest['commit']:source.unlink()
     if not source.exists():run('git','archive','--format=zip',f'--prefix=Emberwatch-{tag}/','-o',str(source),manifest['commit'])
     base=[a for a in manifest['assets'] if a['file'].endswith(('.dmg','.exe'))]
     base.extend({'file':p.name,'size':p.stat().st_size,'sha256':digest(p)} for p in (source,report))

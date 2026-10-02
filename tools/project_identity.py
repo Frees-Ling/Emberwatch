@@ -17,7 +17,7 @@ def require_root() -> dict:
         env['DEVELOPER_DIR'] = '/Library/Developer/CommandLineTools'
     def git(*args):
         return subprocess.run(['git', *args], cwd=ROOT, env=env, text=True,
-                              capture_output=True, check=True).stdout.strip()
+                              capture_output=True, check=True, encoding='utf8', errors='replace').stdout.strip()
     ci = os.environ.get('GITHUB_ACTIONS') == 'true'
     expected = Path(os.environ.get('GITHUB_WORKSPACE', '')) if ci else CANONICAL
     if ROOT.resolve() != expected.resolve() or Path.cwd().resolve() != ROOT.resolve():
@@ -29,7 +29,7 @@ def require_root() -> dict:
         raise SystemExit('远程仓库不是 Frees-Ling/Emberwatch，停止写入')
     return {'root': str(ROOT), 'remote': remote, 'branch': git('branch', '--show-current'),
             'commit': git('rev-parse', 'HEAD'), 'status': git('status', '--short'),
-            'version': json.loads((ROOT/'data/version.json').read_text())['version']}
+            'version': json.loads((ROOT/'data/version.json').read_text(encoding='utf8'))['version']}
 
 if __name__ == '__main__':
     print(json.dumps(require_root(), ensure_ascii=False, indent=2))

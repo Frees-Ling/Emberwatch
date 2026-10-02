@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     p=argparse.ArgumentParser();p.add_argument('--folder',required=True);args=p.parse_args()
     if sys.platform!='win32' or os.environ.get('GITHUB_ACTIONS')!='true':raise SystemExit('只能在Windows GitHub Actions隔离主机运行')
-    folder=Path(args.folder);meta=json.loads((folder/'manifest.json').read_text())
+    folder=Path(args.folder);meta=json.loads((folder/'manifest.json').read_text(encoding='utf8'))
     entry=next(x for x in meta['assets'] if x['file'].endswith('.exe'));exe=folder/entry['file']
     digest=hashlib.sha256(exe.read_bytes()).hexdigest()
     assert digest==entry['sha256'] and exe.stat().st_size==entry['size'],'下载的EXE与发布清单不符'

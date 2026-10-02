@@ -104,11 +104,21 @@ def preflight(tag, previous, folder, download=False):
 
 def main():
     from project_identity import require_root
-    require_root()
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--tag', required=True); p.add_argument('--previous', required=True)
     p.add_argument('--folder', type=Path, default=Path('builds/ci')); p.add_argument('--download', action='store_true')
     a = p.parse_args()
+    try:
+        require_root()
+    except (Exception, SystemExit) as exc:
+        a.folder.mkdir(parents=True, exist_ok=True)
+        detail = mask('ROOT_IDENTITY: ' + str(exc))
+        (a.folder/'release-preflight.json').write_text(json.dumps({'status':'failed','errors':[detail]},ensure_ascii=False,indent=2),encoding='utf8')
+        (a.folder/'gh-auth-status.txt').write_text('未执行认证：工程身份预检失败',encoding='utf8')
+        (a.folder/'release-assets.txt').write_text('未读取资产：工程身份预检失败',encoding='utf8')
+        (a.folder/'failure-summary.txt').write_text(detail,encoding='utf8')
+        print('::error::' + detail.replace('\n','%0A'))
+        raise SystemExit(1)
     raise SystemExit(0 if preflight(a.tag, a.previous, a.folder, a.download) else 1)
 if __name__ == '__main__':
     main()

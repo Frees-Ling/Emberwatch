@@ -124,32 +124,32 @@
     {
       "path": "docs/code/README.md",
       "registered": true,
-      "sha256": "98fe36f201553d752941a52615e5825feaf214a10391928fe81327521e35cb2d"
+      "sha256": "a14dd2cb9af9a4dab4bb11075a6e5c1c237d614d2c486abec7e754d337512e8a"
     },
     {
       "path": "docs/code/scripts-actors.md",
       "registered": true,
-      "sha256": "ea6b12acb1d1336f8ac8f0d65c7a75ebe29e99f930d631fd3fac1e8d913ba4fd"
+      "sha256": "c1e9269ffab71fe8317b8f58435a2294866d5812f6bec11f8da5806309eb78ff"
     },
     {
       "path": "docs/code/scripts-main.md",
       "registered": true,
-      "sha256": "181232d84c91a29aa7dcc8fc235aa8a6c5c5595f519dc235fc5703444ae7d8b4"
+      "sha256": "3858e40dd2c442b7d6519d8ff9fac177aa0a4334e66a11603cb89a992e114967"
     },
     {
       "path": "docs/code/scripts-systems.md",
       "registered": true,
-      "sha256": "893e061b7fba8ec9bad583ce6d06c0c7277a154daf8b083b1da1d98acc62574d"
+      "sha256": "aee3d5f5d0e93f4cf9dfd7b4d9821f36cdffb46ae9ebf59abe7389d8f86cde86"
     },
     {
       "path": "docs/code/scripts-ui.md",
       "registered": true,
-      "sha256": "12ed62d4e10d0e03b453ccdc5a7dabe243edc8634496dffde1d3d3016e692844"
+      "sha256": "a653cb68b1d9ae78b0b19d563ee33cf4c7ae645ee1d61fb01e691ec29a1b191e"
     },
     {
       "path": "docs/code/tests-and-tools.md",
       "registered": true,
-      "sha256": "5cac32f65fe2c4cd1b107a613a0d95a375cbba0a3eac0dd312ca51255a8a0fa5"
+      "sha256": "39a9c7a48e3d6bbe0100387ac3d081ce322415ab0c43af67b12c756e0c3b75cf"
     },
     {
       "path": "docs/code/交织构筑函数手册-v0.7.0.md",
@@ -159,7 +159,7 @@
     {
       "path": "docs/code/函数索引/README.md",
       "registered": true,
-      "sha256": "6d664f3fb071760efff46d65be40832b60d2c588eb7278a2b1e797047c1870d4"
+      "sha256": "cd368e678b8888137f7595802e2e1f2fe929e75b6ff117ebcf24e2edc80d6fd2"
     },
     {
       "path": "docs/code/完整篇章函数手册-v0.8.0.md",
@@ -474,7 +474,7 @@
     {
       "path": "docs/development/validation/v0.11.0-final-acceptance.md",
       "registered": true,
-      "sha256": "ab63e3dabf580f5958e4bacf45af5f8012f1cbf8e9146a8483dd8a780cdb3ed6"
+      "sha256": "9259ede84b25bfaf95ed3dfeb193fbfc03512ac1ce2f0e4907cb653d5144df72"
     },
     {
       "path": "docs/development/版本编号规则.md",

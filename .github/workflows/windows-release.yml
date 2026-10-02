@@ -10,6 +10,9 @@ on:
         description: 上一公开版本（用于真实升级与清零验收）
         required: true
         default: v0.10.0
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
 permissions:
   # 草稿Release仅仓库具有推送权限的令牌可见；用于发布前原生验收。
   contents: write
