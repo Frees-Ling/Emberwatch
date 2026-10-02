@@ -15229,6 +15229,33 @@
       "destination": "var/convergence/20261002/.vscode/settings.json"
     }
   ],
-  "deletion_status": "not deleted; await canonical final tests and editor binding",
-  "pre_deletion_verified_files": 2170
+  "deletion_status": "audited unique content preserved, canonical source pushed and source tests passed; obsolete directories removed",
+  "pre_deletion_verified_files": 2170,
+  "deleted_directories": [
+    {
+      "directory": "/Users/freesling/Develop/GameTest/Emberwatch-v0.6.0",
+      "bytes": 135459763
+    },
+    {
+      "directory": "/Users/freesling/Develop/GameTest/Emberwatch-v0.7.0",
+      "bytes": 551864448
+    },
+    {
+      "directory": "/Users/freesling/Develop/GameTest/audit-workspace",
+      "bytes": 180396
+    },
+    {
+      "directory": "/Users/freesling/Develop/GameTest/userdata-snapshots",
+      "bytes": 6999
+    },
+    {
+      "directory": "/Users/freesling/Develop/GameTest/.vscode",
+      "bytes": 65
+    },
+    {
+      "directory": "/Users/freesling/Develop/GameTest/.claude",
+      "bytes": 0
+    }
+  ],
+  "verified_pushed_commit": "ec0077b818cc33f9e8043cd8a1bdd0ca090d92f9"
 }
