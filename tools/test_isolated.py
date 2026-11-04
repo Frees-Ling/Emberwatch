@@ -15,6 +15,7 @@
 """
 import argparse
 import hashlib
+import json
 import os
 import pathlib
 import re
@@ -26,20 +27,21 @@ import time
 import threading
 
 from project_identity import require_root
+from runtime_fingerprint import fingerprint
 require_root()
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ## sandbox_guard 放在最前：它断言的是「隔离判定本身」是否仍然成立，
 ## 其它套件全部跑在它保护的前提下。纯断言，不启动游戏，开销可忽略。
 DEFAULT_SUITES = ["sandbox_guard", "art_ground", "state_vocab", "smoke", "expansion", "progression", "gems", "terrain", "story", "achievements", "runtime", "runtime_freeze", "debug", "field", "warnings", "v040",
-                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "ttk", "metrics", "interwoven", "interwoven_soak", "quit_smoke", "campaign_v08", "campaign_flow_v08", "campaign_ttk_v08", "features_v09", "features_v010", "weapon_input_v010", "completion_v010", "player_feedback", "hud_v011"]
+                  "pacing", "acts", "dialogue_ui", "overlay", "tutorial", "difficulty", "ttk", "metrics", "interwoven", "interwoven_soak", "quit_smoke", "campaign_v08", "campaign_flow_v08", "campaign_ttk_v08", "features_v09", "features_v010", "weapon_input_v010", "completion_v010", "player_feedback", "hud_v011", "features_v012"]
 CAPTURE_SUITES = ["capture", "theme_shots", "shots"]
 # 需要真实渲染的套件：--headless 的 dummy 渲染器不会发出 frame_post_draw，
 # 截图脚本会永久等待。自动检查类套件仍然走 headless（更快、更接近 CI）。
 # 注意：本列表同时决定**哪些套件产出的 PNG 会被回写仓库**（截图是交付物）。
 # `theme_shots` 必须在两处都出现：在 CAPTURE_SUITES 里才会被 --capture 带上，
 # 在 RENDER_SUITES 里才会用真实渲染器跑、并把四张主题图回写。
-RENDER_SUITES = ["readability_perf_v011","readability_perf_v010","music_live_v010","repro", "repro_rest", "v041_shots", "v060_shots", "theme_shots", "perf_probe", "drop_perf", "hud_regression", "interwoven_shots", "campaign_v08_shots", "campaign_perf_v08", "features_v09_shots", "features_v010_shots"]
+RENDER_SUITES = ["stability_v012", "features_v012", "markers_v012","readability_perf_v011","readability_perf_v010","music_live_v010","repro", "repro_rest", "v041_shots", "v060_shots", "theme_shots", "perf_probe", "drop_perf", "hud_regression", "interwoven_shots", "campaign_v08_shots", "campaign_perf_v08", "features_v09_shots", "features_v010_shots"]
 # 性能探针**必须**用真实渲染器：--headless 的 dummy 驱动下绘制调用与显存全是 0。
 # 诊断脚本：记录几何与截图，自己声明"不代表修复结论"，因此不产出 PASS 行。
 # 它们不参与 PASS 判定，但仍然**按错误判定**——崩溃或 ERROR 一样算失败。
@@ -115,23 +117,27 @@ def run_suite(godot: str, project: pathlib.Path, suite: str) -> dict:
     started = time.time()
     # 截图需要真实渲染：--headless 的 dummy 渲染器不会发出 frame_post_draw，会让 snapshot() 永久等待。
     command = [godot, "--path", str(project), "--script", script]
-    if suite=="music_live_v010": command[1:1]=["--display-driver","headless","--audio-driver","CoreAudio"]
+    if suite in ["music_live_v010","stability_v012"]: command[1:1]=["--display-driver","headless","--audio-driver","CoreAudio"]
     elif suite not in RENDER_SUITES and suite != "capture":
         command.insert(1, "--headless")
     # 脚本错误会中断测试协程，却不退出Godot。实时收集并终止此套件，避免空等15分钟。
+    env = dict(os.environ)
+    if suite == "stability_v012": env["EMBERWATCH_DIAGNOSTICS"] = "1"
     process = subprocess.Popen(command, cwd=project, text=True, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT)
+                               stderr=subprocess.STDOUT, env=env)
     lines = []
     script_failed = threading.Event()
     def drain():
         for line in process.stdout:
             lines.append(line)
+            if suite == "stability_v012" and line.startswith("SOAK-HEARTBEAT:"):
+                print(line.rstrip(), flush=True)
             if "SCRIPT ERROR:" in line:
                 script_failed.set()
     reader = threading.Thread(target=drain, daemon=True)
     reader.start()
     while process.poll() is None:
-        if script_failed.wait(0.05) or time.time() - started > (1950 if suite=="music_live_v010" else 900):
+        if script_failed.wait(0.05) or time.time() - started > (3900 if suite=="stability_v012" else 1950 if suite=="music_live_v010" else 900):
             process.terminate()
             break
     try:
@@ -178,6 +184,8 @@ def main() -> int:
         if import_errors:
             failures.append("import")
             print(import_output[-2000:])
+            print("RESULT: FAIL import; no runnable source, suites not executed")
+            return 1
         for suite in suites:
             # 快照套件运行**之前**沙盒 docs/ 的状态，用来判断哪些 PNG 是**这个套件**
             # 产出的。沙盒 docs/ 起始为空，因此同一轮里先前套件产出的图会被算作"已存在"，
@@ -215,6 +223,14 @@ def main() -> int:
             # 倒回仓库；而截图**不是逐字节可复现**的（粒子、特效与随机状态），
             # 结果就是每跑一次 --capture，仓库里 16 张已提交的截图全部变脏。
             # 那种噪声会淹掉真正的改动，所以这里按 mtime 精确判定归属。
+            if suite=="stability_v012":
+                for produced in (project/"docs").glob("v012-soak-*.json"):
+                    evidence=json.loads(produced.read_text())
+                    evidence['runner']={'source':fingerprint(project),'suite_sha256':hashlib.sha256((project/'tests/stability_v012.gd').read_bytes()).hexdigest(),
+                        'exit':report['exit'],'script_errors':report['script_errors'],'errors':report['errors'],
+                        'real_user_hash_unchanged':hash_real_user_data()==before,'audio_driver_argument':'CoreAudio',
+                        'captured_at':time.strftime('%Y-%m-%dT%H:%M:%S%z')}
+                    (ROOT/'var'/produced.name).write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
             if suite in RENDER_SUITES:
                 for produced in sorted((project / "docs").glob("*.png")):
                     if pngs_before.get(produced.name) == produced.stat().st_mtime_ns:

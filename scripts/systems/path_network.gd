@@ -33,9 +33,25 @@ func walkable(p: Vector2,radius: float) -> bool:
 		if p.distance_to(obstacle.p)<float(obstacle.radius)+radius: return false
 	return true
 func visible(a: Vector2,b: Vector2,radius: float=26) -> bool:
-	var steps:=maxi(1,int(ceil(a.distance_to(b)/24)))
-	for i in range(steps+1):
-		if not walkable(a.lerp(b,float(i)/steps),radius): return false
+	# 精确线段/膨胀矩形和圆检测，代替每24像素反复扫描所有障碍；不缓存可能过期的碰撞结果。
+	if not a.is_finite() or not b.is_finite(): return false
+	if not arena.grow(-radius).has_point(a) or not arena.grow(-radius).has_point(b): return false
+	for wall in walls:
+		if intersects_rect(a,b,wall.grow(radius)): return false
+	for obstacle in circles:
+		var nearest:=Geometry2D.get_closest_point_to_segment(obstacle.p,a,b)
+		if nearest.distance_squared_to(obstacle.p)<pow(float(obstacle.radius)+radius,2): return false
+	return true
+static func intersects_rect(a: Vector2,b: Vector2,rect: Rect2) -> bool:
+	var delta:=b-a;var low:=0.0;var high:=1.0
+	for axis in range(2):
+		if absf(delta[axis])<.00001:
+			if a[axis]<rect.position[axis] or a[axis]>rect.end[axis]: return false
+		else:
+			var entry: float=(rect.position[axis]-a[axis])/delta[axis]
+			var exit: float=(rect.end[axis]-a[axis])/delta[axis]
+			low=maxf(low,minf(entry,exit));high=minf(high,maxf(entry,exit))
+			if low>high: return false
 	return true
 func cell(p: Vector2) -> Vector2i:
 	var v:=Vector2i(floor((p.x-arena.position.x)/CELL),floor((p.y-arena.position.y)/CELL))
@@ -70,8 +86,11 @@ func waypoint(id: int,start: Vector2,target: Vector2) -> Vector2:
 	return points[0] if points.size()>0 else target
 func resolve(from: Vector2,to: Vector2,radius: float) -> Vector2:
 	# 分段扫掠避免冲刺穿过薄墙；分别试横/纵滑行，不传送到另一侧。
+	if not from.is_finite() or not to.is_finite(): return from if from.is_finite() else arena.get_center()
 	var result:=from
-	var steps:=maxi(1,int(ceil(from.distance_to(to)/maxf(6,radius*.5))))
+	var limit: int=preload("res://scripts/systems/runtime_budget.gd").value("sweep_steps",128)
+	to=from+(to-from).limit_length(limit*maxf(6,radius*.5))
+	var steps:=mini(limit,maxi(1,int(ceil(from.distance_to(to)/maxf(6,radius*.5)))))
 	var step:=(to-from)/steps
 	for i in range(steps):
 		var candidate:=result+step

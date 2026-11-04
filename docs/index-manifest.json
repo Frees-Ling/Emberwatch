@@ -1,5 +1,5 @@
 {
-  "version": "v0.11.0",
+  "version": "v0.12.0",
   "files": [
     {
       "path": "AGENTS.md",
@@ -19,12 +19,12 @@
     {
       "path": "PROJECT_IDENTITY.md",
       "registered": true,
-      "sha256": "de1a148c2b8c69d7563be1a0a0faaf723a9a8fe6ffc27a7e22e1d1aa2eb2d5aa"
+      "sha256": "9e72b7070940e22461f35472a2873f963ed93dde1210026daa74bc81df724fa5"
     },
     {
       "path": "README.md",
       "registered": true,
-      "sha256": "ddcfce06885770adf4f9b8ff3cfe77d228da17b5081d67d4dd157e1e3d70e3fb"
+      "sha256": "54116ba276117d473f02dbd7b2166f982c5f0cc9df317391c0b505d32bbb1da6"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -49,12 +49,12 @@
     {
       "path": "docs/CURRENT_VERSION.md",
       "registered": true,
-      "sha256": "8eacddf04b792a221a6055d5aa401f20f149990e1984e20de39c983493bf8c2a"
+      "sha256": "7ddf54110561b152062973cf11dc12ca728a9eb7f8d21c8a8c86eeff5aea5adc"
     },
     {
       "path": "docs/README.md",
       "registered": true,
-      "sha256": "51622cfc35ab0de581d1c66bd77df569eb27e4f4cba09ed09798d02ad6c45c17"
+      "sha256": "d9fba826d907bb7853a080e145e7afc4599a6e63380d0d0808b346e4b95528ec"
     },
     {
       "path": "docs/architecture/README.md",
@@ -124,32 +124,32 @@
     {
       "path": "docs/code/README.md",
       "registered": true,
-      "sha256": "ef1ccd94e34f5da50457d8f566752990449fa0ed5e7410a3a996d1e9d4cd277e"
+      "sha256": "5bc3a32ae8d8f8ff8a05294c316442312003f2a29d3d575f9852e70ca6f759c9"
     },
     {
       "path": "docs/code/scripts-actors.md",
       "registered": true,
-      "sha256": "b45fc3f1261e79dd2544fa3ecd9ceb9c267aad14e32a7118417fb5286d1ef1dd"
+      "sha256": "ef0e02b7f8db740f8a088d10f57af01db0a42c0afbdbe31394e268c0a4923b6e"
     },
     {
       "path": "docs/code/scripts-main.md",
       "registered": true,
-      "sha256": "2310b99d40331876e52e8aee82733fea168f6e1d15f8907e6d53fe1462096ede"
+      "sha256": "cec27801bb10f4172f461972bba56acf7923681596c786c4e5b287604ea336e6"
     },
     {
       "path": "docs/code/scripts-systems.md",
       "registered": true,
-      "sha256": "fea3999b529d70b5da29d3a769d13b8463fb03d34fb02aa37beac39f2daa6d66"
+      "sha256": "fba1d816aa6635d6f1f02e322135f8feaf411ca6d47765eacb75c8a0232aa235"
     },
     {
       "path": "docs/code/scripts-ui.md",
       "registered": true,
-      "sha256": "086a3aa36308f00f72d1f40b7afa226b5b63fbb2f2280a38717f7715f3de4fe7"
+      "sha256": "c09711fe8db252789210c410d63a81f8f3f42488604b98f14fe786711881a14a"
     },
     {
       "path": "docs/code/tests-and-tools.md",
       "registered": true,
-      "sha256": "db552faac1d87f69d6d071b7a799db362568f8ed731ea579ccd06e88beaac7c5"
+      "sha256": "a69b0734e88e23eda96aefae83454a0c4e82cdaaf7e7ef70db2abed85e930a27"
     },
     {
       "path": "docs/code/交织构筑函数手册-v0.7.0.md",
@@ -159,7 +159,7 @@
     {
       "path": "docs/code/函数索引/README.md",
       "registered": true,
-      "sha256": "b72ef73a84f493f7b75daad2ce0851e6605e6b023224ae718d6f747343d11575"
+      "sha256": "a99fddaf74ea5a96303a0667232e69d01fe1db7b8cb0a805d8621522c171cb84"
     },
     {
       "path": "docs/code/完整篇章函数手册-v0.8.0.md",
@@ -377,6 +377,11 @@
       "sha256": "42f2da9ffa22f3c404f7410a17455880d530bc607c2cf310ce5c90f2788a302c"
     },
     {
+      "path": "docs/design/稳定性与持续音乐-v0.12.0.md",
+      "registered": true,
+      "sha256": "c410a2bbfa86fb7e73c392e6e1f9b47cd27afe897a19e531ba7a058eaea57426"
+    },
+    {
       "path": "docs/design/章节幕结构.md",
       "registered": true,
       "sha256": "906cc7c591eb3dafb8b80596e22af857c27d0606981ab3f5beaae6858e3f2cad"
@@ -477,6 +482,11 @@
       "sha256": "63dec602c5bc8eab1408f3aa803e106e19ad030acdd5e1ec1280712bfdbaa32c"
     },
     {
+      "path": "docs/development/validation/v0.12.0-final-acceptance.md",
+      "registered": true,
+      "sha256": "0aa233306a0ead32548cd40379b384c3a1e544a02598db410c25cc0cba8a549d"
+    },
+    {
       "path": "docs/development/版本编号规则.md",
       "registered": true,
       "sha256": "fb89061769b5f0b58bae6ef3da0066d94c34f6304db9e05e5f94255fb4dcc223"
@@ -484,7 +494,7 @@
     {
       "path": "docs/development/玩家意见与修正记录.md",
       "registered": true,
-      "sha256": "860c10c6da84c0aeb434fd612e689acfd7acb4b895f4e2f5443cbcff7bba2cf4"
+      "sha256": "9ab6e9483d132e955850c2dcb9f3bb92ab35ea504cf1f30ef0f38c49b317b678"
     },
     {
       "path": "docs/development/讨论包执行映射-v0.7.0.md",
@@ -637,6 +647,11 @@
       "sha256": "c5f7b06f53fc874dc46fafaaed713900b90f73301f087233a76b77c69d473b8f"
     },
     {
+      "path": "docs/learning/游戏玩法完整指南-v0.12.0.md",
+      "registered": true,
+      "sha256": "66a565956f6b6d13793d30ae0abd87f7e2b063c7bcaffeff35f36420ab410c7f"
+    },
+    {
       "path": "docs/plans/v0.10.0-真实游玩反馈实现清单.md",
       "registered": true,
       "sha256": "3f42dc109269ac4c5360c1e3782ef630c024fbe955fbd128f94b90858c40f6b4"
@@ -650,6 +665,16 @@
       "path": "docs/plans/v0.11.0-工程收敛与UI重构实时任务表.md",
       "registered": true,
       "sha256": "a526424fa32642b4cd856ea240588eb8af6630c1c33bda8a04c007174f3631c9"
+    },
+    {
+      "path": "docs/plans/v0.12.0-v3原始需求.md",
+      "registered": true,
+      "sha256": "672010ec6b50370e85cbf9f0124a5af5309193fc77d0691e8534f1895ea8f529"
+    },
+    {
+      "path": "docs/plans/v0.12.0-v3实施与实时验收表.md",
+      "registered": true,
+      "sha256": "882ce9762ec6979cc2b6aed714996b9d0cbbe41ea3c0dda205603c277b8968cd"
     },
     {
       "path": "docs/plans/v0.6.0-后续开发计划.md",
@@ -720,6 +745,11 @@
       "path": "docs/releases/v0.11.0.md",
       "registered": true,
       "sha256": "8bd2cd3cbf0e6031c3903e9aa9a73e5e739e51ec4bc6b3220f4fcf1470b37d26"
+    },
+    {
+      "path": "docs/releases/v0.12.0.md",
+      "registered": true,
+      "sha256": "0a08e69b0fd376d598f28042940c8aa681d02041f2005baea75ac3b63da798b7"
     },
     {
       "path": "docs/releases/v0.2.0.md",
@@ -804,7 +834,7 @@
     {
       "path": "创意与迭代.md",
       "registered": true,
-      "sha256": "896505ffc14114726edcc2f9431f6feabf083edf5f30e3129c09ac9e2abebb01"
+      "sha256": "5cde7005849fcf83cb05164e60e55409843dcfa0db991f208ce728e60a625c98"
     },
     {
       "path": "图片素材提示词.md",
@@ -815,6 +845,6 @@
   "unregistered": [],
   "missing_navigation": [],
   "broken_links": [],
-  "code_files": 145,
-  "functions": 1405
+  "code_files": 152,
+  "functions": 1447
 }

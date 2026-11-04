@@ -54,7 +54,7 @@ def bundle_report(tag,manifest,windows=None):
     assert mac['status']=='passed' and mac['generation']==manifest['release_data_generation'] and mac['source_commit']==manifest['commit']
     report=OUT/f'Release-report-{tag}.md'
     report.write_text(f'# 余烬守夜人 {tag} 发布验收\n\n冻结源码：`{manifest["commit"]}`；Godot：{manifest["godot"]}。\n\n'
-        f'本期集中技术验收与渲染记录见源码 `docs/development/validation/{tag}-final-acceptance.md`。音乐系统沿用v0.10.0已验证的1800秒CoreAudio证据；本期不冒充新的长期真人试听。\n\n'
+        f'本期集中技术验收与渲染记录见源码 `docs/development/validation/{tag}-final-acceptance.md`。本期实际墙钟长时运行与原生音频证据见同目录v0.12.0验收记录；自动操作不冒充真人试听或难度评价。\n\n'
         'macOS：真实DMG挂载、签名、版本通过；发行二进制SHA保持原样；临时app副本替换同源码隔离PCK（副本资源封印不同，不改发行二进制），旧世代清零、同世代保留、正式域禁用开发工具通过。配置差异只为玩家目录隔离。\n\n'
         +(f'Windows：GitHub Actions原生运行本次真实EXE，旧版真实启动、全清、同世代保留、开发工具禁用通过。SHA256 `{windows["sha256"]}`。\n\n' if windows else 'Windows：等待草稿附件原生CI，尚未公开。\n\n')
         +f'数据世代：`{manifest["release_data_generation"]}`；更新会清空全部旧玩家数据，同世代保留新进度。\n\n'
@@ -66,12 +66,12 @@ def bundle_report(tag,manifest,windows=None):
     if not source.exists():run('git','archive','--format=zip',f'--prefix=Emberwatch-{tag}/','-o',str(source),manifest['commit'])
     base=[a for a in manifest['assets'] if a['file'].endswith(('.dmg','.exe'))]
     base.extend({'file':p.name,'size':p.stat().st_size,'sha256':digest(p)} for p in (source,report))
-    manifest.update(assets=base,macos_native_test=mac,windows_runtime_test=windows or 'pending native CI on draft',tests='current unified isolated regression + rendered pressure; prior unchanged music evidence linked in source')
+    manifest.update(assets=base,macos_native_test=mac,windows_runtime_test=windows or 'pending native CI on draft',tests='current unified isolated regression + rendered pressure + actual 3600s normal/1800s stress4x native-audio soak; evidence in source validation')
     (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     (OUT/'SHA256SUMS.txt').write_text(''.join(f'{a["sha256"]}  {a["file"]}\n' for a in base)+f'{digest(OUT/"manifest.json")}  manifest.json\n')
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--phase',choices=['prepare','publish','verify'],default='prepare');parser.add_argument('--windows-evidence',type=Path);parser.add_argument('--previous-tag',default='v0.10.0');parser.add_argument('--dispatch-native',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--phase',choices=['prepare','publish','verify'],default='prepare');parser.add_argument('--windows-evidence',type=Path);parser.add_argument('--previous-tag',default='v0.11.0');parser.add_argument('--dispatch-native',action='store_true');args=parser.parse_args()
     meta=json.loads((ROOT/'data/version.json').read_text());tag=meta['version'];assert re.fullmatch(r'v\d+\.\d+\.\d+',tag)
     manifest=json.loads((OUT/'manifest.json').read_text());assert not manifest['dirty'] and manifest['version']==tag[1:]
     assert manifest['release_data_generation']==meta['release_data_generation']
@@ -80,7 +80,9 @@ def main():
         assert run('git','branch','--show-current',capture=True).stdout.strip()=='main'
         assert not run('git','status','--porcelain',capture=True).stdout.strip(),'必须提交全部变更'
         assert manifest['commit']==head
-        run(sys.executable,'tools/check_release_sources.py');bundle_report(tag,manifest)
+        run(sys.executable,'tools/check_release_sources.py')
+        if tag=='v0.12.0': run(sys.executable,'tools/verify_acceptance_v012.py')
+        bundle_report(tag,manifest)
         existing=run('git','tag','--list',tag,capture=True).stdout.strip()
         if existing:assert run('git','rev-list','-n','1',tag,capture=True).stdout.strip()==head
         else:run('git','-c','tag.gpgsign=false','tag','-a',tag,'-m',f'Emberwatch {tag}')

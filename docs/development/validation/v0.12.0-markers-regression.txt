@@ -1,0 +1,10 @@
+[isolate] 项目副本：/var/folders/q8/vjvkmyc12sx1fdx2zqqwb2ph0000gn/T/emberwatch-test-b6dytb7h
+[isolate] 沙盒 user://：/Users/freesling/Library/Application Support/EmberwatchSandbox-20261003-005752-29691
+[import] 二次导入错误行：0
+[markers_v012] OK  exit=0 script_errors=0 errors=0 13.0s | markers_v012 65 checks, failures 0
+[capture] 回写 docs/debug-diagnostics-v0.12.0.png
+[capture] 回写 docs/readability-1920-v0.12.0.png
+[capture] 回写 docs/readability-2560-v0.12.0.png
+[capture] 回写 docs/readability-3840-v0.12.0.png
+[isolate] 真实 user:// 哈希前后一致：未被触碰
+RESULT: PASS

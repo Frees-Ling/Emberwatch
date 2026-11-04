@@ -144,7 +144,13 @@ var view: View
 var actors: Node2D
 var ui: UI
 var audio: Audio
-var state := "menu"
+var state := "menu":
+	set(value):
+		if state==value: return
+		var previous:=state
+		state=value
+		if is_instance_valid(diagnostics): diagnostics.note("transition",{"from":previous,"to":value})
+		if is_instance_valid(ui) and is_instance_valid(ui.hud): ui.hud.invalidate()
 var kills := 0
 var elapsed := 0.0
 var choices: Array[String] = []
@@ -209,6 +215,8 @@ var rest_offers: Array = []
 var curve: CurveData
 var recovery: Recovery
 ## 运行时度量：默认只在内存累加，不落盘（EMBERWATCH_METRICS=1 才开高粒度采样）。
+var diagnostics:=preload("res://scripts/systems/runtime_diagnostics.gd").new()
+var music_context_left:=0.0
 var metrics: Metrics
 
 func _ready() -> void:
@@ -1707,7 +1715,7 @@ func use_skill() -> bool:
 	return true
 
 func _physics_process(dt: float) -> void:
-	if Engine.is_editor_hint(): return
+	if Engine.is_editor_hint() or state == "quitting": return
 	if state == "playing": simulate(dt)
 	else: charged_attack.cancel()
 	# actors 混装 ActorBase 与场地对象（灯芯/次灯/誓言钟/守卫引用）：遍历必须做类型判断，禁止属性探测。
@@ -1716,10 +1724,13 @@ func _physics_process(dt: float) -> void:
 	# （HUD/视野/重绘全部停摆）。修复走 ActorBase 的显式接口，v0.4 起由 tests/runtime.gd 与
 	# tests/runtime_freeze.gd 双重回归。
 	var animation_frozen := state != "playing" or developer_tools.enabled("freeze")
+	# 动画可在同一冻结状态中被替换，不能只在状态切换时约束。容器受敌人预算限制。
 	for actor in actors.get_children():
-		if actor is ActorBase:
-			actor.set_animation_frozen(animation_frozen)
+		if actor is ActorBase: actor.set_animation_frozen(animation_frozen)
+	var ui_start:=Time.get_ticks_usec()
 	ui.refresh()
+	diagnostics.mark("ui",ui_start)
+	if state!="playing": audio.update_context(self,"state_transition")
 	vision.refresh(self)
 	view.queue_redraw()
 	depth_view.queue_redraw()
@@ -1728,6 +1739,11 @@ func _physics_process(dt: float) -> void:
 	# 挂在这里的话，截图脚本 `set_physics_process(false)` 一冻结，它就永远不画。
 
 func simulate(dt: float) -> void:
+	var started:=Time.get_ticks_usec()
+	_simulate(dt)
+	diagnostics.finish(started,self)
+
+func _simulate(dt: float) -> void:
 	if state != "playing": return
 	developer_tools.tick()
 	if developer_tools.enabled("freeze"): return
@@ -1738,21 +1754,19 @@ func simulate(dt: float) -> void:
 		dt *= .2
 	effects.auto_reduce=Engine.get_frames_per_second()>0 and Engine.get_frames_per_second()<preload("res://scripts/systems/runtime_budget.gd").value("lod_particles_from_fps",40)
 	audio.pressure=clampf(float(enemies.size())/maxf(1,float(director.current().cap)),0,1)
+	music_context_left-=dt
+	if music_context_left<=0:
+		music_context_left=.25;audio.update_context(self,"simulation_context")
 	elapsed += dt
 	if depth_enabled:
 		campaign_world.tick(dt,self)
 		expedition.tick(dt,self)
 		if state != "playing": return
 		discovery.tick(dt,archive.persist and not debug.session_active)
+		var reaction_start:=Time.get_ticks_usec()
 		weapons.tick(dt,self)
+		diagnostics.mark("weapon_status_reactions",reaction_start)
 		if state != "playing": return
-		var music_key := "depth_explore" if director.act_elapsed<30 else "depth_battle"
-		if not expedition.events.is_empty(): music_key="depth_event"
-		if blackout>0: music_key="depth_blackout"
-		if player.hp<player.max_hp*.35: music_key="depth_danger"
-		if is_instance_valid(warden) and warden.kind=="boss": music_key=["depth_boss","boss_phase2","boss_phase3"][clampi(warden.stage-1,0,2)]
-		audio.play_music(music_key)
-		tutorial_hint("depth_unlock_v010","%s 切换双武器，切换后的首击获得蓄势。安全点按 %s 换装。"%[Keymap.label_for("weapon_switch"),Keymap.label_for("backpack")])
 	# 人口采样固定 0.5 秒一次（不逐帧记录）。峰值始终记；时间序列只在
 	# EMBERWATCH_METRICS=1 时累积，且环形缓冲有上限。
 	if depth_enabled: audio_cues.tick(self)
@@ -1793,6 +1807,7 @@ func simulate(dt: float) -> void:
 			# 返回 null 时，硬上限那条记录由 spawn_enemy **内部**写入，
 			# 这里不再补记——每次尝试只允许一条终止记录。
 	if state != "playing": return
+	var ai_start:=Time.get_ticks_usec()
 	grid.rebuild(enemies)
 	spawner.apply_elite_aura(self)
 	for enemy in enemies.duplicate():
@@ -1814,6 +1829,7 @@ func simulate(dt: float) -> void:
 		# 交织篇章使用缓存A*与分段扫掠；旧模式保留软推挤作为对照。
 		enemy.position = campaign_world.navigation.resolve(enemy_before,enemy.position,enemy.radius) if depth_enabled else map_theme.resolve(enemy.position, enemy.radius)
 		if state != "playing": return
+	diagnostics.mark("ai_navigation",ai_start)
 	if is_instance_valid(beacon):
 		beacon.tick(dt)
 		damage_beacon(dt)
@@ -1831,26 +1847,34 @@ func simulate(dt: float) -> void:
 		ally.tick(dt, self)
 	grid.rebuild(enemies)
 	if not charged_attack.holding and player.shot_timer <= 0 and (not enemies.is_empty() or director.difficulty != "story"):
+		var targeting_start:=Time.get_ticks_usec()
 		combat.fire(self)
+		diagnostics.mark("target_selection_fire",targeting_start)
 		player.shot_timer = weapons.interval(self) if depth_enabled else player.interval
 	if player.aura > 0 and player.aura_timer <= 0:
 		player.aura_timer = 1.8
 		combat.explode(self, player.position, 95 + player.aura * 15, player.aura * 13, true)
 		if state != "playing": return
+	var projectile_start:=Time.get_ticks_usec()
 	combat.tick(dt, self)
+	diagnostics.mark("projectiles",projectile_start)
 	if state != "playing": return
+	var loot_start:=Time.get_ticks_usec()
 	var collected: Dictionary = ExperienceGems.collect(gems, player.position, player.magnet, dt)
 	if int(collected.count) > 0:
 		player.xp += int(collected.xp)
 		# 同帧拾取再多结晶也只触发一组反馈，经验值仍逐颗求和。
 		effects.burst(player.position, Color("64dfce"), mini(8, 2 + int(collected.count)))
 		audio.play_sfx("pickup", -10, 0.08)
+	diagnostics.mark("loot",loot_start)
 	inventory.tick(dt, self)
 	if state != "playing": return
 	tick_mission_hazard(dt)
 	encounters.tick(dt, self)
 	if state != "playing": return
+	var vfx_start:=Time.get_ticks_usec()
 	effects.tick(dt)
+	diagnostics.mark("vfx",vfx_start)
 	if player.xp >= player.xp_needed(): level_up()
 
 ## 朔的被动（characters.json 写着"贴近被迟缓的敌人或原地站稳都能积攒灯愿"）：
@@ -1972,6 +1996,7 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 		if kind!="boss": enemy.max_hp*=float(campaign_balance.data.get("common_enemy_hp_multiplier",1.0))
 		enemy.hp=enemy.max_hp
 		if enemy is ChapterBoss: enemy.configure_finale(self)
+	diagnostics.note("spawn",{"kind":kind,"population":enemies.size(),"source":source})
 	enemy.died.connect(on_enemy_died)
 	actors.add_child(enemy)
 	enemies.append(enemy)

@@ -57,6 +57,18 @@ var resource_track: ColorRect
 var resource_fill: ColorRect
 var seen_rules: Dictionary = {}
 var previous_chapter := ""
+signal model_changed
+var last_model: Array=[]
+var invalidated:=true
+var refresh_count:=0
+var key_refresh_left:=0.0
+var key_labels: Dictionary={}
+func invalidate() -> void: invalidated=true
+func model_key() -> Array:
+	var p=world.player
+	# 向上量化：正数最后0.1秒与归零必须是不同模型，避免冷却/状态图标滞留。
+	return [ceili(p.hp),roundi(p.max_hp),p.shield_charges,p.level,p.xp,world.inventory.gold,int(world.cargo.counts.get("灰烬碎片",0)),ceili(p.dash_cd*10),ceili(p.skill_cd*10),ceili(p.invulnerable*10),ceili(p.slow_time*10),int(world.kit.value),world.state,world.story.current,world.director.act_index,int(world.director.act_elapsed),world.expedition.mode,int(world.expedition.progress),world.weapons.active,world.weapons.slots.hash(),world.inventory.supplies.hash(),world.items.slots.hash(),cooldown_signature(),world.campaign_world.current_rules.hash(),world.debug.session_active,p.character_id,p.dash_interval,p.skill_interval,p.max_hp,world.kills,world.depth_enabled]
+
 
 func setup(controller: Node) -> void:
 	world = controller
@@ -147,10 +159,23 @@ func setup_icon_bar() -> void:
 		icon.texture = Icon.texture(id)
 		var caption := make_label(Vector2(80, 726 + i * 32), 14, Tokens.REWARD, HORIZONTAL_ALIGNMENT_LEFT, 148)
 		resource_controls[id] = {"icon":icon, "label":caption}
-func tick(_dt: float) -> void:
-	pass
-func refresh() -> void:
+func tick(dt: float) -> void:
+	if not is_instance_valid(world.player): return
+	key_refresh_left-=dt
+	if key_refresh_left<=0:
+		key_refresh_left=.5
+		for id in hotbar:
+			var action: String="weapon_switch" if id.begins_with("weapon_") else str(id)
+			var value:=Keymap.label_for(action)
+			if key_labels.get(action,"")!=value: key_labels[action]=value;invalidated=true
+	var key:=model_key()
+	if invalidated or key!=last_model:
+		last_model=key;invalidated=false;model_changed.emit();refresh(true)
+
+func refresh(from_model: bool=false) -> void:
+	if not from_model: key_labels.clear()
 	if not is_instance_valid(world) or not is_instance_valid(world.player): return
+	refresh_count+=1
 	var p = world.player
 	var stage: Dictionary = world.director.current()
 	name_label.text = str(world.data.characters[world.selected_character].name)
@@ -229,7 +254,8 @@ func refresh_icons() -> void:
 			enabled = int(world.inventory.supplies[id]) > 0
 		elif id == "backpack": enabled = world.depth_enabled
 		if texture == null: texture = Icon.texture("backpack")
-		slot.set_state(texture, Keymap.label_for(action), count, left, total, selected, enabled, description + " · " + Keymap.label_for(action))
+		var key_text: String=key_labels[action] if key_labels.has(action) else Keymap.label_for(action)
+		slot.set_state(texture, key_text, count, left, total, selected, enabled, description + " · " + key_text)
 	refresh_statuses()
 	for i in range(rule_controls.size()):
 		var icon: TextureRect = rule_controls[i]
@@ -258,3 +284,8 @@ func refresh_statuses() -> void:
 func draw_item_cooldowns() -> void:
 	# 绘制已归统一槽组件；保留入口兼容旧调用，不再重复绘制。
 	pass
+
+func cooldown_signature() -> int:
+	var value:=0
+	for id in world.items.cooldowns: value=value*31+ceili(float(world.items.cooldowns[id])*10)
+	return value

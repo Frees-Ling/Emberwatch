@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "fallback": "ambient",
+  "watchdog_seconds": 0.25,
+  "crossfade_seconds": 1.0,
+  "states": {
+    "Menu": {
+      "track": "ambient",
+      "pressure_gain_db": -48
+    },
+    "Exploration": {
+      "track": "depth_explore",
+      "pressure_gain_db": -48
+    },
+    "Combat": {
+      "track": "depth_battle",
+      "pressure_gain_db": -25
+    },
+    "Danger": {
+      "track": "depth_danger",
+      "pressure_gain_db": -21
+    },
+    "Boss": {
+      "track": "depth_boss",
+      "pressure_gain_db": -21
+    },
+    "BossPhase2": {
+      "track": "boss_phase2",
+      "pressure_gain_db": -21
+    },
+    "BossPhase3": {
+      "track": "boss_phase3",
+      "pressure_gain_db": -21
+    },
+    "Event": {
+      "track": "depth_event",
+      "pressure_gain_db": -25
+    },
+    "Rest": {
+      "track": "depth_rest",
+      "pressure_gain_db": -48
+    },
+    "Shop": {
+      "track": "depth_shop",
+      "pressure_gain_db": -48
+    },
+    "BlackTide": {
+      "track": "depth_blackout",
+      "pressure_gain_db": -25
+    },
+    "Ending": {
+      "track": "depth_ending",
+      "pressure_gain_db": -48
+    },
+    "Silent": {
+      "track": "",
+      "pressure_gain_db": -48
+    }
+  }
+}

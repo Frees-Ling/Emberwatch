@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "max_queue": 24,
+  "rules": [
+    {
+      "incoming": "heavy",
+      "requires": "ice",
+      "name": "碎裂",
+      "spread": 0,
+      "relic": "shatter_chain",
+      "relic_spread": 2,
+      "consume": [
+        "ice"
+      ],
+      "spread_tag": ""
+    },
+    {
+      "incoming": "wind",
+      "requires": "fire",
+      "name": "扩散",
+      "spread": 2,
+      "relic": "fire_spread",
+      "relic_spread": 4,
+      "consume": [],
+      "spread_tag": "fire"
+    },
+    {
+      "incoming": "shock",
+      "requires": "wet",
+      "name": "连锁",
+      "spread": 2,
+      "relic": "storm_link",
+      "relic_spread": 4,
+      "consume": [],
+      "spread_tag": ""
+    },
+    {
+      "incoming": "wet",
+      "requires": "shock",
+      "name": "连锁",
+      "spread": 2,
+      "relic": "storm_link",
+      "relic_spread": 4,
+      "consume": [],
+      "spread_tag": ""
+    },
+    {
+      "incoming": "ash",
+      "requires": "black",
+      "name": "逆燃",
+      "spread": 1,
+      "relic": "",
+      "relic_spread": 1,
+      "consume": [
+        "black",
+        "ash"
+      ],
+      "spread_tag": ""
+    },
+    {
+      "incoming": "black",
+      "requires": "ash",
+      "name": "逆燃",
+      "spread": 1,
+      "relic": "",
+      "relic_spread": 1,
+      "consume": [
+        "black",
+        "ash"
+      ],
+      "spread_tag": ""
+    },
+    {
+      "incoming": "fire",
+      "requires": "bleed",
+      "name": "血焰",
+      "spread": 1,
+      "relic": "",
+      "relic_spread": 1,
+      "consume": [
+        "bleed"
+      ],
+      "spread_tag": ""
+    }
+  ]
+}

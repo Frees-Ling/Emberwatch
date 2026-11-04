@@ -68,7 +68,7 @@ CATEGORIES: list[Category] = [
     Category("start", "快速入门", "🚀", "第一次打开项目、跑起来、看懂它是怎么组织的。", [
         Section("从这里开始", [
             _e("玩家完整玩法指南 · v0.10.0", "docs/learning/游戏玩法完整指南-v0.10.0.md", "从选角色到目标、双武器、灯具、冷却、首领与剧情的完整中文教程。", "guide", version="v0.10.0", note="本轮发布状态与验证边界见版本日志"),
-            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide", version="v0.10.0"),
+            _e("项目说明（README）", "README.md", "项目定位、当前版本、如何运行与构建。", "guide"),
             _e("文档总入口（Markdown）", "docs/README.md", "全部分类的手写索引，与本站导航一一对应。", "guide"),
             _e("创意与迭代工作台", "创意与迭代.md", "唯一的创意入口：每一轮的目标、取舍、证据与验证状态。", "record"),
             _e("Godot 制作教程", "Godot游戏制作教程.md", "面向零基础的 Godot 4 操作教程。", "guide"),
@@ -77,7 +77,7 @@ CATEGORIES: list[Category] = [
         ]),
         Section("当前版本", [
             _e("工程身份与唯一开发根", "PROJECT_IDENTITY.md", "编辑器、终端、AI、Git统一工程。", "reference"),
-            _e("当前发布与开发版本", "docs/CURRENT_VERSION.md", "当前已发布v0.11.0，唯一开发根Emberwatch。", "record"),
+            _e("当前发布与开发版本", "docs/CURRENT_VERSION.md", "已发布v0.11.0；开发目标v0.12.0，唯一开发根Emberwatch。", "record"),
             _e("v0.11.0 专项实时任务表", "docs/plans/v0.11.0-工程收敛与UI重构实时任务表.md", "逐项实现后集中验收；进度持续更新。", "plan", version="v0.11.0"),
             _e("v0.11.0 专项完整原始需求", "docs/plans/v0.11.0-专项原始需求.md", "工程收敛、Release预检、HUD重构与完整验收指标。", "reference", version="v0.11.0"),
             _e("v0.10.0 版本日志与统一验收", "docs/releases/v0.10.0.md", "本期功能、数据清零、原生包及云端发布结果。", "record", version="v0.10.0"),
@@ -417,6 +417,15 @@ for category in CATEGORIES:
         category.sections.insert(0, Section("当前专项", [_e("v0.11.0 更新说明", "docs/releases/v0.11.0.md", "已发布；完整双平台、资产与数据世代证据。", "record", version="v0.11.0"), _e("工程收敛历史资料", "docs/archive/README.md", "旧目录独有字节与可追溯路径。", "record")]))
     elif category.key == "qa":
         category.sections.insert(0, Section("当前集中验收", [_e("v0.11.0 最终验收", "docs/development/validation/v0.11.0-final-acceptance.md", "集中验收真实证据与边界。", "record", version="v0.11.0")]))
+
+for category in CATEGORIES:
+    if category.key == "qa":
+        category.sections.insert(0, Section("v3稳定性专项", [_e("v0.12.0 最终集中验收", "docs/development/validation/v0.12.0-final-acceptance.md", "逐章映射、真实长时与原生发布证据。", "record", version="v0.12.0"), _e("v0.12.0 v3实时表", "docs/plans/v0.12.0-v3实施与实时验收表.md", "全量实现后集中长时验收。", "plan", version="v0.12.0"), _e("v3完整原始清单", "docs/plans/v0.12.0-v3原始需求.md", "保留用户原始任务，不修改证据要求。", "reference", version="v0.12.0")]))
+
+for category in CATEGORIES:
+    if category.key == "design": category.sections.insert(0,Section("v3稳定性与函数设计",[_e("稳定性与持续音乐v0.12.0","docs/design/稳定性与持续音乐-v0.12.0.md","诊断、算法、调用、数据流与验收口径。","reference",version="v0.12.0")]))
+    elif category.key == "start": category.sections.insert(0,Section("v3玩家与调试指南",[_e("v0.12.0 玩法指南","docs/learning/游戏玩法完整指南-v0.12.0.md","标记/音乐/诊断与原有教程。","guide",version="v0.12.0")]))
+    elif category.key == "release": category.sections.insert(0,Section("v3功能开发",[_e("v0.12.0 更新说明","docs/releases/v0.12.0.md","开发中，未发布。","record",version="v0.12.0")]))
 
 def all_paths() -> list[str]:
     """导航里登记的全部仓库相对路径，供启动自检使用。"""

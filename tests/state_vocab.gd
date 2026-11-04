@@ -80,8 +80,12 @@ func run() -> void:
 	## `(?m)` 不能省：Godot 的 RegEx 默认**不是多行模式**，
 	## 不加的话 `\s*$` 只在**整个文件**结尾匹配，于是这个正则一条都匹配不到，
 	## 下面的 match-arm 解析整段被跳过——`credits` 便会假报成幽灵（第一版就是这样）。
+	# Godot属性setter赋值写底层值。仅忽略这个声明块中的原样参数转发；
+	# 块外即便也叫value，仍需追溯来源，不能把同名变量全局放行。
+	var setter := _re('(?m)^var state[^\\n]*:\\n\\tset\\(value\\):\\n((?:\\t\\t[^\\n]*\\n)+)').search(code)
 	var indirect_names := {}
 	for m in _re('(?m)\\bstate\\s*=\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*$').search_all(code):
+		if setter != null and m.get_string(1)=="value" and m.get_start()>=setter.get_start() and m.get_end()<=setter.get_end(): continue
 		indirect_names[m.get_string(1)] = true
 	var unresolvable: Array[String] = []
 	for name in indirect_names:

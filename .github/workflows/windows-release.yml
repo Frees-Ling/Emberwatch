@@ -5,11 +5,11 @@ on:
       tag:
         description: 待验收的Release标签（可为草稿）
         required: true
-        default: v0.11.0
+        default: v0.12.0
       previous_tag:
         description: 上一公开版本（用于真实升级与清零验收）
         required: true
-        default: v0.10.0
+        default: v0.11.0
 env:
   PYTHONUTF8: "1"
   PYTHONIOENCODING: utf-8

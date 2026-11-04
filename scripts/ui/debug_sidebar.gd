@@ -464,6 +464,8 @@ func build_developer_rows() -> void:
 	for entry in world.data.items.items: add_tool("获得道具 "+str(entry.name),"item:"+str(entry.id))
 	for id in ["ice","fire","shock","wet","ash","black","bleed","frozen"]: add_tool("给当前敌人添加状态 "+id,"status:"+id)
 	for id in ["shatter","spread","chain","reverse","blood"]: add_tool("强制元素反应 "+id,"reaction:"+id)
+	add_tool("强制恢复音乐","music_recover")
+	add_tool("导出最近60秒诊断","diagnostic_export")
 	add_row("performance","运行时性能快照",str(world.developer_tools.snapshot()),"性能 FPS 音源 存档",[{"label":"刷新","callback":rebuild}])
 func add_tool(title: String, command: String) -> void:
 	var kind: String=command.split(":")[0]
@@ -473,6 +475,7 @@ func add_tool(title: String, command: String) -> void:
 	if kind in ["weapon","switch","relic","item","empty","full","status","reaction"]: category="build_tools"
 	if kind in ["flag","set_flag","ally","merchant"]: category="story_tools"
 	if kind=="speed": category="time"
+	if kind in ["music_recover","diagnostic_export"]: category="performance"
 	add_row(category,title,"独立调试沙盒；正式成就及统计不记录",command,[{"label":"执行/切换","callback":tool_action.bind(command)}])
 
 var monitor_left:=0.0
@@ -483,4 +486,8 @@ func _process(dt: float) -> void:
 	monitor_left=.5
 	var metrics: Dictionary=world.developer_tools.snapshot()
 	status_label.text="FPS %d · 敌人 %d · 弹丸 %d · 掉落 %d · VFX %d · 寻路 %d · 音源 %d · 存档 %d字节 · 幕%d · %.1f倍"%[metrics.FPS,metrics["敌人"],metrics["弹丸"],metrics["掉落"],metrics["特效"],metrics["寻路请求"],metrics["音源"],metrics["存档字节"],metrics["幕"],metrics["速度"]]
-	status_label.text+="\n场景 %s · 章节 %s · 音乐 %s"%[metrics["场景"],metrics["章节"],metrics["音乐"]]
+	var detail: Dictionary=metrics["诊断"]
+	var music: Dictionary=detail.music
+	status_label.text+="\n帧 %.1fms · 物理 %.1fms · 内存 %.1fMB · Timer %d / Tween %d · 音源总数 %d"%[detail.frame_ms,detail.physics_engine_ms,float(detail.memory_static_bytes)/1048576,detail.timers,detail.tweens,detail.audio_players]
+	status_label.text+="\n%s / %s / 幕%d / 任务 %s · 批量Spawn %.1f秒前 / 切换 %.1f秒前"%[detail.scene,detail.chapter,detail.act,detail.task,(detail.wall_msec-detail.last_bulk_spawn_msec)/1000.0 if detail.last_bulk_spawn_msec>0 else -1.0,(detail.wall_msec-detail.last_transition_msec)/1000.0]
+	status_label.text+="\n音乐 %s · %s · %.1fs · %.1fdB · %s · 淡化 %s · 来源 %s"%[music.state,music.track,music.position,music.volume_db,music.bus,str(music.crossfade),music.source]

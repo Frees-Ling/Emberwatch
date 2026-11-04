@@ -12,5 +12,10 @@
   "lod_particles_from_fps": 40,
   "spatial_cell_size": 96,
   "notes": "空间碰撞查询必须保持每帧；只限制路径重算、纯视觉粒子与统计采样，不延迟伤害结算。",
-  "enemies_chronicle_bonus_max": 32
+  "enemies_chronicle_bonus_max": 32,
+  "sweep_steps": 128,
+  "diagnostic_events": 256,
+  "diagnostic_samples": 120,
+  "world_markers": 64,
+  "world_marker_probes": 18
 }

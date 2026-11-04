@@ -8,7 +8,7 @@ func cell(p: Vector2) -> Vector2i:
 func rebuild(actors: Array) -> void:
 	cells.clear()
 	for actor in actors:
-		if actor.dead: continue
+		if not is_instance_valid(actor) or actor.dead: continue
 		var key := cell(actor.position)
 		if not cells.has(key): cells[key] = []
 		cells[key].append(actor)
@@ -19,7 +19,7 @@ func query_rect(bounds: Rect2) -> Array:
 	for x in range(minimum.x, maximum.x + 1):
 		for y in range(minimum.y, maximum.y + 1):
 			for actor in cells.get(Vector2i(x, y), []):
-				if not actor.dead:
+				if is_instance_valid(actor) and not actor.dead:
 					result.append(actor)
 	return result
 func query_circle(p: Vector2, radius: float) -> Array:

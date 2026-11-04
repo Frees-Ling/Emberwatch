@@ -61,6 +61,12 @@ func snapshot(world: Node) -> Dictionary:
 		for lamp in world.lamp_chain.nodes(): result.fields.lamps.append(capture(lamp))
 	return result
 func save(world: Node, isolated_test: bool = false) -> bool:
+	var started:=Time.get_ticks_usec()
+	var result:=save_impl(world,isolated_test)
+	world.diagnostics.mark("save_io",started)
+	world.diagnostics.note("save",{"success":result,"ms":(Time.get_ticks_usec()-started)/1000.0})
+	return result
+func save_impl(world: Node, isolated_test: bool = false) -> bool:
 	if world.debug.session_active or (not world.archive.persist and not isolated_test):
 		message="调试会话不写真实续局。";return false
 	if not world.depth_enabled or world.player.dead or world.state not in ["playing","paused","rest","shop","equipment","build"]:
@@ -124,6 +130,12 @@ func _read(target: String, world: Node) -> Dictionary:
 	return d
 func exists(world: Node) -> bool: return not _read(path,world).is_empty() or not _read(path+".bak",world).is_empty()
 func restore(world: Node) -> bool:
+	var started:=Time.get_ticks_usec()
+	var result:=restore_impl(world)
+	world.diagnostics.mark("restore_io",started)
+	world.diagnostics.note("restore",{"success":result,"ms":(Time.get_ticks_usec()-started)/1000.0})
+	return result
+func restore_impl(world: Node) -> bool:
 	if world.debug.session_active: message="请先退出调试沙盒，再恢复真实续局。";return false
 	var d:=_read(path,world)
 	if d.is_empty():

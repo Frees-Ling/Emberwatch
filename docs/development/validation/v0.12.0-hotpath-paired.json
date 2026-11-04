@@ -1,0 +1,26 @@
+{
+  "baseline_ref": "v0.11.0",
+  "baseline_commit": "8361d9b5e100297498f41899949640931827e0ca",
+  "before": {
+    "enemy_cap": 96,
+    "fixed_seed": 12012,
+    "measurement": "real same-machine process; fixed scene, no renderer wait inside scoped times; not human play",
+    "samples": 300,
+    "simulation_p50_ms": 4.145,
+    "simulation_p95_ms": 4.868,
+    "ui_p50_ms": 0.278,
+    "ui_p95_ms": 0.342
+  },
+  "after": {
+    "enemy_cap": 96,
+    "fixed_seed": 12012,
+    "measurement": "real same-machine process; fixed scene, no renderer wait inside scoped times; not human play",
+    "samples": 300,
+    "simulation_p50_ms": 3.221,
+    "simulation_p95_ms": 3.607,
+    "ui_p50_ms": 0.019,
+    "ui_p95_ms": 0.034
+  },
+  "real_user_hash_unchanged": true,
+  "conditions": "同机顺序运行；90敌人/180经验、种子12012、300计时样本；CPU范围不含Renderer等待。后台负载会造成测量噪声，不代表全游戏同幅FPS改善，也不代表真人难度验收。"
+}

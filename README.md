@@ -1,5 +1,7 @@
 > 唯一工程：`/Users/freesling/Develop/GameTest/Emberwatch`；当前已发布v0.11.0。[完整实施验收表](docs/plans/v0.11.0-工程收敛与UI重构实时任务表.md)。
 
+开发目标为 **v0.12.0 稳定性诊断与持续音乐**，全量实现后集中验收中，尚未公开发布；当前可下载版本与下方发布链接保持v0.11.0。[v3实时任务表](docs/plans/v0.12.0-v3实施与实时验收表.md)。
+
 # 余烬守夜人 · Emberwatch
 
 **已发布v0.11.0 · 工程收敛与统一HUD。** [下载macOS DMG、Windows EXE及完整源码](https://github.com/Frees-Ling/Emberwatch/releases/tag/v0.11.0)。本轮全部任务的状态、检查与发布结果在[实施验收表](docs/plans/v0.11.0-工程收敛与UI重构实时任务表.md)中登记。

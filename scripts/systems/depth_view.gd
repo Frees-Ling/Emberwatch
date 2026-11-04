@@ -4,6 +4,7 @@ const Icon=preload("res://scripts/ui/icon_vocabulary.gd")
 const SceneArt=preload("res://scripts/systems/scene_art.gd")
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 const FONT = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+var markers:=preload("res://scripts/ui/world_marker_layout.gd").new()
 var ground_only := false
 var world: Node
 var icons: Dictionary = {}
@@ -16,10 +17,11 @@ func _draw() -> void:
 		draw_charge_meter()
 
 func draw_ground() -> void:
+	markers.begin(world)
 	for wall in world.campaign_world.walls:
 		if SceneArt.prop(0)==null: draw_rect(wall,Color("314652"))
 	if world.campaign_world.gate.size!=Vector2.ZERO and not world.campaign_world.opened:
-		draw_rect(world.campaign_world.gate,Color(1,.6,.2,.25));draw_string(FONT,world.campaign_world.gate.position+Vector2(-30,-15),"落闸 %.1f秒"%maxf(0,world.campaign_world.gate_left),HORIZONTAL_ALIGNMENT_LEFT,130,15,Color("ffcf86"))
+		draw_rect(world.campaign_world.gate,Color(1,.6,.2,.25));markers.paint(self,world.campaign_world.gate.position+Vector2(0,-30),"seal","落闸",Color("ffcf86"),50)
 	if is_instance_valid(world.warden) and world.warden is ChapterBoss:
 		for point in world.warden.weak_spots: draw_arc(point,40,0,TAU,32,Color("86dfcc"),3)
 	for wall in world.campaign_world.walls:
@@ -51,24 +53,26 @@ func draw_ground() -> void:
 		field(0,2 if ex.complete() else 1,ex.center,90)
 		draw_rect(Rect2(ex.center+Vector2(-44,54),Vector2(88,6)),Color("342b35"))
 		draw_rect(Rect2(ex.center+Vector2(-44,54),Vector2(88*ex.escort_hp/ex.escort_max_hp,6)),Color("6cdcc8") if ex.escort_hp>ex.escort_max_hp*.35 else Color("ef657b"))
-		draw_string(FONT,ex.center+Vector2(-42,78),"灯车 %d/%d"%[ex.escort_hp,ex.escort_max_hp],HORIZONTAL_ALIGNMENT_LEFT,100,13,Color("c2dedf"))
+		markers.reserve(Rect2(ex.center+Vector2(-44,54),Vector2(88,6)))
+		markers.paint(self,ex.center+Vector2(0,90),"escort","灯车 %d/%d"%[ex.escort_hp,ex.escort_max_hp],Color("c2dedf"),70)
 	if ex.mode!="" and not ex.complete():
 		var color:=Color("6cdcc8") if ex.mode!="ritual" else Color("b99add")
 		draw_arc(ex.center,90 if ex.mode=="ritual" else 140,0,TAU,48,color,2)
 		draw_circle(ex.center,9,color)
-		Icon.paint(self,ex.mode,ex.center+Vector2(0,-135),38,color)
+		markers.paint(self,ex.center+Vector2(0,-135),"rescue" if ex.mode=="collapse" else ex.mode,{"escort":"护送","ritual":"仪式","shelter":"灯区","collapse":"救援"}.get(ex.mode,"目标"),color,70)
 	if ex.rescued and is_instance_valid(world.warden) and world.warden.kind=="boss" and world.warden.stage>=2:
 		draw_arc(ex.center,140,0,TAU,40,Color("e8bd77"),2)
-		draw_string(FONT,ex.center+Vector2(-65,155),"返城灯 · 周期护佑",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("e8bd77"))
-	for e in ex.events:
-		var color:=Color("9bdbcb") if e.id=="rescue" else (Color("ba92cf") if e.id=="rift" else Color("ffcf86"))
-		draw_marker(e.p,str(e.id),color)
-		Icon.paint(self,e.id,e.p,26,color)
+		markers.paint(self,ex.center+Vector2(0,155),"shelter","返城灯",Color("e8bd77"),70)
+	# 高优先级危险先占位，活动/辅助字随后；真实地面范围永远保留。
 	for h in ex.warning:
 		draw_circle(h.p,h.radius,Color(.8,.15,.22,.15))
 		draw_arc(h.p,h.radius,0,TAU,40,Color("ef657b"),3)
-		Icon.paint(self,"danger",h.p,32,Color("ef657b"))
+		markers.paint(self,h.p,"danger","塌落",Color("ef657b"),90)
+	for e in ex.events:
+		var color:=Color("9bdbcb") if e.id=="rescue" else (Color("ba92cf") if e.id=="rift" else Color("ffcf86"))
+		draw_marker(e.p,str(e.id),color)
 	for f in world.weapons.fields: draw_circle(f.p,45,Color(1,.35,.1,.18))
+	markers.flush(self)
 
 func draw_overlay() -> void:
 	if world.state=="playing" and is_instance_valid(world.warden) and world.warden is ChapterBoss and world.warden.finale:
@@ -115,9 +119,7 @@ func field(row: int,state: int,point: Vector2,size: float) -> void:
 
 ## 功能标记：救援为十字、契约为裂隙菱形、物资为箱；颜色只是第二识别通道。
 func draw_marker(point: Vector2, id: String, color: Color) -> void:
-	draw_circle(point,23,Color(.02,.05,.07,.85))
-	draw_arc(point,23,0,TAU,28,Color(color,.6),1.5,true)
-	Icon.paint(self,id,point,30,color)
+	markers.paint(self,point,id,{"rescue":"救援","rift":"契约","cache":"奖励"}.get(id,""),color,60)
 func draw_boss_bars(boss: Node) -> void:
 	var start:=Vector2(410,158)
 	draw_rect(Rect2(start-Vector2(12,0),Vector2(464,58)),Color(.02,.04,.06,.92))

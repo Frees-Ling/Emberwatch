@@ -79,6 +79,8 @@ func execute(command: String) -> String:
 			world.campaign_world.merchant_override=-1 if arg=="off" else 1
 			if arg!="off": world.show_shop()
 			elif world.state=="shop": world.state=world.shop_return_state;world.ui.panel.hide()
+		"music_recover": world.audio.force_recovery()
+		"diagnostic_export": return world.diagnostics.export_report(world)
 		"status":
 			if not world.enemies.is_empty(): world.weapons.react.apply(world.enemies[0],arg)
 		"reaction":
@@ -96,4 +98,4 @@ func snapshot() -> Dictionary:
 	var save_bytes:=0
 	if FileAccess.file_exists(world.run_save.path):
 		var file:=FileAccess.open(world.run_save.path,FileAccess.READ);save_bytes=file.get_length()
-	return {"FPS":Engine.get_frames_per_second(),"敌人":world.enemies.size(),"弹丸":world.combat.projectiles.size(),"掉落":world.gems.size(),"特效":world.effects.particles.size()+world.effects.rings.size()+world.effects.labels.size(),"寻路请求":world.campaign_world.navigation.searches,"音乐":world.audio.current_asset,"音源":active_sources,"存档字节":save_bytes,"场景":world.state,"章节":world.story.current,"幕":world.director.act_index+1,"速度":speed}
+	return {"FPS":Engine.get_frames_per_second(),"敌人":world.enemies.size(),"弹丸":world.combat.projectiles.size(),"掉落":world.gems.size(),"特效":world.effects.particles.size()+world.effects.rings.size()+world.effects.labels.size(),"寻路请求":world.campaign_world.navigation.searches,"音乐":world.audio.current_asset,"音源":active_sources,"存档字节":save_bytes,"场景":world.state,"章节":world.story.current,"幕":world.director.act_index+1,"速度":speed,"诊断":world.diagnostics.snapshot(world)}

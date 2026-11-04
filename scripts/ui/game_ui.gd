@@ -650,6 +650,5 @@ func refresh() -> void:
 	hud.visible = not in_home and not map_layer.visible and not achievement_layer.visible
 	if hud.visible:
 		hud.tick(world.get_physics_process_delta_time())
-		hud.refresh()
 	if dialogue_layer.playing:
 		dialogue_layer.tick(world.get_physics_process_delta_time())

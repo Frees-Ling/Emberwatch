@@ -10,6 +10,9 @@ var remaining := 0.0
 var duration := 1.0
 var active := false
 var available := true
+var frame_normal:=Tokens.frame(false)
+var frame_selected:=Tokens.frame(true)
+var previous_model: Array=[]
 func _init() -> void:
 	size = Vector2.ONE * Tokens.SLOT
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -32,6 +35,9 @@ func caption(font_size: int, color: Color) -> Label:
 	add_child(result)
 	return result
 func set_state(texture: Texture2D, key: String, count: String, left: float, total: float, selected: bool, enabled: bool, description: String) -> void:
+	var model: Array=[texture,key,count,ceili(maxf(0,left)*10),total,selected,enabled,description,size]
+	if model==previous_model: return
+	previous_model=model
 	icon.texture = texture
 	remaining = maxf(0.0, left)
 	duration = maxf(0.1, total)
@@ -42,7 +48,7 @@ func set_state(texture: Texture2D, key: String, count: String, left: float, tota
 	icon.position = Vector2(inset, 4)
 	icon.size = Vector2(icon_size, minf(icon_size, size.y - 16))
 	icon.modulate = Color.WHITE if available and remaining <= 0 else Color(.50, .57, .62)
-	label.text = ("99+" if remaining >= 100 else "%.1f" % remaining) if remaining > 0 else ""
+	label.text = ("99+" if remaining >= 100 else "%.1f" % (ceili(remaining*10)/10.0)) if remaining > 0 else ""
 	label.position = Vector2(0, 17)
 	label.size = Vector2(size.x, 32)
 	key_label.text = key
@@ -55,7 +61,7 @@ func set_state(texture: Texture2D, key: String, count: String, left: float, tota
 	tooltip_text = description
 	queue_redraw()
 func _draw() -> void:
-	draw_style_box(Tokens.frame(active or (available and remaining <= 0)), Rect2(Vector2.ZERO, size))
+	draw_style_box(frame_selected if active or (available and remaining<=0) else frame_normal, Rect2(Vector2.ZERO, size))
 	if remaining > 0:
 		var fraction := clampf(remaining / duration, 0.0, 1.0)
 		draw_rect(Rect2(Vector2(2, size.y * (1.0 - fraction)), Vector2(size.x - 4, maxf(0, size.y * fraction - 2))), Color(0, 0, 0, .30))
