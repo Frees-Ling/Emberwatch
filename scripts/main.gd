@@ -2707,7 +2707,8 @@ func save_run() -> void:
 	run_save.save(self)
 	ui.toast(run_save.message)
 func restore_run() -> void:
-	if not run_save.restore(self): ui.toast(run_save.message)
+	run_save.restore(self)
+	ui.toast(run_save.message)
 
 func handle_charge_input(event: InputEvent) -> bool:
 	if not event.is_action("charge_attack"): return false

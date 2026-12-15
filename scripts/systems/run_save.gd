@@ -77,14 +77,19 @@ func save_impl(world: Node, isolated_test: bool = false) -> bool:
 	if file==null: message="无法写入续局。";return false
 	file.store_buffer("EMBRSV08".to_ascii_buffer());file.store_32(bytes.size())
 	file.store_buffer(digest(bytes).to_ascii_buffer());file.store_buffer(bytes);file.flush();file.close()
-	if _read(path+".tmp",world).is_empty(): return false
+	if _read(path+".tmp",world).is_empty():
+		message="新续局校验失败，原档和备份未更改。"
+		return false
 	var target:=ProjectSettings.globalize_path(path)
-	if FileAccess.file_exists(path):
-		if FileAccess.file_exists(path+".bak"): DirAccess.remove_absolute(target+".bak")
-		if DirAccess.rename_absolute(target,target+".bak")!=OK: message="备份失败，原档保留。";return false
+	# 只用已通过校验的主档轮换备份。损坏主档不能挤掉最后的有效备份。
+	if not _read(path,world).is_empty():
+		if DirAccess.rename_absolute(target,target+".bak")!=OK:
+			message="无法轮换续局备份，未写入本次进度。"
+			return false
 	if DirAccess.rename_absolute(target+".tmp",target)!=OK:
-		if FileAccess.file_exists(path+".bak"): DirAccess.rename_absolute(target+".bak",target)
-		message="替换失败，已尝试还原原档。";return false
+		# 主档可能已移到 .bak，保持它在那里，让正常的续局回退读取它。
+		message="无法替换主档，未写入本次进度；仍可读取可用的旧档。"
+		return false
 	message="已保存本局；敌人、冷却、构筑与选择一并保留。";return true
 func _read(target: String, world: Node) -> Dictionary:
 	if not FileAccess.file_exists(target): return {}
@@ -138,8 +143,9 @@ func restore(world: Node) -> bool:
 func restore_impl(world: Node) -> bool:
 	if world.debug.session_active: message="请先退出调试沙盒，再恢复真实续局。";return false
 	var d:=_read(path,world)
-	if d.is_empty():
-		d=_read(path+".bak",world);message="主档不可用，已使用上次备份。"
+	var used_backup:=d.is_empty()
+	if used_backup:
+		d=_read(path+".bak",world)
 	if d.is_empty(): message="没有可用续局；损坏文件未删除。";return false
 	world.selected_mode=world.data.mode_index("interwoven")
 	for i in range(world.data.characters.size()):
@@ -194,7 +200,8 @@ func restore_impl(world: Node) -> bool:
 	world.state="playing";world.ui.panel.hide()
 	if d.saved_state=="rest": world.show_rest_panel(world.director.act_index,str(world.director.current_act().get("name","")))
 	else: world.open_pause_menu()
-	message="已恢复本局，确认后继续。";return true
+	message="主档不可用，已恢复上次备份，确认后继续。" if used_backup else "已恢复本局，确认后继续。"
+	return true
 static func _remap(values: Dictionary, ids: Dictionary) -> Dictionary:
 	var result:={}
 	for old in values:

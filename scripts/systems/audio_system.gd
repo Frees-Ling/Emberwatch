@@ -174,7 +174,10 @@ func start_playlist_asset(key: String, advance: bool) -> void:
 	fade.tween_property(previous,"volume_db",-48.0,float(director.definition.crossfade_seconds))
 	fade.chain().tween_callback(previous.stop)
 func _process(dt: float) -> void:
-	if not initialized or tracks.is_empty() or director.state=="Silent": return
+	if not initialized or tracks.is_empty() or director.state=="Silent":
+		signal_gap=0.0
+		silence_streak=0.0
+		return
 	watchdog_left-=dt
 	if watchdog_left<=0:
 		watchdog_left=float(director.definition.watchdog_seconds)
@@ -188,6 +191,9 @@ func _process(dt: float) -> void:
 		if signal_gap>1.25:
 			current_asset=director.fallback()
 			force_recovery();signal_silent_seconds+=signal_gap;signal_gap=0
+	else:
+		# 有意静音或无法测量期间，不累计连续断流。
+		signal_gap=0.0
 	if pressure_layer and pressure_layer.stream:
 		var gain: float=director.pressure_gain()
 		var target: float=gain+pressure*8 if gain>-48 and pressure>.15 else -48.0

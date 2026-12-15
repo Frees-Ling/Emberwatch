@@ -1,7 +1,9 @@
 """发布门禁负例：拒绝不足时长、未达压力、静音、错误、污染及旧源码报告。"""
 import copy
+from pathlib import Path
 import unittest
-from verify_acceptance_v012 import validate
+from unittest.mock import patch
+from verify_acceptance_v012 import checked_report, validate
 
 
 class AcceptanceTest(unittest.TestCase):
@@ -36,6 +38,18 @@ class AcceptanceTest(unittest.TestCase):
                 if isinstance(path, tuple): report[path[0]][path[1]] = value
                 else: report[path] = value
                 with self.assertRaises(AssertionError): validate(report, 'normal1x', {'sha256': 'frozen', 'files': 383}, 'suite')
+
+    def test_unavailable_or_invalid_report_is_not_evidence(self):
+        report = Path("soak.json")
+        with patch.object(Path, "read_text", side_effect=FileNotFoundError(2, "missing")):
+            with self.assertRaisesRegex(ValueError, "soak.json"):
+                checked_report(report)
+        for raw in ("{broken", "[]", "null"):
+            with self.subTest(raw=raw), patch.object(Path, "read_text", return_value=raw):
+                with self.assertRaisesRegex(ValueError, "soak.json"):
+                    checked_report(report)
+        with patch.object(Path, "read_text", return_value='{"mode": "normal1x"}'):
+            self.assertEqual(checked_report(report), {"mode": "normal1x"})
 
     def test_reject_insufficient_stress(self):
         for key, value in [('enemies', 89), ('projectiles', 239), ('drops', 179)]:

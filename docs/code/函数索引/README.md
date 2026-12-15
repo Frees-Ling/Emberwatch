@@ -1,6 +1,6 @@
 # 函数索引（从当前源码生成）
 
-> **自动生成，请勿手改。** 生成时间：2026-10-03T01:05:40+08:00 ｜ 基线提交：`07796db`。
+> **自动生成，请勿手改。** 生成时间：2026-12-15T13:41:18+08:00 ｜ 基线提交：`d5c979f`。
 > 共 **152** 个文件、**1447** 个函数。
 >
 > 这是**行号级**索引；带完整说明的版本见同目录其余各卷。
@@ -9,7 +9,7 @@
 
 ## scripts/ — 1 个文件、166 个函数
 
-### `scripts/main.gd`（2720 行，166 个函数）
+### `scripts/main.gd`（2721 行，166 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
@@ -176,9 +176,9 @@
 | `setup_depth_assets` | 2688 | `—` | `void` | 4 |
 | `_exit_tree` | 2703 | `—` | `void` | 1 |
 | `save_run` | 2706 | `—` | `void` | 0 |
-| `restore_run` | 2709 | `—` | `void` | 1 |
-| `handle_charge_input` | 2712 | `event: InputEvent` | `bool` | 3 |
-| `_unhandled_input` | 2718 | `event: InputEvent` | `void` | 1 |
+| `restore_run` | 2709 | `—` | `void` | 0 |
+| `handle_charge_input` | 2713 | `event: InputEvent` | `bool` | 3 |
+| `_unhandled_input` | 2719 | `event: InputEvent` | `void` | 1 |
 
 ## scripts/actors/ — 14 个文件、65 个函数
 
@@ -407,7 +407,7 @@
 | `reset` | 4 | `—` | `void` | 0 |
 | `tick` | 5 | `world: Node` | `void` | 4 |
 
-### `scripts/systems/audio_system.gd`（260 行，18 个函数）
+### `scripts/systems/audio_system.gd`（266 行，18 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
@@ -423,12 +423,12 @@
 | `diagnostics` | 144 | `—` | `Dictionary` | 0 |
 | `force_recovery` | 147 | `—` | `void` | 2 |
 | `start_playlist_asset` | 151 | `key: String, advance: bool` | `void` | 6 |
-| `_process` | 176 | `dt: float` | `void` | 12 |
-| `footsteps` | 206 | `dt: float, moving: bool, dashing: bool` | `void` | 1 |
-| `shutdown` | 213 | `—` | `void` | 4 |
-| `_exit_tree` | 232 | `—` | `void` | 0 |
-| `set_difficulty` | 235 | `difficulty: String` | `void` | 2 |
-| `ensure_music` | 245 | `—` | `void` | 8 |
+| `_process` | 176 | `dt: float` | `void` | 13 |
+| `footsteps` | 212 | `dt: float, moving: bool, dashing: bool` | `void` | 1 |
+| `shutdown` | 219 | `—` | `void` | 4 |
+| `_exit_tree` | 238 | `—` | `void` | 0 |
+| `set_difficulty` | 241 | `difficulty: String` | `void` | 2 |
+| `ensure_music` | 251 | `—` | `void` | 8 |
 
 ### `scripts/systems/backpack_system.gd`（49 行，4 个函数）
 
@@ -935,7 +935,7 @@
 | `snapshot` | 246 | `world: Node` | `Dictionary` | 2 |
 | `to_json` | 292 | `world: Node` | `String` | 0 |
 
-### `scripts/systems/run_save.gd`（218 行，16 个函数）
+### `scripts/systems/run_save.gd`（225 行，16 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
@@ -946,21 +946,21 @@
 | `resume_state` | 40 | `world: Node` | `String` | 2 |
 | `snapshot` | 46 | `world: Node` | `Dictionary` | 8 |
 | `save` | 63 | `world: Node, isolated_test: bool` | `bool` | 0 |
-| `save_impl` | 69 | `world: Node, isolated_test: bool` | `bool` | 10 |
-| `_read` | 89 | `target: String, world: Node` | `Dictionary` | 34 |
-| `exists` | 131 | `world: Node` | `bool` | 0 |
-| `restore` | 132 | `world: Node` | `bool` | 0 |
-| `restore_impl` | 138 | `world: Node` | `bool` | 31 |
-| `_remap` | 198 | `values: Dictionary, ids: Dictionary` | `Dictionary` | 2 |
-| `checkpoint` | 203 | `world: Node, rest: bool` | `void` | 3 |
-| `retire` | 209 | `world: Node` | `void` | 3 |
-| `digest` | 215 | `bytes: PackedByteArray` | `String` | 0 |
+| `save_impl` | 69 | `world: Node, isolated_test: bool` | `bool` | 8 |
+| `_read` | 94 | `target: String, world: Node` | `Dictionary` | 34 |
+| `exists` | 136 | `world: Node` | `bool` | 0 |
+| `restore` | 137 | `world: Node` | `bool` | 0 |
+| `restore_impl` | 143 | `world: Node` | `bool` | 31 |
+| `_remap` | 205 | `values: Dictionary, ids: Dictionary` | `Dictionary` | 2 |
+| `checkpoint` | 210 | `world: Node, rest: bool` | `void` | 3 |
+| `retire` | 216 | `world: Node` | `void` | 3 |
+| `digest` | 222 | `bytes: PackedByteArray` | `String` | 0 |
 
-### `scripts/systems/runtime_budget.gd`（8 行，1 个函数）
+### `scripts/systems/runtime_budget.gd`（11 行，1 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
-| `value` | 4 | `key: String, fallback: int` | `int` | 2 |
+| `value` | 5 | `key: String, fallback: int` | `int` | 2 |
 
 ### `scripts/systems/runtime_diagnostics.gd`（69 行，6 个函数）
 
@@ -1520,25 +1520,25 @@
 | `set_state` | 37 | `texture: Texture2D, key: String, count: String, left: float, total: float, selected: bool, enabled: bool, description: String` | `void` | 1 |
 | `_draw` | 63 | `—` | `void` | 2 |
 
-### `scripts/ui/hud_layer.gd`（291 行，15 个函数）
+### `scripts/ui/hud_layer.gd`（294 行，15 个函数）
 
 | 函数 | 行 | 形参 | 返回 | 分支 |
 | --- | ---: | --- | --- | ---: |
 | `invalidate` | 66 | `—` | `void` | 0 |
 | `model_key` | 67 | `—` | `Array` | 0 |
-| `setup` | 73 | `controller: Node` | `void` | 0 |
-| `make_label` | 103 | `at: Vector2, font_size: int, color: Color, align: int, width: float` | `Label` | 0 |
-| `hidden_label` | 115 | `at: Vector2, width: float` | `Label` | 0 |
-| `make_rect` | 119 | `at: Vector2, box_size: Vector2, color: Color` | `ColorRect` | 0 |
-| `make_icon` | 127 | `at: Vector2, box_size: Vector2` | `TextureRect` | 0 |
-| `setup_icon_bar` | 136 | `—` | `void` | 5 |
-| `tick` | 162 | `dt: float` | `void` | 5 |
-| `refresh` | 175 | `from_model: bool` | `void` | 2 |
-| `refresh_depth` | 211 | `—` | `void` | 0 |
-| `refresh_icons` | 213 | `—` | `void` | 13 |
-| `refresh_statuses` | 270 | `—` | `void` | 6 |
-| `draw_item_cooldowns` | 284 | `—` | `void` | 0 |
-| `cooldown_signature` | 288 | `—` | `int` | 1 |
+| `setup` | 73 | `controller: Node` | `void` | 1 |
+| `make_label` | 106 | `at: Vector2, font_size: int, color: Color, align: int, width: float` | `Label` | 0 |
+| `hidden_label` | 118 | `at: Vector2, width: float` | `Label` | 0 |
+| `make_rect` | 122 | `at: Vector2, box_size: Vector2, color: Color` | `ColorRect` | 0 |
+| `make_icon` | 130 | `at: Vector2, box_size: Vector2` | `TextureRect` | 0 |
+| `setup_icon_bar` | 139 | `—` | `void` | 5 |
+| `tick` | 165 | `dt: float` | `void` | 5 |
+| `refresh` | 178 | `from_model: bool` | `void` | 2 |
+| `refresh_depth` | 214 | `—` | `void` | 0 |
+| `refresh_icons` | 216 | `—` | `void` | 13 |
+| `refresh_statuses` | 273 | `—` | `void` | 6 |
+| `draw_item_cooldowns` | 287 | `—` | `void` | 0 |
+| `cooldown_signature` | 291 | `—` | `int` | 1 |
 
 ### `scripts/ui/icon_vocabulary.gd`（34 行，3 个函数）
 

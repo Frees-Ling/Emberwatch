@@ -85,7 +85,7 @@
 - [convergence-20261002/Emberwatch-v0.7.0/docs/readability-2560-v0.10.0.png.import.txt](convergence-20261002/Emberwatch-v0.7.0/docs/readability-2560-v0.10.0.png.import.txt)
 - [convergence-20261002/Emberwatch-v0.7.0/docs/readability-3840-v0.10.0.png.import.txt](convergence-20261002/Emberwatch-v0.7.0/docs/readability-3840-v0.10.0.png.import.txt)
 - [convergence-20261002/Emberwatch-v0.7.0/docs/rest-v0.10.0.png.import.txt](convergence-20261002/Emberwatch-v0.7.0/docs/rest-v0.10.0.png.import.txt)
-- [convergence-20261002/audit-workspace/.dirty-history.log](convergence-20261002/audit-workspace/.dirty-history.log)
+- `convergence-20261002/audit-workspace/.dirty-history.log`：旧工作区本地日志，未随当前检出分发。
 - [convergence-20261002/audit-workspace/.last-dirty-id](convergence-20261002/audit-workspace/.last-dirty-id)
 - [convergence-20261002/audit-workspace/ART_AUDIT_FINDINGS.md.txt](convergence-20261002/audit-workspace/ART_AUDIT_FINDINGS.md.txt)
 - [convergence-20261002/audit-workspace/AUTONOMOUS_STATUS.md.txt](convergence-20261002/audit-workspace/AUTONOMOUS_STATUS.md.txt)

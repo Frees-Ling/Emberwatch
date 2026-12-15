@@ -82,6 +82,9 @@ func setup(controller: Node) -> void:
 	title_label = make_label(Vector2(CENTER_X, 8), 20, Tokens.REWARD, HORIZONTAL_ALIGNMENT_CENTER, CENTER_W)
 	objective_label = make_label(Vector2(420, 40), 16, Color("dfeaf0"), HORIZONTAL_ALIGNMENT_CENTER, 424)
 	objective_icon = make_icon(Vector2(388, 40), Vector2(24, 24))
+	# 显示已有的悬停说明，但不以 STOP 吞掉操作输入。
+	for control: Control in [hp_label, title_label, objective_label, objective_icon]:
+		control.mouse_filter = Control.MOUSE_FILTER_PASS
 	xp_label = make_label(Vector2(912, 8), 16, Tokens.NEUTRAL, HORIZONTAL_ALIGNMENT_LEFT, 308)
 	xp_track = make_rect(Vector2(912, 36), Vector2(308, 6), Color("12262c"))
 	xp_fill = make_rect(Vector2(912, 36), Vector2(308, 6), Tokens.FRIENDLY)
