@@ -1,4 +1,5 @@
 extends "res://scripts/actors/enemies/enemy_base.gd"
+const Telegraph = preload("res://scripts/systems/boss_telegraph.gd")
 const Phase=preload("res://scripts/systems/boss_phase.gd")
 var pattern:=0
 var stage:=1
@@ -135,6 +136,11 @@ func tick(dt: float,world: Node) -> void:
 			aim=(world.player.position-position).normalized()
 			warning_kind=str(attack.get("warning",KIND_AREA));warning_line=warning_kind in ["line","fan"]
 			warning_position=world.player.position if warning_kind==KIND_AREA else position
+			# 方位提示不应把尚未锁定的回响或召唤误认成已锁定的圆形落点。
+			var attack_kind := str(attack.get("kind", ""))
+			if attack_kind == "echo": warning_kind = "echo"
+			elif attack_kind == "summon": warning_kind = KIND_SUMMON
+			elif attack_kind == "tide": warning_kind = "tide"
 			warning_radius=float(attack.get("radius",110))
 			world.audio.play_sfx("warning",-7,.3)
 	for p in weak_spots:
@@ -156,6 +162,25 @@ func select_attack() -> Dictionary:
 			return combo_queue.pop_front()
 	var pool:=available_moves()
 	return pool[(pattern+stage if stage>=2 and identity=="heart" else pattern)%pool.size()].duplicate(true)
+## 同一个终点供预警和实际冲锋使用，包含地图阻挡。沿用出手时当前位置，不改变移动规则。
+func charge_end(world: Node) -> Vector2:
+	return world.campaign_world.navigation.resolve(position, position + aim * warning_radius, radius)
+
+func telegraph_geometry(world: Node) -> Dictionary:
+	if dead or phase != "windup" or attack.is_empty(): return {}
+	var attack_kind := str(attack.get("kind", ""))
+	match attack_kind:
+		"charge":
+			return {"kind": "charge", "from": position, "to": charge_end(world), "radius": radius + world.player.radius}
+		"fan":
+			return {"kind": "fan", "from": position, "directions": Telegraph.fan_directions(aim, int(attack.get("count", 3)), stage)}
+		"tide":
+			return {"kind": "tide", "zones": Telegraph.tide_zones(warning_position, stage)}
+		"echo", "summon":
+			# 回响出手才读取玩家位置；召唤使用实际生成规则。都不承诺某一块地面会受击。
+			return {"kind": attack_kind, "from": position}
+	return {}
+
 func execute(world: Node) -> void:
 	var amount:=contact_damage*(1+.12*(stage-1))
 	match str(attack.get("kind","area")):
@@ -167,11 +192,11 @@ func execute(world: Node) -> void:
 			var count:=int(attack.get("count",8))+2*(stage-1)
 			for i in range(count): world.combat.enemy_shot(world,position,Vector2.RIGHT.rotated(TAU*i/count+pattern*.19),165+stage*15,amount*.65)
 		"fan":
-			var count:=int(attack.get("count",3))+2*(stage-1)
-			for i in range(count): world.combat.enemy_shot(world,position,aim.rotated((i-(count-1)*.5)*.18),230,amount*.7)
+			for direction in Telegraph.fan_directions(aim, int(attack.get("count", 3)), stage):
+				world.combat.enemy_shot(world, position, direction, 230, amount * 0.7)
 		"charge":
 			# 连续扫掠线段距离，伤害范围与锁线一致；落点由地图碰撞裁剪。
-			var end: Vector2=world.campaign_world.navigation.resolve(position,position+aim*warning_radius,radius)
+			var end := charge_end(world)
 			var point: Vector2=Geometry2D.get_closest_point_to_segment(world.player.position,position,end)
 			if point.distance_to(world.player.position)<radius+world.player.radius: world.combat.hurt_player(world,amount,"首领冲锋")
 			position=end;world.effects.ring(position,55,fallback_color)
@@ -181,9 +206,9 @@ func execute(world: Node) -> void:
 			for i in range(maxi(1,count)):
 				if world.enemies.size()<int(world.director.current().cap): world.spawn_enemy(str(adds[i%adds.size()]),false,Vector2.INF,1,"boss")
 		"tide":
-			for i in range(mini(3,stage)):
-				if world.encounters.hazards.size()>=6: break
-				world.encounters.hazards.append({"p":warning_position+Vector2(i*90-90,0),"radius":80.0,"delay":1.6})
+			for zone in Telegraph.tide_zones(warning_position, stage):
+				if world.encounters.hazards.size() >= 6: break
+				world.encounters.hazards.append({"p": zone.p, "radius": zone.radius, "delay": 1.6})
 		"echo":
 			for i in range(2):
 				if world.encounters.hazards.size()<6: world.encounters.hazards.append({"p":world.player.position+Vector2(-110 if i==0 else 110,0),"radius":90.0,"delay":2.0})

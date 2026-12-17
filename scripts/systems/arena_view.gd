@@ -1,6 +1,9 @@
 extends Node2D
 var world: Node
 var font: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+const BOSS_WARNING_EDGE := Color("ffd1be")
+const BOSS_WARNING_SHADE := Color(0.12, 0.03, 0.11, 0.78)
+const BOSS_SUMMON_EDGE := Color("98e1cc")
 
 func sprite(key: String, p: Vector2, size: float, color: Color) -> void:
 	if world.textures.has(key):
@@ -413,7 +416,10 @@ func _draw() -> void:
 		draw_arc(p, 20, 0, TAU, 24, Color(1, 0.7, 0.3, 0.3), 2)
 	for enemy in world.enemies:
 		# 只画“生命周期内”的预警：残余的 warning_radius 不能再变成幽灵红圈。
-		if enemy.has_line_warning():
+		# 有可用的首领计划时，只画结算所用的预警。保持在场地层，不绕开黑暗遮罩。
+		if enemy.has_method("telegraph_geometry") and draw_boss_telegraph(enemy.telegraph_geometry(world)):
+			pass
+		elif enemy.has_line_warning():
 			draw_line(enemy.position, enemy.position + enemy.aim * enemy.warning_radius, Color(1, 0.3, 0.35, 0.45), 14, true)
 			draw_line(enemy.position, enemy.position + enemy.aim * enemy.warning_radius, Color("ffc197"), 2, true)
 			if enemy.kind == "archer":
@@ -518,6 +524,64 @@ func _draw() -> void:
 	if world.player.dash_time > 0:
 		draw_line(world.player.position - world.player.facing * 60, world.player.position, Color(1, 0.8, 0.4, 0.4), 14, true)
 	# 底部按键提示由战斗HUD统一绘制，避免与世界层文字重叠。
+
+## 只读共享的结算几何；不用动画脉冲，减少动态与默认设置使用同一形状。
+## 区分已知撞击区（闭合实边）、弹道方向（短虚划）、延迟落点（空心虚环）和施法者（浮标）。
+func draw_boss_telegraph(plan: Dictionary) -> bool:
+	if plan.is_empty():
+		return false
+	match plan.kind:
+		"charge":
+			draw_charge_footprint(plan.from, plan.to, float(plan.radius))
+		"fan":
+			var origin: Vector2 = plan.from
+			for direction: Vector2 in plan.directions:
+				# 只提示发射方向，不把整条射线画成一次性受击区或承诺飞行距离。
+				draw_line(origin + direction * 34.0, origin + direction * 54.0, BOSS_WARNING_EDGE, 2.5, true)
+				draw_line(origin + direction * 61.0, origin + direction * 72.0, BOSS_WARNING_EDGE, 2.0, true)
+		"tide":
+			for zone: Dictionary in plan.zones:
+				var center: Vector2 = zone.p
+				var radius := float(zone.radius)
+				# 此阶段尚未生成危险区：不用实填或完整圆，避免误读成已经在结算。
+				for i in range(8):
+					var a := TAU * float(i) / 8.0
+					draw_arc(center, radius, a, a + TAU * 0.078, 6, BOSS_WARNING_EDGE, 2.5, true)
+		"echo":
+			# 直到施法结束才锁落点。此处只在来源头顶画双回声，不猜玩家未来站位。
+			var mark: Vector2 = plan.from + Vector2(0.0, -70.0)
+			for i in range(2):
+				var p := mark - Vector2(0.0, float(i) * 10.0)
+				draw_arc(p, 12.0, PI * 1.12, PI * 1.88, 10, BOSS_WARNING_EDGE, 2.5, true)
+		"summon":
+			# 召唤点不由预警承诺，施法标记也不表示伤害范围。
+			var mark: Vector2 = plan.from + Vector2(0.0, -70.0)
+			for i in range(3):
+				var p := mark - Vector2(0.0, float(i) * 8.0)
+				var half_width := 12.0 - 2.0 * i
+				draw_line(p + Vector2(-half_width, 3.0), p + Vector2(0.0, -3.0), BOSS_SUMMON_EDGE, 2.5, true)
+				draw_line(p + Vector2(0.0, -3.0), p + Vector2(half_width, 3.0), BOSS_SUMMON_EDGE, 2.5, true)
+		_:
+			return false
+	return true
+
+func draw_charge_footprint(start: Vector2, finish: Vector2, radius: float) -> void:
+	var segment := finish - start
+	if segment.length_squared() <= 0.0001:
+		draw_arc(start, radius, 0.0, TAU, 32, BOSS_WARNING_SHADE, 6.0, true)
+		draw_arc(start, radius, 0.0, TAU, 32, BOSS_WARNING_EDGE, 3.0, true)
+		return
+	var angle := segment.angle()
+	var side := segment.normalized().orthogonal() * radius
+	# 两条切线与端帽构成真实胶囊边界；留空可看见下方地物与并发预警。
+	draw_charge_border(start, finish, side, radius, angle, BOSS_WARNING_SHADE, 6.0)
+	draw_charge_border(start, finish, side, radius, angle, BOSS_WARNING_EDGE, 2.5)
+
+func draw_charge_border(start: Vector2, finish: Vector2, side: Vector2, radius: float, angle: float, color: Color, width: float) -> void:
+	draw_line(start + side, finish + side, color, width, true)
+	draw_line(start - side, finish - side, color, width, true)
+	draw_arc(start, radius, angle + PI * 0.5, angle + PI * 1.5, 24, color, width, true)
+	draw_arc(finish, radius, angle - PI * 0.5, angle + PI * 0.5, 24, color, width, true)
 
 ## 祭司护佑链：一条从祭司指向被护佑者的发光细线 + 被护佑者身上的护佑弧。
 ## 画在地面之上、敌人之下，避免盖住任何预警（预警永远是最上层的信息）。
