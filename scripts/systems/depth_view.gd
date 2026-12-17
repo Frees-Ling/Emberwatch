@@ -28,11 +28,6 @@ func draw_ground() -> void:
 	draw_route_gate()
 	if is_instance_valid(world.warden) and world.warden is ChapterBoss:
 		for point in world.warden.weak_spots: draw_arc(point,40,0,TAU,32,Color("86dfcc"),3)
-	for obstacle in world.map_theme.terrain.obstacles:
-		var rubble: Texture2D=SceneArt.prop(1)
-		if rubble!=null:
-			var size: float=float(obstacle.radius)*2
-			draw_texture_rect(rubble,Rect2(obstacle.p-Vector2(size*.5,size*.65),Vector2(size,size*1.1)),false)
 	for zone in world.map_theme.terrain.hazards:
 		var phase: int=["idle","warn","active","cooldown"].find(str(zone.phase))
 		field(3,maxi(0,phase),zone.p,float(zone.radius)*1.5)

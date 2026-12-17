@@ -1,6 +1,7 @@
 extends Node2D
 var world: Node
 var font: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+const SceneArt = preload("res://scripts/systems/scene_art.gd")
 const EncounterSystem = preload("res://scripts/systems/encounter_system.gd")
 const ItemSystem = preload("res://scripts/systems/item_system.gd")
 const BOSS_WARNING_EDGE := Color("ffd1be")
@@ -11,6 +12,15 @@ const GUARD_FOG_MARGIN := 48.0
 const GUARD_CORNER_SIGNS := [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 const GUARD_FRAME_EDGE := Color("a2e9e0")
 const GUARD_FRAME_SHADOW := Color("102627")
+
+## 归一化石面坐标留在真实圆形占地内；缺图时复用，不逐帧创建顶点表。
+const ROCK_FACE := [
+	Vector2(-0.73, 0.12), Vector2(-0.45, -0.56), Vector2(0.12, -0.68),
+	Vector2(0.62, -0.34), Vector2(0.73, 0.18), Vector2(0.34, 0.54), Vector2(-0.33, 0.60),
+]
+const ROCK_TOP := [Vector2(-0.45, -0.56), Vector2(0.12, -0.68), Vector2(0.62, -0.34), Vector2(0.11, -0.10), Vector2(-0.28, -0.07)]
+var rock_face := PackedVector2Array(ROCK_FACE)
+var rock_top := PackedVector2Array(ROCK_TOP)
 
 func sprite(key: String, p: Vector2, size: float, color: Color) -> void:
 	if world.textures.has(key):
@@ -657,8 +667,8 @@ func draw_ward_links() -> void:
 ## 语汇纪律（§1.6，与 draw_dressing 同一条，但结论相反）：
 ## 陈设**不得**用危险圈语汇，因为它是静态装饰；场地实体**必须**用可读的预警语汇，
 ## 因为它是玩法信息。所以这里刻意分两套画法：
-##   · 障碍物 → **不规则多边形**（碎石堆 / 冰柱 / 栈桥桩）。它是"可绕行的实体"，
-##     画成圆会被读成"危险圈"或"落点"，那正是 §1.6 点名的误读。
+##   · 障碍物 → **不规则石面**（碎石堆 / 冰柱 / 栈桥桩）。深度地图缺图时，
+##     石面下的暗灰接地面对应实体半径，不画危险预警使用的亮色闭合圈。
 ##   · 踩踏地块 → warn 用**固定范围闭合环 + 内侧倒计时**（轮廓不暗示伤害范围发生变化），
 ##     active 用半透明填充圆，cooldown 完全不画。
 ##   · 风险收益点 → **菱形**（旋转 45° 的方块）+ 呼吸，与圆形的危险语汇区分开。
@@ -666,8 +676,12 @@ func draw_terrain() -> void:
 	var terrain = world.map_theme.terrain
 	if terrain == null or not terrain.enabled:
 		return
-	for item in terrain.obstacles:
-		if not world.depth_enabled: _draw_rubble(item.p, float(item.radius))
+	if world.depth_enabled and not terrain.obstacles.is_empty():
+		var rubble: Texture2D = SceneArt.prop(1)
+		for obstacle: Dictionary in terrain.obstacles:
+			draw_depth_rock(obstacle, rubble)
+	elif not world.depth_enabled:
+		for item in terrain.obstacles: _draw_rubble(item.p, float(item.radius))
 	for zone in terrain.hazards:
 		var phase := str(zone.phase)
 		if phase == "idle" or phase == "cooldown":
@@ -717,6 +731,27 @@ func draw_hazard_clock(center: Vector2, radius: float, remaining: float, ratio: 
 	var at := label_center - Vector2(width * 0.5, 0.0)
 	draw_rect(Rect2(at - Vector2(4.0, 13.0), Vector2(width + 8.0, 18.0)), Color(0.13, 0.06, 0.08, 0.8))
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
+
+## 深度模式的导航直接使用同一批 p/radius；有效图集原样显示，缺图才绘制真实接地面。
+func draw_depth_rock(obstacle: Dictionary, rubble: Texture2D) -> void:
+	var point: Vector2 = obstacle.p
+	var radius := float(obstacle.radius)
+	if not point.is_finite() or not is_finite(radius) or radius <= 0.0:
+		return
+	if rubble != null:
+		var size := radius * 2.0
+		draw_texture_rect(rubble, Rect2(point - Vector2(size * 0.5, size * 0.65), Vector2(size, size * 1.1)), false)
+		return
+	draw_rock_fallback(point, radius)
+
+func draw_rock_fallback(point: Vector2, radius: float) -> void:
+	draw_circle(point, radius, Color(0.18, 0.20, 0.23, 0.68))
+	draw_set_transform(point, 0.0, Vector2.ONE * radius)
+	draw_colored_polygon(rock_face, Color("42454b"))
+	draw_colored_polygon(rock_top, Color("62646a"))
+	draw_line(Vector2(0.57, -0.08), Vector2(0.35, 0.08), Color("858587"), 0.035, true)
+	draw_line(Vector2(0.29, 0.12), Vector2(0.10, 0.26), Color("858587"), 0.035, true)
+	draw_set_transform(Vector2.ZERO)
 
 ## 障碍物的画法：不规则多边形（碎石 / 冰棱 / 桥桩的共用形状语言）。
 ## 用**确定性**的顶点偏移（由位置派生），因此每帧一致、不会闪烁。

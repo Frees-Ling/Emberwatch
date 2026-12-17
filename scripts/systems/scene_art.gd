@@ -12,7 +12,8 @@ static func piece(name: String,at: Vector2i,layout: Vector2i) -> Texture2D:
 	if cache.has(key): return cache[key]
 	var path:="res://assets/generated/v0.8/scenery/"+name+".png"
 	if not ResourceLoader.exists(path): return null
-	var source: Texture2D=load(path)
+	var source := load(path) as Texture2D
+	if source == null or source.get_width() <= 0 or source.get_height() <= 0: return null
 	var cell:=Vector2(source.get_width(),source.get_height())/Vector2(layout)
 	var result:=AtlasTexture.new();result.atlas=source;result.region=Rect2(Vector2(at)*cell,cell)
 	cache[key]=result;return result
