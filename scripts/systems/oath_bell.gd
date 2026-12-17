@@ -64,6 +64,56 @@ func bind_target(target: Node2D) -> void:
 	last_target_hp = -1.0
 	break_progress = 0.0
 
+## 只恢复通过可信决斗目标校验的窗口。普通生成/重绑继续走 bind_target。
+func restore_target(target: Node2D, saved_window: Dictionary, allow_window: bool) -> void:
+	bind_target(target)
+	phase = "wait"
+	timer = 0.0 if active_oaths() <= 0 else interval
+	break_needed = 1.0
+	channel_left = 0.0
+	var saved_timer := _window_number(saved_window, "timer")
+	var saved_stagger := _window_number(saved_window, "stagger")
+	stagger = clampf(saved_stagger, 0.0, STAGGER_TIME) if is_finite(saved_stagger) else 0.0
+	if active_oaths() > 0 and saved_window.get("phase", "") == "wait" and is_finite(saved_timer) and saved_timer > 0.0 and saved_timer <= maxf(interval, first_delay):
+		timer = saved_timer
+	if not is_instance_valid(target) or target.is_queued_for_deletion() or target.dead:
+		return
+	var target_hp: float = target.hp
+	var max_hp: float = target.max_hp
+	var saved_progress := _window_number(saved_window, "break_progress")
+	var saved_needed := _window_number(saved_window, "break_needed")
+	var saved_channel := _window_number(saved_window, "channel_left")
+	var target_stagger: float = target.stagger
+	if allow_window and is_finite(saved_channel) and is_finite(target_stagger):
+		channel_left = clampf(saved_channel, 0.0, minf(STAGGER_TIME, maxf(0.0, maxf(stagger, target_stagger))))
+	target.channel = channel_left
+	if not is_finite(max_hp) or not is_finite(target_hp) or target_hp <= 0.0 or target_hp > max_hp:
+		return
+	# 保留已记账的进度，而不是把帧末尚未记账的生命差值当作恢复后的新命中。
+	last_target_hp = target_hp
+	break_needed = maxf(1.0, max_hp * break_fraction)
+	if finished or active_oaths() <= 0 or oaths_broken < 0:
+		return
+	if not allow_window or saved_window.get("phase", "") != "tolling":
+		return
+	if not is_finite(saved_timer) or saved_timer <= 0.0 or saved_timer > windup:
+		return
+	if not is_finite(saved_needed) or not is_equal_approx(saved_needed, break_needed):
+		return
+	if not is_finite(saved_progress) or saved_progress < 0.0 or saved_progress >= break_needed:
+		return
+	if not is_finite(saved_channel) or saved_channel < saved_timer or saved_channel > windup + 0.05:
+		return
+	phase = "tolling"
+	timer = saved_timer
+	break_progress = saved_progress
+	channel_left = saved_channel
+	target.channel = channel_left
+
+static func _window_number(saved_window: Dictionary, key: String) -> float:
+	var value: Variant = saved_window.get(key)
+	return float(value) if value is float or value is int else NAN
+
 func active_oaths() -> int:
 	return maxi(0, oaths - oaths_broken)
 
@@ -126,6 +176,7 @@ func tick(dt: float, world: Node) -> void:
 func _begin_toll(world: Node, target: Node2D) -> void:
 	phase = "tolling"
 	timer = windup
+	last_target_hp = target.hp
 	break_progress = 0.0
 	break_needed = maxf(1.0, target.max_hp * break_fraction)
 	# 目标进入“唱钟”：不能移动也不能起手（move_to 与 can_begin_attack 都看 channel）。

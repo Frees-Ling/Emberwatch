@@ -4,6 +4,8 @@ const Storage = preload("res://scripts/systems/player_storage.gd")
 ## SceneTree节点按数据重建；旧instance_id在恢复后统一映射，避免穿透重复命中和状态丢失。
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 const SCHEMA := 1
+# 保留包格式；窗口字段只交给誓言钟按恢复上下文校验，不做通用反序列化赋值。
+const OATH_WINDOW_FIELDS := ["phase", "timer", "break_progress", "break_needed", "last_target_hp", "channel_left", "stagger", "interval", "first_delay", "windup", "break_fraction", "oaths", "adds", "title"]
 const MAX_BYTES := 8 * 1024 * 1024
 const WORLD_FIELDS := ["kills","elapsed","choices","next_stage","gem_timer","chapter_missions","chapter_rewarded","shop_stock","shop_return_state","equipment_return","rest_offers","ally_order","ally_guard_kind","ally_guard_point","ally_guard_used","blackout","blackout_used","beacon_damaged","hazard_timer"]
 const SYSTEMS := ["inventory","director","weapons","expedition","items","kit","recovery","metrics","map_theme","encounters","campaign_world","cargo"]
@@ -164,7 +166,15 @@ func restore_impl(world: Node) -> bool:
 	apply(world.player,d.player);apply(world.weapons.react,d.systems.get("reactions",{}));apply(world.map_theme.terrain,d.systems.get("terrain",{}))
 	world.campaign_world.navigation.setup(world.ARENA,world.map_theme.terrain.obstacles,world.campaign_world.walls)
 	var ids := {}
+	var old_id_counts := {}
+	var saved_duel_count := 0
+	var restored_duel_id := 0
+	# begin_chapter 的临时目标可能已 queue_free 但尚未析构；它不是存档里的决斗目标。
+	world.duel_target = null
 	for record in d.enemies:
+		var old_id := int(record.old_id)
+		old_id_counts[old_id] = int(old_id_counts.get(old_id, 0)) + 1
+		if record.duel: saved_duel_count += 1
 		var enemy: Node2D=world.spawn_enemy(str(record.kind),bool(record.elite),record.position)
 		if enemy==null: continue
 		apply(enemy,record)
@@ -173,9 +183,20 @@ func restore_impl(world: Node) -> bool:
 			enemy.finale=false;enemy.phase_hp.clear()
 		enemy.navigation_id=enemy.get_instance_id();ids[int(record.old_id)]=enemy.get_instance_id()
 		if record.warden: world.warden=enemy
-		if record.duel: world.duel_target=enemy
+		if record.duel:
+			world.duel_target = enemy
+			restored_duel_id = old_id
+	var bell_record: Dictionary = {}
 	for key in ["ally","beacon","oath_bell","altar"]:
-		if d.fields.has(key) and is_instance_valid(world.get(key)): apply(world.get(key),d.fields[key])
+		if not d.fields.has(key) or not is_instance_valid(world.get(key)): continue
+		if key == "oath_bell":
+			if not d.fields[key] is Dictionary: continue
+			bell_record = d.fields[key]
+			var safe_fields := bell_record.duplicate()
+			for clock_key in OATH_WINDOW_FIELDS: safe_fields.erase(clock_key)
+			apply(world.oath_bell, safe_fields)
+		else:
+			apply(world.get(key), d.fields[key])
 	if d.fields.has("lamps") and is_instance_valid(world.lamp_chain):
 		var lamps: Array=world.lamp_chain.nodes()
 		for i in range(mini(lamps.size(),d.fields.lamps.size())): apply(lamps[i],d.fields.lamps[i])
@@ -195,7 +216,14 @@ func restore_impl(world: Node) -> bool:
 	world.weapons.react.states=_remap(world.weapons.react.states,ids);world.kit.marks=_remap(world.kit.marks,ids)
 	for event in world.weapons.react.queued:
 		event.target=int(ids.get(int(event.target),0))
-	if is_instance_valid(world.oath_bell) and is_instance_valid(world.duel_target): world.oath_bell.bind_target(world.duel_target)
+	if is_instance_valid(world.oath_bell):
+		var active_duel: bool = world.director.is_chronicle() and world.director.phase == "active" and world.director.act_kind() == "duel" and not world.director.target_down
+		var expected_target: Dictionary = world.chapter_mission.get("target", {})
+		var live_target: bool = is_instance_valid(world.duel_target) and not world.duel_target.is_queued_for_deletion() and not world.duel_target.dead and world.duel_target in world.enemies
+		var target_matches: bool = live_target and not expected_target.is_empty() and world.duel_target.kind == str(expected_target.get("kind", "brute"))
+		var unique_saved_duel: bool = saved_duel_count == 1 and restored_duel_id > 0 and old_id_counts.get(restored_duel_id, 0) == 1
+		var allow_window: bool = active_duel and target_matches and unique_saved_duel and d.get("saved_state", "playing") != "rest"
+		world.oath_bell.restore_target(world.duel_target, bell_record, allow_window)
 	world.rng.state=int(d.rng_state);world.archive.persist=persistence;world.grid.rebuild(world.enemies)
 	world.state="playing";world.ui.panel.hide()
 	# 旧档可缺少界面来源；没有明确休整标记时，以暂停确认恢复，绝不直接开战。

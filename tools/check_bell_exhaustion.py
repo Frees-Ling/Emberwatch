@@ -41,7 +41,7 @@ def main():
     assert "target.stagger = STAGGER_TIME" in broken
     assert "tolls_failed += 1" in fail and "spawn_enemy" in fail
     assert "minf(target.max_hp, target.hp + target.max_hp * HEAL_ON_FAIL)" in fail
-    assert 'd.fields[key]' in save and 'oath_bell.bind_target(world.duel_target)' in save
+    assert 'd.fields[key]' in save and 'oath_bell.restore_target(world.duel_target, bell_record, allow_window)' in save
 
     heal = float(re.search(r"^const HEAL_ON_FAIL := (\d+\.\d+)", source, re.M)[1])
     assert heal == 0.06
