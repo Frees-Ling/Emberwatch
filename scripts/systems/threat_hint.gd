@@ -56,14 +56,15 @@ static func collect(origin: Vector2, enemies: Array, visible_radius: float, aren
 	found.sort_custom(func(a, b): return a.distance < b.distance)
 	var result: Array[Dictionary] = []
 	for threat in found:
-		if result.size() >= limit:
-			break
+		# 六个方向已满也要检查现有方向：稍远但马上命中的一击不能被近处慢蓄力吞掉。
+		# 聚合只提升紧急度；方向与落点仍取最近来源，不泄露敌人精确位置。
 		var merged := false
 		for mark in result:
 			if absf(angle_difference(mark.angle, threat.angle)) < MERGE_ANGLE:
+				mark.urgency = maxf(float(mark.urgency), float(threat.urgency))
 				merged = true
 				break
-		if merged:
+		if merged or result.size() >= limit:
 			continue
 		threat.direction = Vector2.RIGHT.rotated(threat.angle)
 		threat.point = (origin + threat.direction * ring_radius).clamp(arena.position + Vector2.ONE * 16, arena.end - Vector2.ONE * 16)
@@ -134,3 +135,10 @@ func _draw() -> void:
 		var shape := PackedVector2Array([tip, back + side * 10, back - side * 10])
 		draw_colored_polygon(shape, Color(1.0, 0.4, 0.32, alpha))
 		draw_polyline(PackedVector2Array([shape[0], shape[1], shape[2], shape[0]]), Color(0.05, 0.02, 0.04, minf(1.0, alpha + 0.3)), 2.0, true)
+		# 高紧迫度用第二道静态尾刻区分。关闭脉动或无法分辨红色时仍能读出阶段。
+		if float(mark.urgency) >= 0.84:
+			var tail := back - direction * 5.0
+			var left := tail + side * 6.0
+			var right := tail - side * 6.0
+			draw_line(left, right, Color(0.05, 0.02, 0.04, alpha), 5.0, true)
+			draw_line(left, right, Color(1.0, 0.91, 0.73, alpha), 2.5, true)

@@ -23,8 +23,22 @@ var history: Array[String] = []
 func reset_run() -> void:
 	rescued=false; contract=false; history.clear(); setup(0)
 
+const ACT_MODES := ["", "escort", "ritual", "shelter", "collapse", ""]
+const FIELD_ORDERS := {
+	"escort": "护送 · 靠近灯车才会前进；留一份回复药可以修车。",
+	"ritual": "破印 · 站在祭印内积累进度；离开时进度会回退。",
+	"shelter": "逐灯 · 跟随移动灯区，离开光圈会受伤。",
+	"collapse": "撤离 · 避开落点，坚持到救援；坍塌期间常规敌群暂停。"
+}
+
+static func mode_for_act(act: int) -> String:
+	return str(ACT_MODES[clampi(act, 0, ACT_MODES.size() - 1)])
+
+static func scout_order(act: int) -> String:
+	return str(FIELD_ORDERS.get(mode_for_act(act), ""))
+
 func setup(act: int) -> void:
-	mode=["","escort","ritual","shelter","collapse",""][clampi(act,0,5)]
+	mode = mode_for_act(act)
 	escort_hp=escort_max_hp;escort_hit_cooldown=0
 	progress=0; phase_clock=0; hazard_clock=3; clock=0; event_index=0
 	needed=30 if mode!="ritual" else 18

@@ -638,7 +638,10 @@ func draw_map_theme() -> void:
 
 func draw_home() -> void:
 	var art_key := "home" if world.state == "menu" else "camp"
-	if world.textures.has(art_key):
+	var folio: bool = world.state == "menu" and world.textures.has("watchfolio")
+	if folio:
+		draw_texture_rect(world.textures["watchfolio"], Rect2(0, 0, 1280, 800), false)
+	elif world.textures.has(art_key):
 		draw_texture_rect(world.textures[art_key], Rect2(0, 0, 1280, 800), false, Color(0.45, 0.5, 0.6))
 	else:
 		# 不依赖未生成的背景：代码绘制原创灯塔剪影与灯火。
@@ -651,17 +654,23 @@ func draw_home() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(x - 15, top), Vector2(x + 43, top - 65), Vector2(x + 100, top)]), Color("21343e"))
 			draw_rect(Rect2(x + 32, top + 20, 22, 48), Color("ba8e50"))
 			draw_circle(Vector2(x + 43, top + 40), 48, Color(1, 0.65, 0.25, 0.04))
-	for i in range(30):
-		var p := Vector2(fmod(i * 137.0 + 49, 1280), fmod(i * 83.0 + 70, 780))
-		draw_circle(p, 1.5 + i % 3, Color(1, 0.72, 0.35, 0.2))
+	if not folio:
+		for i in range(30):
+			var p := Vector2(fmod(i * 137.0 + 49, 1280), fmod(i * 83.0 + 70, 780))
+			draw_circle(p, 1.5 + i % 3, Color(1, 0.72, 0.35, 0.2))
 	if world.state == "menu":
 		draw_string(font, Vector2(75, 150), "余烬守夜人", HORIZONTAL_ALIGNMENT_LEFT, -1, 58, Color("ffdf9f"))
 		draw_string(font, Vector2(80, 194), "E M B E R W A T C H", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("a7bec8"))
 		var profile: Dictionary = world.data.characters[world.selected_character]
 		var key := "player_" + str(profile.id)
-		sprite(key if world.textures.has(key) else "player", Vector2(350, 490), 230, Color(profile.color))
-		draw_arc(Vector2(350, 530), 135, 0, TAU, 64, Color(1, 0.7, 0.3, 0.25), 2)
-		draw_string(font, Vector2(80, 695), "最后的火种，等待一位归人。", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("a7bec8"))
+		if folio:
+			# 人物落在前景水岸；给灯塔、月轮与远岸留下完整轮廓。
+			sprite(key if world.textures.has(key) else "player", Vector2(195, 585), 104, Color.WHITE)
+			draw_string(font, Vector2(80, 695), "最后的火种，等待一位归人。", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("dde1ce"))
+		else:
+			sprite(key if world.textures.has(key) else "player", Vector2(350, 490), 230, Color(profile.color))
+			draw_arc(Vector2(350, 530), 135, 0, TAU, 64, Color(1, 0.7, 0.3, 0.25), 2)
+			draw_string(font, Vector2(80, 695), "最后的火种，等待一位归人。", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("a7bec8"))
 	else:
 		var profile: Dictionary = world.data.characters[world.selected_character]
 		var key := "player_" + str(profile.id)

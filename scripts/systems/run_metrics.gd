@@ -18,7 +18,7 @@ extends RefCounted
 ##
 ## 口径（互斥，禁止一次尝试同时记两个失败原因）
 ##   一次出怪机会 → 恰好一条终止记录：
-##     success / blocked_soft_cap / blocked_hard_cap / blocked_budget / blocked_quota / no_valid_kind
+##     success / blocked_soft_cap / blocked_hard_cap / blocked_budget / blocked_quota / blocked_space / no_valid_kind
 ##   `enemy_count` 与 `threat_cost` 是**两个不同量纲**，不可互相比较：
 ##     enemy_count 单位 = 敌人实体数（受 cap 约束）
 ##     threat_cost 单位 = Σ COSTS（受 threat_budget 约束）
@@ -35,6 +35,7 @@ const SPAWN_BLOCKED_BUDGET := "blocked_budget"
 ## 配额是"这一类同时最多几只"（改 data/spawns.json → roles.quotas），
 ## 预算是"这一帧还买不买得起"（改 data/difficulty.json）。混在一起就答不出该改哪个。
 const SPAWN_BLOCKED_QUOTA := "blocked_quota"
+const SPAWN_BLOCKED_SPACE := "blocked_space"
 const SPAWN_NO_VALID_KIND := "no_valid_kind"
 
 ## 硬安全上限的**基数**。长夜纪事会在其上叠加 swarm 加成，
@@ -65,6 +66,7 @@ var spawn_blocked_soft_cap := 0
 var spawn_blocked_hard_cap := 0
 var spawn_blocked_budget := 0
 var spawn_blocked_quota := 0
+var spawn_blocked_space := 0
 var spawn_no_valid_kind := 0
 var spawn_by_kind: Dictionary = {}
 var spawn_by_combo: Dictionary = {}
@@ -103,6 +105,7 @@ func reset() -> void:
 	spawn_blocked_hard_cap = 0
 	spawn_blocked_budget = 0
 	spawn_blocked_quota = 0
+	spawn_blocked_space = 0
 	spawn_no_valid_kind = 0
 	spawn_by_kind.clear()
 	spawn_by_combo.clear()
@@ -156,6 +159,7 @@ func note_spawn(source: String, outcome: String, kind: String = "", combo: Strin
 		SPAWN_BLOCKED_HARD_CAP: spawn_blocked_hard_cap += 1
 		SPAWN_BLOCKED_BUDGET: spawn_blocked_budget += 1
 		SPAWN_BLOCKED_QUOTA: spawn_blocked_quota += 1
+		SPAWN_BLOCKED_SPACE: spawn_blocked_space += 1
 		SPAWN_NO_VALID_KIND: spawn_no_valid_kind += 1
 
 
@@ -262,6 +266,7 @@ func snapshot(world: Node) -> Dictionary:
 			"blocked_hard_cap": spawn_blocked_hard_cap,
 			"blocked_budget": spawn_blocked_budget,
 			"blocked_quota": spawn_blocked_quota,
+			"blocked_space": spawn_blocked_space,
 			"no_valid_kind": spawn_no_valid_kind,
 			"by_kind": spawn_by_kind.duplicate(),
 			"by_combo": spawn_by_combo.duplicate(),

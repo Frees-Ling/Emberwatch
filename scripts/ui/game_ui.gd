@@ -35,6 +35,15 @@ const TOP_HINT_Y := 120.0
 var xp_bar: ProgressBar
 var xp_caption: Label
 var footer: VBoxContainer
+var folio_visible := false
+var folio_save_available := false
+
+func _ready() -> void:
+	get_viewport().size_changed.connect(_on_viewport_resized)
+
+func _on_viewport_resized() -> void:
+	if folio_visible and panel.is_visible_in_tree():
+		hero_layout()
 
 func setup(controller: Node) -> void:
 	world = controller
@@ -140,6 +149,11 @@ func setup(controller: Node) -> void:
 # ---------------------------------------------------------------- 面板零件
 
 func clear_box() -> void:
+	folio_visible = false
+	folio_save_available = false
+	# 上一页预留的行动行高不能挤占新页正文。
+	footer.custom_minimum_size.y = 0.0
+	scroll.follow_focus = false
 	for container in [box, footer]:
 		for child in container.get_children():
 			container.remove_child(child)
@@ -323,10 +337,31 @@ func document(value: String) -> void:
 	text.add_theme_font_size_override("font_size", 18)
 	box.add_child(text)
 
+## 只在同一张可见的标题名册中复用上次完整校验的布尔结果，不缓存存档内容。
+## 进入/返回标题时重新校验；读取续局与开新完整篇章的确认仍走各自的完整校验。
+func show_home_folio(verified_save: bool) -> void:
+	preload("res://scripts/ui/home_folio.gd").build(world, verified_save)
+	folio_save_available = verified_save
+
+func refresh_home_selection() -> bool:
+	if not folio_visible or world.state != "menu" or not panel.is_visible_in_tree():
+		return false
+	show_home_folio(folio_save_available)
+	return true
+
 func hero_layout() -> void:
-	panel.position = Vector2(700, 64)
-	panel.custom_minimum_size = Vector2(540, 716)
-	panel.size = Vector2(540, 716)
+	folio_visible = true
+	# 宽屏给左侧画幅留白；窄画布居中，控制区不截断到视窗之外。
+	var canvas := get_viewport().get_visible_rect().size
+	var margin := minf(32.0, minf(canvas.x, canvas.y) * 0.04)
+	var available := canvas - Vector2.ONE * margin * 2.0
+	var width := minf(available.x, clampf(canvas.x * 0.44, 420.0, 560.0))
+	var height := minf(available.y, 740.0)
+	panel.custom_minimum_size = Vector2(width, height)
+	panel.size = panel.custom_minimum_size
+	panel.position = Vector2(canvas.x - margin - width if canvas.x >= 900.0 else (canvas.x - width) * 0.5,
+		(canvas.y - height) * 0.5)
+	settle_panel()
 
 # ---------------------------------------------------------------- 对话 / 抉择 / 结局 / 转场
 

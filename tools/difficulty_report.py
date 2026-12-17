@@ -495,7 +495,7 @@ def build_observed(cases: list, act_rows: list = None, probe_notes: list = None)
     add("")
     agg = {"opportunities": 0, "attempts": 0, "success": 0,
            "blocked_soft_cap": 0, "blocked_hard_cap": 0,
-           "blocked_budget": 0, "no_valid_kind": 0}
+           "blocked_budget": 0, "blocked_quota": 0, "blocked_space": 0, "no_valid_kind": 0}
     by_source = {}
     by_kind = {}
     by_combo = {}
@@ -517,7 +517,7 @@ def build_observed(cases: list, act_rows: list = None, probe_notes: list = None)
         add("")
         add("| 失败原因 | 次数 | 占尝试 |")
         add("| --- | --- | --- |")
-        for key in ("blocked_soft_cap", "blocked_hard_cap", "blocked_budget", "no_valid_kind"):
+        for key in ("blocked_soft_cap", "blocked_hard_cap", "blocked_budget", "blocked_quota", "blocked_space", "no_valid_kind"):
             add("| %s | %d | %.1f%% |" % (key, agg[key], 100.0 * agg[key] / agg["attempts"]))
         add("")
     add("按来源：%s" % (", ".join("%s=%d" % kv for kv in sorted(by_source.items())) or "（无）"))

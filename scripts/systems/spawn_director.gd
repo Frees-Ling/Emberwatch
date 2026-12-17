@@ -94,22 +94,65 @@ func choose_kind(world: Node) -> String:
 	last_block = ""
 	last_combo = str(combo.get("id", ""))
 	return str(pool[world.rng.randi_range(0, pool.size() - 1)])
+const SAFE_ENTRY_DISTANCE := 230.0
+
 func position_for(world: Node, radius: float) -> Vector2:
-	var best := Vector2.ZERO
-	var best_distance := -1.0
-	for i in range(16):
+	var bounds: Rect2 = world.ARENA.grow(-radius)
+	var best := bounds.position
+	var best_sq := -1.0
+	for attempt in range(16):
 		var candidate: Vector2
 		match world.rng.randi_range(0, 3):
-			0: candidate = Vector2(world.ARENA.position.x + radius, world.rng.randf_range(155, 700))
-			1: candidate = Vector2(world.ARENA.end.x - radius, world.rng.randf_range(155, 700))
-			2: candidate = Vector2(world.rng.randf_range(80, 1200), world.ARENA.position.y + radius)
-			_: candidate = Vector2(world.rng.randf_range(80, 1200), world.ARENA.end.y - radius)
-		var distance := candidate.distance_to(world.player.position)
-		if distance > best_distance:
+			0: candidate = Vector2(bounds.position.x, world.rng.randf_range(bounds.position.y, bounds.end.y))
+			1: candidate = Vector2(bounds.end.x, world.rng.randf_range(bounds.position.y, bounds.end.y))
+			2: candidate = Vector2(world.rng.randf_range(bounds.position.x, bounds.end.x), bounds.position.y)
+			_: candidate = Vector2(world.rng.randf_range(bounds.position.x, bounds.end.x), bounds.end.y)
+		var sq := candidate.distance_squared_to(world.player.position)
+		if sq >= SAFE_ENTRY_DISTANCE * SAFE_ENTRY_DISTANCE: return candidate
+		if sq > best_sq:
 			best = candidate
-			best_distance = distance
-		if distance >= 230: return candidate
+			best_sq = sq
+	# 随机候选全在玩家身边时，四个角中最远的点仍有确定解。
+	for corner: Vector2 in [bounds.position, bounds.end, Vector2(bounds.position.x, bounds.end.y), Vector2(bounds.end.x, bounds.position.y)]:
+		var sq := corner.distance_squared_to(world.player.position)
+		if sq > best_sq:
+			best = corner
+			best_sq = sq
 	return best
+
+## 一次机会只从一边进场。先在边上整体平移队形，再投到真实导航格；
+## 不足以容纳整队就少出几只，绝不把贴角成员钳到同一点或刷到脚下。
+func squad_sites(world: Node, count: int, radius: float) -> Array[Vector2]:
+	var sites: Array[Vector2] = []
+	var spread := maxf(radius * 2.0, squad_spread(world))
+	var bounds: Rect2 = world.ARENA.grow(-radius)
+	var span := spread * float(count - 1) * 0.5
+	for attempt in range(3):
+		var anchor := position_for(world, radius)
+		var vertical := is_equal_approx(anchor.x, bounds.position.x) or is_equal_approx(anchor.x, bounds.end.x)
+		var axis := 1 if vertical else 0
+		var half := minf(span, bounds.size[axis] * 0.5)
+		anchor[axis] = clampf(anchor[axis], bounds.position[axis] + half, bounds.end[axis] - half)
+		for offset: float in squad_offsets(count, spread):
+			var site := anchor
+			site[axis] += offset
+			if site[axis] < bounds.position[axis] or site[axis] > bounds.end[axis]: continue
+			if world.depth_enabled:
+				var nav = world.campaign_world.navigation
+				if not nav.initialized: continue
+				var cell: Vector2i = nav.closest_open(nav.cell(site))
+				if nav.astar.is_point_solid(cell): continue
+				site = nav.astar.get_point_position(cell)
+				if not nav.walkable(site, radius): continue
+			if site.distance_squared_to(world.player.position) < SAFE_ENTRY_DISTANCE * SAFE_ENTRY_DISTANCE: continue
+			var overlaps := false
+			for other in sites:
+				if other.distance_squared_to(site) < 4.0 * radius * radius:
+					overlaps = true
+					break
+			if not overlaps: sites.append(site)
+		if not sites.is_empty(): break
+	return sites
 
 ## 幕首热身时长：数据可调，缺省 4 秒。取不到导演数据时返回 0（不热身）。
 func warmup_seconds(world: Node) -> float:

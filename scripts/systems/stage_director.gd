@@ -380,23 +380,30 @@ func needs_kills() -> bool:
 func objective_text() -> String:
 	if not is_chronicle():
 		return str(current().get("goal", ""))
+	return objective_for_act(current_act())
+
+## 供休整预告和实战 HUD 共用。只读；不推动导演、不消耗随机数。
+func objective_for_act(act: Dictionary) -> String:
+	var kind := str(act.get("kind", mission.get("kind", "survive")))
+	var duration := int(act.get("duration", mission.get("duration", 0.0)))
+	var target_kills := maxi(0, int(act.get("kills", mission.get("kills", 0))))
 	var name := str(mission.get("warden_name", "守卫"))
-	match act_kind():
+	match kind:
 		"purge":
 			# 肃清幕没有击杀数就不是肃清（数据错），但仍然不能印出「击败 0 只敌人」。
-			if not needs_kills():
+			if target_kills == 0:
 				return "肃清：清空场上敌人"
-			return "肃清：击败 %d 只敌人" % kill_target()
+			return "肃清：击败 %d 只敌人" % target_kills
 		"defend":
-			return "守灯：守住%s %d 秒" % [str(mission.get("beacon_name", "灯芯")), int(act_value("duration", 0.0))]
+			return "守灯：守住%s %d 秒" % [str(mission.get("beacon_name", "灯芯")), duration]
 		"duel":
 			return "决斗：击败 %s" % str((mission.get("target", {}) as Dictionary).get("name", name))
 		_:
 			# 纯生存幕的目标就是"活满时长"。击杀那一句整条不写，而不是写成「击败 0 只」：
 			# 这是"没有这条要求"，说成 0 反而把目标讲反了。
-			if not needs_kills():
-				return "坚持 %d 秒" % int(act_value("duration", 0.0))
-			return "坚持 %d 秒 · 击败 %d 只" % [int(act_value("duration", 0.0)), kill_target()]
+			if target_kills == 0:
+				return "坚持 %d 秒" % duration
+			return "坚持 %d 秒 · 击败 %d 只" % [duration, target_kills]
 
 func progress_text() -> String:
 	if not is_chronicle():

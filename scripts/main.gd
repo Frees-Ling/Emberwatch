@@ -293,6 +293,8 @@ func _ready() -> void:
 	for key in ["player", "crawler", "runner", "brute", "caster", "boss", "gem", "bullet", "floor", "player_yin", "player_suo", "archer", "bomber", "summoner", "sentinel", "home", "chest", "item_heal", "item_barrier", "item_bomb"]:
 		var path := "res://assets/generated/%s.png" % key
 		if ResourceLoader.exists(path): textures[key] = load(path)
+	var folio_path := "res://assets/ui/watchfolio/nightwatch.svg"
+	if ResourceLoader.exists(folio_path): textures["watchfolio"] = load(folio_path)
 	load_portraits()
 	setup_inputs()
 	# 按键自检必须排在 setup_inputs() 之后：InputMap 里的动作是运行时注册的。
@@ -498,28 +500,7 @@ func show_menu() -> void:
 	# 应该无条件回到干净状态的动作，不该依赖调用顺序。
 	ui.cancel_transient()
 	ui.hide_map()
-	ui.display("余烬守夜人", "首次游玩推荐长夜纪事完整篇章。选择角色与难度即可开始；其他玩法集中在玩法选择页，有明确说明。")
-	ui.hero_layout()
-	if run_save.exists(self): ui.button("继续上次长夜纪事",restore_run)
-	# 教程入口放在滚动区**最上面**：首页右侧是可滚动的，把它排在几个次级入口后面
-	# 会让"随时可查的教程"需要滚动才看得到（截图评审时发现第一屏看不到它）。
-	ui.button("怎么玩 · 按键与机制速查（F1）", func(): show_help())
-	ui.button("选择玩法 · 查看推荐与区别",show_mode_guide)
-	ui.section("选择角色与路线")
-	var character_items: Array = []
-	for i in range(data.characters.size()):
-		var profile: Dictionary = data.characters[i]
-		character_items.append({"label": "%s · %s" % [profile.name, str(profile.role)], "detail": route_progress_text(str(profile.id))})
-	ui.cards(character_items, selected_character, select_character)
-	ui.label("当前玩法："+mode_name()+"\n"+str(data.modes[selected_mode].get("home_hint",data.modes[selected_mode].description)))
-	ui.button("开始游戏 · "+mode_name(), launch_run, true)
-	var difficulties := ["story", "normal", "nightmare"]
-	var difficulty_items: Array = []
-	for id in difficulties:
-		difficulty_items.append({"label": str(director.MODES[id].name), "detail": ""})
-	ui.cards(difficulty_items, difficulties.find(selected_difficulty), select_difficulty, 3, true)
-	ui.button("档案与设置",show_menu_records)
-	ui.button("退出游戏",request_quit,true)
+	ui.show_home_folio(run_save.exists(self))
 
 func show_mode_guide() -> void:
 	state="menu"
@@ -575,7 +556,10 @@ func acknowledge_update() -> void:
 
 func select_character(index: int) -> void:
 	selected_character = clampi(index, 0, data.characters.size() - 1)
-	show_menu()
+	if ui.refresh_home_selection():
+		view.queue_redraw()
+	else:
+		show_menu()
 
 func select_mode(index: int) -> void:
 	selected_mode = clampi(index, 0, data.modes.size() - 1)
@@ -583,7 +567,10 @@ func select_mode(index: int) -> void:
 
 func select_difficulty(index: int) -> void:
 	selected_difficulty = ["story", "normal", "nightmare"][clampi(index, 0, 2)]
-	show_menu()
+	if ui.refresh_home_selection():
+		audio.set_difficulty(selected_difficulty)
+	else:
+		show_menu()
 
 ## 打开遮罩前记下"回来时要重建哪个界面"。遮罩自身互相跳转时不覆盖恢复点。
 func remember_overlay() -> void:
@@ -772,7 +759,7 @@ func launch_run() -> void:
 ## 被这里的 `randomize()` 冲掉——固定种子成了空操作，而且**看不出来**：
 ## 套件照样通过，只是不再可复现。`tests/difficulty.gd` 的确定性小节是它的回归。
 func start_run(mode: String = "story", seed_override: int = 0) -> void:
-	run_save.retire(self)
+	if mode_id() == "interwoven": run_save.retire(self)
 	clear_combat()
 	create_player()
 	inventory = Inventory.new()
@@ -1305,7 +1292,7 @@ func advance_story() -> void:
 	show_ending({})
 
 func show_ending(ending_data: Dictionary) -> void:
-	run_save.retire(self)
+	if depth_enabled: run_save.retire(self)
 	state = "ending"
 	var persist_keys: Array = []
 	for item in story.ledger(true):
@@ -1804,7 +1791,7 @@ func _simulate(dt: float) -> void:
 				metrics.note_spawn("director", reason)
 			elif spawn_director_batch(kind) > 0:
 				metrics.note_spawn("director", Metrics.SPAWN_SUCCESS, kind, spawner.last_combo)
-			# 返回 null 时，硬上限那条记录由 spawn_enemy **内部**写入，
+			# 0 表示整批被硬上限或安全落点拦住，批次已记录其原因，
 			# 这里不再补记——每次尝试只允许一条终止记录。
 	if state != "playing": return
 	var ai_start:=Time.get_ticks_usec()
@@ -2010,35 +1997,28 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 ## 读起来是"同时刷了几只"而不是"一队压上来"——队形协同与压迫站位就没了。
 ## 这里统一决定边与种类，成员只沿该边做**固定间距**偏移。
 func spawn_director_batch(kind: String) -> int:
-	var count := spawner.batch_size(self, kind)
-	if count <= 1:
-		return 1 if spawn_enemy(kind, false, Vector2.INF, 1.0, "director") != null else 0
-	var anchor := spawner.position_for(self, 20.0)
-	var offsets: Array = spawner.squad_offsets(count, spawner.squad_spread(self))
+	var capacity := hard_enemy_cap() - enemies.size()
+	if capacity <= 0:
+		metrics.note_spawn("director", Metrics.SPAWN_BLOCKED_HARD_CAP)
+		return 0
+	var count := mini(capacity, spawner.batch_size(self, kind))
+	var stats := campaign_balance.enemy_stats(kind, self)
+	# 可能晋升精英的单位预留其真实放大半径；其余小怪不受影响。
+	var could_promote := depth_enabled and kind in ["brute", "archer", "caster", "sentinel"]
+	var radius := float(stats.get("radius", 20.0)) * (1.2 if could_promote else 1.0)
+	var sites := spawner.squad_sites(self, count, radius)
+	if sites.is_empty():
+		metrics.note_spawn("director", Metrics.SPAWN_BLOCKED_SPACE)
+		return 0
 	var spawned := 0
-	for offset in offsets:
-		if spawn_enemy(kind, false, _edge_offset(anchor, float(offset)), 1.0, "director") == null:
-			break
+	for site in sites:
+		# 首只已过 choose_kind。每个追加成员仍要付费，不能以一只的预算刷四只。
+		if spawned > 0:
+			if not spawner.can_afford(self, kind) or not spawner.quota_allows(self, kind): break
+			if spawner.role_of(self, kind) != "swarm" and threat_count() >= int(director.current().cap): break
+		if spawn_enemy(kind, false, site, 1.0, "director") == null: break
 		spawned += 1
 	return spawned
-
-## 把小队锚点沿**它所在的那条边**平移 offset 像素。
-##
-## 用"离哪条边最近"判定方向，而不是给 `position_for` 的四种构造再加一个返回值：
-## 后者要在两处各维护一套边编号，迟早漂移。这里只依赖一个事实——
-## 锚点一定贴着某一条边（`position_for` 就是这么构造的）。
-func _edge_offset(anchor: Vector2, offset: float) -> Vector2:
-	var point := anchor
-	var dx_left := absf(anchor.x - ARENA.position.x)
-	var dx_right := absf(anchor.x - ARENA.end.x)
-	var dy_top := absf(anchor.y - ARENA.position.y)
-	var dy_bottom := absf(anchor.y - ARENA.end.y)
-	var nearest: float = minf(minf(dx_left, dx_right), minf(dy_top, dy_bottom))
-	if is_equal_approx(nearest, dx_left) or is_equal_approx(nearest, dx_right):
-		point.y += offset
-	else:
-		point.x += offset
-	return point.clamp(ARENA.position + Vector2.ONE * 24, ARENA.end - Vector2.ONE * 24)
 
 func spawn_elite() -> void:
 	var kinds := ["runner", "brute", "caster", "sentinel"]
@@ -2129,7 +2109,7 @@ func on_act_finished(index: int, name: String) -> void:
 	state = "rest"
 	audio.play_music("ambient")
 	audio.play_sfx("victory", -8, 0.25)
-	rest_offers = rests.roll(data.rests, rng, int(data.rests.get("offers", 3)))
+	rest_offers = rests.roll(data.rests, rng, int(data.rests.get("offers", 3)), self)
 	if depth_enabled:
 		var risk: Dictionary=rests.risk_offer(data.rests,rng)
 		if not risk.is_empty(): rest_offers.append(risk)
@@ -2140,7 +2120,16 @@ func show_rest_panel(index: int, name: String) -> void:
 	if depth_enabled: audio.play_music("depth_rest")
 	state = "rest"
 	ui.display("幕间休整 · 第 %d/%d 幕完成" % [index + 1, director.act_count()],
-		"刚打完：%s\n这一章还有 %d 幕，后面会更重。" % [name, director.act_count() - index - 1])
+		"刚打完：%s · 本章还剩 %d 幕" % [name, director.act_count() - index - 1])
+	var acts := director.acts()
+	if index + 1 < acts.size():
+		var next_act: Dictionary = acts[index + 1]
+		ui.section("探路手记 · 下一幕")
+		ui.label("%s　｜　%s" % [str(next_act.get("name", "前路")), director.objective_for_act(next_act)])
+		var order := Expedition.scout_order(index + 1) if depth_enabled else ""
+		if order != "": ui.subtitle(order)
+		if str(next_act.get("hazard", director.mission.get("hazard", "none"))) == "ashfall": ui.subtitle("落焰天气 · 地面亮圈出现后离开落点。")
+		if str(next_act.get("warden_kind", "none")) != "none": ui.subtitle("守卫会在目标完成后现身，保留一份应急补给。")
 	# 这一幕改变了什么：数据里的 act.after / act.after_if。只读，不写旗标。
 	var beats := selected_rest_lines(index)
 	if not beats.is_empty():
@@ -2205,24 +2194,31 @@ func rest_preview(offer: Dictionary) -> String:
 				# 预览必须反映恢复预算：否则玩家会看到"生命 40 → 90"却只回了 12 点，
 				# 那是"界面在骗人"，比不给预览更糟。
 				var wanted: float = minf(player.max_hp * value, player.max_hp - player.hp)
-				var allowed: float = minf(wanted, recovery.remaining()) if recovery != null and recovery.enabled else wanted
+				var allowed: float = wanted
+				if health_gate_active():
+					allowed = minf(wanted * (.75 if depth_enabled and weapons.owns("cold_blood") else 1.0), recovery.remaining())
 				parts.append("生命 %d → %d" % [ceili(player.hp), ceili(player.hp + maxf(0.0, allowed))])
 			"max_hp":
 				parts.append("生命上限 %d → %d" % [roundi(player.max_hp), roundi(player.max_hp + value)])
 			"damage":
 				parts.append("伤害 %d → %d" % [roundi(player.damage), roundi(player.damage + value)])
 			"speed":
-				parts.append("移速 %d → %d" % [roundi(player.speed), roundi(minf(340.0, player.speed + value))])
+				parts.append("移速 %d → %d" % [roundi(player.speed), roundi(maxf(player.speed, minf(340.0, player.speed + value)))])
 			"armor":
-				parts.append("护甲 %d → %d" % [roundi(player.armor), roundi(minf(8.0, player.armor + value))])
+				parts.append("护甲 %d → %d" % [roundi(player.armor), roundi(maxf(player.armor, minf(8.0, player.armor + value)))])
 			"gold":
 				parts.append("灰币 %d → %d" % [inventory.gold, inventory.gold + int(value)])
 			"resource_max":
 				parts.append("%s上限 %d → %d" % [kit.resource_name, roundi(kit.resource_max), roundi(kit.resource_max * (1.0 + value / 100.0))])
 			"supply":
-				parts.append("补给 %d/%d/%d → 各 +%d（上限 3）" % [inventory.supplies.heal, inventory.supplies.barrier, inventory.supplies.bomb, int(value)])
+				var split := Vector3i.ZERO
+				for item_id in ["heal", "barrier", "bomb"]:
+					split += inventory.stock_split(item_id, int(value))
+				parts.append("随身 +%d 份 · 储备 +%d 份" % [split.x, split.y])
+				if split.z > 0: parts.append("溢出折为 %d 灰币" % (split.z * Inventory.SALVAGE_GOLD))
 			"ally_heal_fraction":
-				parts.append("同伴生命 %d → %d" % [ceili(ally.hp) if has_ally() else 0, ceili(minf(ally.max_hp, ally.hp + ally.max_hp * value)) if has_ally() else 0])
+				if has_ally():
+					parts.append("同伴生命 %d → %d" % [ceili(ally.hp), ceili(minf(ally.max_hp, ally.hp + ally.max_hp * value))])
 	return "　".join(parts)
 
 ## 选择休整（index < 0 表示放弃），然后进入下一幕或结算本章。
@@ -2255,7 +2251,7 @@ func choose_rest(index: int) -> void:
 ## 章节场地事件（hazard=ashfall）：周期性落焰，先预警后结算。
 ## 这是 v0.4.0 就写进章节数据、但一直没有任何系统读取的字段；v0.4.1 才真正接上。
 func tick_mission_hazard(dt: float) -> void:
-	if str(chapter_mission.get("hazard", "none")) != "ashfall":
+	if str(director.act_value("hazard", "none")) != "ashfall":
 		return
 	hazard_timer -= dt
 	if hazard_timer > 0.0 or encounters.hazards.size() >= 6:
@@ -2387,7 +2383,7 @@ func on_enemy_died(enemy: Node2D) -> void:
 		director.mark_target_down()
 
 func on_player_died(_actor: Node2D) -> void:
-	run_save.retire(self)
+	if depth_enabled: run_save.retire(self)
 	if director.is_chronicle():
 		chronicle_failed("火种暂熄", "岚的断链、砚的名单、朔的灯，都停在这一章。")
 		return

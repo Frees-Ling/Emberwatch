@@ -11,7 +11,10 @@ var particle_cap:=preload("res://scripts/systems/runtime_budget.gd").value("part
 var ring_cap:=preload("res://scripts/systems/runtime_budget.gd").value("rings",32)
 
 func burst(p: Vector2, color: Color, count: int = 8) -> void:
-	for i in range(mini(count if not (reduced_motion or auto_reduce) else mini(count,2), particle_cap - particles.size())):
+	# 低动态与自动降载本来就不画这些粒子，不为不可见的粒子分配字典。
+	if reduced_motion or auto_reduce:
+		return
+	for i in range(mini(count, particle_cap - particles.size())):
 		particles.append({"p": p, "v": Vector2.RIGHT.rotated(rng.randf() * TAU) * rng.randf_range(45, 150), "life": 0.45, "max": 0.45, "color": color})
 
 func ring(p: Vector2, radius: float, color: Color) -> void:
@@ -19,8 +22,28 @@ func ring(p: Vector2, radius: float, color: Color) -> void:
 		rings.append({"p": p, "r": radius, "life": 0.45, "color": color})
 
 func text(p: Vector2, value: String, color: Color, size: int = 17) -> void:
-	if labels.size() < MAX_LABELS:
+	# 满屏普通伤害数字时，机制提示仍应有位置；同级文字不互相挤掉。
+	if _admit_label(true):
 		labels.append({"p": p, "value": value, "color": color, "life": 0.8 if size > 17 else 0.7, "size": size})
+
+## 优先级：机制文字 > 暴击 > 普通数字。满载才扫描，替换最老的低优先数字。
+func _admit_label(is_notice: bool) -> bool:
+	if labels.size() < MAX_LABELS:
+		return true
+	var first_critical := -1
+	for i in range(labels.size()):
+		var item: Dictionary = labels[i]
+		if item.get("merge_key", "") != "damage":
+			continue
+		if not bool(item.get("critical", false)):
+			labels.remove_at(i)
+			return true
+		if first_critical < 0:
+			first_critical = i
+	if is_notice and first_critical >= 0:
+		labels.remove_at(first_critical)
+		return true
+	return false
 
 ## ---------------------------------------------------------------- 反馈合并（v0.6.0）
 ##
@@ -58,19 +81,22 @@ func damage_number(p: Vector2, amount: float, critical: bool = false) -> void:
 			continue
 		if float(item.get("age", 99.0)) > MERGE_WINDOW:
 			continue
-		if item["p"].distance_to(p) > MERGE_RADIUS:
+		var anchor: Vector2 = item.get("anchor", item["p"])
+		if anchor.distance_squared_to(p) > MERGE_RADIUS * MERGE_RADIUS:
 			continue
 		item["amount"] = float(item.get("amount", 0.0)) + amount
 		item["count"] = int(item.get("count", 1)) + 1
 		item["age"] = 0.0
 		item["life"] = maxf(float(item["life"]), 0.55)
-		item["p"] = (item["p"] + p) * 0.5
+		var next_anchor := (anchor + p) * 0.5
+		item["p"] += next_anchor - anchor
+		item["anchor"] = next_anchor
 		item["value"] = _damage_text(item)
 		return
-	if labels.size() >= MAX_LABELS:
+	if labels.size() >= MAX_LABELS and (not critical or not _admit_label(false)):
 		return
 	labels.append({
-		"p": p, "color": Color("ffdb73") if critical else Color("f4ead6"),
+		"p": p, "anchor": p, "color": Color("ffdb73") if critical else Color("f4ead6"),
 		"size": 23 if critical else 17, "life": 0.8 if critical else 0.7, "age": 0.0,
 		"merge_key": "damage", "critical": critical, "amount": amount, "count": 1,
 		"value": _damage_text({"amount": amount, "count": 1, "critical": critical}),
@@ -119,9 +145,13 @@ func combo_pending() -> int:
 	return combo_count
 
 func death_echo(actor: Node2D) -> void:
-	if actor.animation==null or not actor.animation.sprite_frames.has_animation("death"): return
+	if reduced_motion or auto_reduce or actor.animation == null or actor.animation.sprite_frames == null:
+		return
+	var frames: SpriteFrames = actor.animation.sprite_frames
+	if not frames.has_animation("death") or frames.get_frame_count("death") == 0:
+		return
 	if death_echoes.size()>=preload("res://scripts/systems/runtime_budget.gd").value("death_echoes",24): death_echoes.pop_front()
-	death_echoes.append({"p":actor.position,"frames":actor.animation.sprite_frames,"age":0.0,"size":actor.radius*3.4,"flip":actor.sprite.flip_h})
+	death_echoes.append({"p":actor.position,"frames":frames,"age":0.0,"size":actor.radius*3.4,"flip":actor.sprite.flip_h})
 
 func tick(dt: float) -> void:
 	for i in range(death_echoes.size()-1,-1,-1):
@@ -138,7 +168,11 @@ func tick(dt: float) -> void:
 		if rings[i].life <= 0:
 			rings.remove_at(i)
 	for i in range(labels.size() - 1, -1, -1):
-		labels[i].p.y -= 30 * dt
+		if not reduced_motion:
+			labels[i].p.y -= 30 * dt
+			if labels[i].has("anchor"):
+				# 持续合并时可以延寿，但数字不能一路飘进 HUD。
+				labels[i].p.y = maxf(labels[i].p.y, labels[i].anchor.y - 24.0)
 		labels[i].life -= dt
 		# age 只对**可合并**的浮字有意义（伤害数字）；它决定"还能不能并进这一条"。
 		labels[i]["age"] = float(labels[i].get("age", 99.0)) + dt
@@ -167,6 +201,8 @@ func clear() -> void:
 
 func _draw() -> void:
 	for echo in death_echoes:
+		if reduced_motion or auto_reduce:
+			break
 		var frames: SpriteFrames=echo.frames
 		var frame:=mini(frames.get_frame_count("death")-1,int(echo.age*12))
 		var texture:=frames.get_frame_texture("death",frame)
@@ -182,7 +218,9 @@ func _draw() -> void:
 	for effect in rings:
 		var c: Color = effect.color
 		c.a = effect.life / 0.45
-		draw_arc(effect.p, effect.r * (1 - effect.life / 0.6), 0, TAU, 48, c, 3, true)
+		# 低动态模式直接显示最终范围，仅淡出，不扫过玩家脚下。
+		var radius: float = effect.r if reduced_motion else effect.r * (1 - effect.life / 0.6)
+		draw_arc(effect.p, radius, 0, TAU, 32 if auto_reduce else 48, c, 3, true)
 	for item in labels:
 		var c: Color = item.color
 		c.a = minf(1, item.life * 2)

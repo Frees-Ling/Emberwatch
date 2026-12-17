@@ -109,16 +109,26 @@ func on_kill(world: Node, enemy: Node2D) -> void:
 		pickups.append({"kind":ids[world.rng.randi_range(0, 2)], "p":enemy.position})
 
 ## 储备不参与战斗快捷键，在安全点转移；两处总量不凭空增加。
+const RESERVE_CAP := 12
+const SALVAGE_GOLD := 2
+
+## Vector3i(随身增量, 储备增量, 溢出份数)。幕切换可能降低携带上限；
+## 已有的超额道具绝不取走，新的份额按同一规则预览并结算。
+func stock_split(id: String, amount: int) -> Vector3i:
+	if amount <= 0 or not supplies.has(id):
+		return Vector3i.ZERO
+	var carry := mini(amount, maxi(0, carry_cap - int(supplies[id])))
+	var stored := mini(amount - carry, maxi(0, RESERVE_CAP - int(reserve[id])))
+	return Vector3i(carry, stored, amount - carry - stored)
+
 func stock(id: String, amount: int = 1) -> int:
-	if not supplies.has(id) or amount<=0: return 0
-	var carry := mini(amount,carry_cap-int(supplies[id]))
-	supplies[id]+=carry
-	var stored := mini(12-int(reserve[id]),amount-carry)
-	reserve[id]+=stored
-	var overflow := amount-carry-stored
-	gold+=overflow*2
-	return overflow
+	if not supplies.has(id): return 0
+	var split := stock_split(id, amount)
+	supplies[id] += split.x
+	reserve[id] += split.y
+	gold += split.z * SALVAGE_GOLD
+	return split.z
 func restock() -> void:
 	for id in supplies:
-		var amount := mini(carry_cap-int(supplies[id]),int(reserve[id]))
+		var amount := mini(maxi(0, carry_cap-int(supplies[id])),int(reserve[id]))
 		supplies[id]+=amount; reserve[id]-=amount

@@ -52,7 +52,7 @@ func fast_forward() -> void:
 ## 终止记录之和必须等于尝试数：这是"互斥"的可执行定义。
 func terminal_sum(m) -> int:
 	return m.spawn_success + m.spawn_blocked_soft_cap + m.spawn_blocked_hard_cap \
-		+ m.spawn_blocked_budget + m.spawn_no_valid_kind
+		+ m.spawn_blocked_budget + m.spawn_blocked_quota + m.spawn_blocked_space + m.spawn_no_valid_kind
 
 
 func run() -> void:

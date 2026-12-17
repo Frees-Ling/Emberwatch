@@ -10,6 +10,7 @@ extends Control
 ## **该章节的真实数值**，避免说明与实际规则不一致。
 const FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 const Keymap = preload("res://scripts/systems/keymap_text.gd")
+const Icons = preload("res://scripts/ui/icon_vocabulary.gd")
 const PANEL := Rect2(150, 62, 980, 676)
 ## 示意图的绘制种类：每种都对应一条真实规则，不做装饰性插图。
 const ICON_KINDS := ["beacon", "lamp", "snuff", "ally", "bell", "goal"]
@@ -22,6 +23,7 @@ var list: VBoxContainer
 var scroll: ScrollContainer
 var always_button: CheckButton
 var start_button: Button
+var reading_hint: Label
 var on_done := Callable()
 var skip_future := false
 
@@ -70,6 +72,10 @@ func setup(_controller: Node) -> void:
 	always_button.button_pressed = true
 	always_button.add_theme_font_size_override("font_size", 15)
 	footer.add_child(always_button)
+	reading_hint = make_label(15, Color("a7bec8"))
+	reading_hint.text = "PgUp / PgDn 翻页"
+	reading_hint.tooltip_text = "滚轮也可以阅读下方内容"
+	footer.add_child(reading_hint)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spacer)
@@ -96,14 +102,17 @@ func open(texts: Dictionary, keys: Array, on_close: Callable, show_checkbox: boo
 	start_button.text = "开始这一章（Esc 也可关闭）"
 	skip_future = false
 	always_button.visible = show_checkbox
+	reading_hint.visible = not show_checkbox
 	always_button.button_pressed = true
 	title_label.text = str(texts.get("title", "这一章怎么打"))
 	subtitle_label.text = str(texts.get("subtitle", ""))
 	for child in list.get_children():
 		list.remove_child(child)
 		child.queue_free()
-	for section in texts.get("sections", []):
-		list.add_child(build_section(section))
+	var sections: Array = texts.get("sections", [])
+	for index in range(sections.size()):
+		var section: Dictionary = sections[index]
+		list.add_child(build_section(section, index + 1 if not show_checkbox else 0))
 	if not keys.is_empty():
 		list.add_child(build_keys(keys))
 	scroll.scroll_vertical = 0
@@ -123,16 +132,25 @@ func close() -> void:
 
 # ---------------------------------------------------------------- 段落与示意图
 
-func build_section(section: Dictionary) -> Control:
+func build_section(section: Dictionary, step_number: int = 0) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	var icon: Control
 	if section.has("art"):
-		var texture := TextureRect.new()
-		texture.texture=preload("res://scripts/ui/icon_vocabulary.gd").texture(str(section.art))
-		texture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-		texture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon=texture
+		var art := Icons.texture(str(section.art))
+		if art != null:
+			var texture := TextureRect.new()
+			texture.texture = art
+			texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon = texture
+		else:
+			# 图集或可选 SVG 丢失时用原生文字保留语义，不留空白图块。
+			var fallback := make_label(18, Color("ffcf86"))
+			fallback.text = str(Icons.LABELS.get(str(section.art), "守夜手记"))
+			fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			icon = fallback
 	else:
 		var diagram := BriefingIcon.new()
 		diagram.kind = str(section.get("icon", "goal"))
@@ -148,9 +166,18 @@ func build_section(section: Dictionary) -> Control:
 	column.add_theme_constant_override("separation", 4)
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var heading := make_label(19, Color("ffcf86"))
-	heading.text = str(section.get("heading", ""))
+	heading.text = ("%02d   " % step_number if step_number > 0 else "") + str(section.get("heading", ""))
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var body := make_label(16, Color("dfeaf0"))
 	body.text = str(section.get("body", ""))
+	if step_number > 0 and str(section.get("art", "")) == "dash":
+		var movement: Array[String] = []
+		for pair in [["左", "move_left"], ["右", "move_right"], ["上", "move_up"], ["下", "move_down"]]:
+			var binding := Keymap.label_for(str(pair[1]))
+			if not binding.is_empty(): movement.append(str(pair[0]) + " " + binding)
+		if not movement.is_empty():
+			body.text = "移动：" + "　".join(movement) + "\n" + body.text
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_child(heading)
@@ -174,6 +201,17 @@ func build_keys(keys: Array) -> Control:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_child(body)
 	return column
+
+## 开始按钮保留确认焦点；阅读长段落不要求先用鼠标点进滚动区。
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not (event is InputEventKey):
+		return
+	var key := event as InputEventKey
+	if not key.pressed or key.keycode not in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		return
+	var distance := maxi(1, floori(scroll.size.y * 0.85))
+	scroll.scroll_vertical += distance if key.keycode == KEY_PAGEDOWN else -distance
+	get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
