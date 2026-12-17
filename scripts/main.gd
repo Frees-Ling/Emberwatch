@@ -198,6 +198,7 @@ const HAZARD_FIRST := 12.0
 var overlay_return := "menu"
 ## 结局页与结算页的重画数据：重画时直接复用，绝不再走一次结算逻辑。
 var last_ending: Dictionary = {}
+const AllyAid = preload("res://scripts/systems/ally_aid.gd")
 const MerchantQuote = preload("res://scripts/systems/merchant_quote.gd")
 const RelicOfferView = preload("res://scripts/ui/relic_offer_view.gd")
 const DebriefCard = preload("res://scripts/ui/debrief_card.gd")
@@ -2174,6 +2175,13 @@ func show_rest_panel(index: int, name: String) -> void:
 		var preview := rest_preview(offer)
 		var choice_button=ui.button("%d  %s\n%s\n%s" % [i + 1, str(offer.get("name", "")), str(offer.get("detail", "")), preview], choose_rest.bind(i))
 		choice_button.disabled=not rests.can_afford(self,offer)
+	if depth_enabled and has_ally():
+		var aid := AllyAid.quote(self)
+		var aid_text := str(aid.block)
+		if aid_text.is_empty():
+			aid_text = "生命 %s → %s · 回复 %s；不动储备" % [Sheet.format_value("heal", float(aid.before)), Sheet.format_value("heal", float(aid.after)), ally_aid_amount(float(aid.amount))]
+		var aid_button := ui.button("给%s包扎 · 用一份随身回复药，替代本幕奖励\n%s" % [str(ally.title), aid_text], choose_ally_aid.bind(rest_offers))
+		aid_button.disabled = not str(aid.block).is_empty()
 	if depth_enabled:
 		ui.action_row([{"label":"行商 · %d灰币"%inventory.gold,"callback":visit_shop},{"label":"整理行囊","callback":EquipmentPage.open.bind(self,"rest")},{"label":"跳过奖励 · 继续","callback":choose_rest.bind(-1)}])
 	else:
@@ -2260,6 +2268,20 @@ func choose_rest(index: int) -> void:
 	if index >= 0 and index < rest_offers.size():
 		if not rests.can_afford(self,rest_offers[index]): return
 		note = rests.apply(self, rest_offers[index], data.rests)
+	finish_rest(note)
+
+func choose_ally_aid(expected_offers: Array) -> void:
+	if state != "rest" or not is_same(expected_offers, rest_offers): return
+	var healed := AllyAid.apply(self)
+	if healed <= 0.0: return
+	finish_rest("%s恢复 %s 生命（用掉一份随身回复药）" % [str(ally.title), ally_aid_amount(healed)])
+
+func ally_aid_amount(healed: float) -> String:
+	return "不足 0.1" if healed > 0.0 and healed < 0.1 else Sheet.format_value("heal", healed)
+
+## 休整奖励、包扎或跳过共用单次推进；不追加候选，也不叠发另一份奖励。
+func finish_rest(note: String) -> void:
+	if state != "rest": return
 	rest_offers.clear()
 	audio.play_sfx("upgrade", -6, 0.2)
 	ui.toast("休整：" + note)
