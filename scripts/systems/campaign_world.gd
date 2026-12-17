@@ -76,7 +76,7 @@ func tick(dt: float,world: Node) -> void:
 		echo_clock-=dt
 		if echo_clock<=0 and world.encounters.hazards.size()<6:
 			echo_clock=float(rules_for(world.director.difficulty).get("echo_interval",12))
-			world.encounters.hazards.append({"p":world.player.position,"radius":86.0,"delay":2.4})
+			world.encounters.queue_warning(world.player.position, 86.0, 2.4)
 			world.ui.toast("幻影回响：你的旧位置即将被黑潮追上，移动离开。")
 	if gate.size!=Vector2.ZERO and not opened:
 		gate_left-=dt

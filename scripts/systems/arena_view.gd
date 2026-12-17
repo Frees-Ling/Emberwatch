@@ -1,6 +1,7 @@
 extends Node2D
 var world: Node
 var font: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+const EncounterSystem = preload("res://scripts/systems/encounter_system.gd")
 const ItemSystem = preload("res://scripts/systems/item_system.gd")
 const BOSS_WARNING_EDGE := Color("ffd1be")
 const BOSS_WARNING_SHADE := Color(0.12, 0.03, 0.11, 0.78)
@@ -457,11 +458,12 @@ func _draw() -> void:
 		if enemy.slow_time > 0:
 			draw_arc(enemy.position, enemy.radius + 7, 0, TAU, 24, Color("89cbed"), 2)
 	for hazard in world.encounters.hazards:
-		draw_circle(hazard.p, hazard.radius, Color(0.8, 0.15, 0.3, 0.2))
-		draw_arc(hazard.p, hazard.radius, 0, TAU, 40, Color("ff779d"), 3, true)
-		preload("res://scripts/ui/icon_vocabulary.gd").paint(self,"ashfall",hazard.p,34,Color("ff779d"))
-		var sweep: float=clampf(float(hazard.delay)/2.4,0,1)
-		draw_arc(hazard.p,hazard.radius+5,-PI/2,-PI/2+TAU*sweep,32,Color("ffbbc8"),2,true)
+		var point: Vector2 = hazard.p
+		var radius := float(hazard.radius)
+		draw_circle(point, radius, Color(0.8, 0.15, 0.3, 0.2))
+		draw_arc(point, radius, 0.0, TAU, 40, Color("ff779d"), 3.0, true)
+		preload("res://scripts/ui/icon_vocabulary.gd").paint(self, "ashfall", point, 28, Color("ff779d"))
+		draw_hazard_clock(point, radius, float(hazard.delay), EncounterSystem.warning_ratio(hazard), point + Vector2(0.0, 28.0), Color("ffbbc8"))
 	for bomb in world.items.pending:
 		var at := ItemSystem.bomb_position(bomb)
 		# 落点倒计时：实心圈随时间收紧 + 秒数，投掷物与爆炸范围都一眼可辨。
@@ -657,7 +659,7 @@ func draw_ward_links() -> void:
 ## 因为它是玩法信息。所以这里刻意分两套画法：
 ##   · 障碍物 → **不规则多边形**（碎石堆 / 冰柱 / 栈桥桩）。它是"可绕行的实体"，
 ##     画成圆会被读成"危险圈"或"落点"，那正是 §1.6 点名的误读。
-##   · 踩踏地块 → warn 用**扩张的闭合环 + 倒计时**（这是真实的落点预警，与 mire 同语汇），
+##   · 踩踏地块 → warn 用**固定范围闭合环 + 内侧倒计时**（轮廓不暗示伤害范围发生变化），
 ##     active 用半透明填充圆，cooldown 完全不画。
 ##   · 风险收益点 → **菱形**（旋转 45° 的方块）+ 呼吸，与圆形的危险语汇区分开。
 func draw_terrain() -> void:
@@ -673,13 +675,12 @@ func draw_terrain() -> void:
 		var p: Vector2 = zone.p
 		var r: float = float(zone.radius)
 		if phase == "warn":
-			# 收缩的环：环缩到落点大小就是生效时刻，与 mire 的"先亮边再涨潮"同一读法。
-			var progress: float = 1.0 - clampf(float(zone.timer) / 1.8, 0.0, 1.0)
-			var ring_r: float = r * (1.6 - 0.6 * progress)
+			var remaining := float(zone.timer)
+			var total: float = terrain.hazard_warning_seconds()
+			var ratio := clampf(remaining / total, 0.0, 1.0) if is_finite(total) and total > 0.0 else -1.0
 			draw_circle(p, r, Color(0.85, 0.45, 0.35, 0.14))
-			draw_arc(p, ring_r, 0, TAU, 40, Color(0.95, 0.55, 0.4, 0.75), 3, true)
-			draw_string(font, p + Vector2(-58, 6), "塌陷 %.1fs" % maxf(0.0, float(zone.timer)),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffc9a8"))
+			draw_arc(p, r, 0.0, TAU, 40, Color(0.95, 0.55, 0.4, 0.75), 3.0, true)
+			draw_hazard_clock(p, r, remaining, ratio, p + Vector2(0.0, 6.0), Color("ffc9a8"))
 		else:
 			draw_circle(p, r, Color(0.7, 0.32, 0.3, 0.28))
 			draw_arc(p, r, 0, TAU, 40, Color(0.95, 0.5, 0.4, 0.85), 3, true)
@@ -701,6 +702,21 @@ func draw_terrain() -> void:
 			# 这正是"窗口"这条机制可读的关键——玩家要能预期它什么时候回来。
 			draw_string(font, p2 + Vector2(-40, -18), "退潮沉底", HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 				Color(0.7, 0.85, 0.85, 0.7))
+
+## 固定外框负责解释实际落点；内侧细弧只编码时间，两者不混用。
+## 缺少总时长的旧续局仅画剩余秒数，完整功能信息不会随低动态设置消失。
+func draw_hazard_clock(center: Vector2, radius: float, remaining: float, ratio: float, label_center: Vector2, color: Color) -> void:
+	if not is_finite(remaining) or remaining <= 0.0:
+		return
+	if is_finite(ratio) and ratio > 0.0 and radius > 10.0:
+		draw_arc(center, radius - 7.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(ratio, 0.0, 1.0), 32, color, 2.0, true)
+	# 仅限制文字，固定外圈继续走原地面/迷雾层。
+	if not guard_point_visible(label_center): return
+	var text := "%.1f秒" % (ceilf(remaining * 10.0) * 0.1)
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var at := label_center - Vector2(width * 0.5, 0.0)
+	draw_rect(Rect2(at - Vector2(4.0, 13.0), Vector2(width + 8.0, 18.0)), Color(0.13, 0.06, 0.08, 0.8))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
 
 ## 障碍物的画法：不规则多边形（碎石 / 冰棱 / 桥桩的共用形状语言）。
 ## 用**确定性**的顶点偏移（由位置派生），因此每帧一致、不会闪烁。

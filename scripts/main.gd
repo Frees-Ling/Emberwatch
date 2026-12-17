@@ -2317,11 +2317,7 @@ func tick_mission_hazard(dt: float) -> void:
 	if hazard_timer > 0.0 or encounters.hazards.size() >= 6:
 		return
 	hazard_timer = HAZARD_INTERVAL
-	encounters.hazards.append({
-		"p": player.position + Vector2(rng.randf_range(-150, 150), rng.randf_range(-120, 120)),
-		"radius": 72.0,
-		"delay": 1.5
-	})
+	encounters.queue_warning(player.position + Vector2(rng.randf_range(-150, 150), rng.randf_range(-120, 120)), 72.0, 1.5)
 	audio.play_sfx("warning", -12, 0.2)
 
 ## 章节事件总入口：wave / blackout / hazard / ember / shout。
@@ -2339,7 +2335,7 @@ func handle_event(event: Dictionary) -> void:
 		"hazard":
 			for i in range(int(event.get("count", 1))):
 				if encounters.hazards.size() >= 6: break
-				encounters.hazards.append({"p": player.position + Vector2(rng.randf_range(-140, 140), rng.randf_range(-110, 110)), "radius": 72.0, "delay": 1.3})
+				encounters.queue_warning(player.position + Vector2(rng.randf_range(-140, 140), rng.randf_range(-110, 110)), 72.0, 1.3)
 			ui.toast(str(event.get("text", "落焰砸下")))
 			audio.play_sfx("warning", -5, 0.2)
 		"ember":
@@ -2403,7 +2399,7 @@ func on_enemy_died(enemy: Node2D) -> void:
 			cargo.award(self,"灰烬碎片",1)
 			if kills%7==0: cargo.award(self,"灯库钥匙",1)
 		if enemy.affix=="volatile" and encounters.hazards.size()<6:
-			encounters.hazards.append({"p":enemy.position,"radius":65.0,"delay":1.5})
+			encounters.queue_warning(enemy.position, 65.0, 1.5)
 			ui.toast("爆燃异变：尸体位置1.5秒后爆炸，离开红圈。")
 		discovery.observe(str(enemy.kind),true)
 		weapons.seen = discovery.kills.duplicate()

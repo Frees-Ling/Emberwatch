@@ -208,17 +208,17 @@ func execute(world: Node) -> void:
 		"tide":
 			for zone in Telegraph.tide_zones(warning_position, stage):
 				if world.encounters.hazards.size() >= 6: break
-				world.encounters.hazards.append({"p": zone.p, "radius": zone.radius, "delay": 1.6})
+				world.encounters.queue_warning(zone.p, zone.radius, 1.6)
 		"echo":
 			for i in range(2):
-				if world.encounters.hazards.size()<6: world.encounters.hazards.append({"p":world.player.position+Vector2(-110 if i==0 else 110,0),"radius":90.0,"delay":2.0})
+				if world.encounters.hazards.size()<6: world.encounters.queue_warning(world.player.position+Vector2(-110 if i==0 else 110,0), 90.0, 2.0)
 	if charges_spent<add_charge and stage>=2 and world.encounters.hazards.size()<6:
 		charges_spent+=1
-		world.encounters.hazards.append({"p":world.player.position,"radius":75.0,"delay":2.4})
+		world.encounters.queue_warning(world.player.position, 75.0, 2.4)
 		world.ui.toast("血价兑现：追加落点已锁定，2.4秒后爆发。")
 	world.effects.burst(position,fallback_color,18)
 	if world.expedition.contract or world.weapons.owns("black_contract"):
-		if stage>=2 and world.encounters.hazards.size()<6: world.encounters.hazards.append({"p":world.player.position,"radius":72.0,"delay":2.0})
+		if stage>=2 and world.encounters.hazards.size()<6: world.encounters.queue_warning(world.player.position, 72.0, 2.0)
 func incoming_multiplier(world: Node) -> float:
 	if guard_active:
 		var angle: Vector2=(world.player.position-position).normalized()

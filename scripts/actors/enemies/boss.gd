@@ -61,7 +61,7 @@ func tick(dt: float, world: Node) -> void:
 		if depth_hazard_clock<=0:
 			depth_hazard_clock=6.5
 			if (world.expedition.contract or world.weapons.owns("black_contract")) and world.encounters.hazards.size()<6:
-				world.encounters.hazards.append({"p":world.player.position,"radius":85.0,"delay":1.8})
+				world.encounters.queue_warning(world.player.position, 85.0, 1.8)
 				world.ui.toast("黑潮借据兑现：离开预警落点。")
 			if world.expedition.rescued and world.player.position.distance_to(world.expedition.center)<140:
 				world.player.invulnerable=maxf(world.player.invulnerable,.5)

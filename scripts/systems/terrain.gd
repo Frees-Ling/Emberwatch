@@ -220,9 +220,14 @@ func tick(dt: float, world: Node, rewards_open: bool = true) -> void:
 	if rewards_open:
 		_tick_rewards(dt, world)
 
+## 绘制和实际相位切换共用地图声明的警告时长。
+func hazard_warning_seconds() -> float:
+	var cfg: Dictionary = params.get("hazards", {})
+	return maxf(0.4, float(cfg.get("warn", 1.8)))
+
 func _tick_hazards(dt: float, world: Node) -> void:
 	var cfg: Dictionary = params.get("hazards", {})
-	var warn: float = maxf(0.4, float(cfg.get("warn", 1.8)))
+	var warn := hazard_warning_seconds()
 	var active: float = maxf(0.5, float(cfg.get("active", 3.2)))
 	var rest: float = maxf(0.5, float(cfg.get("rest", 5.0)))
 	var fraction: float = clampf(float(cfg.get("damage_fraction", 0.12)), 0.0, 0.6)
