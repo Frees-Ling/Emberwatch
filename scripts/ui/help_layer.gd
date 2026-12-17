@@ -16,6 +16,8 @@ const Keymap = preload("res://scripts/systems/keymap_text.gd")
 ## 面板占画布的比例：留出上下边距，1280×800 与更矮的窗口都不会贴边。
 const PANEL_RATIO := Vector2(0.80, 0.86)
 const MIN_FONT := 15
+const PRACTICE_PATH := "res://data/role_practice.json"
+const ROLE_ORDER := ["lan", "yin", "suo"]
 
 var panel: Panel
 var scrim: ColorRect
@@ -31,6 +33,7 @@ var on_done := Callable()
 var current := -1
 var tutorial: Dictionary = {}
 var sections: Array = []
+var practice: Dictionary = {}
 
 ## 与其它界面层一样只接一个控制器参数；本层不反向依赖主控制器，
 ## 需要的数据（教程文本）在 open() 时传入，因此参数用下划线标注为有意不用。
@@ -39,7 +42,7 @@ func setup(_controller: Node) -> void:
 	scrim = ColorRect.new()
 	scrim.color = Color(0.02, 0.03, 0.05, 0.78)
 	scrim.size = Vector2(1280, 800)
-	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(scrim)
 	# 刻意用 Panel 而不是 PanelContainer：PanelContainer 会把子节点的最小尺寸
 	# 一路传上来，正文一多面板就被顶到 2000+ 像素高、直接顶出 800 的画布
@@ -135,7 +138,11 @@ func layout() -> void:
 func open(data: Dictionary, on_close: Callable, section_id: String = "") -> void:
 	on_done = on_close
 	tutorial = data
-	sections = data.get("sections", [])
+	sections = (data.get("sections", []) as Array).duplicate()
+	var contents: Variant = JSON.parse_string(FileAccess.get_file_as_string(PRACTICE_PATH)) if FileAccess.file_exists(PRACTICE_PATH) else null
+	practice = contents if contents is Dictionary else {}
+	if not practice.is_empty():
+		sections.append({"id":"role_practice", "kind":"role_practice", "title":"角色练习", "intro":"先挑一项，在下一次守夜时练。阅读手册不会启动训练或改变本局进度。"})
 	current = -1
 	if section_id != "":
 		for i in range(sections.size()):
@@ -185,13 +192,19 @@ func build_nav() -> void:
 		style.content_margin_right = 8
 		control.add_theme_stylebox_override("normal", style)
 		control.add_theme_stylebox_override("hover", style)
-		control.add_theme_stylebox_override("focus", style)
+		var focus_style := style.duplicate() as StyleBoxFlat
+		focus_style.bg_color = Color("2c4456")
+		focus_style.border_color = Color("e8f3fa")
+		focus_style.set_border_width_all(2)
+		control.add_theme_stylebox_override("focus", focus_style)
 		control.pressed.connect(func(): select_section(i - 1))
 		nav.add_child(control)
 
 func select_section(index: int) -> void:
 	current = index
 	build_nav()
+	var active := nav.get_child(index + 1) as Button
+	active.grab_focus()
 	rebuild()
 	scroll.scroll_vertical = 0
 
@@ -222,6 +235,8 @@ func _emit_section(section: Dictionary) -> void:
 		"difficulties":
 			for key in tutorial.get("difficulties", {}):
 				add_difficulty(key, tutorial.difficulties[key])
+		"role_practice":
+			add_role_practice()
 		"fields":
 			for key in tutorial.get("fields", {}):
 				add_field(key, tutorial.fields[key])
@@ -315,6 +330,30 @@ func add_entry_card(title: String, rule: Array, example: String) -> void:
 		column.add_child(example_label)
 	list.add_child(card)
 
+func add_role_practice() -> void:
+	var roles := ROLE_ORDER.duplicate()
+	var selected := str(tutorial.get("_practice_role", ""))
+	if selected in roles:
+		roles.erase(selected)
+		roles.push_front(selected)
+	var binding_names := {}
+	for row in Keymap.entries(tutorial.get("keys", [])):
+		binding_names[str(row.action)] = str(row.label)
+	for id in roles:
+		var profile: Dictionary = tutorial.get("characters", {}).get(id, {})
+		var name_text := str(profile.get("name", id))
+		add_heading(name_text + (" · 当前角色" if id == selected else ""), "")
+		for entry: Dictionary in practice.get(id, []):
+			var rules: Array = [str(entry.get("prompt", ""))]
+			if entry.get("depth_only", false):
+				rules.append("适用：完整篇章。")
+			for action in entry.get("actions", []):
+				var bind_text := Keymap.label_for(str(action))
+				rules.append("%s：%s" % [binding_names.get(action, action), bind_text if not bind_text.is_empty() else "未绑定"])
+			var observe := str(entry.get("observe", ""))
+			if not observe.is_empty(): rules.append("观察：" + observe)
+			add_entry_card(str(entry.get("title", "练习")), rules, "")
+
 func add_character(id: String, data: Dictionary) -> void:
 	add_entry_card(
 		"%s（%s）" % [str(data.get("name", id)), str(data.get("strength", ""))],
@@ -333,9 +372,26 @@ func add_field(id: String, data: Dictionary) -> void:
 		data.get("rule", []),
 		str(data.get("example", "")))
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event is InputEventKey or not event.pressed:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close()
+	if event.keycode == KEY_ESCAPE or event.is_action_pressed("help"):
 		get_viewport().set_input_as_handled()
+		if not event.echo: close()
+	elif event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		var step := maxi(1, floori(scroll.size.y * 0.85))
+		scroll.scroll_vertical += step if event.keycode == KEY_PAGEDOWN else -step
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_TAB:
+		var controls := nav.get_children()
+		controls.append(close_button)
+		var at := controls.find(get_viewport().gui_get_focus_owner())
+		if at < 0 and event.shift_pressed: at = 0
+		var next := posmod(at + (-1 if event.shift_pressed else 1), controls.size())
+		(controls[next] as Control).grab_focus()
+		get_viewport().set_input_as_handled()
+
+## 全局场景清理时丢弃回调，不触发恢复旧状态。
+func dismiss() -> void:
+	on_done = Callable()
+	hide()

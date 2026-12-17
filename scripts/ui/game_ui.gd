@@ -573,7 +573,7 @@ func help(data: Dictionary, on_done: Callable, section_id: String = "") -> void:
 	help_layer.open(data, on_done, section_id)
 
 func hide_help() -> void:
-	help_layer.hide()
+	help_layer.dismiss()
 
 func help_open() -> bool:
 	return help_layer.visible
@@ -639,7 +639,7 @@ func cancel_transient() -> void:
 	transition_layer.cancel()
 	dialogue_layer.cancel()
 	if is_instance_valid(briefing_layer): briefing_layer.hide()
-	if is_instance_valid(help_layer): help_layer.hide()
+	if is_instance_valid(help_layer): help_layer.dismiss()
 	if is_instance_valid(map_layer): map_layer.hide()
 	if is_instance_valid(achievement_layer): achievement_layer.hide()
 	if is_instance_valid(debug_layer) and debug_layer.visible: debug_layer.close_sidebar()

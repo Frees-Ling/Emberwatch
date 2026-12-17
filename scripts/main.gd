@@ -976,12 +976,23 @@ func show_chapter_briefing(forced: bool = true) -> bool:
 ## 因此战斗、预警、冷却、场地全部停住（tests/tutorial.gd 用真实帧断言这一点）。
 ## 键位文本一律由 KeymapText 在运行时读 InputMap 生成，页面上不存在写死的键名。
 func show_help(section_id: String = "") -> bool:
-	if state == "quitting" or ui.help_open():
+	if state not in ["menu", "settings", "paused", "playing", "rest", "lost", "won", "build", "shop", "equipment", "relic", "upgrade", "choice", "ending", "expedition_choice"]:
 		return false
-	remember_overlay()
+	if debug_overlay or ui.help_open() or ui.briefing_open() or ui.map_open() or ui.achievements_open() or ui.playing_dialogue():
+		return false
+	# 帮助只是遮罩。保留同一组面板节点，退出时不重建休整、不重抽、不写档。
+	var previous := state
+	var was_visible: bool = ui.panel.visible
+	var old_focus := get_viewport().gui_get_focus_owner()
+	var help_data: Dictionary = data.tutorial.duplicate()
+	help_data["_practice_role"] = character_id()
 	state = "help"
-	ui.help(data.tutorial, func():
-		restore_overlay(), section_id)
+	ui.help(help_data, func():
+		if state != "help": return
+		state = previous
+		ui.panel.visible = was_visible
+		if is_instance_valid(old_focus) and old_focus.is_visible_in_tree():
+			old_focus.grab_focus(), section_id)
 	return true
 
 func close_help() -> void:
@@ -2481,7 +2492,9 @@ func render_result() -> void:
 	state = "won" if last_result == "won" else "lost"
 	ui.display(last_result_title, last_result_text)
 	ui.label("战斗 %d 秒 · 等级 %d · 击败 %d" % [elapsed, player.level, kills])
-	if last_result != "won": DebriefCard.render(self, last_debrief)
+	if last_result != "won":
+		DebriefCard.render(self, last_debrief)
+		ui.button("查看角色练习手册", show_help.bind("role_practice"))
 	# 行动按钮固定在页脚，与结局页一致：正文长度不该决定按钮在不在第一屏。
 	var actions: Array = []
 	if last_result == "chronicle_lost":
@@ -2499,6 +2512,8 @@ func render_result() -> void:
 
 func request_quit() -> void:
 	if state == "quitting": return
+	# 正常退出的原有保存规则按打开帮助前的状态判断。
+	if state == "help": close_help()
 	if depth_enabled and state in ["playing","paused","rest","shop","build","equipment"]: run_save.save(self)
 	state = "quitting"
 	discovery.flush(archive.persist and not debug.session_active)
