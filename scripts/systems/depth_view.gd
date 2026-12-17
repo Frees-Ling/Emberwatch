@@ -3,12 +3,17 @@ extends Node2D
 const Icon=preload("res://scripts/ui/icon_vocabulary.gd")
 const SceneArt=preload("res://scripts/systems/scene_art.gd")
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
+const WATCHSTONE_PATH := "res://assets/terrain/gatework/watchstone.svg"
+const SHUTTER_PATH := "res://assets/terrain/gatework/shutter.svg"
 const Expedition = preload("res://scripts/systems/expedition_system.gd")
 const FONT = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 var markers:=preload("res://scripts/ui/world_marker_layout.gd").new()
 var ground_only := false
 var world: Node
 var icons: Dictionary = {}
+var gate_assets_checked := false
+var watchstone: Texture2D
+var shutter: Texture2D
 func _draw() -> void:
 	if not is_instance_valid(world) or not world.depth_enabled or world.state in ["menu","ending","won","lost"]: return
 	if ground_only: draw_ground()
@@ -19,23 +24,10 @@ func _draw() -> void:
 
 func draw_ground() -> void:
 	markers.begin(world)
-	for wall in world.campaign_world.walls:
-		if SceneArt.prop(0)==null: draw_rect(wall,Color("314652"))
-	if world.campaign_world.gate.size!=Vector2.ZERO and not world.campaign_world.opened:
-		draw_rect(world.campaign_world.gate,Color(1,.6,.2,.25));markers.paint(self,world.campaign_world.gate.position+Vector2(0,-30),"seal","落闸",Color("ffcf86"),50)
+	draw_wall_footprints()
+	draw_route_gate()
 	if is_instance_valid(world.warden) and world.warden is ChapterBoss:
 		for point in world.warden.weak_spots: draw_arc(point,40,0,TAU,32,Color("86dfcc"),3)
-	for wall in world.campaign_world.walls:
-		var tile: Texture2D=SceneArt.prop(0)
-		if tile!=null:
-			var vertical: bool=wall.size.y>wall.size.x
-			var length: float=wall.size.y if vertical else wall.size.x
-			var count:=maxi(1,int(ceil(length/48)))
-			for i in range(count):
-				var at: Vector2=wall.position+(Vector2(wall.size.x*.5,(i+.5)*length/count) if vertical else Vector2((i+.5)*length/count,wall.size.y*.5))
-				draw_texture_rect(tile,Rect2(at-Vector2(25,27),Vector2(50,54)),false)
-	if world.campaign_world.gate.size!=Vector2.ZERO:
-		field(5,(2 if world.campaign_world.walls.has(world.campaign_world.gate) else 3) if world.campaign_world.opened else 1,world.campaign_world.gate.get_center(),70)
 	for obstacle in world.map_theme.terrain.obstacles:
 		var rubble: Texture2D=SceneArt.prop(1)
 		if rubble!=null:
@@ -130,6 +122,94 @@ func draw_overlay() -> void:
 func field(row: int,state: int,point: Vector2,size: float) -> void:
 	var texture: Texture2D=SceneArt.object(row,state)
 	if texture!=null: draw_texture_rect(texture,Rect2(point-Vector2.ONE*size*.5,Vector2.ONE*size),false)
+
+## 地图资产只查一次。旧缓存或缺图时也保留准确的实体边界。
+func prepare_gatework() -> void:
+	if gate_assets_checked: return
+	gate_assets_checked = true
+	if ResourceLoader.exists(WATCHSTONE_PATH): watchstone = load(WATCHSTONE_PATH) as Texture2D
+	if ResourceLoader.exists(SHUTTER_PATH): shutter = load(SHUTTER_PATH) as Texture2D
+
+func gatework_region() -> bool:
+	return str(world.campaign_world.entry.get("region", "gate")) == "gate"
+
+func draw_wall_footprints() -> void:
+	var gate_region := gatework_region()
+	if gate_region: prepare_gatework()
+	var old_tile: Texture2D = SceneArt.prop(0) if not gate_region else null
+	for wall: Rect2 in world.campaign_world.walls:
+		if gate_region and wall == world.campaign_world.gate: continue
+		if gate_region:
+			draw_watchstone(wall)
+		elif old_tile == null:
+			draw_rect(wall, Color("314652"))
+		else:
+			# 其它区域继续用旧图集，不同的地形主题留到独立批次。
+			var vertical := wall.size.y > wall.size.x
+			var length := wall.size.y if vertical else wall.size.x
+			var count := maxi(1, int(ceil(length / 48.0)))
+			for i in range(count):
+				var at := wall.position + (Vector2(wall.size.x * 0.5, (i + 0.5) * length / count) if vertical else Vector2((i + 0.5) * length / count, wall.size.y * 0.5))
+				draw_texture_rect(old_tile, Rect2(at - Vector2(25, 27), Vector2(50, 54)), false)
+
+func draw_watchstone(wall: Rect2) -> void:
+	draw_rect(wall, Color("344856"))
+	var vertical := wall.size.y > wall.size.x
+	var length := wall.size.y if vertical else wall.size.x
+	var count := maxi(1, int(ceil(length / 46.0)))
+	for i in range(count):
+		var start := length * float(i) / float(count)
+		var finish := length * float(i + 1) / float(count)
+		var tile_rect := Rect2(wall.position + Vector2(0, start), Vector2(wall.size.x, finish - start)) if vertical else Rect2(wall.position + Vector2(start, 0), Vector2(finish - start, wall.size.y))
+		if watchstone != null:
+			draw_texture_rect(watchstone, tile_rect, false)
+		else:
+			draw_rect(tile_rect.grow(-1.0), Color("526471"), false, 1.0)
+	draw_rect(wall.grow(-1.0), Color("839aa5"), false, 2.0)
+
+## opened 只表示落闸计时已触发。实际能否通过只能看导航所用的墙列表。
+static func gate_visual_state(gate: Rect2, has_wall: bool, opened: bool, objective_complete: bool, seconds: float) -> StringName:
+	if not gate.has_area(): return &"none"
+	if has_wall: return &"blocked"
+	if not opened and not objective_complete and seconds > 0.0: return &"warning"
+	return &"clear"
+
+func draw_route_gate() -> void:
+	var campaign = world.campaign_world
+	var gate: Rect2 = campaign.gate
+	if not gatework_region():
+		# 非断灯城门区域保留既有图集与提示；本批只替换断灯城门的美术。
+		if gate.size != Vector2.ZERO:
+			if not campaign.opened:
+				draw_rect(gate, Color(1, 0.6, 0.2, 0.25))
+				markers.paint(self, gate.position + Vector2(0, -30), "seal", "落闸", Color("ffcf86"), 50)
+			field(5, (2 if campaign.walls.has(gate) else 3) if campaign.opened else 1, gate.get_center(), 70)
+		return
+	var state := gate_visual_state(gate, campaign.walls.has(gate), campaign.opened, world.expedition.complete(), campaign.gate_left)
+	match state:
+		&"blocked":
+			prepare_gatework()
+			draw_rect(gate, Color("354454"))
+			if shutter != null: draw_texture_rect(shutter, gate, false)
+			draw_rect(gate.grow(-1.0), Color("aaa08a"), false, 2.0)
+			markers.reserve(gate)
+			draw_gate_caption(gate, "落闸封闭", Color("ffcf86"))
+		&"warning", &"clear":
+			# 可通行时只画两端地面轨迹，不填充通道。预警用温和高对比角线，不伪装即时伤害。
+			var rail := Color("edbd7c") if state == &"warning" else Color("627781")
+			for y: float in [gate.position.y + 1.0, gate.end.y - 2.0]:
+				draw_line(Vector2(gate.position.x + 1.0, y), Vector2(gate.end.x - 1.0, y), rail, 2.0)
+			if state == &"warning":
+				draw_gate_caption(gate, "落闸预警 %.1f秒" % maxf(0.0, float(campaign.gate_left)), rail)
+
+func draw_gate_caption(gate: Rect2, text: String, color: Color) -> void:
+	# 固定窄标签不参与地图标记的避让位移。炼狱留出整个文字足迹，不从雾中挪出提示。
+	var anchor := Vector2(gate.get_center().x, gate.position.y - 12.0)
+	if world.director.difficulty == "nightmare":
+		if not is_instance_valid(world.vision): return
+		var inner := maxf(0.0, world.vision.effective_radius(world) - 82.0)
+		if inner <= 0.0 or world.player.position.distance_squared_to(anchor) >= inner * inner: return
+	draw_string(FONT, anchor - Vector2(72.0, 0.0), text, HORIZONTAL_ALIGNMENT_CENTER, 144.0, 14, color)
 
 ## 实线边界描述真实判定距离；刻线数量用于弱色觉区分，不靠闪烁。
 func draw_order(point: Vector2, radius: float, id: String, title: String, color: Color, ticks: int) -> void:
