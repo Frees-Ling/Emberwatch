@@ -2,7 +2,9 @@ extends Node
 const Storage = preload("res://scripts/systems/player_storage.gd")
 ## 有限音效池、重复限流、独立总线、双轨淡入淡出与本地设置。
 const MusicDirector=preload("res://scripts/systems/music_director.gd")
+const MusicSignalGuard = preload("res://scripts/systems/music_signal_guard.gd")
 var director:=MusicDirector.new()
+var signal_guard := MusicSignalGuard.new()
 var initialized:=false
 var watchdog_left:=0.0
 var signal_silent_seconds:=0.0
@@ -25,6 +27,7 @@ var playlists: Dictionary={}
 var playlist_cursor: Dictionary={}
 var rotation_left := 90.0
 var recovery_count := 0
+var transport_retry_asset := ""
 var silent_seconds := 0.0
 var pressure_layer: AudioStreamPlayer
 var pressure := 0.0
@@ -51,7 +54,10 @@ func setup() -> void:
 	for key in config.get("depth_sfx",{}): depth_sounds[key]=load(config.depth_sfx[key])
 	set_difficulty("story")
 	for key in config.music:
-		var stream: AudioStream = load(config.music[key])
+		var path := str(config.music[key])
+		if not ResourceLoader.exists(path): continue
+		var stream := load(path) as AudioStream
+		if stream == null: continue
 		if stream is AudioStreamOggVorbis: stream.loop = true
 		elif stream is AudioStreamWAV:
 			stream.loop_mode=AudioStreamWAV.LOOP_FORWARD
@@ -122,19 +128,18 @@ func play_sfx(key: String, gain_db: float = 0.0, cooldown: float = 0.06, pitch: 
 func play_music(key: String, source: String = "legacy_transition") -> void:
 	if not initialized: return
 	director.transition(str(MusicDirector.ALIASES.get(key,"Exploration")),source)
-	if not tracks.has(key): key=director.fallback()
 	if key==current_track: return
 	current_track=key;rotation_left=90.0
 	start_playlist_asset(key,true)
 func set_music_state(state: String, source: String) -> void:
 	director.transition(state,source)
 	if state=="Silent":
+		signal_guard.reset()
 		if fade: fade.kill();fade=null
 		for player in music: player.stop()
 		if pressure_layer: pressure_layer.stop()
 		return
 	var key:=director.requested_track
-	if not tracks.has(key): key=director.fallback()
 	if current_track!=key:
 		current_track=key;rotation_left=90;start_playlist_asset(key,true)
 	else: ensure_music()
@@ -143,24 +148,41 @@ func update_context(world: Node, source: String="world_state") -> void:
 	if next!=director.state: set_music_state(next,source)
 func diagnostics() -> Dictionary:
 	var active: AudioStreamPlayer=music[active_music] if not music.is_empty() else null
-	return {"state":director.state,"track":current_asset,"context":current_track,"position":active.get_playback_position() if active!=null else 0.0,"volume_db":active.volume_db if active!=null else -80.0,"bus":"Music","crossfade":fade!=null and fade.is_running(),"players":music.size()+(1 if pressure_layer else 0),"source":director.source,"changed_msec":director.changed_msec,"recoveries":recovery_count,"max_silent_seconds":max_silent_seconds,"signal_peak_db":signal_peak_db,"signal_gap_seconds":signal_gap,"max_signal_gap_seconds":max_signal_gap,"intentional_silence":director.state=="Silent" or muted or float(volume.Music)<=0 or float(volume.Master)<=0}
+	return {"state":director.state,"track":current_asset,"context":current_track,"position":active.get_playback_position() if active!=null else 0.0,"volume_db":active.volume_db if active!=null else -80.0,"bus":"Music","crossfade":fade!=null and fade.is_running(),"players":music.size()+(1 if pressure_layer else 0),"source":director.source,"changed_msec":director.changed_msec,"recoveries":recovery_count,"max_silent_seconds":max_silent_seconds,"signal_peak_db":signal_peak_db,"signal_gap_seconds":signal_gap,"max_signal_gap_seconds":max_signal_gap,"intentional_silence":director.state=="Silent" or muted or float(volume.Music)<=0 or float(volume.Master)<=0 or (active != null and active.stream_paused)}
 func force_recovery() -> void:
 	if director.state=="Silent": return
+	# 显式恢复可再试；低电平自动调用受另一条信号锁限制。
+	transport_retry_asset = ""
 	for player in music: player.stop()
 	ensure_music()
+func _track_available(key: String) -> bool:
+	return tracks.get(key) is AudioStream
+
+func _playlist_assets(key: String) -> Array:
+	var candidates: Array = playlists.get(key, [key])
+	return candidates.filter(func(asset): return _track_available(str(asset)))
+
+func _fallback_asset() -> String:
+	var fallback_key := director.fallback()
+	if _track_available(fallback_key): return fallback_key
+	var candidates := _playlist_assets(fallback_key)
+	return str(candidates[0]) if not candidates.is_empty() else ""
+
 func start_playlist_asset(key: String, advance: bool) -> void:
-	var candidates: Array=playlists.get(key,[key])
-	candidates=candidates.filter(func(asset): return tracks.has(str(asset)))
-	if candidates.is_empty(): candidates=[director.fallback()]
-	if not tracks.has(str(candidates[0])): return
-	var cursor:=int(playlist_cursor.get(key,0))
-	var asset:=str(candidates[cursor%candidates.size()])
-	if advance: playlist_cursor[key]=cursor+1
-	if not tracks.has(asset): return
+	var candidates := _playlist_assets(key)
+	var asset := ""
+	if candidates.is_empty():
+		asset = _fallback_asset()
+	else:
+		var cursor := int(playlist_cursor.get(key, 0))
+		asset = str(candidates[posmod(cursor, candidates.size())])
+		if advance: playlist_cursor[key] = cursor + 1
+	if not _track_available(asset): return
 	if asset==current_asset:
 		ensure_music()
 		return
 	current_asset=asset
+	transport_retry_asset = ""
 	if fade: fade.kill()
 	var previous:=music[active_music]
 	active_music=1-active_music
@@ -182,18 +204,27 @@ func _process(dt: float) -> void:
 	if watchdog_left<=0:
 		watchdog_left=float(director.definition.watchdog_seconds)
 		ensure_music()
-	if AudioServer.get_driver_name()!="Dummy" and not muted and float(volume.Music)>.03 and float(volume.Master)>.03:
-		var bus:=AudioServer.get_bus_index("Music")
-		signal_peak_db=maxf(AudioServer.get_bus_peak_volume_left_db(bus,0),AudioServer.get_bus_peak_volume_right_db(bus,0))
-		if signal_peak_db < -65:
-			signal_gap+=dt;max_signal_gap=maxf(max_signal_gap,signal_gap)
-		else: signal_gap=0
-		if signal_gap>1.25:
-			current_asset=director.fallback()
-			force_recovery();signal_silent_seconds+=signal_gap;signal_gap=0
+	var bus := AudioServer.get_bus_index("Music")
+	var master := AudioServer.get_bus_index("Master")
+	var active: AudioStreamPlayer = music[active_music] if not music.is_empty() else null
+	# 不把淡入、主动静音、极低音量或无处测量误判为音轨失效。
+	var measurable: bool = AudioServer.get_driver_name() != "Dummy" and not muted \
+		and float(volume.Music) > 0.03 and float(volume.Master) > 0.03 \
+		and bus >= 0 and master >= 0 and not AudioServer.is_bus_mute(bus) and not AudioServer.is_bus_mute(master) \
+		and is_instance_valid(active) and active.playing and not active.stream_paused and _track_available(current_asset) \
+		and active.stream == tracks.get(current_asset) and active.volume_db > -40.0 \
+		and (fade == null or not fade.is_running())
+	if measurable:
+		signal_peak_db = maxf(AudioServer.get_bus_peak_volume_left_db(bus, 0), AudioServer.get_bus_peak_volume_right_db(bus, 0))
 	else:
-		# 有意静音或无法测量期间，不累计连续断流。
-		signal_gap=0.0
+		signal_peak_db = -80.0
+	var retry := signal_guard.sample(dt, measurable, signal_peak_db, current_track + ":" + current_asset)
+	signal_gap = signal_guard.gap
+	max_signal_gap = maxf(max_signal_gap, signal_gap)
+	if retry:
+		# 仅重试当前已选曲目。低电平并不意味着该曲目缺失，不能擅自换成菜单音乐。
+		force_recovery()
+		signal_silent_seconds += signal_gap
 	if pressure_layer and pressure_layer.stream:
 		var gain: float=director.pressure_gain()
 		var target: float=gain+pressure*8 if gain>-48 and pressure>.15 else -48.0
@@ -201,7 +232,7 @@ func _process(dt: float) -> void:
 		if target>-48 and not pressure_layer.playing: pressure_layer.play()
 		elif target<=-48 and pressure_layer.volume_db<=-47: pressure_layer.stop()
 	var audible := music.any(func(player): return player.playing and player.volume_db>-40)
-	if not audible and not muted and float(volume.Music)>0 and float(volume.Master)>0:
+	if not audible and not muted and float(volume.Music)>0 and float(volume.Master)>0 and (active == null or not active.stream_paused):
 		silent_seconds+=dt;silence_streak+=dt;max_silent_seconds=maxf(max_silent_seconds,silence_streak)
 	else: silence_streak=0
 	rotation_left-=dt
@@ -218,6 +249,8 @@ func footsteps(dt: float, moving: bool, dashing: bool) -> void:
 
 func shutdown() -> void:
 	initialized=false
+	signal_guard.reset()
+	transport_retry_asset = ""
 	if fade:
 		fade.kill()
 		fade = null
@@ -250,13 +283,24 @@ func set_difficulty(difficulty: String) -> void:
 ## 只恢复当前目标声道；不把音乐静音设置当故障，不每帧重新开曲。
 func ensure_music() -> void:
 	if not initialized or director.state=="Silent" or music.is_empty(): return
-	if not tracks.has(current_asset):
-		current_asset=director.fallback()
-		if not tracks.has(current_asset): return
+	if not _track_available(current_asset):
+		current_asset = _fallback_asset()
+		if not _track_available(current_asset): return
 		if current_track=="": current_track=current_asset
 	var active: AudioStreamPlayer = music[active_music]
-	if active.playing and active.stream==tracks[current_asset] and active.volume_db>-40: return
-	# 淡出声道仍播放不代表目标声道健康；目标意外停止时必须立即恢复。
+	if active.stream == tracks[current_asset]:
+		if active.stream_paused: return
+		if active.playing:
+			# 只修过期的内部淡出音量，不重播；用户音量由独立总线保留。
+			if active.volume_db < -40.0 and (fade == null or not fade.is_running()):
+				active.volume_db = -7.0
+			# 只有观察到该曲实际推进，才把下次停止视作新的传输故障。
+			if active.get_playback_position() > float(director.definition.watchdog_seconds):
+				transport_retry_asset = ""
+			return
+	# 淡出声道仍播放不代表目标声道健康；当前流停了可重试一次，但解码器卡死不能循环重开。
+	if transport_retry_asset == current_asset: return
+	transport_retry_asset = current_asset
 	if fade: fade.kill(); fade=null
 	for player in music:
 		if player != active: player.stop()
