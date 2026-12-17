@@ -35,15 +35,15 @@ static func upgrade_preview(world: Node, offer: Dictionary) -> String:
 	if effects.is_empty():
 		var id: String=str(offer.get("id",""))
 		if id in ["wave","return","split"]:
-			return "%s：%s → 已解锁｜%s"%[str(offer.get("name",id)),"已解锁" if id in world.player.unlocked_patterns else "未解锁",str(offer.get("description",""))]
-		return str(offer.get("description", ""))
+			return "当前弹型 → %s（解锁后立即启用）" % str(offer.get("name", id))
+		return ""
 	var p = world.player
 	var lines: Array[String] = []
 	for key in effects:
 		var delta := float(effects[key])
 		match key:
 			"damage":
-				lines.append("伤害 %s → %s（+%.0f）" % [_num(p.damage), _num(p.damage + delta), delta])
+				lines.append("基础攻击 %s → %s（%+.1f）" % [_num(p.damage), _num(p.damage + delta), delta])
 			"interval_mult":
 				var new_interval: float = maxf(0.15, p.interval * delta)
 				lines.append("攻击间隔 %s → %s（%+.2f 秒）" % [_sec(p.interval), _sec(new_interval), new_interval - p.interval])
@@ -57,13 +57,13 @@ static func upgrade_preview(world: Node, offer: Dictionary) -> String:
 				var new_magnet: float = minf(300.0, p.magnet + delta)
 				lines.append("吸取 %s → %s（+%.0f）" % [_num(p.magnet), _num(new_magnet), new_magnet - p.magnet])
 			"max_hp":
-				lines.append("生命上限 %s → %s（+%.0f），并回复 %.0f" % [_num(p.max_hp), _num(p.max_hp + delta), delta, float(effects.get("heal", 0.0))])
+				lines.append("生命上限 %s → %s（+%.0f）；最多回复 %.0f，受缺血量和恢复规则限制" % [_num(p.max_hp), _num(p.max_hp + delta), delta, float(effects.get("heal", 0.0))])
 			"aura":
 				var new_aura: int = mini(5, p.aura + int(delta))
 				lines.append("火环 %d → %d（+%d）" % [p.aura, new_aura, new_aura - p.aura])
 			"skill_interval":
 				var new_skill: float = maxf(4.0, p.skill_interval + delta)
-				lines.append("技能冷却 %s → %s（%.1f 秒）" % [_sec(p.skill_interval), _sec(new_skill), new_skill - p.skill_interval])
+				lines.append("技能冷却 %s → %s（%+.2f 秒）" % [_sec(p.skill_interval), _sec(new_skill), new_skill - p.skill_interval])
 			"crit":
 				var new_crit: float = minf(0.6, p.crit_chance + delta)
 				lines.append("暴击 %s → %s（+%d%%）" % [_pct(p.crit_chance), _pct(new_crit), roundi((new_crit - p.crit_chance) * 100.0)])
@@ -75,14 +75,16 @@ static func upgrade_preview(world: Node, offer: Dictionary) -> String:
 				lines.append("护甲 %s → %s（+%.0f）" % [_num(p.armor), _num(new_armor), new_armor - p.armor])
 			"dash_interval":
 				var new_dash: float = maxf(1.0, p.dash_interval + delta)
-				lines.append("冲刺冷却 %s → %s（%.1f 秒）" % [_sec(p.dash_interval), _sec(new_dash), new_dash - p.dash_interval])
+				lines.append("冲刺冷却 %s → %s（%+.2f 秒）" % [_sec(p.dash_interval), _sec(new_dash), new_dash - p.dash_interval])
 			"bounces":
 				lines.append("反弹次数 %d → %d（+%d）" % [p.bounces, mini(2, p.bounces + int(delta)), mini(2, p.bounces + int(delta)) - p.bounces])
 			"resource_max":
-				lines.append("%s上限 %d → %d（+%d）" % [world.kit.resource_name, roundi(world.kit.resource_max), roundi(world.kit.resource_max + delta), int(delta)])
+				var current_max: float = world.kit.resource_max
+				var next_max := maxf(1.0, current_max + delta)
+				lines.append("%s上限 %s → %s" % [world.kit.resource_name, _num(current_max), _num(next_max)])
 			"kit_decay":
 				lines.append("脱战衰减 %.1f → %.1f／秒" % [float(world.kit.params.get("decay", 4.0)), maxf(1.0, float(world.kit.params.get("decay", 4.0)) + delta)])
-			"kit_interval", "gain_interval":
+			"gain_interval":
 				lines.append("%s积攒间隔 %.1f → %.1f 秒" % [world.kit.resource_name, float(world.kit.params.get("gain_interval", 2.5)), maxf(0.8, float(world.kit.params.get("gain_interval", 2.5)) + delta)])
 			"long_range":
 				lines.append("远距判定 %.0f → %.0f" % [float(world.kit.params.get("long_range", 320.0)), maxf(120.0, float(world.kit.params.get("long_range", 320.0)) + delta)])
@@ -92,8 +94,7 @@ static func upgrade_preview(world: Node, offer: Dictionary) -> String:
 				lines.append("技能强度 %d%% → %d%%（余温系数）"%[roundi(p.skill_power*100),roundi((p.skill_power+delta)*100)])
 			"shield_per_vow":
 				lines.append("每2灯愿额外护盾 %d → %d 层"%[p.shield_per_vow,int(delta)])
-			_:
-				lines.append(str(key) + " %+.2f" % delta)
+			_: pass # 未经结算实现的字段不伪造增量。
 	return "｜".join(lines)
 
 ## Tab 面板正文：完整角色状态（含资源循环、道具、遗物、场地与统计）。
@@ -116,14 +117,15 @@ static func sheet_text(world: Node) -> String:
 	lines.append("　%s %d/%d　%s" % [world.kit.resource_name, roundi(world.kit.value), roundi(world.kit.resource_max), str(profile.get("passive", ""))])
 	lines.append("　技能：%s（%s，冷却 %s）" % [str(profile.get("skill_note", "")), "就绪" if p.skill_cd <= 0.0 else "%.1fs" % p.skill_cd, _sec(p.skill_interval)])
 	lines.append("")
-	lines.append("— 道具（Z / X）")
+	lines.append("— 主动道具")
 	if world.items.slots.is_empty():
 		lines.append("　（本局还没有主动道具）")
 	for i in range(world.items.slots.size()):
 		var id: String = world.items.slots[i]
 		var entry: Dictionary = world.items.definition(id)
 		var left: float = world.items.cooldown_left(id)
-		lines.append("　%s %s：%s（%s）" % [Keymap.label_for(world.items.action_for_slot(i)), str(entry.get("name", id)), str(entry.get("detail", "")), "就绪" if left <= 0.0 else "%.1f 秒" % left])
+		var binding := Keymap.label_for(world.items.action_for_slot(i))
+		lines.append("　槽位 %d · %s · %s：%s（%s）" % [i + 1, binding if not binding.is_empty() else "未绑定", str(entry.get("name", id)), str(entry.get("detail", "")), "就绪" if left <= 0.0 else "%.1f 秒" % left])
 	for entry in world.items.purchasable():
 		lines.append("　未拥有：%s（行商 %d 灰币）" % [str(entry.get("name", "")), int(entry.get("price", 0))])
 	lines.append("")

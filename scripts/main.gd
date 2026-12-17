@@ -197,6 +197,7 @@ const HAZARD_FIRST := 12.0
 var overlay_return := "menu"
 ## 结局页与结算页的重画数据：重画时直接复用，绝不再走一次结算逻辑。
 var last_ending: Dictionary = {}
+const RelicOfferView = preload("res://scripts/ui/relic_offer_view.gd")
 const DebriefCard = preload("res://scripts/ui/debrief_card.gd")
 var debrief := preload("res://scripts/systems/run_debrief.gd").new()
 var last_debrief: Dictionary = {}
@@ -2456,17 +2457,29 @@ func level_up() -> void:
 
 ## 升级面板重画：候选已经由 upgrades.roll 抽好并存在 upgrades.offers 里，
 ## 重画不会重新抽卡，也不会改变玩家看到的三选一。
+func upgrade_offer_available(offer: Dictionary) -> bool:
+	var owner := str(offer.get("for", ""))
+	return (owner.is_empty() or owner == character_id()) and upgrades.eligible(offer, player)
+
 func reopen_upgrade() -> void:
 	state = "upgrade"
-	ui.display("余烬觉醒 · Lv.%d" % player.level, "每项都写明当前值与选择后的数值。按 1 / 2 / 3 或点击按钮。")
+	ui.display("余烬觉醒 · Lv.%d" % player.level, "选项显示当前构筑下的变化。按对应数字或点击按钮。")
+	var available := 0
 	for i in range(upgrades.offers.size()):
 		var offer: Dictionary = upgrades.offers[i]
-		var preview: String = Sheet.upgrade_preview(self, offer)
-		ui.button("%d  %s\n%s\n%s" % [i + 1, offer.name, offer.description, preview], choose_upgrade.bind(i))
+		var can_choose := upgrade_offer_available(offer)
+		var preview: String = Sheet.upgrade_preview(self, offer) if can_choose else "无法选择：不适用于当前角色，或已解锁／达到上限。"
+		var button := ui.button("%d  %s\n%s\n%s" % [i + 1, offer.name, offer.description, preview], choose_upgrade.bind(i))
+		button.disabled = not can_choose
+		if can_choose: available += 1
+	if available == 0:
+		ui.button("无可选强化 · 继续", resume)
 
 func choose_upgrade(index: int) -> void:
 	if state != "upgrade" or index < 0 or index >= upgrades.offers.size(): return
 	var offer: Dictionary = upgrades.offers[index]
+	# 键盘与点击同一资格判断；不消耗选择、不重抽。
+	if not upgrade_offer_available(offer): return
 	player.apply_upgrade(str(offer.id))
 	# 角色专属效果由数据声明，写回角色循环参数（不写死升级 id）。
 	apply_character_upgrade(offer.get("effects", {}))
@@ -2539,15 +2552,12 @@ func show_relics() -> void:
 	if depth_enabled:
 		show_depth_relics()
 		return
-	var offers: Array = inventory.roll(data.relics, rng, player)
-	ui.display("封存遗物", "遗物只在本局生效。同一遗物不会重复出现，取舍会改变你的构筑。")
-	for item in offers:
-		ui.button(item.name + " — " + item.description, choose_relic.bind(str(item.id)))
-	ui.button("留下遗物 · 回复20生命", decline_relic)
+	inventory.roll(data.relics, rng, player)
+	reopen_relic()
 
 func choose_relic(id: String) -> void:
 	if state != "relic" or not inventory.offers.any(func(item): return item.id == id): return
-	inventory.acquire(id, player)
+	if not inventory.acquire(id, player): return
 	audio.play_sfx("upgrade", -4, 0.2)
 	resume()
 
@@ -2689,20 +2699,32 @@ func reopen_relic() -> void:
 	state="relic"
 	if not depth_enabled:
 		ui.display("封存遗物", "遗物只在本局生效。返回说明不会重抽候选。")
+		if inventory.offers.is_empty(): ui.label("本次没有可用遗物。")
 		for item in inventory.offers: ui.button(item.name+" — "+item.description,choose_relic.bind(str(item.id)))
-		ui.button("留下遗物 · 回复20生命",decline_relic)
+		var heal := 0.0 if player.dead else clampf(player.max_hp - player.hp, 0.0, 20.0)
+		if health_gate_active(): heal = minf(heal, recovery.remaining())
+		ui.button("不取遗物 · 恢复最多 20 生命（当前可恢复 %s）" % Sheet.format_value("heal", heal), decline_relic)
 		return
-	ui.display("构筑回响", "行为遗物最多四件。三件同系遗物让武器成型；选择前看清组合。")
-	for id in depth_relic_offers:
-		var entry: Dictionary=weapons.relic_catalog[id]
-		if weapons.relics.size()<4 or preload("res://scripts/systems/backpack_system.gd").entries(self).size()<8: ui.button(str(entry.name)+" · "+str(entry.description),choose_depth_relic.bind(str(entry.id)))
-	ui.button("保留空位 · 继续",resume)
+	ui.display("构筑回响", "装备栏 %d/4。装不下先入行囊；行囊里的遗物不生效。可以不选。" % weapons.relics.size())
+	if depth_relic_offers.is_empty(): ui.label("本次没有新增遗物可选。")
+	for raw_id in depth_relic_offers:
+		var id := str(raw_id)
+		var entry: Dictionary = weapons.relic_catalog.get(id, {"id": id, "name": "不可用遗物"})
+		var status: StringName = weapons.acquisition_status(id, self)
+		var button := ui.button(RelicOfferView.describe(self, entry, status), choose_depth_relic.bind(id))
+		button.disabled = status not in [&"equipped", &"packed"]
+	ui.button("不取遗物 · 继续", resume)
 
 func choose_depth_relic(id: String) -> void:
-	if state!="relic" or id not in depth_relic_offers or not weapons.acquire(id,self): return
+	if state != "relic" or id not in depth_relic_offers: return
+	var entry: Dictionary = weapons.relic_catalog.get(id, {})
+	var family := str(entry.get("family", ""))
+	var before := int(weapons.routes.get(family, 0))
+	if not weapons.acquire(id, self): return
+	var formed := family in ["ice", "fire", "storm"] and before < 3 and int(weapons.routes.get(family, 0)) >= 3
 	depth_relic_offers.clear()
 	effects.ring(player.position,100,Color("ffd990"))
-	audio.play_sfx("build_complete" if weapons.routes.values().has(3) else "upgrade",-6,.2)
+	audio.play_sfx("build_complete" if formed else "upgrade",-6,.2)
 	resume()
 
 func setup_depth_assets() -> void:

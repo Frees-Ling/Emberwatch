@@ -1,4 +1,5 @@
 extends RefCounted
+const Backpack = preload("res://scripts/systems/backpack_system.gd")
 const Reactions = preload("res://scripts/systems/reaction_system.gd")
 var react := Reactions.new()
 var catalog: Dictionary = {}
@@ -44,12 +45,21 @@ func equip(id: String, slot: int, state: String) -> bool:
 
 func has_relic(id: String) -> bool: return owns(id) or id in relic_pack
 
-func acquire(id: String,world: Node=null) -> bool:
-	if not relic_catalog.has(id) or has_relic(id): return false
-	if relics.size()>=4:
-		if world==null or preload("res://scripts/systems/backpack_system.gd").entries(world).size()>=8: return false
+## 预览与发放共用同一判定；此处不改装备、物品或套装状态。
+func acquisition_status(id: String, world: Node = null) -> StringName:
+	if not relic_catalog.has(id): return &"unknown"
+	if has_relic(id): return &"duplicate"
+	if relics.size() < 4: return &"equipped"
+	if world == null or Backpack.entries(world).size() >= Backpack.CAPACITY:
+		return &"full"
+	return &"packed"
+
+func acquire(id: String, world: Node = null) -> bool:
+	var destination := acquisition_status(id, world)
+	if destination == &"packed":
 		relic_pack.append(id);world.ui.toast("遗物装备已满，新遗物放进行囊；安全点可交换。")
 		return true
+	if destination != &"equipped": return false
 	relics.append(id)
 	var family := str(relic_catalog[id].family)
 	routes[family] = int(routes.get(family,0))+1
