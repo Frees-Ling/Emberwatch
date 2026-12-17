@@ -198,7 +198,9 @@ func restore_impl(world: Node) -> bool:
 	if is_instance_valid(world.oath_bell) and is_instance_valid(world.duel_target): world.oath_bell.bind_target(world.duel_target)
 	world.rng.state=int(d.rng_state);world.archive.persist=persistence;world.grid.rebuild(world.enemies)
 	world.state="playing";world.ui.panel.hide()
-	if d.saved_state=="rest": world.show_rest_panel(world.director.act_index,str(world.director.current_act().get("name","")))
+	# 旧档可缺少界面来源；没有明确休整标记时，以暂停确认恢复，绝不直接开战。
+	if d.get("saved_state", "playing") == "rest":
+		world.show_rest_panel(world.director.act_index, str(world.director.current_act().get("name", "")))
 	else: world.open_pause_menu()
 	message="主档不可用，已恢复上次备份，确认后继续。" if used_backup else "已恢复本局，确认后继续。"
 	return true

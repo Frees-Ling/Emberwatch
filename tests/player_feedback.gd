@@ -42,10 +42,14 @@ func run():
  check(buttons(game.ui.panel).all(func(b):return not b.text.begins_with("装备 ") and not b.text.contains("→ 主动槽") and not b.text.begins_with("卸下 ")),"no repetitive equip buttons")
  var id: String=game.weapons.pack[0]
  var target=cells.filter(func(b):return b.target=="weapon" and b.slot==0)[0]
- var data={"kind":"weapon","id":id}
+ var source=cells.filter(func(b):return b.target=="pack" and b.payload.get("id","")==id)[0]
+ var data={"kind":"weapon","id":id,"_drag_source":weakref(source)}
+ check(not target._can_drop_data(Vector2.ZERO,{"kind":"weapon","id":id}),"naked drag payload rejected")
  check(target._can_drop_data(Vector2.ZERO,data),"actual slot accepts owned weapon")
  target._drop_data(Vector2.ZERO,data)
  check(game.weapons.slots[0]==id and game.state=="equipment","drop transfers and refreshes safely")
+ var refreshed=buttons(game.ui.panel).filter(func(b):return b is Slot and b.target=="weapon" and b.slot==1)[0]
+ check(not refreshed._can_drop_data(Vector2.ZERO,data),"drag from a replaced equipment grid is stale")
  game.EquipmentPage.close(game);check(game.state=="rest","return restores rest")
  game.state="playing";game.EquipmentPage.open(game,"playing")
  cells=buttons(game.ui.panel).filter(func(b):return b is Slot)

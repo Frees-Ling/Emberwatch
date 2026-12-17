@@ -109,6 +109,7 @@ var depth_view: Node2D
 var depth_enabled := false
 var battlefield_clip: Control
 var equipment_return := "playing"
+var build_return := "playing"
 var depth_relic_offers: Array[String] = []
 const RunSave = preload("res://scripts/systems/run_save.gd")
 var run_save := RunSave.new()
@@ -603,8 +604,9 @@ func restore_overlay() -> void:
 		"equipment": EquipmentPage.open(self, equipment_return)
 		"expedition_choice": expedition.render_choice(self)
 		"paused": open_pause_menu()
-		"build": show_build()
-		"shop": show_shop()
+		"build": render_build()
+		"shop": render_shop()
+		"rest": show_rest_panel(director.act_index, director.act_name)
 		"relic": reopen_relic()
 		"upgrade": reopen_upgrade()
 		"choice": reopen_choice()
@@ -1664,10 +1666,14 @@ func handle_action_input(event: InputEvent) -> void:
 	if event.is_action_pressed("briefing") and state in ["playing", "paused", "intermission"]:
 		show_chapter_briefing()
 		return
-	if event.is_action_pressed("pause"):
-		if state == "playing":
-			open_pause_menu()
-		elif state == "paused": resume()
+	if event.is_action_pressed("pause") and state in ["playing", "paused", "equipment", "shop", "build"]:
+		match state:
+			"playing": open_pause_menu()
+			"paused": resume()
+			"equipment": EquipmentPage.close(self)
+			"shop": return_from_shop()
+			"build": close_build()
+		return
 	if state == "upgrade" and event is InputEventKey and event.keycode in [KEY_1, KEY_2, KEY_3]:
 		choose_upgrade(int(event.keycode - KEY_1))
 	# 休整面板与升级面板一样支持数字键，长章节里可以一路 1/2/3 选下去。
@@ -1683,8 +1689,12 @@ func handle_action_input(event: InputEvent) -> void:
 	if event.is_action_pressed("chapter_map") and state in ["playing", "paused"]:
 		show_map()
 	if event.is_action_pressed("build"):
-		if state == "playing": show_build()
-		elif state == "build": resume()
+		if state == "playing":
+			show_build()
+			return
+		elif state == "build":
+			close_build()
+			return
 	if state == "playing":
 		if depth_enabled:
 			if event.is_action_pressed("weapon_switch"):
@@ -2134,6 +2144,8 @@ func on_act_finished(index: int, name: String) -> void:
 		var risk: Dictionary=rests.risk_offer(data.rests,rng)
 		if not risk.is_empty(): rest_offers.append(risk)
 	show_rest_panel(index, name)
+	# 只有真正完成一幕时建立休整检查点；重画和读档不旋转备份。
+	if depth_enabled: run_save.checkpoint(self, true)
 
 ## 从行商返回时重画同一组候选，避免重复抽奖和重复推进幕。
 func show_rest_panel(index: int, name: String) -> void:
@@ -2163,11 +2175,10 @@ func show_rest_panel(index: int, name: String) -> void:
 		var choice_button=ui.button("%d  %s\n%s\n%s" % [i + 1, str(offer.get("name", "")), str(offer.get("detail", "")), preview], choose_rest.bind(i))
 		choice_button.disabled=not rests.can_afford(self,offer)
 	if depth_enabled:
-		ui.action_row([{"label":"行商 · %d灰币"%inventory.gold,"callback":show_shop},{"label":"整理行囊","callback":EquipmentPage.open.bind(self,"rest")},{"label":"跳过奖励 · 继续","callback":choose_rest.bind(-1)}])
+		ui.action_row([{"label":"行商 · %d灰币"%inventory.gold,"callback":visit_shop},{"label":"整理行囊","callback":EquipmentPage.open.bind(self,"rest")},{"label":"跳过奖励 · 继续","callback":choose_rest.bind(-1)}])
 	else:
-		ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, show_shop)
+		ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, visit_shop)
 		ui.button("什么都不要 · 直接继续", choose_rest.bind(-1))
-	if depth_enabled: run_save.checkpoint(self,true)
 
 ## 休整展示只保留所选主角；剧情原始数据与旗标不变。
 func selected_rest_lines(index: int) -> Array:
@@ -2241,9 +2252,9 @@ func rest_preview(offer: Dictionary) -> String:
 					parts.append("同伴生命 %d → %d" % [ceili(ally.hp), ceili(minf(ally.max_hp, ally.hp + ally.max_hp * value))])
 	return "　".join(parts)
 
-## 选择休整（index < 0 表示放弃），然后进入下一幕或结算本章。
+## 选择休整（仅 -1 是明确放弃），然后进入下一幕或结算本章。
 func choose_rest(index: int) -> void:
-	if state != "rest":
+	if state != "rest" or index < -1 or index >= rest_offers.size():
 		return
 	var note := "放弃休整"
 	if index >= 0 and index < rest_offers.size():
@@ -2436,7 +2447,7 @@ func show_stage_intermission() -> void:
 	ui.display("灯火重燃", director.current().outro.replace("岚", str(data.characters[selected_character].name).split(" · ")[0]) + "\n\n幕间选择：下一幕会保留当前构筑。")
 	ui.button("守护故城 · 回复 45 生命", choose_story.bind("protect"))
 	ui.button("追索真相 · 弹丸伤害 +8", choose_story.bind("seek"))
-	ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, show_shop)
+	ui.button("拜访行商 · 花费灰币补给（持有%d）" % inventory.gold, visit_shop)
 
 func choose_story(choice: String) -> void:
 	if state != "intermission": return
@@ -2568,7 +2579,18 @@ func decline_relic() -> void:
 	resume()
 
 func show_build() -> void:
-	var previous := state
+	if state not in ["playing", "paused"]: return
+	build_return = state
+	render_build()
+
+func close_build() -> void:
+	if state != "build": return
+	if build_return == "paused":
+		open_pause_menu()
+	else:
+		resume()
+
+func render_build() -> void:
 	state = "build"
 	# 角色完整状态由 CharacterSheet 生成：main 只负责流程，数值展示属于界面层。
 	var detail: String = Sheet.sheet_text(self)
@@ -2576,7 +2598,7 @@ func show_build() -> void:
 		detail += "\n\n" + weapons.ledger(self)
 		ui.display("角色状态 · 守夜回响", "%s 返回；%s 查看行囊。"%[Keymap.label_for("build"),Keymap.label_for("backpack")])
 		ui.document(detail)
-		ui.button("继续守夜",resume)
+		ui.button("返回暂停" if build_return == "paused" else "继续守夜", close_build)
 		return
 	if director.is_chronicle():
 		detail += "\n\n本章任务：" + director.objective_text()
@@ -2590,8 +2612,8 @@ func show_build() -> void:
 		Keymap.label_for("item_1"), Keymap.label_for("item_2"),
 		Keymap.label_for("heal"), Keymap.label_for("barrier"), Keymap.label_for("bomb")])
 	ui.document(detail)
-	ui.button("继续守夜", resume)
-	if previous == "paused":
+	ui.button("返回暂停" if build_return == "paused" else "继续守夜", close_build)
+	if build_return == "paused":
 		ui.button("返回标题", show_menu)
 
 func shop_stock_key(id: String) -> String:
@@ -2599,15 +2621,23 @@ func shop_stock_key(id: String) -> String:
 		return "chronicle:%s:%d:%s" % [story.current, director.act_index, id]
 	return "%d:%d:%s" % [director.cycle, director.index, id]
 
+## 普通界面入口拒绝上一页残留的导航请求，调试入口仍可显式展示。
+func visit_shop() -> void:
+	if state in ["rest", "intermission"]:
+		show_shop()
+
 func show_shop() -> void:
-	if depth_enabled: audio.play_music("depth_shop")
 	if state != "shop":
 		shop_return_state = "rest" if state == "rest" else "intermission"
+	render_shop()
+
+func render_shop() -> void:
+	if depth_enabled: audio.play_music("depth_shop")
 	state = "shop"
 	if not MerchantQuote.available(self):
 		ui.display("行商暂时避开了这条路", "此前隐瞒真相让来客失去信任。完成一次救援后，弥会重新引来行商；当前仍可用储备补给。")
 		ui.button("整理行囊与补给", EquipmentPage.open.bind(self,"shop"))
-		ui.button("返回休整",return_from_shop)
+		ui.button("返回休整" if shop_return_state == "rest" else "返回幕间抉择", return_from_shop, true)
 		return
 	ui.display("行商 · 灰币补给", "持有 %d 灰币；每种补给每幕限购一次，当前携带上限 %d。灰币仅本局有效。" % [inventory.gold, inventory.carry_cap])
 	if depth_enabled and expedition.rescued: ui.label("弥的回信带来援助；补给按下列实际价格出售。")
@@ -2642,7 +2672,7 @@ func buy_item(id: String) -> void:
 	inventory.gold -= int(quote.price)
 	if depth_enabled: campaign_world.purchase(self)
 	ui.toast("获得道具：%s（%s 使用）" % [str(quote.entry.name), items.key_label_for(id)])
-	show_shop()
+	render_shop()
 
 func supply_price() -> int:
 	var price := 9 if depth_enabled and expedition.rescued else 12
@@ -2656,7 +2686,7 @@ func buy_supply(id: String) -> void:
 	inventory.supplies[id] += 1
 	if depth_enabled: campaign_world.purchase(self)
 	shop_stock[quote.stock_key] = true
-	show_shop()
+	render_shop()
 
 func aim_position() -> Vector2:
 	# 测试注入坐标与运行时鼠标读取共用一条制导路径。
