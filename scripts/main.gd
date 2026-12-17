@@ -744,7 +744,7 @@ func launch_run() -> void:
 		for action in ["dash","skill","charge_attack","weapon_switch","interact","item_1","item_2","backpack","help","briefing","build"]:
 			section.body=str(section.body).replace("{"+action+"}",Keymap.label_for(action))
 	ui.panel.hide()
-	ui.briefing_layer.open(texts, [], func(_skip: bool): start_run(selected_difficulty), false)
+	ui.briefing_layer.open(texts, [], func(_skip: bool): start_run(selected_difficulty), false, show_menu)
 	ui.briefing_layer.start_button.text="知道了 · 开始守夜"
 
 ## `seed_override` 非 0 时用它固定本局的随机源。
@@ -2703,8 +2703,12 @@ func save_run() -> void:
 	run_save.save(self)
 	ui.toast(run_save.message)
 func restore_run() -> void:
-	run_save.restore(self)
-	ui.toast(run_save.message)
+	if run_save.restore(self):
+		# 续局进入暂停或营地。将结果留在面板顶部，备份回退不依赖短暂的浮条。
+		ui.subtitle(run_save.message)
+		ui.box.move_child(ui.box.get_child(-1), 1)
+	else:
+		ui.toast(run_save.message)
 
 func handle_charge_input(event: InputEvent) -> bool:
 	if not event.is_action("charge_attack"): return false

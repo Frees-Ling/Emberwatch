@@ -23,8 +23,10 @@ var list: VBoxContainer
 var scroll: ScrollContainer
 var always_button: CheckButton
 var start_button: Button
+var back_button: Button
 var reading_hint: Label
 var on_done := Callable()
+var on_cancel := Callable()
 var skip_future := false
 
 func setup(_controller: Node) -> void:
@@ -79,6 +81,14 @@ func setup(_controller: Node) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spacer)
+	back_button = Button.new()
+	back_button.text = "返回名册（Esc）"
+	back_button.custom_minimum_size.y = 40
+	back_button.focus_mode = Control.FOCUS_ALL
+	back_button.add_theme_font_size_override("font_size", 16)
+	back_button.pressed.connect(cancel)
+	back_button.hide()
+	footer.add_child(back_button)
 	start_button = Button.new()
 	start_button.text = "开始这一章（Esc 也可关闭）"
 	start_button.custom_minimum_size = Vector2(240, 40)
@@ -97,8 +107,10 @@ func make_label(size: int, color: Color) -> Label:
 	return label
 
 ## 打开说明。texts 已经由调用方替换过占位符。
-func open(texts: Dictionary, keys: Array, on_close: Callable, show_checkbox: bool = true) -> void:
+func open(texts: Dictionary, keys: Array, on_close: Callable, show_checkbox: bool = true, on_back: Callable = Callable()) -> void:
 	on_done = on_close
+	on_cancel = on_back
+	back_button.visible = on_cancel.is_valid()
 	start_button.text = "开始这一章（Esc 也可关闭）"
 	skip_future = false
 	always_button.visible = show_checkbox
@@ -127,8 +139,18 @@ func close() -> void:
 	hide()
 	var callback := on_done
 	on_done = Callable()
+	on_cancel = Callable()
 	if callback.is_valid():
 		callback.call(skip_future)
+
+func cancel() -> void:
+	if not visible or not on_cancel.is_valid():
+		return
+	var callback := on_cancel
+	on_done = Callable()
+	on_cancel = Callable()
+	hide()
+	callback.call()
 
 # ---------------------------------------------------------------- 段落与示意图
 
@@ -207,6 +229,11 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or not (event is InputEventKey):
 		return
 	var key := event as InputEventKey
+	if key.pressed and key.keycode == KEY_ESCAPE and on_cancel.is_valid():
+		get_viewport().set_input_as_handled()
+		if not key.echo:
+			cancel()
+		return
 	if not key.pressed or key.keycode not in [KEY_PAGEUP, KEY_PAGEDOWN]:
 		return
 	var distance := maxi(1, floori(scroll.size.y * 0.85))

@@ -3,6 +3,7 @@ extends Node2D
 const Icon=preload("res://scripts/ui/icon_vocabulary.gd")
 const SceneArt=preload("res://scripts/systems/scene_art.gd")
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
+const Expedition = preload("res://scripts/systems/expedition_system.gd")
 const FONT = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 var markers:=preload("res://scripts/ui/world_marker_layout.gd").new()
 var ground_only := false
@@ -55,11 +56,15 @@ func draw_ground() -> void:
 		draw_rect(Rect2(ex.center+Vector2(-44,54),Vector2(88*ex.escort_hp/ex.escort_max_hp,6)),Color("6cdcc8") if ex.escort_hp>ex.escort_max_hp*.35 else Color("ef657b"))
 		markers.reserve(Rect2(ex.center+Vector2(-44,54),Vector2(88,6)))
 		markers.paint(self,ex.center+Vector2(0,90),"escort","灯车 %d/%d"%[ex.escort_hp,ex.escort_max_hp],Color("c2dedf"),70)
-	if ex.mode!="" and not ex.complete():
-		var color:=Color("6cdcc8") if ex.mode!="ritual" else Color("b99add")
-		draw_arc(ex.center,90 if ex.mode=="ritual" else 140,0,TAU,48,color,2)
-		draw_circle(ex.center,9,color)
-		markers.paint(self,ex.center+Vector2(0,-135),"rescue" if ex.mode=="collapse" else ex.mode,{"escort":"护送","ritual":"仪式","shelter":"灯区","collapse":"救援"}.get(ex.mode,"目标"),color,70)
+	# 坍塌没有需要站入的固定任务圈：只绘制下面的真实落点，不画虚假安全区。
+	if not ex.complete():
+		match ex.mode:
+			"escort":
+				draw_order(ex.center, Expedition.ESCORT_RANGE, "escort", "跟随灯车", Color("6cdcc8"), 2)
+			"ritual":
+				draw_order(ex.center, Expedition.RITUAL_RANGE, "ritual", "进圈破印", Color("b99add"), 4)
+			"shelter":
+				draw_order(ex.center, Expedition.SHELTER_RANGE, "shelter", "留在灯区", Color("6cdcc8"), 8)
 	if ex.rescued and is_instance_valid(world.warden) and world.warden.kind=="boss" and world.warden.stage>=2:
 		draw_arc(ex.center,140,0,TAU,40,Color("e8bd77"),2)
 		markers.paint(self,ex.center+Vector2(0,155),"shelter","返城灯",Color("e8bd77"),70)
@@ -70,7 +75,13 @@ func draw_ground() -> void:
 		markers.paint(self,h.p,"danger","塌落",Color("ef657b"),90)
 	for e in ex.events:
 		var color:=Color("9bdbcb") if e.id=="rescue" else (Color("ba92cf") if e.id=="rift" else Color("ffcf86"))
-		draw_marker(e.p,str(e.id),color)
+		var point: Vector2 = e.p
+		# 只在交互距离内画四段静态刻线；保留原地面绘制层，不穿透视野遮罩。
+		if _center_visible(point) and world.player.position.distance_squared_to(point) < Expedition.EVENT_RANGE * Expedition.EVENT_RANGE:
+			for i in range(4):
+				var angle := float(i) * PI * 0.5
+				draw_arc(point, Expedition.EVENT_RANGE, angle - 0.10, angle + 0.10, 5, color, 2.0, true)
+		draw_marker(point,str(e.id),color)
 	for f in world.weapons.fields: draw_circle(f.p,45,Color(1,.35,.1,.18))
 	markers.flush(self)
 
@@ -117,9 +128,28 @@ func field(row: int,state: int,point: Vector2,size: float) -> void:
 	var texture: Texture2D=SceneArt.object(row,state)
 	if texture!=null: draw_texture_rect(texture,Rect2(point-Vector2.ONE*size*.5,Vector2.ONE*size),false)
 
+## 实线边界描述真实判定距离；刻线数量用于弱色觉区分，不靠闪烁。
+func draw_order(point: Vector2, radius: float, id: String, title: String, color: Color, ticks: int) -> void:
+	draw_arc(point, radius, 0, TAU, 48, color, 2.0, true)
+	for i in range(ticks):
+		var direction := Vector2.RIGHT.rotated(float(i) * TAU / float(ticks))
+		var edge := point + direction * radius
+		# 刻线只向圈内，不扩大玩家对碰撞边界的理解。
+		draw_line(edge, edge - direction * 8.0, color, 2.0, true)
+	if _center_visible(point):
+		markers.paint(self,point+Vector2(0,-radius+15),id,title,color,70)
+
+func _center_visible(point: Vector2) -> bool:
+	if world.director.difficulty != "nightmare":
+		return true
+	# 留出标签可能避让的距离；不扩大现有视野或追踪雾中的精确位置。
+	var radius: float = maxf(0.0, world.vision.effective_radius(world) - 35.0)
+	return world.player.position.distance_squared_to(point) < radius * radius
+
 ## 功能标记：救援为十字、契约为裂隙菱形、物资为箱；颜色只是第二识别通道。
 func draw_marker(point: Vector2, id: String, color: Color) -> void:
-	markers.paint(self,point,id,{"rescue":"救援","rift":"契约","cache":"奖励"}.get(id,""),color,60)
+	# 雾中保留原地面图标（仍受视野遮罩），不新增会经避让漂移的文字。
+	markers.paint(self,point,id,Expedition.event_title(id) if _center_visible(point) else "",color,60)
 func draw_boss_bars(boss: Node) -> void:
 	var start:=Vector2(410,158)
 	draw_rect(Rect2(start-Vector2(12,0),Vector2(464,58)),Color(.02,.04,.06,.92))

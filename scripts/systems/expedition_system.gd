@@ -50,20 +50,77 @@ func target_text() -> String:
 	var names := {"escort":"护送弥的灯车","ritual":"站入祭印，打断仪式","shelter":"留在移动灯区","collapse":"躲开坍塌，等待救援"}
 	return "%s %d/%d" % [names.get(mode,""),int(progress),int(needed)] if mode!="" and not complete() else ""
 
+const ESCORT_RANGE := 130.0
+const RITUAL_RANGE := 90.0
+const SHELTER_RANGE := 140.0
+const REPAIR_RANGE := 70.0
+const EVENT_RANGE := 90.0
+const EVENT_NAMES := {"rescue": "待救同伴", "rift": "黑潮契约", "cache": "遗落物资"}
+
+static func event_title(id: String) -> String:
+	return str(EVENT_NAMES.get(id, "野外活动"))
+
+func _nearest_event(player_pos: Vector2) -> Dictionary:
+	var closest: Dictionary = {}
+	var best := INF
+	for event in events:
+		var distance := player_pos.distance_squared_to(event.p)
+		if distance < best:
+			best = distance
+			closest = event
+	return closest
+
+func status_for(player_pos: Vector2, heal_count: int) -> Dictionary:
+	var title := ""
+	var detail := ""
+	var ratio := -1.0
+	var event_text := ""
+	var distance := player_pos.distance_squared_to(center)
+	var binding := Keymap.label_for("interact")
+	if mode != "":
+		ratio = clampf(progress / maxf(needed, 0.001), 0.0, 1.0)
+		if not complete():
+			title = target_text() + " 秒"
+			match mode:
+				"escort":
+					detail = "灯车耐久 %d/%d · %s" % [ceili(escort_hp), ceili(escort_max_hp), "正在前进" if distance < ESCORT_RANGE * ESCORT_RANGE else "靠近灯车才会前进"]
+					if escort_hp < escort_max_hp and distance < REPAIR_RANGE * REPAIR_RANGE:
+						if heal_count <= 0: detail += " · 缺回复药"
+						elif binding != "": detail += " · %s 修补（耗一份回复药）" % binding
+				"ritual":
+					detail = "正在破印" if distance < RITUAL_RANGE * RITUAL_RANGE else ("进圈开始破印" if progress <= 0.0 else "离开祭印，进度回退")
+				"shelter":
+					detail = "正在追随灯光" if distance < SHELTER_RANGE * SHELTER_RANGE else "灯区外有伤害，回到光圈"
+				"collapse":
+					detail = "留意下一次坍塌落点，常规敌群暂停"
+		else:
+			title = "本幕行动已完成"
+			detail = "继续处理本幕目标" if warning.is_empty() else "注意尚未落下的坍塌"
+	var event := _nearest_event(player_pos)
+	if not event.is_empty():
+		event_text = "%s · 剩 %d 秒" % [event_title(str(event.id)), ceili(event.left)]
+		if player_pos.distance_squared_to(event.p) < EVENT_RANGE * EVENT_RANGE:
+			var repair_first := mode == "escort" and not complete() and escort_hp < escort_max_hp and distance < REPAIR_RANGE * REPAIR_RANGE
+			if repair_first:
+				event_text += " · 离开灯车旁再互动"
+			elif binding != "":
+				event_text += " · %s 查看" % binding
+	return {"title": title, "detail": detail, "progress": ratio, "event": event_text}
+
 func tick(dt: float, world: Node) -> void:
 	clock+=dt; phase_clock+=dt;escort_hit_cooldown=maxf(0,escort_hit_cooldown-dt)
 	if mode=="escort" and not complete():
 		for enemy in world.grid.query_circle(center,65):
 			if not enemy.dead and enemy.position.distance_to(center)<enemy.radius+30: hurt_escort(world,enemy.contact_damage);break
-		if world.player.position.distance_to(center)<130:
+		if world.player.position.distance_to(center) < ESCORT_RANGE:
 			progress+=dt; center.x=640+progress*8
 	elif mode=="ritual" and not complete():
-		if world.player.position.distance_to(center)<90:
+		if world.player.position.distance_to(center) < RITUAL_RANGE:
 			progress+=dt
 		else: progress=maxf(0,progress-dt*.25)
 	elif mode=="shelter" and not complete():
 		center=Vector2(640+sin(phase_clock*.13)*260,430+cos(phase_clock*.11)*100)
-		if world.player.position.distance_to(center)<140: progress+=dt
+		if world.player.position.distance_to(center) < SHELTER_RANGE: progress+=dt
 		elif int(phase_clock*2)!=int((phase_clock-dt)*2): world.combat.hurt_player(world,7)
 	elif mode=="collapse" and not complete():
 		progress+=dt; hazard_clock-=dt
@@ -80,24 +137,30 @@ func tick(dt: float, world: Node) -> void:
 	# 活动分散在地图两侧，并且有时限；不会自动送出所有奖励。
 	if event_index<3 and clock>=45+event_index*75:
 		var kind: String=["rescue","rift","cache"][event_index]
-		events.append({"id":kind,"p":Vector2(230 if event_index%2==0 else 1040,340+event_index*70),"left":65.0})
-		event_index+=1
-		world.ui.toast({"rescue":"弥的同伴被困在西侧。靠近按 J 决定救援。","rift":"东侧裂口涌出契约。靠近按 J 决定是否承担代价。","cache":"西侧发现物资。靠近按 J 选择奖励。"}[kind].replace("J",Keymap.label_for("interact")))
+		var spawn_pos := Vector2(230 if event_index % 2 == 0 else 1040, 340 + event_index * 70)
+		events.append({"id":kind,"p":spawn_pos,"left":65.0})
+		event_index += 1
+		# 已有边境通报会向全场广播活动和大致方向；场景标记仍遵守可见性。
+		var direction := "西侧" if spawn_pos.x < 640.0 else "东侧"
+		var binding := Keymap.label_for("interact")
+		var notice := "%s：%s。" % [direction, event_title(kind)]
+		world.ui.toast(notice if binding.is_empty() else notice + "靠近后按 %s 查看。" % binding)
 	for i in range(events.size()-1,-1,-1):
 		events[i].left-=dt
 		if events[i].left<=0: events.remove_at(i)
 
 func interact(world: Node) -> bool:
 	if world.state!="playing": return false
-	if mode=="escort" and not complete() and world.player.position.distance_to(center)<70 and escort_hp<escort_max_hp:
+	if mode=="escort" and not complete() and world.player.position.distance_to(center) < REPAIR_RANGE and escort_hp<escort_max_hp:
 		if world.inventory.supplies.heal<=0: world.ui.toast("修补灯车需要一份回复药。也可以先清理靠近灯车的敌人。");return true
 		world.inventory.supplies.heal-=1;escort_hp=minf(escort_max_hp,escort_hp+45)
 		world.audio.play_sfx("pickup",-8,.2);world.ui.toast("一份回复药修补45点灯车耐久。");return true
-	for e in events:
-		if e.p.distance_to(world.player.position)<90:
-			waiting=e.duplicate(); events.erase(e)
-			render_choice(world)
-			return true
+	var event := _nearest_event(world.player.position)
+	if not event.is_empty() and world.player.position.distance_to(event.p) < EVENT_RANGE:
+		waiting = event.duplicate()
+		events.erase(event)
+		render_choice(world)
+		return true
 	return false
 
 func render_choice(world: Node) -> void:

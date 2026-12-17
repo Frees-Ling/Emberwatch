@@ -22,6 +22,8 @@ const HINT_ACTIONS := [
 	{"action": "pause", "label": "暂停"},
 ]
 const TOP_HEIGHT := 96.0
+const FIELD_HEIGHT := 118.0
+const OBJECTIVE_SAMPLE_SECONDS := 0.1
 const LEFT_COLUMN_W := 320.0
 const CENTER_X := 380.0
 const CENTER_W := 504.0
@@ -53,6 +55,11 @@ var rule_controls: Array[TextureRect] = []
 var status_slots: Array[Control] = []
 var resource_controls: Dictionary = {}
 var objective_icon: TextureRect
+var objective_track: ColorRect
+var objective_fill: ColorRect
+var objective_sample_left := 0.0
+var objective_sample_phase: Array = []
+var last_objective_view: Array = []
 var resource_track: ColorRect
 var resource_fill: ColorRect
 var seen_rules: Dictionary = {}
@@ -93,9 +100,15 @@ func setup(controller: Node) -> void:
 	ember_icon.texture = Icon.texture("ember")
 	resource_track = make_rect(Vector2(912, 76), Vector2(308, 4), Color("36261e"))
 	resource_fill = make_rect(Vector2(912, 76), Vector2(308, 4), Tokens.EMBER)
-	# 旧字段仅保留只读API兼容，不再创建常驻说明；详情由F1/Tab/首现提示承担。
-	changes_label = hidden_label(Vector2(CENTER_X, 72), CENTER_W)
-	field_label = hidden_label(Vector2(CENTER_X, 88), CENTER_W)
+	changes_label = make_label(Vector2(CENTER_X + 12, 58), 14, Color("dfeaf0"), HORIZONTAL_ALIGNMENT_CENTER, CENTER_W - 24)
+	field_label = make_label(Vector2(CENTER_X + 12, 91), 15, Tokens.REWARD, HORIZONTAL_ALIGNMENT_CENTER, CENTER_W - 24)
+	for row: Label in [changes_label, field_label]:
+		row.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.hide()
+	objective_track = make_rect(Vector2(CENTER_X + 52, 84), Vector2(CENTER_W - 104, 4), Color("35303a"))
+	objective_fill = make_rect(objective_track.position, objective_track.size, Tokens.REWARD)
+	objective_track.hide()
+	objective_fill.hide()
 	mechanic_label = hidden_label(Vector2(48, 686), 1184)
 	item_label = hidden_label(Vector2(48, 712), 1184)
 	supply_label = hidden_label(Vector2(48, 742), 1184)
@@ -174,6 +187,9 @@ func tick(dt: float) -> void:
 	var key:=model_key()
 	if invalidated or key!=last_model:
 		last_model=key;invalidated=false;model_changed.emit();refresh(true)
+	# 范围进入/离开不一定改变战斗模型；单独更新目标行，不因此重绘整个热键栏。
+	objective_sample_left -= dt
+	refresh_objective()
 
 func refresh(from_model: bool=false) -> void:
 	if not from_model: key_labels.clear()
@@ -191,17 +207,7 @@ func refresh(from_model: bool=false) -> void:
 	var act: Dictionary = world.director.current_act()
 	title_label.text = str(act.get("name", stage.get("name", "")))
 	title_label.tooltip_text = str(stage.get("name", ""))
-	var objective: String = world.expedition.target_text() if world.depth_enabled else ""
-	objective_label.text = objective if objective != "" else world.director.progress_text()
-	objective_label.tooltip_text = world.objective_line()
-	var target_width := minf(424, Tokens.FONT.get_string_size(objective_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 4)
-	objective_icon.position.x = CENTER_X + (CENTER_W - target_width - 32) * .5
-	objective_label.position.x = objective_icon.position.x + 32
-	objective_label.size.x = target_width
-	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var mode: String = world.expedition.mode if world.depth_enabled else "story"
-	objective_icon.texture = Icon.texture(mode if mode != "" else "story")
-	objective_icon.tooltip_text = world.mechanic_line()
+	refresh_objective(true, not from_model)
 	xp_label.text = "等级 %d  ·  %d / %d" % [p.level, p.xp, p.xp_needed()]
 	xp_fill.size.x = 308 * clampf(float(p.xp) / maxf(1, p.xp_needed()), 0, 1)
 	kit_label.text = world.kit_resource_text()
@@ -211,6 +217,65 @@ func refresh(from_model: bool=false) -> void:
 	resource_controls.gold.icon.tooltip_text = "灰币：休整时购买补给与装备"
 	resource_controls.material.icon.tooltip_text = "灰烬碎片：休整时三片制作回复药与护盾符"
 	refresh_icons()
+
+func refresh_objective(full_refresh: bool = false, force: bool = false) -> void:
+	var playing_depth: bool = world.depth_enabled and world.state == "playing" and is_visible_in_tree()
+	if not playing_depth and not full_refresh:
+		return
+	var heal_count := int(world.inventory.supplies.get("heal", 0))
+	var phase: Array = [playing_depth, world.state, world.story.current, world.director.act_index, world.expedition.mode, heal_count]
+	if playing_depth and not force and objective_sample_left > 0.0 and phase == objective_sample_phase:
+		return
+	objective_sample_phase = phase
+	objective_sample_left = OBJECTIVE_SAMPLE_SECONDS
+	var status: Dictionary = {}
+	if playing_depth:
+		status = world.expedition.status_for(world.player.position, heal_count)
+	var title := str(status.get("title", ""))
+	var detail := str(status.get("detail", ""))
+	var event := str(status.get("event", ""))
+	var ratio := float(status.get("progress", -1.0))
+	if ratio >= 1.0 and not title.is_empty():
+		# 野外行动达成不是章节过关；顶行交还给关卡目标，仍可阅读完成/落点提示。
+		detail = title if detail.is_empty() else "%s · %s" % [title, detail]
+		title = ""
+		ratio = -1.0
+	if title.is_empty():
+		title = world.director.progress_text()
+	# 只量化绘制宽度；任务计数及可互动文案是实际状态，不依赖颜色。
+	var progress_percent := roundi(clampf(ratio, 0.0, 1.0) * 100.0) if ratio >= 0.0 else -1
+	var mode: String = world.expedition.mode if playing_depth else "story"
+	var objective_tooltip: String = world.objective_line()
+	var mechanic_tooltip: String = world.mechanic_line()
+	var next_view: Array = [title, detail, event, progress_percent, mode, objective_tooltip, mechanic_tooltip]
+	if next_view == last_objective_view:
+		return
+	last_objective_view = next_view
+	var expanded := not detail.is_empty() or not event.is_empty() or progress_percent >= 0
+	top_bar.size.y = FIELD_HEIGHT if expanded else TOP_HEIGHT
+	var target_width := minf(424, Tokens.FONT.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 4)
+	objective_icon.position = Vector2(CENTER_X + (CENTER_W - target_width - 32) * 0.5, 33 if expanded else 40)
+	objective_label.position = objective_icon.position + Vector2(32, 0)
+	objective_label.size.x = target_width
+	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	objective_label.text = title
+	objective_label.tooltip_text = objective_tooltip
+	objective_icon.texture = Icon.texture(mode if mode != "" else "story")
+	objective_icon.tooltip_text = mechanic_tooltip
+	update_objective_row(changes_label, detail)
+	update_objective_row(field_label, event)
+	objective_track.visible = progress_percent >= 0
+	objective_fill.visible = progress_percent > 0
+	objective_fill.size.x = objective_track.size.x * maxf(0, progress_percent) / 100.0
+	for i in range(rule_controls.size()):
+		# 扩展时移到右栏资源条下方，与中栏事件及 y=120 的提示横幅错开。
+		rule_controls[i].position = Vector2(912 + i * 32, 92) if expanded else Vector2(548 + i * 32, 72)
+
+func update_objective_row(label: Label, text: String) -> void:
+	label.text = text
+	label.tooltip_text = text
+	label.visible = not text.is_empty()
+
 func refresh_depth() -> void:
 	refresh()
 func refresh_icons() -> void:
