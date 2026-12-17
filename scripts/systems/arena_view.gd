@@ -4,6 +4,11 @@ var font: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
 const BOSS_WARNING_EDGE := Color("ffd1be")
 const BOSS_WARNING_SHADE := Color(0.12, 0.03, 0.11, 0.78)
 const BOSS_SUMMON_EDGE := Color("98e1cc")
+const GUARD_FRAME_HALF := 31.0
+const GUARD_FOG_MARGIN := 48.0
+const GUARD_CORNER_SIGNS := [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
+const GUARD_FRAME_EDGE := Color("a2e9e0")
+const GUARD_FRAME_SHADOW := Color("102627")
 
 func sprite(key: String, p: Vector2, size: float, color: Color) -> void:
 	if world.textures.has(key):
@@ -409,6 +414,7 @@ func _draw() -> void:
 	# 同时压在敌人之下——§1.6：Telegraph 层级高于环境，但不得遮住实体本身。
 	draw_terrain()
 	draw_rect(world.ARENA, Color("5b797c"), false, 2)
+	draw_ally_guard_point()
 	draw_ward_links()
 	for i in range(3):
 		var p := Vector2(180 + i * 460, 145)
@@ -582,6 +588,48 @@ func draw_charge_border(start: Vector2, finish: Vector2, side: Vector2, radius: 
 	draw_line(start - side, finish - side, color, width, true)
 	draw_arc(start, radius, angle + PI * 0.5, angle + PI * 1.5, 24, color, width, true)
 	draw_arc(finish, radius, angle - PI * 0.5, angle + PI * 0.5, 24, color, width, true)
+
+## 指向同伴实际使用的目标点；不重算导航、不插手移动、不改变视野层。
+func draw_ally_guard_point() -> void:
+	if world.state != "playing" or not world.has_ally():
+		return
+	var guard: Dictionary = world.ally.guard_status(world)
+	if guard.is_empty():
+		return
+	var point: Vector2 = guard.point
+	if not guard_point_visible(point):
+		return
+	var arrived: bool = guard.arrived
+	# 两种状态轮廓不同，不依赖颜色、闪烁、文字或敌人预警使用的闭合圆。
+	# 去程画两处短角；抵达后四角加长，伸到同伴贴图外侧。
+	var length := 13.0 if arrived else 9.0
+	for sign_of_corner: Vector2 in GUARD_CORNER_SIGNS:
+		if not arrived and sign_of_corner.x != sign_of_corner.y:
+			continue
+		var corner := point + sign_of_corner * GUARD_FRAME_HALF
+		var inward_x := corner - Vector2(sign_of_corner.x * length, 0.0)
+		var inward_y := corner - Vector2(0.0, sign_of_corner.y * length)
+		draw_line(corner, inward_x, GUARD_FRAME_SHADOW, 5.0, true)
+		draw_line(corner, inward_y, GUARD_FRAME_SHADOW, 5.0, true)
+		draw_line(corner, inward_x, GUARD_FRAME_EDGE, 2.5, true)
+		draw_line(corner, inward_y, GUARD_FRAME_EDGE, 2.5, true)
+
+func guard_point_visible(point: Vector2) -> bool:
+	if world.director.difficulty != "nightmare":
+		return true
+	if not is_instance_valid(world.vision):
+		return false
+	# 留出整个方角的半对角线。遮罩仍正常绘制；这里进一步禁止在未揭示位置画亮标。
+	var outer_radius: float = world.vision.effective_radius(world)
+	var inner_radius := outer_radius - GUARD_FOG_MARGIN
+	if inner_radius > 0.0 and world.player.position.distance_squared_to(point) < inner_radius * inner_radius:
+		return true
+	# 只取视野系统已经传给遮罩的实效灯标（固定上限），不把装饰发光视作照明。
+	for flare: Vector3 in world.vision.flare_lights:
+		var lit_radius := flare.z - GUARD_FOG_MARGIN
+		if lit_radius > 0.0 and point.distance_squared_to(Vector2(flare.x, flare.y)) < lit_radius * lit_radius:
+			return true
+	return false
 
 ## 祭司护佑链：一条从祭司指向被护佑者的发光细线 + 被护佑者身上的护佑弧。
 ## 画在地面之上、敌人之下，避免盖住任何预警（预警永远是最上层的信息）。

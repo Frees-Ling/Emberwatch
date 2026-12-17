@@ -3,6 +3,8 @@ extends "res://scripts/actors/actor_base.gd"
 ## 生死只写成一条“同行者是否活着”的事实，交给剧情旗标处理，不影响玩家数值。
 signal downed(ally: Node2D)
 
+const STOP_DISTANCE := 6.0
+
 var ally_id := "mi"
 var title := "弥"
 var interval := 1.3
@@ -39,6 +41,17 @@ func goal_point(world: Node) -> Vector2:
 	# 守护点必须落在竞技场内，避免任何情况下把同伴推向边界外卡住。
 	return want.clamp(world.ARENA.position + Vector2.ONE * (radius + 6.0), world.ARENA.end - Vector2.ONE * (radius + 6.0))
 
+## 守护目标来自实际边界裁剪。查询不访问会写入缓存的导航 waypoint。
+func guard_status(world: Node) -> Dictionary:
+	if dead or order != "guard":
+		return {}
+	var point := goal_point(world)
+	var arrived := position.distance_to(point) <= STOP_DISTANCE
+	# 近在隔墙另一侧也不算到位；只读可见线段，不调用会写路径缓存的寻路接口。
+	if arrived and world.depth_enabled and world.campaign_world.navigation.initialized:
+		arrived = world.campaign_world.navigation.visible(position, point, radius)
+	return {"point": point, "arrived": arrived}
+
 func tick(dt: float, world: Node) -> void:
 	elapsed += dt
 	shot_timer -= dt
@@ -46,7 +59,7 @@ func tick(dt: float, world: Node) -> void:
 	var goal: Vector2 = goal_point(world)
 	if world.depth_enabled: goal=world.campaign_world.navigation.waypoint(get_instance_id(),position,goal)
 	var distance := position.distance_to(goal)
-	if distance > 6.0:
+	if distance > STOP_DISTANCE:
 		var speed_now := speed * (2.6 if distance > 220 else 1.0)
 		velocity = (goal - position).normalized() * speed_now
 		position += velocity * dt

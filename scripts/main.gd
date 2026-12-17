@@ -1373,29 +1373,33 @@ func toggle_ally_order() -> bool:
 			ally_guard_kind = "point"
 			ally_guard_point = player.position
 		ally.set_order("guard", ally_guard_point)
-		ui.toast("%s守在这里：%s（再按 %s 收回跟随）" % [ally.title, guard_label(), Keymap.label_for("ally_order")])
-		effects.ring(ally_guard_point, 34, Color("ffdf9f"))
-		effects.text(ally_guard_point - Vector2(0, 34), "守护", Color("ffdf9f"))
+		var status: Dictionary = ally.guard_status(self)
+		var binding := Keymap.label_for("ally_order")
+		var recall := "（%s 收回）" % binding if not binding.is_empty() else ""
+		ui.toast("%s：守护%s · %s%s" % [ally.title, guard_label(), "已就位" if status.get("arrived", false) else "未就位", recall])
 	else:
 		ally_order = "follow"
 		ally_guard_kind = ""
 		ally.set_order("follow", Vector2.ZERO)
-		ui.toast("%s回到身边：跟随" % ally.title)
+		ui.toast("%s改为跟随" % ally.title)
 	audio.play_sfx("click", -6)
 	return true
 
 func guard_label() -> String:
 	match ally_guard_kind:
 		"beacon": return "主灯"
-		"lamp": return "最近次灯"
-		"point": return "原地"
-	return "当前位置"
+		"lamp": return "已选次灯"
+		"point": return "下令地点"
+	return "已设位置"
 
 ## HUD 用：同伴指令状态（没有同伴时返回空串，HUD 不显示这一行）。
 func ally_order_text() -> String:
 	if not has_ally():
 		return ""
-	return "%s：%s（G 切换指令）" % [ally.title, "跟随" if ally_order == "follow" else "守护 " + guard_label()]
+	var status: Dictionary = ally.guard_status(self)
+	var note := "跟随" if status.is_empty() else "守护%s · %s" % [guard_label(), "已就位" if status.get("arrived", false) else "未就位"]
+	var binding := Keymap.label_for("ally_order")
+	return "%s：%s%s" % [ally.title, note, "（%s）" % binding if not binding.is_empty() else ""]
 
 ## HUD 用：场地机制状态（灯链 / 誓言钟），没有场地机制时为空串。
 func field_status_text() -> String:

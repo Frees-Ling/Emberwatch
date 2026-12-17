@@ -58,6 +58,7 @@ var objective_icon: TextureRect
 var objective_track: ColorRect
 var objective_fill: ColorRect
 var objective_sample_left := 0.0
+var ally_sample_left := 0.0
 var objective_sample_phase: Array = []
 var last_objective_view: Array = []
 var resource_track: ColorRect
@@ -90,7 +91,7 @@ func setup(controller: Node) -> void:
 	objective_label = make_label(Vector2(420, 40), 16, Color("dfeaf0"), HORIZONTAL_ALIGNMENT_CENTER, 424)
 	objective_icon = make_icon(Vector2(388, 40), Vector2(24, 24))
 	# 显示已有的悬停说明，但不以 STOP 吞掉操作输入。
-	for control: Control in [hp_label, title_label, objective_label, objective_icon]:
+	for control: Control in [hp_label, title_label, objective_label, objective_icon, status_label]:
 		control.mouse_filter = Control.MOUSE_FILTER_PASS
 	xp_label = make_label(Vector2(912, 8), 16, Tokens.NEUTRAL, HORIZONTAL_ALIGNMENT_LEFT, 308)
 	xp_track = make_rect(Vector2(912, 36), Vector2(308, 6), Color("12262c"))
@@ -190,6 +191,8 @@ func tick(dt: float) -> void:
 	# 范围进入/离开不一定改变战斗模型；单独更新目标行，不因此重绘整个热键栏。
 	objective_sample_left -= dt
 	refresh_objective()
+	ally_sample_left -= dt
+	refresh_ally_status()
 
 func refresh(from_model: bool=false) -> void:
 	if not from_model: key_labels.clear()
@@ -202,8 +205,7 @@ func refresh(from_model: bool=false) -> void:
 	hp_label.tooltip_text = "生命；护盾层数见相邻护盾图标"
 	hp_fill.size.x = 320 * clampf(p.hp / maxf(1, p.max_hp), 0, 1)
 	hp_fill.color = Tokens.DANGER if p.hp / maxf(1, p.max_hp) < .35 else Color("d96a72")
-	status_label.visible = is_instance_valid(world.debug) and world.debug.session_active
-	status_label.text = "调试会话 · 沙盒" if status_label.visible else ""
+	if not from_model: refresh_ally_status(true)
 	var act: Dictionary = world.director.current_act()
 	title_label.text = str(act.get("name", stage.get("name", "")))
 	title_label.tooltip_text = str(stage.get("name", ""))
@@ -217,6 +219,21 @@ func refresh(from_model: bool=false) -> void:
 	resource_controls.gold.icon.tooltip_text = "灰币：休整时购买补给与装备"
 	resource_controls.material.icon.tooltip_text = "灰烬碎片：休整时三片制作回复药与护盾符"
 	refresh_icons()
+
+## 距离阈值改变不依赖其余 HUD 模型；低频采样保持同伴状态可读。
+func refresh_ally_status(force: bool = false) -> void:
+	if not force and ally_sample_left > 0.0: return
+	ally_sample_left = OBJECTIVE_SAMPLE_SECONDS
+	var order_text: String = world.ally_order_text() if world.state == "playing" else ""
+	var debug_on: bool = is_instance_valid(world.debug) and world.debug.session_active
+	var text := order_text
+	if debug_on:
+		text = "调试会话 · 沙盒" if order_text.is_empty() else "沙盒 · " + order_text
+	if text == status_label.text and status_label.visible == not text.is_empty(): return
+	status_label.text = text
+	status_label.tooltip_text = text
+	status_label.visible = not text.is_empty()
+	status_label.add_theme_color_override("font_color", Tokens.DANGER if debug_on else Tokens.FRIENDLY)
 
 func refresh_objective(full_refresh: bool = false, force: bool = false) -> void:
 	var playing_depth: bool = world.depth_enabled and world.state == "playing" and is_visible_in_tree()
