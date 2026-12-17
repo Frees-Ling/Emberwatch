@@ -3,10 +3,12 @@ const Backpack = preload("res://scripts/systems/backpack_system.gd")
 const Slot = preload("res://scripts/ui/inventory_slot.gd")
 const Keymap = preload("res://scripts/systems/keymap_text.gd")
 ## 页面只展示与发出装备请求；物品拥有权由 WeaponSystem / ItemSystem 管理。
-static func open(world: Node, previous: String) -> void:
+static func open(world: Node, previous: String, craft_message: String = "") -> void:
 	world.equipment_return=previous
 	world.state="equipment"
 	world.ui.display("守夜行囊", "八格背包 · 双武器 · 四格遗物。战斗中只可切换已装备武器；完整换装要等安全点。")
+	if not craft_message.is_empty():
+		world.ui.label(craft_message)
 	world.ui.label("当前武器：%s · %s切换\n构筑：冰霜%d/3 · 爆燃%d/3 · 雷雨%d/3" % [world.weapons.current().name,Keymap.label_for("weapon_switch"),int(world.weapons.routes.get("ice",0)),int(world.weapons.routes.get("fire",0)),int(world.weapons.routes.get("storm",0))])
 	grid(world,previous)
 	world.ui.action_row([
@@ -39,10 +41,49 @@ static func codex(world: Node) -> void:
 	world.ui.document(text)
 	world.ui.button("返回行囊",open.bind(world,world.equipment_return))
 
-## 物品格与装备槽直接拖放，取消重复的逐物品装备按钮。
-static func craft(world: Node,previous: String) -> void:
-	if world.cargo.craft(world,previous): open(world,previous)
+static func craft(world: Node, previous: String) -> void:
+	if world.state != "equipment" or previous != world.equipment_return: return
+	var plan: Dictionary = world.cargo.craft_plan(world, previous)
+	if not bool(plan.get("ok", false)):
+		open(world, previous, str(plan.get("reason", "本次未制作。")))
+		return
+	if world.cargo.craft(world, previous):
+		# 制作与重新绘制之间没有等待：结果先放在新面板顶部，而非仅靠短暂浮条。
+		open(world, previous, "制作完成（消耗灰烬碎片 %d）\n%s" % [int(plan.get("cost", 0)), craft_outputs(plan)])
+	else:
+		open(world, previous, "本次未制作，请重新查看材料与储备。")
 
+static func craft_outputs(plan: Dictionary) -> String:
+	var heal: Vector3i = plan.get("heal", Vector3i.ZERO)
+	var barrier: Vector3i = plan.get("barrier", Vector3i.ZERO)
+	var lines := PackedStringArray()
+	if heal != Vector3i.ZERO:
+		lines.append("回复药：" + supply_destinations(heal))
+	if barrier != Vector3i.ZERO:
+		lines.append("护盾符：" + supply_destinations(barrier))
+	var gold := int(plan.get("gold", 0))
+	if gold > 0:
+		lines.append("溢出合计折为 %d 灰币。" % gold)
+	return "\n".join(lines)
+
+static func supply_destinations(split: Vector3i) -> String:
+	var parts := PackedStringArray()
+	if split.x > 0: parts.append("携行 +%d" % split.x)
+	if split.y > 0: parts.append("储备 +%d" % split.y)
+	if split.z > 0: parts.append("%d 份折为灰币" % split.z)
+	return "、".join(parts)
+
+static func craft_controls(world: Node, previous: String) -> void:
+	var plan: Dictionary = world.cargo.craft_plan(world, previous)
+	var ready := bool(plan.get("ok", false))
+	var hint := craft_outputs(plan) if ready else str(plan.get("reason", "当前不能制作。"))
+	if not hint.is_empty():
+		world.ui.label(("本次制作预览\n" if ready else "") + hint)
+	var button: Button = world.ui.button("制作回复药＋护盾符（灰烬碎片 %d）" % int(plan.get("cost", 0)), craft.bind(world, previous))
+	button.disabled = not ready
+	button.tooltip_text = hint
+
+## 物品格与装备槽直接拖放，取消重复的逐物品装备按钮。
 static func grid(world: Node, previous: String) -> void:
 	world.ui.label("拖动物品到对应装备槽；拖回行囊可卸下。悬停查看说明。" if world.weapons.can_equip(previous) else "战斗中行囊只读，休整或商店可拖拽换装。")
 	var layout := GridContainer.new(); layout.columns=4
@@ -57,11 +98,12 @@ static func grid(world: Node, previous: String) -> void:
 		cell(world,layout,data,"relic",i,previous,"遗物 "+str(i+1))
 	var entries := Backpack.entries(world)
 	for i in range(8): cell(world,layout,entries[i] if i<entries.size() else {},"pack",i,previous,"行囊 "+str(i+1))
-	world.ui.label("补给携行最多3份/类；营地储备：药%d / 符%d / 炸弹%d" % [world.inventory.reserve.heal,world.inventory.reserve.barrier,world.inventory.reserve.bomb])
+	world.ui.label("补给携行最多 %d 份/类；营地储备：药 %d / 符 %d / 炸弹 %d" % [world.inventory.carry_cap, world.inventory.reserve.heal, world.inventory.reserve.barrier, world.inventory.reserve.bomb])
 	if world.weapons.can_equip(previous):
 		world.ui.button("从储备补满携行",restock.bind(world,previous))
-		world.ui.button("制作回复药＋护盾符（灰烬碎片3）",craft.bind(world,previous))
+		craft_controls(world, previous)
 static func restock(world: Node,previous: String) -> void:
+	if world.state != "equipment" or previous != world.equipment_return or not world.weapons.can_equip(previous): return
 	world.inventory.restock();open(world,previous)
 static func cell(world: Node,parent: Control,data: Dictionary,target: String,index: int,previous: String,caption: String) -> void:
 	var button := Slot.new();button.world=world;button.payload=data;button.target=target;button.slot=index;button.previous=previous

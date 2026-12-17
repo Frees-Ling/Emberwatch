@@ -197,6 +197,7 @@ const HAZARD_FIRST := 12.0
 var overlay_return := "menu"
 ## 结局页与结算页的重画数据：重画时直接复用，绝不再走一次结算逻辑。
 var last_ending: Dictionary = {}
+const MerchantQuote = preload("res://scripts/systems/merchant_quote.gd")
 const RelicOfferView = preload("res://scripts/ui/relic_offer_view.gd")
 const DebriefCard = preload("res://scripts/ui/debrief_card.gd")
 var debrief := preload("res://scripts/systems/run_debrief.gd").new()
@@ -2603,21 +2604,26 @@ func show_shop() -> void:
 	if state != "shop":
 		shop_return_state = "rest" if state == "rest" else "intermission"
 	state = "shop"
-	if depth_enabled and not campaign_world.shop_available(self):
+	if not MerchantQuote.available(self):
 		ui.display("行商暂时避开了这条路", "此前隐瞒真相让来客失去信任。完成一次救援后，弥会重新引来行商；当前仍可用储备补给。")
 		ui.button("整理行囊与补给", EquipmentPage.open.bind(self,"shop"))
 		ui.button("返回休整",return_from_shop)
 		return
-	ui.display("行商 · 灰币补给", "持有%d灰币；每类每幕限购一次，携带上限3。\n灰币随敌人击败获得，仅本局有效。" % inventory.gold)
-	if depth_enabled and expedition.rescued:
-		ui.label("弥的回信带来行商援助：三类补给每份降为9灰币。")
-	for id in ["heal", "barrier", "bomb"]:
-		var key := shop_stock_key(id)
-		if not shop_stock.has(key):
-			ui.button("%s · %d灰币（携带%d/3）" % [{"heal":"回复药 "+Keymap.label_for("heal"), "barrier":"护盾符 "+Keymap.label_for("barrier"), "bomb":"爆燃瓶 "+Keymap.label_for("bomb")}[id], supply_price(), inventory.supplies[id]], buy_supply.bind(id))
+	ui.display("行商 · 灰币补给", "持有 %d 灰币；每种补给每幕限购一次，当前携带上限 %d。灰币仅本局有效。" % [inventory.gold, inventory.carry_cap])
+	if depth_enabled and expedition.rescued: ui.label("弥的回信带来援助；补给按下列实际价格出售。")
+	if depth_enabled and "blood_price" in campaign_world.current_rules:
+		ui.label("血价：每笔交易累计一轮首领预警攻击（当前 %d/5）。折扣只适用于补给。" % campaign_world.tolls)
+	for id in MerchantQuote.SUPPLY_NAMES:
+		var quote := MerchantQuote.supply(self, id)
+		var status: String = quote.result if quote.block.is_empty() else quote.block
+		var button := ui.button("%s · %d 灰币\n%s" % [MerchantQuote.SUPPLY_NAMES[id], quote.price, status], buy_supply.bind(id))
+		button.disabled = not quote.block.is_empty()
 	for item in items.purchasable():
-		ui.button("道具 · %s — %s（%d 灰币）" % [str(item.name), str(item.description), int(item.price)], buy_item.bind(str(item.id)))
-	ui.button("返回休整" if shop_return_state == "rest" else "返回幕间抉择", return_from_shop)
+		var quote := MerchantQuote.item(self, str(item.id))
+		var status: String = quote.result if quote.block.is_empty() else quote.block
+		var button := ui.button("%s · %d 灰币\n%s\n%s" % [str(item.name), quote.price, str(item.description), status], buy_item.bind(str(item.id)))
+		button.disabled = not quote.block.is_empty()
+	ui.button("返回休整" if shop_return_state == "rest" else "返回幕间抉择", return_from_shop, true)
 
 func return_from_shop() -> void:
 	if state != "shop": return
@@ -2629,15 +2635,13 @@ func return_from_shop() -> void:
 ## 行商购买主动道具：买下后占用第二个槽位（保留第一个槽的直觉），本局有效。
 func buy_item(id: String) -> void:
 	if state != "shop": return
-	var entry: Dictionary = items.definition(id)
-	if entry.is_empty() or items.owns(id) or inventory.gold < int(entry.price): return
-	if depth_enabled and preload("res://scripts/systems/backpack_system.gd").entries(self).size()>=8:
-		ui.toast("行囊已满，先整理装备；没有扣款。")
-		return
-	inventory.gold -= int(entry.price)
-	items.grant(id)
+	var quote := MerchantQuote.item(self, id)
+	if not quote.block.is_empty(): return
+	# 不先扣钱；没有实际发放就不收费或产生血价。
+	if not items.grant(id): return
+	inventory.gold -= int(quote.price)
 	if depth_enabled: campaign_world.purchase(self)
-	ui.toast("获得道具：%s（%s 使用）" % [str(entry.name), items.key_label_for(id)])
+	ui.toast("获得道具：%s（%s 使用）" % [str(quote.entry.name), items.key_label_for(id)])
 	show_shop()
 
 func supply_price() -> int:
@@ -2645,13 +2649,13 @@ func supply_price() -> int:
 	return maxi(1,roundi(price*campaign_world.price_multiplier())) if depth_enabled else price
 
 func buy_supply(id: String) -> void:
-	if state != "shop" or id not in inventory.supplies or inventory.gold < supply_price() or inventory.supplies[id] >= 3: return
-	var key := shop_stock_key(id)
-	if shop_stock.has(key): return
-	inventory.gold -= supply_price()
+	if state != "shop": return
+	var quote := MerchantQuote.supply(self, id)
+	if not quote.block.is_empty(): return
+	inventory.gold -= int(quote.price)
 	inventory.supplies[id] += 1
 	if depth_enabled: campaign_world.purchase(self)
-	shop_stock[key] = true
+	shop_stock[quote.stock_key] = true
 	show_shop()
 
 func aim_position() -> Vector2:
