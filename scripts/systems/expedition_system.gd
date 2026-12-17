@@ -121,7 +121,7 @@ func tick(dt: float, world: Node) -> void:
 	elif mode=="shelter" and not complete():
 		center=Vector2(640+sin(phase_clock*.13)*260,430+cos(phase_clock*.11)*100)
 		if world.player.position.distance_to(center) < SHELTER_RANGE: progress+=dt
-		elif int(phase_clock*2)!=int((phase_clock-dt)*2): world.combat.hurt_player(world,7)
+		elif int(phase_clock*2)!=int((phase_clock-dt)*2): world.combat.hurt_player(world, 7, "灯区外灼伤")
 	elif mode=="collapse" and not complete():
 		progress+=dt; hazard_clock-=dt
 		if hazard_clock<=0 and warning.size()<8:
@@ -132,7 +132,7 @@ func tick(dt: float, world: Node) -> void:
 		warning[i].left-=dt
 		if warning[i].left<=0:
 			var event: Dictionary=warning[i]; warning.remove_at(i)
-			world.combat.explode(world,event.p,event.radius,30,false)
+			world.combat.explode(world, event.p, event.radius, 30, false, "坍塌冲击")
 			if world.state!="playing": return
 	# 活动分散在地图两侧，并且有时限；不会自动送出所有奖励。
 	if event_index<3 and clock>=45+event_index*75:

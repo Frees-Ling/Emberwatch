@@ -113,7 +113,7 @@ func hit_damage() -> float:
 
 func contact(world: Node) -> void:
 	if position.distance_to(world.player.position) < radius + world.player.radius:
-		world.combat.hurt_player(world, hit_damage())
+		world.combat.hurt_player(world, hit_damage(), "敌人接触")
 
 ## 进入预警：所有敌人都必须走这里设置 windup。
 ##

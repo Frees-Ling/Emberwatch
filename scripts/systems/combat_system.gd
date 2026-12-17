@@ -73,13 +73,17 @@ func hurt_enemy(world: Node, enemy: Node2D, amount: float, critical: bool = fals
 		world.effects.damage_number(enemy.position - Vector2(0, enemy.radius), amount, critical)
 		world.effects.burst(enemy.position, Color("ffdb73") if critical else Color("efcf92"), 10 if critical else 5)
 
-func hurt_player(world: Node, amount: float) -> void:
+func hurt_player(world: Node, amount: float, source: String = "") -> void:
 	# 祭坛风险（v0.6.0）：充能期间受到的伤害放大。放大发生在护甲/无敌判定之前，
 	# 因此它不会绕过无敌帧——玩家仍然可以靠冲刺取消掉这一下。
 	if is_instance_valid(world.altar):
 		amount *= world.altar.damage_taken_multiplier()
 	var shield_before: int=world.player.shield_charges
-	var accepted: bool=world.player.take_damage(amount)
+	var receipt := Callable()
+	if world.state == "playing":
+		var label := source if not source.is_empty() else "战场伤害"
+		receipt = func(lost_hp: float): world.debrief.note_hit(label, lost_hp)
+	var accepted: bool=world.player.take_damage_with_receipt(amount, receipt)
 	if world.depth_enabled and shield_before>world.player.shield_charges:
 		world.audio.play_sfx("shield_absorb",-6,.2)
 		world.effects.ring(world.player.position,36,Color("88dced"))
@@ -94,7 +98,7 @@ func hurt_ally(world: Node, amount: float) -> void:
 		world.audio.play_sfx("hurt", -8, 0.12)
 		world.effects.text(world.ally.position, "-%d" % amount, Color("ffb3a7"))
 
-func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bool) -> void:
+func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bool, source: String = "敌方范围攻击") -> void:
 	if not friendly: world.audio.play_sfx("skill", -9, 0.2, 0.65)
 	world.effects.ring(p, radius, Color("ffcf86") if friendly else Color("ef6b77"))
 	world.effects.burst(p, Color("ffcf86") if friendly else Color("ef6b77"), 16)
@@ -109,7 +113,7 @@ func explode(world: Node, p: Vector2, radius: float, amount: float, friendly: bo
 	else:
 		if world.depth_enabled and p.distance_to(world.expedition.center)<radius+30: world.expedition.hurt_escort(world,amount)
 		if world.player.position.distance_to(p) < radius + world.player.radius:
-			hurt_player(world, amount)
+			hurt_player(world, amount, source)
 		if world.has_ally() and world.ally.position.distance_to(p) < radius + world.ally.radius:
 			hurt_ally(world, amount)
 
@@ -161,7 +165,7 @@ func tick(dt: float, world: Node) -> void:
 			if world.depth_enabled and world.expedition.mode=="escort" and not world.expedition.complete() and swept_circle_time(previous,bullet.p,world.expedition.center,30+bullet.radius)>=0:
 				world.expedition.hurt_escort(world,bullet.damage);hit=true
 			if swept_circle_time(previous, bullet.p, world.player.position, world.player.radius + bullet.radius) >= 0:
-				hurt_player(world, bullet.damage)
+				hurt_player(world, bullet.damage, "敌方投射物")
 				hit = true
 		if hit or bullet.life <= 0 or not world.ARENA.grow(40).has_point(bullet.p):
 			projectiles.remove_at(i)
@@ -187,7 +191,7 @@ func enemy_beam(world: Node, start: Vector2, end: Vector2, radius: float, damage
 	if is_instance_valid(world.lamp_chain):
 		world.lamp_chain.extinguish_on_beam(start, end, radius)
 	if swept_circle_time(start, end, world.player.position, world.player.radius + radius) >= 0:
-		hurt_player(world, damage)
+		hurt_player(world, damage, "敌方光束")
 	elif world.has_ally() and swept_circle_time(start, end, world.ally.position, world.ally.radius + radius) >= 0:
 		hurt_ally(world, damage)
 

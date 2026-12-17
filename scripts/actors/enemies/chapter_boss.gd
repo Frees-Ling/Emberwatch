@@ -173,7 +173,7 @@ func execute(world: Node) -> void:
 			# 连续扫掠线段距离，伤害范围与锁线一致；落点由地图碰撞裁剪。
 			var end: Vector2=world.campaign_world.navigation.resolve(position,position+aim*warning_radius,radius)
 			var point: Vector2=Geometry2D.get_closest_point_to_segment(world.player.position,position,end)
-			if point.distance_to(world.player.position)<radius+world.player.radius: world.combat.hurt_player(world,amount)
+			if point.distance_to(world.player.position)<radius+world.player.radius: world.combat.hurt_player(world,amount,"首领冲锋")
 			position=end;world.effects.ring(position,55,fallback_color)
 		"summon":
 			var adds: Array=attack.get("pool",["runner"])

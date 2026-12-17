@@ -250,7 +250,10 @@ func _tick_hazards(dt: float, world: Node) -> void:
 						# （take_damage 自带 0.9 秒无敌 = "伤后无敌"）。
 						amount *= world.director.damage_scale()
 						var before_hp: float = world.player.hp
-						if world.player.take_damage(amount):
+						var receipt := Callable()
+						if world.state == "playing":
+							receipt = func(lost_hp: float): world.debrief.note_hit("地面陷阱", lost_hp)
+						if world.player.take_damage_with_receipt(amount, receipt):
 							last_damage = before_hp - world.player.hp
 							world.effects.text(world.player.position, "踩踏 -%d" % roundi(last_damage), Color("ff9b8d"))
 							world.audio.play_sfx("hurt", -10, 0.15)

@@ -57,10 +57,17 @@ func configure(stats: Dictionary, texture: Texture2D, color: Color) -> void:
 	queue_redraw()
 
 func take_damage(amount: float) -> bool:
+	return _apply_damage(amount)
+
+func _apply_damage(amount: float, receipt: Callable = Callable()) -> bool:
 	if dead or amount <= 0:
 		return false
+	var before := hp
 	hp = maxf(0, hp - amount)
 	hit_flash = 0.15
+	# 死亡信号同步读取本次战报；先报告实际扣血，再发信号。
+	if hp < before and receipt.is_valid():
+		receipt.call(before - hp)
 	if hp <= 0:
 		dead = true
 		died.emit(self)

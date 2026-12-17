@@ -17,5 +17,5 @@ func tick(dt: float, world: Node) -> void:
 		hazards[i].delay -= dt
 		if hazards[i].delay <= 0:
 			var hazard: Dictionary = hazards.pop_at(i)
-			world.combat.explode(world, hazard.p, hazard.radius, 24 * world.director.damage_scale(), false)
+			world.combat.explode(world, hazard.p, hazard.radius, 24 * world.director.damage_scale(), false, "战场落焰")
 			if world.state != "playing": return

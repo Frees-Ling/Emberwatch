@@ -112,13 +112,16 @@ func heal(amount: float) -> float:
 	return hp - before
 
 func take_damage(amount: float) -> bool:
+	return take_damage_with_receipt(amount)
+
+func take_damage_with_receipt(amount: float, receipt: Callable = Callable()) -> bool:
 	if debug_invincible or invulnerable > 0:
 		return false
 	if shield_charges > 0:
 		shield_charges -= 1
 		invulnerable = 0.5
 		return false
-	var accepted := super.take_damage(maxf(1, amount - armor))
+	var accepted := _apply_damage(maxf(1, amount - armor), receipt)
 	if accepted:
 		invulnerable = 0.9
 		# 受伤短时减速：制造压力，但减速幅度与时长都保证还能走出下一次预警（见 tests/v040.gd）。

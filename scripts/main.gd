@@ -197,6 +197,9 @@ const HAZARD_FIRST := 12.0
 var overlay_return := "menu"
 ## 结局页与结算页的重画数据：重画时直接复用，绝不再走一次结算逻辑。
 var last_ending: Dictionary = {}
+const DebriefCard = preload("res://scripts/ui/debrief_card.gd")
+var debrief := preload("res://scripts/systems/run_debrief.gd").new()
+var last_debrief: Dictionary = {}
 var last_result := ""
 var last_result_title := ""
 var last_result_text := ""
@@ -759,6 +762,7 @@ func launch_run() -> void:
 ## 被这里的 `randomize()` 冲掉——固定种子成了空操作，而且**看不出来**：
 ## 套件照样通过，只是不再可复现。`tests/difficulty.gd` 的确定性小节是它的回归。
 func start_run(mode: String = "story", seed_override: int = 0) -> void:
+	debrief.reset()
 	if mode_id() == "interwoven": run_save.retire(self)
 	clear_combat()
 	create_player()
@@ -1188,24 +1192,25 @@ func on_ally_downed(_node: Node2D) -> void:
 
 func on_beacon_destroyed(_node: Node2D) -> void:
 	if state != "playing": return
-	chronicle_failed("灯火熄灭", "%s被灰潮压碎。守夜人没能替它挡住这一夜。" % str(chapter_mission.get("beacon_name", "灯芯")))
+	chronicle_failed("灯火熄灭", "%s被灰潮压碎。守夜人没能替它挡住这一夜。" % str(chapter_mission.get("beacon_name", "灯芯")), "beacon")
 
 func on_mission_failed(reason: String) -> void:
 	if state != "playing": return
 	chronicle_failed("任务失败", reason)
 
 ## 剧情战斗失败：保留旗标与构筑，可以只重燃本章。
-func chronicle_failed(title: String, detail: String) -> void:
+func chronicle_failed(title: String, detail: String, reason: String = "") -> void:
 	# `lost_choice` 曾在这里，但它**全仓库没有任何写入点**（BAL-017 的幽灵状态值）。
 	# 它使这个守卫永远为真地多出一个恒假的分支，读代码的人却会以为那条路活着。
 	# 由 `tests/state_vocab.gd` 静态守卫保证不再出现（读到的值必须先被写过）。
 	if state in ["lost", "won", "ending"]: return
+	last_debrief = {} if reason == "internal" else debrief.snapshot(self, reason)
 	archive.record(false, 0)
 	audio.play_music("ambient")
 	audio.play_sfx("defeat", -3, 0.2)
 	last_result = "chronicle_lost"
 	last_result_title = title
-	last_result_text = detail + "\n\n本局旗标与关系保留；重燃本章不会重复触发已完成的抉择。"
+	last_result_text = detail + "\n\n重燃本章会保留本局已作出的选择。"
 	render_result()
 
 func restart_chapter() -> void:
@@ -1530,6 +1535,7 @@ func report_unlocks(gained: Array) -> void:
 # ---------------------------------------------------------------- 旧三幕 / 猎场 / 无尽
 
 func begin_stage(index: int) -> void:
+	debrief.reset()
 	clear_combat()
 	actors.show()
 	director.reset_stage(index)
@@ -2052,6 +2058,7 @@ func on_act_started(index: int, name: String, brief: String) -> void:
 ## 灯芯与次灯是章节级的场上对象，不在幕间重建 —— 中途换对象正是 AGENTS.md 里
 ## 反复出问题的那类清理路径，收益也小于风险。
 func apply_act_environment() -> void:
+	debrief.reset()
 	if depth_enabled:
 		expedition.setup(director.act_index)
 		weapons.clear_field()
@@ -2246,7 +2253,7 @@ func choose_rest(index: int) -> void:
 		# 没有下一幕：导演自己会 finish_mission，这里只保证状态不悬空。
 		if director.phase == "done":
 			return
-		chronicle_failed("章节异常", "幕推进失败：没有下一幕但章节没有结算。")
+		chronicle_failed("章节异常", "幕推进失败：没有下一幕但章节没有结算。", "internal")
 
 ## 章节场地事件（hazard=ashfall）：周期性落焰，先预警后结算。
 ## 这是 v0.4.0 就写进章节数据、但一直没有任何系统读取的字段；v0.4.1 才真正接上。
@@ -2385,7 +2392,7 @@ func on_enemy_died(enemy: Node2D) -> void:
 func on_player_died(_actor: Node2D) -> void:
 	if depth_enabled: run_save.retire(self)
 	if director.is_chronicle():
-		chronicle_failed("火种暂熄", "岚的断链、砚的名单、朔的灯，都停在这一章。")
+		chronicle_failed("火种暂熄", "生命耗尽，本章未完成。")
 		return
 	finish(false)
 
@@ -2456,6 +2463,7 @@ func choose_upgrade(index: int) -> void:
 
 func finish(won: bool) -> void:
 	if state in ["won", "lost", "ending"]: return
+	last_debrief = {} if won else debrief.snapshot(self, "")
 	if won: achieve("run_won")
 	archive.record(won, director.cycle + 1 if director.run_mode == "endless" else 0)
 	audio.play_music("ambient")
@@ -2473,6 +2481,7 @@ func render_result() -> void:
 	state = "won" if last_result == "won" else "lost"
 	ui.display(last_result_title, last_result_text)
 	ui.label("战斗 %d 秒 · 等级 %d · 击败 %d" % [elapsed, player.level, kills])
+	if last_result != "won": DebriefCard.render(self, last_debrief)
 	# 行动按钮固定在页脚，与结局页一致：正文长度不该决定按钮在不在第一屏。
 	var actions: Array = []
 	if last_result == "chronicle_lost":
