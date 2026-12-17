@@ -1709,8 +1709,11 @@ func handle_action_input(event: InputEvent) -> void:
 				player.interact_pose=.4
 				expedition.interact(self)
 			if state != "playing": return
-		if event.is_action_pressed("item_1"): items.use_slot(self, 0)
-		if event.is_action_pressed("item_2"): items.use_slot(self, 1)
+		for slot_index in range(2):
+			var action: String = items.action_for_slot(slot_index)
+			if not action.is_empty() and InputMap.has_action(action) and event.is_action_pressed(action):
+				items.use_slot(self, slot_index)
+				if state != "playing": return
 		if event.is_action_pressed("ally_order"): toggle_ally_order()
 		if event.is_action_pressed("pattern"): player.shot_pattern = player.unlocked_patterns[(player.unlocked_patterns.find(player.shot_pattern) + 1) % player.unlocked_patterns.size()]
 		for id in ["heal", "barrier", "bomb"]:

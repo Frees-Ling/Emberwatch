@@ -1,6 +1,7 @@
 extends Node2D
 var world: Node
 var font: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
+const ItemSystem = preload("res://scripts/systems/item_system.gd")
 const BOSS_WARNING_EDGE := Color("ffd1be")
 const BOSS_WARNING_SHADE := Color(0.12, 0.03, 0.11, 0.78)
 const BOSS_SUMMON_EDGE := Color("98e1cc")
@@ -462,13 +463,14 @@ func _draw() -> void:
 		var sweep: float=clampf(float(hazard.delay)/2.4,0,1)
 		draw_arc(hazard.p,hazard.radius+5,-PI/2,-PI/2+TAU*sweep,32,Color("ffbbc8"),2,true)
 	for bomb in world.items.pending:
-		var at: Vector2 = bomb.get("p", bomb.to)
+		var at := ItemSystem.bomb_position(bomb)
 		# 落点倒计时：实心圈随时间收紧 + 秒数，投掷物与爆炸范围都一眼可辨。
 		var fuse_ratio: float = clampf(float(bomb.fuse) / maxf(0.05, float(bomb.get("fuse_total", 1.6))), 0.0, 1.0)
 		draw_circle(bomb.to, 18 + 52 * (1.0 - fuse_ratio), Color(1.0, 0.6, 0.32, 0.10))
 		draw_arc(bomb.to, float(bomb.radius), 0, TAU, 48, Color(1.0, 0.62, 0.35, 0.22), 2, true)
 		draw_arc(bomb.to, 30 + 20 * fuse_ratio, -PI / 2, -PI / 2 + TAU * fuse_ratio, 32, Color("ff9b52"), 3, true)
-		draw_string(font, bomb.to + Vector2(-14, -34), "%.1fs" % maxf(0.0, float(bomb.fuse)), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffd6a8"))
+		var fuse_text := ("落点 %.1fs" if float(bomb.flight) > 0.0 else "%.1fs") % maxf(0.0, float(bomb.fuse))
+		draw_string(font, bomb.to + Vector2(-14, -34), fuse_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffd6a8"))
 		if world.textures.has("item_delayed_bomb"):
 			sprite("item_delayed_bomb", at, 30, Color.WHITE)
 		else:

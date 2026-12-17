@@ -1,4 +1,5 @@
 extends SceneTree
+const BombItems = preload("res://scripts/systems/item_system.gd")
 ## v0.4.0 机制专项：角色资源循环、主动道具、地图主题、出怪组合与压力、
 ## Boss 阶段、弹丸寿命、受伤减速与“无预警即死”防线、Tab 数值增量。
 const Isolate = preload("res://tests/isolate_guard.gd")
@@ -134,16 +135,19 @@ func run() -> void:
 	check(game.items.use_slot(game, 1), "按 X 投掷延时炸弹")
 	check(game.items.pending.size() == 1, "场上出现一枚待爆炸弹")
 	var fuse_before: float = float(game.items.pending[0].fuse)
+	var initial_bomb: Dictionary = game.items.pending[0]
+	check(BombItems.bomb_position(initial_bomb) == initial_bomb.from, "投出首帧的实际爆心是起点")
 	game.simulate(0.2)
+	check(BombItems.bomb_position(initial_bomb) == initial_bomb.p, "在飞行中的实际爆心与炸弹当前位置相同")
 	check(float(game.items.pending[0].fuse) < fuse_before, "引信倒计时在推进")
 	check(game.items.status_text().contains("引信"), "HUD 显示引信剩余时间")
 	var enemies_before: int = game.enemies.size()
-	# 冷却中同键既不能重复投放，也不该有别的副作用。
-	check(game.items.use(game, "delayed_bomb") == false and game.items.pending.size() == 1, "冷却中同键不会重复投放")
-	# 提前引爆路径
-	game.items.cooldowns["delayed_bomb"] = 0.0
-	check(game.items.use_slot(game, 1), "再次按 X = 提前引爆")
+	check(not game.items.ready("delayed_bomb"), "引爆不等于新投放已冷却完毕")
+	var toss_cooldown: float = game.items.cooldown_left("delayed_bomb")
+	check(game.items.use_slot(game, 1), "冷却中再次按同槽可引爆")
+	check(game.items.cooldown_left("delayed_bomb") == toss_cooldown, "手动引爆不更改投掷剩余冷却")
 	check(game.items.pending.is_empty(), "提前引爆后场上不再有炸弹")
+	check(not game.items.use_slot(game, 1) and game.items.pending.is_empty(), "第三次按键不会重复投放")
 	game.simulate(0.05)
 	check(game.enemies.size() <= enemies_before, "爆炸结算正常（敌人受到伤害或被清掉）")
 	# 自然到时路径 + 换幕清理
@@ -193,8 +197,7 @@ func run() -> void:
 		game.items.cooldowns["ice_sword"] = 0.0
 		game.items.use(game, "ice_sword")
 	check(game.items.pending_count() == cap, "刚好占满（实际 %d）" % game.items.pending_count())
-	game.items.cooldowns["delayed_bomb"] = 0.0
-	check(game.items.use(game, "delayed_bomb"), "满员时提前引爆仍然可用")
+	check(not game.items.ready("delayed_bomb") and game.items.use(game, "delayed_bomb"), "满员且冷却中仍能提前引爆")
 	check(game.items.pending.is_empty(), "引爆确实生效")
 	game.items.clear()
 	check(game.items.pending_count() == 0, "清理后腾空")

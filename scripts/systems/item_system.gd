@@ -106,23 +106,32 @@ func use_slot(world: Node, index: int) -> bool:
 	var id: String = slots[index]
 	return use(world, id)
 
+## 只读：用同一当前槽位的道具 ID 找到最先投出的有效炸弹。
+func pending_bomb_for(id: String) -> Dictionary:
+	if id.is_empty(): return {}
+	for bomb in pending:
+		var fuse := float(bomb.get("fuse", 0.0))
+		if str(bomb.get("item", "")) == id and is_finite(fuse) and fuse > 0.0:
+			return bomb
+	return {}
+
 func use(world: Node, id: String) -> bool:
-	if world.state != "playing" or not ready(id):
+	if world.state != "playing" or world.player.dead or not owns(id):
 		return false
 	var entry := definition(id)
-	if entry.is_empty():
+	var item_kind := str(entry.get("kind", ""))
+	if item_kind not in ["spin", "bomb", "flare", "rain", "ember", "shock"]:
 		return false
-	# 延时炸弹的“取消路径”：场上已有自己投出的炸弹时，同键再按 = 提前引爆。
-	if str(entry.get("kind", "")) == "bomb":
-		# 只引爆“自己这一槽”最早的那一枚；引爆后本次按键就结束，不叠加新炸弹。
-		for bomb in pending.duplicate():
-			if str(bomb.get("item", "")) == id:
-				detonate(world, bomb)
-				cooldowns[id] = float(entry.get("cooldown", 8.0))
-				history.append(id)
-				# 提前引爆是独立成就条件：用 early=true 与自然引爆区分开。
-				world.achieve("item_used", {"item_id": id, "early": true, "cleared": 0})
-				return true
+	# 本键先处理在场炸弹，而不是尝试新投放：冷却及满员都不拦截引爆。
+	if item_kind == "bomb":
+		var bomb := pending_bomb_for(id)
+		if not bomb.is_empty():
+			detonate(world, bomb)
+			history.append(id)
+			world.achieve("item_used", {"item_id": id, "early": true, "cleared": 0})
+			return true
+	if not ready(id):
+		return false
 	# 上限护栏放在**提前引爆之后**：引爆是减少占用，任何时候都该允许；
 	# 也放在**写冷却之前**：被拒时不能扣冷却。
 	if pending_count() >= MAX_ACTIVE_ITEMS:
@@ -133,11 +142,14 @@ func use(world: Node, id: String) -> bool:
 		return false
 	# 所有道具使用后都进入冷却（投掷炸弹同样受限，否则可以无限投）。
 	cooldowns[id] = float(entry.get("cooldown", 6.0))
-	match str(entry.get("kind", "")):
+	match item_kind:
 		"spin": _use_spin(world, id, entry)
 		"bomb":
 			pending.append({"item": id, "from": world.player.position, "to": world.aim_position(), "flight": float(entry.get("flight", 0.35)), "flight_total": maxf(0.01, float(entry.get("flight", 0.35))), "fuse": float(entry.get("fuse", 1.6)), "fuse_total": maxf(0.1, float(entry.get("fuse", 1.6))), "radius": float(entry.get("radius", 130.0)), "damage": float(entry.get("damage", 70.0)), "age": 0.0})
-			world.ui.toast("%s已投出：落点倒计时结束即爆炸，再按一次可提前引爆" % str(entry.name))
+			var binding := key_label_for(id)
+			var prompt := "%s已投出：引信走完自动爆炸" % str(entry.name)
+			if not binding.is_empty(): prompt += "；再按 %s 可在当前位置引爆" % binding
+			world.ui.toast(prompt)
 		"flare":
 			actives.append({"item": id, "kind": "flare", "p": world.player.position, "radius": float(entry.get("radius", 120.0)), "left": float(entry.get("duration", 6.0))})
 			world.vision.refresh(world)
@@ -154,8 +166,6 @@ func use(world: Node, id: String) -> bool:
 			_use_shock(world, id, entry)
 		_:
 			return false
-	if str(entry.get("kind", "")) != "bomb":
-		cooldowns[id] = float(entry.get("cooldown", 6.0))
 	history.append(id)
 	world.audio.play_sfx("skill", -5, 0.2, 0.9)
 	return true
@@ -173,12 +183,22 @@ func _use_shock(world: Node, id: String, entry: Dictionary) -> void:
 			enemy.slow_time = maxf(enemy.slow_time, float(entry.get("slow", 1.6)))
 	world.effects.ring(world.player.position, radius, Color("ffdf9f"))
 
-## 提前引爆 / 到时引爆：两条路径共用，保证都能回收。
+## 已飞行的炸弹使用真实位置；首次物理帧或旧档缺 p 时，使用同一飞行插值而不是瞬移到落点。
+static func bomb_position(bomb: Dictionary) -> Vector2:
+	var destination: Vector2 = bomb.to
+	var current: Variant = bomb.get("p")
+	if current is Vector2 and current.is_finite(): return current
+	var origin: Vector2 = bomb.get("from", destination)
+	var total := maxf(0.01, float(bomb.get("flight_total", 0.35)))
+	var progress := clampf(1.0 - float(bomb.get("flight", total)) / total, 0.0, 1.0)
+	return origin.lerp(destination, progress)
+
+## 提前引爆 / 到时引爆：两条路径共用实际爆心。
 func detonate(world: Node, bomb: Dictionary) -> void:
 	pending.erase(bomb)
-	var at: Vector2 = bomb.get("p", bomb.to)
+	var at := bomb_position(bomb)
 	world.combat.explode(world, at, float(bomb.radius), float(bomb.damage), true)
-	world.effects.ring(bomb.to, float(bomb.radius), Color("ff9b52"))
+	world.effects.ring(at, float(bomb.radius), Color("ff9b52"))
 	world.audio.play_sfx("boss", -8, 0.25, 0.8)
 
 ## 只在该模拟的时候推进：所有计时都走这里。

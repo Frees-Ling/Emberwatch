@@ -24,8 +24,8 @@
     {
       "id": "delayed_bomb",
       "name": "延时炸弹",
-      "description": "向落点投掷炸弹：倒计时结束后爆炸；同一键再按可提前引爆。",
-      "detail": "飞行 0.35 秒；倒计时 1.6 秒；爆炸半径 132；伤害 78；冷却 9 秒。",
+      "description": "向指定落点投掷；引信走完会爆炸。再按该道具键可在炸弹当前位置引爆。",
+      "detail": "飞行 0.35 秒；投出后引信 1.6 秒；爆炸半径 132；伤害 78；冷却 9 秒从投出开始；提前引爆不改变剩余冷却。",
       "cooldown": 9.0,
       "start_owned": true,
       "icon": "res://assets/generated/items/delayed_bomb.png",

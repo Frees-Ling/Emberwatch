@@ -51,6 +51,8 @@ var mechanic_label: Label
 var visible_chapter := ""
 var icon_controls: Dictionary = {}
 var hotbar: Dictionary = {}
+var bomb_fuse_badges: Array[ColorRect] = []
+var bomb_fuse_labels: Array[Label] = []
 var rule_controls: Array[TextureRect] = []
 var status_slots: Array[Control] = []
 var resource_controls: Dictionary = {}
@@ -160,6 +162,15 @@ func setup_icon_bar() -> void:
 		hotbar[id] = slot
 		if id in ["heal", "barrier", "bomb", "backpack", "dash", "skill"]:
 			icon_controls[id] = {"box":slot, "label":slot.label, "key_label":slot.key_label, "action":id}
+		if id.begins_with("item_"):
+			# 独立提示放在槽上方；槽内的冷却数字和明暗仍表示下一次投掷。
+			var badge := make_rect(slot.position - Vector2(0, 23), Vector2(Tokens.SLOT, 21), Color("13282d"))
+			badge.mouse_filter = Control.MOUSE_FILTER_PASS
+			var caption := make_label(Vector2(0, -2), 12, Tokens.FRIENDLY, HORIZONTAL_ALIGNMENT_CENTER, Tokens.SLOT)
+			caption.reparent(badge, false)
+			badge.hide()
+			bomb_fuse_badges.append(badge)
+			bomb_fuse_labels.append(caption)
 	for i in range(5):
 		var icon := make_icon(Vector2(548 + i * 32, 72), Vector2(24, 24))
 		rule_controls.append(icon)
@@ -182,7 +193,7 @@ func tick(dt: float) -> void:
 	if key_refresh_left<=0:
 		key_refresh_left=.5
 		for id in hotbar:
-			var action: String="weapon_switch" if id.begins_with("weapon_") else str(id)
+			var action := hotbar_action(id)
 			var value:=Keymap.label_for(action)
 			if key_labels.get(action,"")!=value: key_labels[action]=value;invalidated=true
 	var key:=model_key()
@@ -193,6 +204,7 @@ func tick(dt: float) -> void:
 	refresh_objective()
 	ally_sample_left -= dt
 	refresh_ally_status()
+	refresh_bomb_fuses()
 
 func refresh(from_model: bool=false) -> void:
 	if not from_model: key_labels.clear()
@@ -219,6 +231,45 @@ func refresh(from_model: bool=false) -> void:
 	resource_controls.gold.icon.tooltip_text = "灰币：休整时购买补给与装备"
 	resource_controls.material.icon.tooltip_text = "灰烬碎片：休整时三片制作回复药与护盾符"
 	refresh_icons()
+	if not from_model:
+		refresh_bomb_fuses()
+
+func hotbar_action(id: String) -> String:
+	if id.begins_with("weapon_"):
+		return "weapon_switch"
+	if id.begins_with("item_"):
+		return world.items.action_for_slot(0 if id == "item_1" else 1)
+	return id
+
+## 自动引信与手动引爆独立于投掷冷却；只查看当前主动槽对应的最早一枚。
+func refresh_bomb_fuses() -> void:
+	var show_active: bool = world.state == "playing" and not world.player.dead and is_visible_in_tree()
+	for i in range(bomb_fuse_badges.size()):
+		var badge := bomb_fuse_badges[i]
+		if not show_active or i >= world.items.slots.size():
+			badge.hide()
+			continue
+		var id: String = world.items.slots[i]
+		var pending: Dictionary = world.items.pending_bomb_for(id) if not id.is_empty() and world.items.owns(id) else {}
+		if pending.is_empty() or str(world.items.definition(id).get("kind", "")) != "bomb":
+			badge.hide()
+			continue
+		var fuse := float(pending.get("fuse", 0.0))
+		if not is_finite(fuse) or fuse <= 0.0:
+			badge.hide()
+			continue
+		var action: String = world.items.action_for_slot(i)
+		var key: String = key_labels[action] if key_labels.has(action) else Keymap.label_for(action)
+		var status := "引信" if key.is_empty() else "可引爆"
+		var fuse_text := "%s %.1f秒" % [status, ceilf(fuse * 10.0) * 0.1]
+		var caption := bomb_fuse_labels[i]
+		if caption.text != fuse_text:
+			caption.text = fuse_text
+		var binding_note := "主动槽未绑定按键，只会在引信结束时引爆。" if key.is_empty() else "按 %s 提前引爆；投掷冷却不变。" % key
+		var tooltip := "%s\n%s" % [fuse_text, binding_note]
+		if badge.tooltip_text != tooltip:
+			badge.tooltip_text = tooltip
+		badge.show()
 
 ## 距离阈值改变不依赖其余 HUD 模型；低频采样保持同伴状态可读。
 func refresh_ally_status(force: bool = false) -> void:
@@ -300,7 +351,7 @@ func refresh_icons() -> void:
 	for id in hotbar:
 		var slot: Control = hotbar[id]
 		var texture: Texture2D = Icon.texture(id)
-		var action: String = id
+		var action := hotbar_action(id)
 		var count := ""
 		var left := 0.0
 		var total := 1.0
@@ -313,7 +364,6 @@ func refresh_icons() -> void:
 			var weapon_id: String = world.weapons.slots[index] if enabled else ""
 			texture = world.depth_view.icons.get(weapon_id, null)
 			selected = index == world.weapons.active and enabled
-			action = "weapon_switch"
 			description = str(world.weapons.catalog.get(weapon_id, {}).get("name", "当前模式无双武器"))
 			count = "A" if index == 0 else "B"
 		elif id.begins_with("item_"):
@@ -326,6 +376,8 @@ func refresh_icons() -> void:
 				var definition: Dictionary = world.items.definition(item_id)
 				total = float(definition.cooldown)
 				description = str(definition.name) + "：" + str(definition.get("description", ""))
+				if str(definition.get("kind", "")) == "bomb":
+					description += "\n槽内冷却是下一次投掷；上方提示是已投出炸弹的引信。"
 			else: description = "主动槽空缺：在安全点打开行囊拖入道具"
 		elif id == "dash":
 			left = p.dash_cd
