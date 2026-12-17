@@ -117,7 +117,7 @@
   {
     "id": "ricochet",
     "name": "折返弹壳",
-    "description": "弹丸可在边界反弹一次，上限2次",
+    "description": "以后发射的弹丸在场地外缘可多反弹 1 次，每发最多 2 次。",
     "effects": {
       "bounces": 1
     }

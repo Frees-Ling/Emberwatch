@@ -1,5 +1,6 @@
 extends RefCounted
 ## 统一伤害与弹丸管理。每发弹丸记录发射时伤害，升级不改变飞行中弹丸。
+const RicochetGeometry = preload("res://scripts/systems/ricochet_geometry.gd")
 const ChapterBoss=preload("res://scripts/actors/enemies/chapter_boss.gd")
 var projectiles: Array[Dictionary] = []
 static var MAX_PROJECTILES := preload("res://scripts/systems/runtime_budget.gd").value("projectiles",240)
@@ -133,10 +134,11 @@ func tick(dt: float, world: Node) -> void:
 			bullet.p += bullet.v.normalized().orthogonal() * cos(bullet.age * 10) * 240 * dt
 		if bullet.friendly and bullet.bounces > 0:
 			var bounds: Rect2 = world.ARENA.grow(-bullet.radius)
-			if not bounds.has_point(bullet.p):
-				# 每步只计一次反弹，角落可同时翻转两个分量。
-				if bullet.p.x < bounds.position.x or bullet.p.x > bounds.end.x: bullet.v.x = -bullet.v.x
-				if bullet.p.y < bounds.position.y or bullet.p.y > bounds.end.y: bullet.v.y = -bullet.v.y
+			var axes := RicochetGeometry.hit_axes(previous, bullet.p, bounds)
+			if axes != Vector2i.ZERO:
+				# 各轴由同一判定决定，角落同时翻转也只用一次反弹。
+				if axes.x != 0: bullet.v.x = -bullet.v.x
+				if axes.y != 0: bullet.v.y = -bullet.v.y
 				bullet.p = bullet.p.clamp(bounds.position, bounds.end)
 				bullet.bounces -= 1
 		bullet.life -= dt

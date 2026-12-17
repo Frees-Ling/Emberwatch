@@ -246,6 +246,23 @@ func run() -> void:
 	game.combat.add_projectile(Vector2(1225, 400), Vector2(300, 0), 1, true, 0, false, {"bounces":1})
 	game.combat.tick(0.1, game)
 	check(game.combat.projectiles[0].v.x < 0 and game.combat.projectiles[0].bounces == 0, "bounded wall reflection")
+	# All coordinates, speeds and time steps are exactly representable.
+	game.clear_combat_enemies()
+	var bounds: Rect2 = game.ARENA.grow(-4.0)
+	for edge in [
+		{"p": Vector2(bounds.position.x, 400), "v": Vector2(-256, 0)},
+		{"p": Vector2(bounds.end.x, 400), "v": Vector2(256, 0)},
+		{"p": Vector2(640, bounds.position.y), "v": Vector2(0, -256)},
+		{"p": Vector2(640, bounds.end.y), "v": Vector2(0, 256)},
+		{"p": bounds.end, "v": Vector2(256, 256)}
+	]:
+		game.combat.projectiles.clear()
+		game.combat.add_projectile(edge.p - edge.v * 0.125, edge.v, 1, true, 0, false, {"bounces": 2})
+		game.combat.tick(0.125, game)
+		var bounce: Dictionary = game.combat.projectiles[0]
+		check(bounce.p == edge.p and bounce.v == -edge.v and bounce.bounces == 1, "exact wall/corner impact reflects once at " + str(edge.p))
+		game.combat.tick(0.125, game)
+		check(bounce.bounces == 1, "departure from wall does not consume another bounce")
 	game.player.apply_upgrade("wave")
 	game.player.apply_upgrade("return")
 	game.upgrades.roll(game.data.upgrades, game.player, game.rng)
