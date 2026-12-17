@@ -1,4 +1,5 @@
 extends RefCounted
+const CacheSupplyPlan = preload("res://scripts/systems/cache_supply_plan.gd")
 const Backpack=preload("res://scripts/systems/backpack_system.gd")
 const Keymap=preload("res://scripts/systems/keymap_text.gd")
 ## 本章并行目标与三种可取舍活动。不自行处理输入/节点/存档。
@@ -168,21 +169,32 @@ func render_choice(world: Node) -> void:
 	world.state="expedition_choice"
 	var id:=str(waiting.id)
 	var titles := {"rescue":"这盏灯还能带谁回家？","rift":"黑潮愿意借你一口火","cache":"只带走你真正需要的"}
-	world.ui.display(titles[id],"时间冻结。接受与放弃都会留下不同后果。")
+	world.ui.display(titles[id], "时间冻结。这批物资只能处理一次：翻找、拆成补给，或不拿物资离开。" if id == "cache" else "时间冻结。接受与放弃都会留下不同后果。")
 	var blocked: bool=id=="rift" and world.weapons.relics.size()>=4 and Backpack.entries(world).size()>=8 and not world.weapons.has_relic("black_contract")
 	if blocked: world.ui.label("四格遗物已满，无法带走契约；可以选择离开。")
-	var accept_button=world.ui.button("接受："+{"rescue":"救援同伴，获得补给，首领召唤减弱","rift":"契约遗物（已持有则8灰币），首领在二阶段降下黑潮","cache":"随机行为遗物；满格则雨誓瓶，已拥有则8灰币"}[id],resolve.bind(world,true))
-	accept_button.disabled=blocked
-	world.ui.button("离开，留住这一口气",resolve.bind(world,false))
+	if id == "cache":
+		world.ui.label("只能选择一种：翻找遗物，或把物资拆成确定的补给。")
+		world.ui.button("翻找遗物 · 优先取得一件尚未拥有的行为遗物\n持有灯库钥匙会用掉一把开启夹层；没有可入库的遗物时，改取雨誓瓶或灰币。", resolve_from_page.bind(world, waiting, true))
+		world.ui.button("拆成补给 · 不消耗灯库钥匙\n" + CacheSupplyPlan.describe(world), resolve_from_page.bind(world, waiting, true, true))
+	else:
+		var accept_button = world.ui.button("接受：" + {"rescue":"救援同伴，获得补给，首领召唤减弱","rift":"契约遗物（已持有则8灰币），首领在二阶段降下黑潮"}[id], resolve_from_page.bind(world, waiting, true))
+		accept_button.disabled = blocked
+	world.ui.button("离开，留住这一口气", resolve_from_page.bind(world, waiting, false), true)
 
-func resolve(world: Node, accept: bool) -> void:
-	if world.state!="expedition_choice" or waiting.is_empty(): return
-	var id:=str(waiting.id)
+func resolve_from_page(world: Node, expected: Dictionary, accept: bool, cache_supply: bool = false) -> void:
+	if not is_same(expected, waiting): return
+	resolve(world, accept, cache_supply)
+
+func resolve(world: Node, accept: bool, cache_supply: bool = false) -> void:
+	if world.state != "expedition_choice" or waiting.is_empty(): return
+	var id := str(waiting.id)
+	if cache_supply and (not accept or id != "cache"): return
 	if accept and id=="rift" and world.weapons.relics.size()>=4 and Backpack.entries(world).size()>=8 and not world.weapons.has_relic("black_contract"):
 		world.ui.toast("遗物格已满；本次没有扣除资源或施加诅咒，请选择离开。")
 		return
 	waiting.clear()
-	if history.size()<64: history.append(id+("：接受" if accept else "：放弃"))
+	if history.size() < 64: history.append(id + ("：拆补给" if cache_supply else ("：接受" if accept else "：放弃")))
+	var supply_result := ""
 	if accept:
 		match id:
 			"rescue":
@@ -198,12 +210,23 @@ func resolve(world: Node, accept: bool) -> void:
 				contract=true
 				if "黑潮借据" not in world.weapons.cargo: world.cargo.award(world,"黑潮借据")
 			"cache":
-				world.cargo.unlock_cache(world)
-				var candidates: Array=world.data.builds.relics.filter(func(e): return not world.weapons.has_relic(str(e.id)))
-				if (world.weapons.relics.size()<4 or Backpack.entries(world).size()<8) and not candidates.is_empty(): world.weapons.acquire(str(candidates[world.rng.randi_range(0,candidates.size()-1)].id),world)
-				elif Backpack.entries(world).size()>=8 or not world.items.grant("rain_vial"): world.inventory.gold+=8
-	world.state="playing"; world.ui.panel.hide()
-	world.ui.toast("弥：你伸出的手，会在以后的路上回来。" if accept else "弥：我记下了这次绕路。不是每一盏灯都能救。")
+				if cache_supply:
+					supply_result = CacheSupplyPlan.describe(world)
+					world.inventory.stock("heal", 1)
+					world.inventory.stock("barrier", 1)
+				else:
+					world.cargo.unlock_cache(world)
+					var candidates: Array=world.data.builds.relics.filter(func(e): return not world.weapons.has_relic(str(e.id)))
+					if (world.weapons.relics.size()<4 or Backpack.entries(world).size()<8) and not candidates.is_empty(): world.weapons.acquire(str(candidates[world.rng.randi_range(0,candidates.size()-1)].id),world)
+					elif Backpack.entries(world).size()>=8 or not world.items.grant("rain_vial"): world.inventory.gold+=8
+	world.state = "playing"
+	world.ui.panel.hide()
+	if cache_supply:
+		world.ui.toast("物资已拆解：" + supply_result)
+	elif id == "cache" and not accept:
+		world.ui.toast("没有取走物资。")
+	else:
+		world.ui.toast("弥：你伸出的手，会在以后的路上回来。" if accept else "弥：我记下了这次绕路。不是每一盏灯都能救。")
 
 ## 车体受击有独立0.8秒保护；炼狱提高损伤。不会占用玩家恢复预算。
 func hurt_escort(world: Node,amount: float) -> bool:

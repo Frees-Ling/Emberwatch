@@ -125,6 +125,34 @@ func run() -> void:
 	game.overlay_return="expedition_choice";game.restore_overlay();check(game.state=="expedition_choice","event page survives help return")
 	game.expedition.resolve(game,false)
 
+	# Future gameplay regression: deterministic cache supplies preserve the key and never draw relic RNG.
+	var saved_stocks: Dictionary = game.inventory.supplies.duplicate()
+	var saved_reserve: Dictionary = game.inventory.reserve.duplicate()
+	var saved_gold: int = game.inventory.gold
+	var saved_cargo: Array = game.weapons.cargo.duplicate()
+	var saved_counts: Dictionary = game.cargo.counts.duplicate()
+	game.inventory.supplies.heal = 0
+	game.inventory.supplies.barrier = game.inventory.carry_cap
+	game.inventory.reserve.barrier = game.inventory.RESERVE_CAP
+	if "灯库钥匙" not in game.weapons.cargo: game.weapons.cargo.append("灯库钥匙")
+	game.cargo.counts["灯库钥匙"] = 1
+	game.expedition.events.assign([{"id":"cache","p":game.player.position,"left":65.0}])
+	check(game.expedition.interact(game), "second cache waiting")
+	var old_page: Dictionary = game.expedition.waiting.duplicate()
+	game.expedition.resolve_from_page(game, old_page, true, true)
+	check(game.state == "expedition_choice" and game.inventory.supplies.heal == 0, "stale cache page cannot pay out")
+	var wait_page: Dictionary = game.expedition.waiting
+	var before_roll: int = game.rng.state
+	game.expedition.resolve_from_page(game, wait_page, true, true)
+	game.expedition.resolve_from_page(game, wait_page, true, true)
+	check(game.state == "playing" and game.expedition.waiting.is_empty() and game.inventory.supplies.heal == 1, "cache supply payout occurs only once")
+	check(game.inventory.gold == saved_gold + game.inventory.SALVAGE_GOLD and game.cargo.counts["灯库钥匙"] == 1 and game.rng.state == before_roll, "full supply salvages without opening key compartment or drawing relic RNG")
+	game.inventory.supplies = saved_stocks
+	game.inventory.reserve = saved_reserve
+	game.inventory.gold = saved_gold
+	game.weapons.cargo.assign(saved_cargo)
+	game.cargo.counts = saved_counts
+
 	Equipment.open(game,"playing");var at: float=game.elapsed;game.simulate(1)
 	check(game.elapsed==at,"inventory freezes combat");Equipment.close(game);check(game.state=="playing","inventory restores")
 	Equipment.open(game,"playing");game.overlay_return="equipment";game.restore_overlay();check(game.state=="equipment","inventory survives help return");Equipment.close(game)
