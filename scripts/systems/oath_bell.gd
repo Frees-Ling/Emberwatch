@@ -7,6 +7,7 @@ extends Node2D
 ##   目标誓言 -1、被震退（短时间不能移动与攻击）、可被追击；
 ## - 窗口内没打断：目标回复一小段生命并召唤回声（额外敌人），钟继续计；
 ## - 只要还有誓言未破，目标会缓慢回复生命（不是伤害减免），因此硬拼可行但更慢；
+##   全部击破后钟静默，不再发起敲钟、额外治疗或回声。
 ##   破掉全部誓言后回复停止，并把“誓言破尽”写进章节事实。
 ## 这样决斗=等钟声、集火、撤开，与守灯的“分头点灯、清落单敌人”显著不同。
 const FONT: Font = preload("res://assets/fonts/NotoSansSC-VF.ttf")
@@ -67,12 +68,14 @@ func active_oaths() -> int:
 	return maxi(0, oaths - oaths_broken)
 
 func tolling() -> bool:
-	return phase == "tolling"
+	return phase == "tolling" and active_oaths() > 0 and not finished
 
 ## HUD 用的一行状态：剩余誓言 + 下一次钟声 / 打断进度。
 func status_text() -> String:
 	if finished:
 		return ""
+	if active_oaths() <= 0:
+		return "誓言破尽 · 钟已静默"
 	if tolling():
 		return "打断 %d%%" % roundi(clampf(break_progress / maxf(1.0, break_needed), 0.0, 1.0) * 100.0)
 	return "誓言 %d/%d 钟%d秒" % [active_oaths(), oaths, maxi(0, ceili(timer))]
@@ -92,12 +95,21 @@ func tick(dt: float, world: Node) -> void:
 		last_target_hp = target.hp
 		break_needed = maxf(1.0, target.max_hp * break_fraction)
 	# channel / stagger 的倒计时由这里统一管理：敌人自己不会减，忘记减就会永久僵直。
+	# 零誓言旧档可能留着错误蓄力：只去掉蓄力锁，保留真正的震退。
+	if active_oaths() <= 0 and phase == "tolling":
+		channel_left = minf(channel_left, maxf(stagger, target.stagger))
 	channel_left = maxf(0.0, channel_left - dt)
 	target.channel = channel_left
 	if target.stagger > 0.0:
 		target.stagger = maxf(0.0, target.stagger - dt)
-	_apply_oath_regen(dt, target)
 	stagger = maxf(0.0, stagger - dt)
+	if active_oaths() <= 0:
+		# 最后一层的震退仍自然结束。兼容旧续局曾误进入下一次蓄力的状态。
+		phase = "wait"
+		timer = 0.0
+		break_progress = 0.0
+		return
+	_apply_oath_regen(dt, target)
 	match phase:
 		"wait":
 			timer -= dt
@@ -133,7 +145,7 @@ func _account_damage(target: Node2D) -> void:
 func _break_oath(world: Node, target: Node2D) -> void:
 	oaths_broken += 1
 	phase = "wait"
-	timer = interval
+	timer = 0.0 if active_oaths() == 0 else interval
 	stagger = STAGGER_TIME
 	channel_left = STAGGER_TIME
 	target.channel = STAGGER_TIME
@@ -145,7 +157,7 @@ func _break_oath(world: Node, target: Node2D) -> void:
 	world.audio.play_sfx("kill", -6, 0.2)
 	last_event = "打断钟声（%d/%d）" % [oaths_broken, oaths]
 	if active_oaths() == 0:
-		world.ui.toast("誓言破尽：目标不再恢复，全力进攻")
+		world.ui.toast("誓言破尽：钟已静默，不再为目标恢复生命")
 	else:
 		world.ui.toast("打断成功：誓言 %d/%d，目标被震退" % [oaths_broken, oaths])
 
@@ -155,7 +167,9 @@ func _fail_toll(world: Node, target: Node2D) -> void:
 	timer = interval
 	channel_left = 0.0
 	target.channel = 0.0
+	var hp_before: float = target.hp
 	target.hp = minf(target.max_hp, target.hp + target.max_hp * HEAL_ON_FAIL)
+	var healed: float = target.hp - hp_before
 	last_target_hp = target.hp
 	world.effects.text(target.position - Vector2(0, 70), "钟声未断", Color("ff9b8d"))
 	world.audio.play_sfx("boss", -8, 0.3, 0.7)
@@ -163,9 +177,12 @@ func _fail_toll(world: Node, target: Node2D) -> void:
 	for kind in adds:
 		if world.enemies.size() >= 64:
 			break
-		world.spawn_enemy(str(kind), false, Vector2.INF, 1.0, "bell")
-		spawned += 1
-	world.ui.toast("钟声落定：目标回复并召来 %d 个回声" % spawned)
+		if is_instance_valid(world.spawn_enemy(str(kind), false, Vector2.INF, 1.0, "bell")):
+			spawned += 1
+	var notice := "钟声落定"
+	if healed > 0.0: notice += " · 目标恢复生命"
+	if spawned > 0: notice += " · 召来 %d 个回声" % spawned
+	world.ui.toast(notice)
 	last_event = "钟声未断（+%d 回声）" % spawned
 
 ## 誓言未破时目标缓慢回复：硬拼可行但更慢，不靠“伤害减免”惩罚玩家。
@@ -178,8 +195,9 @@ func _apply_oath_regen(dt: float, target: Node2D) -> void:
 
 func _draw() -> void:
 	var ring := Color("89cbed") if not tolling() else Color("ffdf9f")
-	draw_circle(Vector2.ZERO, 128, Color(0.5, 0.77, 0.93, 0.04))
-	draw_arc(Vector2.ZERO, 118, 0, TAU, 64, Color(ring.r, ring.g, ring.b, 0.25), 2, true)
+	if active_oaths() > 0:
+		draw_circle(Vector2.ZERO, 128, Color(0.5, 0.77, 0.93, 0.04))
+		draw_arc(Vector2.ZERO, 118, 0, TAU, 64, Color(ring.r, ring.g, ring.b, 0.25), 2, true)
 	# 钟体：程序绘制，不依赖任何素材。
 	draw_colored_polygon(PackedVector2Array([Vector2(-20, -6), Vector2(20, -6), Vector2(11, -30), Vector2(-11, -30)]), Color("42586b"))
 	draw_rect(Rect2(-22, -6, 44, 8), Color("33455a"))
@@ -189,5 +207,5 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 40, -PI / 2, -PI / 2 + TAU * remain, 40, Color("ffcf86"), 4, true)
 		draw_circle(Vector2.ZERO, 26 + (1.0 - remain) * 10, Color(1.0, 0.87, 0.6, 0.10))
 	draw_string(FONT, Vector2(0, -46), "%s · 誓言 %d/%d" % [title, active_oaths(), oaths], HORIZONTAL_ALIGNMENT_CENTER, -1, 15, Color("ffdf9f"))
-	if active_oaths() > 0:
-		draw_string(FONT, Vector2(0, 64), "窗口内打断，否则钟声落定", HORIZONTAL_ALIGNMENT_CENTER, -1, 13, Color("9ab4b8"))
+	var ground_note := "窗口内打断，否则钟声落定" if active_oaths() > 0 else "钟已静默"
+	draw_string(FONT, Vector2(0, 64), ground_note, HORIZONTAL_ALIGNMENT_CENTER, -1, 13, Color("9ab4b8"))

@@ -358,6 +358,24 @@ func run() -> void:
 	var no_regen_hp: float = target.hp
 	game.simulate(1.0)
 	check(is_equal_approx(target.hp, no_regen_hp), "誓言破尽后不再回复")
+	# 实际最后一次打断仍有震退；静默后不再重启钟声。
+	game.oath_bell.oaths_broken = game.oath_bell.oaths - 1
+	game.oath_bell._break_oath(game, target)
+	var old_tolls: int = game.oath_bell.tolls_failed
+	var old_enemies: int = game.enemies.size()
+	var old_hp: float = target.hp
+	game.oath_bell.tick(0.5, game)
+	check(not game.oath_bell.tolling() and is_equal_approx(target.channel, 2.1), "最后一层保留剩余震退")
+	game.oath_bell.tick(game.oath_bell.interval + game.oath_bell.windup, game)
+	check(is_zero_approx(target.channel) and not game.oath_bell.tolling() and target.hp == old_hp, "静默后不再蓄力或治疗")
+	check(game.enemies.size() == old_enemies and game.oath_bell.tolls_failed == old_tolls, "静默无新增回声或失败次数")
+	game.oath_bell.phase = "tolling"
+	game.oath_bell.timer = 0.1
+	game.oath_bell.channel_left = 1.2
+	target.channel = 1.2
+	game.oath_bell.tick(0.1, game)
+	check(is_zero_approx(target.channel) and not game.oath_bell.tolling(), "旧档残留的伪蓄力不会锁住目标")
+
 	game.oath_bell.oaths_broken = 0
 	ensure_playing()
 	# v0.5 起决斗目标只在决斗幕存在：前面若已被打倒，先重新立一个再验回复规则。

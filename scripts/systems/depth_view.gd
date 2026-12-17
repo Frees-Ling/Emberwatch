@@ -44,7 +44,10 @@ func draw_ground() -> void:
 	for zone in world.map_theme.terrain.hazards:
 		var phase: int=["idle","warn","active","cooldown"].find(str(zone.phase))
 		field(3,maxi(0,phase),zone.p,float(zone.radius)*1.5)
-	if is_instance_valid(world.oath_bell): field(1,3 if world.oath_bell.finished else (1 if world.oath_bell.phase=="tolling" else 0),world.oath_bell.position,75)
+	if is_instance_valid(world.oath_bell):
+		var bell: Node2D = world.oath_bell
+		var quiet: bool = bell.finished or bell.active_oaths() <= 0
+		field(1, 3 if quiet else (1 if bell.tolling() else 0), bell.position, 75)
 	if is_instance_valid(world.altar): field(2,3 if world.altar.spent else (2 if world.altar.charging else 0),world.altar.position,95)
 	if world.state in ["rest","shop","equipment"]:
 		var stand: Texture2D=SceneArt.prop(6 if world.state=="shop" else 7)
