@@ -1,5 +1,6 @@
 extends RefCounted
 const CacheSupplyPlan = preload("res://scripts/systems/cache_supply_plan.gd")
+const FirstWatch = preload("res://scripts/systems/first_watch.gd")
 const Backpack=preload("res://scripts/systems/backpack_system.gd")
 const Keymap=preload("res://scripts/systems/keymap_text.gd")
 ## 本章并行目标与三种可取舍活动。不自行处理输入/节点/存档。
@@ -135,20 +136,28 @@ func tick(dt: float, world: Node) -> void:
 			var event: Dictionary=warning[i]; warning.remove_at(i)
 			world.combat.explode(world, event.p, event.radius, 30, false, "坍塌冲击")
 			if world.state!="playing": return
-	# 活动分散在地图两侧，并且有时限；不会自动送出所有奖励。
-	if event_index<3 and clock>=45+event_index*75:
-		var kind: String=["rescue","rift","cache"][event_index]
+	# 活动有时限，不会自动送出奖励。精品首章只在明确选中的幕发一次。
+	if world.first_watch_active():
+		if event_index == 0:
+			var optional := FirstWatch.optional_event(world.director.act_index)
+			if not optional.is_empty() and clock >= float(optional.at):
+				spawn_optional_event(world, str(optional.id), optional.position)
+	elif event_index < 3 and clock >= 45 + event_index * 75:
+		var kind: String = ["rescue", "rift", "cache"][event_index]
 		var spawn_pos := Vector2(230 if event_index % 2 == 0 else 1040, 340 + event_index * 70)
-		events.append({"id":kind,"p":spawn_pos,"left":65.0})
-		event_index += 1
-		# 已有边境通报会向全场广播活动和大致方向；场景标记仍遵守可见性。
-		var direction := "西侧" if spawn_pos.x < 640.0 else "东侧"
-		var binding := Keymap.label_for("interact")
-		var notice := "%s：%s。" % [direction, event_title(kind)]
-		world.ui.toast(notice if binding.is_empty() else notice + "靠近后按 %s 查看。" % binding)
+		spawn_optional_event(world, kind, spawn_pos)
 	for i in range(events.size()-1,-1,-1):
 		events[i].left-=dt
 		if events[i].left<=0: events.remove_at(i)
+
+func spawn_optional_event(world: Node, kind: String, spawn_pos: Vector2) -> void:
+	events.append({"id":kind, "p":spawn_pos, "left":65.0})
+	event_index += 1
+	# 既有边境通报广播大致方向；场景标记仍服从视野。
+	var direction := "西侧" if spawn_pos.x < 640.0 else "东侧"
+	var binding := Keymap.label_for("interact")
+	var notice := "%s：%s。" % [direction, event_title(kind)]
+	world.ui.toast(notice if binding.is_empty() else notice + "靠近后按 %s 查看。" % binding)
 
 func interact(world: Node) -> bool:
 	if world.state!="playing": return false

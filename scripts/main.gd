@@ -159,6 +159,7 @@ var next_stage := 0
 var gem_timer := 0.0
 # 长夜纪事专用状态
 var chapter_mission: Dictionary = {}
+var first_watch_rest_expanded := false
 var chapter_missions: Dictionary = {}
 var chapter_rewarded: Array[String] = []
 var ally: Node2D
@@ -208,6 +209,7 @@ var last_result := ""
 var last_result_title := ""
 var last_result_text := ""
 const ChargedAttack=preload("res://scripts/systems/charged_attack.gd")
+const FirstWatch = preload("res://scripts/systems/first_watch.gd")
 var charged_attack:=ChargedAttack.new()
 const DeveloperTools=preload("res://scripts/systems/developer_tools.gd")
 var developer_tools: DeveloperTools
@@ -302,6 +304,15 @@ func _ready() -> void:
 		if ResourceLoader.exists(path): textures[key] = load(path)
 	var folio_path := "res://assets/ui/watchfolio/nightwatch.svg"
 	if ResourceLoader.exists(folio_path): textures["watchfolio"] = load(folio_path)
+	var pilot_art := {
+		"first_watch_cover":"gate-cover.webp", "first_watch_lan":"lan.png",
+		"first_watch_crawler":"crawler.png", "first_watch_floor":"gate-floor.png",
+	}
+	for key in pilot_art:
+		var path := "res://assets/generated/first-watch/" + str(pilot_art[key])
+		if ResourceLoader.exists(path, "Texture2D"):
+			var artwork := load(path) as Texture2D
+			if artwork != null: textures[key] = artwork
 	load_portraits()
 	setup_inputs()
 	get_window().focus_exited.connect(charged_attack.cancel)
@@ -357,7 +368,6 @@ func _ready() -> void:
 	debug.note("调试侧边栏就绪：F12 开关；跳转使用沙盒存档，不写真实进度")
 	create_player()
 	show_menu()
-	show_update_notice()
 	# 原生发行验收显式请求正常退出，避免--quit-after强停混音线程。
 	# 仅无窗口且传入专用CLI参数时生效，不开放作弊或开发面板。
 	if DisplayServer.get_name()=="headless" and "--release-smoke-exit" in OS.get_cmdline_user_args():
@@ -528,6 +538,7 @@ func show_menu_records() -> void:
 	ui.button("成就 · 已解锁 %d/%d" % [totals.unlocked,totals.total],show_achievements)
 	ui.button("章节图 · 因果账本",show_map)
 	ui.button("设置与手记",show_settings)
+	ui.button("版本更新",show_update_notice.bind(true))
 	ui.button("返回主界面",show_menu)
 
 ## 首页摘要：本机档案里的路线进度、结局与回响，不用打开二级菜单。
@@ -546,14 +557,14 @@ func route_progress_text(route_id: String) -> String:
 		if str(ending.get("id", "")) in archive.endings: ending_seen += 1
 	return "长夜纪事 %d/%d 章 · 已见结局 %d/%d" % [seen, total, ending_seen, ending_total]
 
-func show_update_notice() -> void:
+func show_update_notice(from_records := false) -> void:
 	var config := ConfigFile.new()
 	config.load(Storage.path("updates.cfg"))
-	if config.get_value("updates", "last_seen", "") == data.release_notes.version: return
+	if not from_records and config.get_value("updates", "last_seen", "") == data.release_notes.version: return
 	ui.display(data.release_notes.title, data.release_notes.summary)
 	for change in data.release_notes.changes:
 		ui.label("• " + str(change))
-	ui.button("了解更新 · 进入游戏", acknowledge_update)
+	ui.button("返回档案" if from_records else "了解更新 · 进入游戏", show_menu_records if from_records else acknowledge_update)
 
 func acknowledge_update() -> void:
 	var config := ConfigFile.new()
@@ -741,9 +752,33 @@ func toggle_effects() -> void:
 
 # ---------------------------------------------------------------- 开局
 
+func first_watch_active() -> bool:
+	return FirstWatch.active(story.current, chapter_mission, depth_enabled)
+
+func first_watch_key(action: String) -> String:
+	var keys := Keymap.label_for(action)
+	return keys if not keys.is_empty() else "未绑定"
+
+func first_watch_intro_texts() -> Dictionary:
+	var movement: Array[String] = []
+	for action in ["move_up", "move_left", "move_down", "move_right"]:
+		movement.append(first_watch_key(action))
+	var attack := "靠近威胁时会自动攻击，先专心走位。" if selected_difficulty == "story" else "用鼠标把弹道引向敌人，移动时留出躲避空间。"
+	return {"title":"断灯城门", "subtitle":"先把活着的人叫回来。\n目标：清理城门外沿的散兵。", "sections":[
+		{"icon":"goal", "heading":"只记住这三件事", "body":"移动：%s\n冲刺：%s · 技能：%s\n%s\n战斗中可按 %s 看手记，%s 看全部操作。"%[
+			" · ".join(movement), first_watch_key("dash"), first_watch_key("skill"), attack, first_watch_key("briefing"), first_watch_key("help")]}
+	]}
+
 func launch_run() -> void:
 	if ui.briefing_open(): return
 	state="briefing"
+	if FirstWatch.requested(mode_id(), character_id()):
+		ui.panel.hide()
+		var intro := first_watch_intro_texts()
+		if run_save.exists(self): intro.subtitle += "\n正式开始会替换完整篇章的旧续局和备份。"
+		ui.briefing_layer.open(intro, [], func(_skip: bool): start_run(selected_difficulty, 0, true), false, show_menu)
+		ui.briefing_layer.start_button.text="踏入城门"
+		return
 	var profile: Dictionary=data.characters[selected_character]
 	var difficulty_name: String={"story":"简单：自动瞄准", "normal":"复杂：鼠标引导弹丸", "nightmare":"炼狱：限制视野与额外战场规则"}.get(selected_difficulty,selected_difficulty)
 	var texts: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/run_quickstart.json"))
@@ -767,7 +802,7 @@ func launch_run() -> void:
 ## 事故 **BAL-016**：三个套件把 `game.rng.seed = X` 写在 `start_run()` **之前**，
 ## 被这里的 `randomize()` 冲掉——固定种子成了空操作，而且**看不出来**：
 ## 套件照样通过，只是不再可复现。`tests/difficulty.gd` 的确定性小节是它的回归。
-func start_run(mode: String = "story", seed_override: int = 0) -> void:
+func start_run(mode: String = "story", seed_override: int = 0, first_watch := false) -> void:
 	debrief.reset()
 	if mode_id() == "interwoven": run_save.retire(self)
 	clear_combat()
@@ -806,18 +841,18 @@ func start_run(mode: String = "story", seed_override: int = 0) -> void:
 	gem_timer = 0
 	next_stage = 0
 	if mode_id() in ["chronicle","interwoven"]:
-		start_chronicle()
+		start_chronicle(first_watch and FirstWatch.requested(mode_id(), character_id()))
 	else:
 		director.set_mission({})
 		begin_stage(0)
 
 # ---------------------------------------------------------------- 长夜纪事
 
-func start_chronicle() -> void:
+func start_chronicle(first_watch := false) -> void:
 	var route_id := character_id()
 	story.start_route(route_id, archive)
 	achieve("chapter_started")
-	begin_chapter(story.current)
+	begin_chapter(story.current, first_watch)
 
 ## 结局页重新走一局时，连同构筑、章节任务缓存与局内统计一起重置。
 func restart_chronicle() -> void:
@@ -829,7 +864,7 @@ func restart_run(difficulty: String) -> void:
 	launch_run()
 
 ## 章节开始：解析任务（含条件变体与上一章抉择的战场修正）、布置场上对象、播放章节卡与对话。
-func begin_chapter(chapter_id: String) -> void:
+func begin_chapter(chapter_id: String, first_watch := false) -> void:
 	clear_combat()
 	actors.show()
 	story.begin(chapter_id)
@@ -838,6 +873,8 @@ func begin_chapter(chapter_id: String) -> void:
 		chapter_mission = chapter_missions[chapter_id].duplicate(true)
 	else:
 		chapter_mission = story.mission_for(chapter_id)
+		if first_watch and depth_enabled and chapter_id == FirstWatch.CHAPTER:
+			chapter_mission = FirstWatch.prepare(chapter_mission)
 		chapter_missions[chapter_id] = chapter_mission.duplicate(true)
 	# 难度曲线需要"这一章在路线里的第几位"：由剧情图按 start 链解析，不依赖文件顺序。
 	director.story_position = story.position_of(chapter_id)
@@ -846,8 +883,10 @@ func begin_chapter(chapter_id: String) -> void:
 	# 这里不再重复 setup_map_theme：chapter_mission["map"] 是章节图上的节点坐标，不是主题 id。
 	if depth_enabled:
 		campaign_world.entry=campaign_world.chapters.get(chapter_id,{})
-		for act in chapter_mission.get("acts",[]): act["warden_kind"]="boss"
+		if not first_watch_active():
+			for act in chapter_mission.get("acts",[]): act["warden_kind"]="boss"
 	director.set_mission(chapter_mission)
+	player.use_pilot_skin(textures.get("first_watch_lan") if first_watch_active() else null)
 	player.position = ARENA.get_center()
 	player.invulnerable = 1.0
 	player.dash_time = 0
@@ -865,6 +904,11 @@ func begin_chapter(chapter_id: String) -> void:
 	ui.panel.hide()
 	archive.remember("%s:%s" % [character_id(), chapter_id])
 	var title := story.title_of(chapter_id)
+	if first_watch_active():
+		# 原开场对白只负责展示；任务、出场回调与档案登记仍走同一条路径。
+		resume()
+		ui.toast("断灯城门 · " + director.objective_text())
+		return
 	var brief := director.objective_text()
 	if str(chapter_mission.get("objective_note", "")) != "":
 		brief += "\n本章变化：" + str(chapter_mission.objective_note)
@@ -962,6 +1006,15 @@ func show_chapter_briefing(forced: bool = true) -> bool:
 	if state == "quitting" or ui.briefing_open():
 		return false
 	var texts := briefing_texts()
+	if first_watch_active():
+		var dialogue: Array[String] = []
+		for line in story.intro_lines(story.current):
+			dialogue.append("%s：%s" % [str(line.get("who", "")), str(line.get("text", ""))])
+		var guide: Array = [
+			{"icon":"goal", "heading":str(director.current_act().get("name", "当前目标")), "body":director.objective_text() + "\n" + str(director.current_act().get("brief", ""))},
+			{"icon":"goal", "heading":"城门前的对话", "body":"\n".join(dialogue)},
+		]
+		texts = {"title":"断灯城门 · 手记", "subtitle":"记录原开场对白与当前要做的事。", "sections":guide}
 	if texts.is_empty():
 		ui.toast("本章没有额外的机制说明：目标见 HUD 顶部")
 		return false
@@ -1683,7 +1736,7 @@ func handle_action_input(event: InputEvent) -> void:
 	if state == "upgrade" and event is InputEventKey and event.keycode in [KEY_1, KEY_2, KEY_3]:
 		choose_upgrade(int(event.keycode - KEY_1))
 	# 休整面板与升级面板一样支持数字键，长章节里可以一路 1/2/3 选下去。
-	if state == "rest" and event is InputEventKey and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
+	if state == "rest" and (not first_watch_active() or first_watch_rest_expanded) and event is InputEventKey and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
 		var pick := int(event.keycode - KEY_1)
 		if pick < rest_offers.size():
 			choose_rest(pick)
@@ -2005,6 +2058,8 @@ func spawn_enemy(kind: String, elite: bool = false, forced_position: Vector2 = V
 	stats.damage = float(stats.damage) * director.damage_scale() * director.mission_damage_scale()
 	var texture = textures.get(str(stats.asset), textures.get(str(stats.get("fallback", ""))))
 	enemy.setup(kind, stats, texture, float(director.current().scale) * director.hp_scale() * director.mission_hp_scale() * hp_scale, elite)
+	if kind == "crawler" and first_watch_active():
+		enemy.use_pilot_skin(textures.get("first_watch_crawler"))
 	enemy.position = spawner.position_for(self, enemy.radius) if forced_position == Vector2.INF else forced_position
 	if depth_enabled:
 		enemy.max_hp *= campaign_balance.role_hp_multiplier(kind,director.story_position)
@@ -2157,12 +2212,25 @@ func on_act_finished(index: int, name: String) -> void:
 	if depth_enabled: run_save.checkpoint(self, true)
 
 ## 从行商返回时重画同一组候选，避免重复抽奖和重复推进幕。
-func show_rest_panel(index: int, name: String) -> void:
+func show_rest_panel(index: int, name: String, expanded := false) -> void:
 	if depth_enabled: audio.play_music("depth_rest")
 	state = "rest"
+	var pilot := first_watch_active()
+	first_watch_rest_expanded = pilot and expanded
 	ui.display("幕间休整 · 第 %d/%d 幕完成" % [index + 1, director.act_count()],
 		"刚打完：%s · 本章还剩 %d 幕" % [name, director.act_count() - index - 1])
 	var acts := director.acts()
+	if pilot and not first_watch_rest_expanded:
+		if index + 1 < acts.size():
+			var next: Dictionary = acts[index + 1]
+			ui.section("下一幕 · " + str(next.get("name", "前路")))
+			ui.label(str(next.get("brief", director.objective_for_act(next))))
+		ui.button("查看休整奖励、补给与行囊", show_rest_panel.bind(index, name, true))
+		var onward: Button = ui.button("继续守夜 · 不取本次休整奖励", choose_rest.bind(-1), true)
+		ui.settle_panel()
+		onward.grab_focus()
+		return
+	if pilot: ui.button("收起休整详情", show_rest_panel.bind(index, name, false))
 	if index + 1 < acts.size():
 		var next_act: Dictionary = acts[index + 1]
 		ui.section("探路手记 · 下一幕")

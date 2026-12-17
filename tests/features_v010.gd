@@ -30,12 +30,21 @@ func run() -> void:
 		check(row.has("recovery_fraction") and row.has("drop_budget") and not row.enemies.is_empty(),"complete encounter baseline "+chapter)
 	var real_progress: Variant=game.archive
 	game.show_menu();game.selected_mode=game.data.mode_index("interwoven");game.selected_difficulty="nightmare"
+	game.selected_character=1
 	game.launch_run()
-	check(game.state=="briefing" and game.ui.briefing_open(),"every home launch opens quickstart before combat")
+	check(game.state=="briefing" and game.ui.briefing_open(),"other routes retain quickstart before combat")
 	check(not game.ui.briefing_layer.always_button.visible,"quickstart cannot permanently suppress itself")
-	check(game.ui.briefing_layer.list.get_child_count()==5,"five illustrated quickstart steps")
-	game.ui.briefing_layer.close();game.force_play_state()
+	check(game.ui.briefing_layer.list.get_child_count()==5,"other routes keep five illustrated quickstart steps")
+	game.ui.briefing_layer.cancel()
+	check(game.state=="menu" and not game.ui.briefing_open(),"legacy quickstart cancel returns without starting")
+	game.selected_character=0
+	game.launch_run()
+	check(game.state=="briefing" and game.ui.briefing_layer.list.get_child_count()==1,"first-watch route has one compact opening card")
+	game.ui.briefing_layer.close()
+	check(game.state=="playing" and game.first_watch_active(),"first-watch route starts directly, without blocking chapter layers")
 	check(game.director.difficulty=="nightmare" and game.depth_enabled,"tutorial continue preserves chosen mode and difficulty")
+	check(game.director.act_count()==6 and game.director.kill_target()==18 and not game.director.has_warden(),"pilot chapter retains six acts and starts with 18 kills, not a boss")
+	game.force_play_state()
 	check(game.items.grant("ward_flare"),"lamp acquired")
 	game.items.slots[0]="ward_flare";game.player.position=Vector2(260,350)
 	check(game.items.use_slot(game,0),"actual lamp use")

@@ -395,7 +395,14 @@ func _draw() -> void:
 		return
 	var tint := Color(world.director.current().tint)
 	var region_art: Texture2D=preload("res://scripts/systems/scene_art.gd").region(str(world.campaign_world.entry.get("region","gate"))) if world.depth_enabled else null
-	if region_art!=null:
+	var pilot_floor: Texture2D = world.textures.get("first_watch_floor") if world.first_watch_active() else null
+	if pilot_floor != null:
+		for x in range(48, 1232, 256):
+			for y in range(126, 730, 256):
+				var size := Vector2(mini(256, 1232 - x), mini(256, 730 - y))
+				var crop := Rect2(Vector2.ZERO, Vector2(pilot_floor.get_size()) * size / 256.0)
+				draw_texture_rect_region(pilot_floor, Rect2(Vector2(x, y), size), crop, Color(0.75, 0.75, 0.80))
+	elif region_art!=null:
 		for x in range(48,1232,320):
 			for y in range(126,730,320):
 				var size:=Vector2(mini(320,1232-x),mini(320,730-y))
@@ -803,9 +810,11 @@ func draw_map_theme() -> void:
 
 func draw_home() -> void:
 	var art_key := "home" if world.state == "menu" else "camp"
-	var folio: bool = world.state == "menu" and world.textures.has("watchfolio")
+	var pilot_cover: Texture2D = world.textures.get("first_watch_cover")
+	var cover: Texture2D = pilot_cover if pilot_cover != null else world.textures.get("watchfolio")
+	var folio: bool = world.state == "menu" and cover != null
 	if folio:
-		draw_texture_rect(world.textures["watchfolio"], Rect2(0, 0, 1280, 800), false)
+		draw_texture_rect(cover, Rect2(0, 0, 1280, 800), false)
 	elif world.textures.has(art_key):
 		draw_texture_rect(world.textures[art_key], Rect2(0, 0, 1280, 800), false, Color(0.45, 0.5, 0.6))
 	else:
@@ -824,13 +833,17 @@ func draw_home() -> void:
 			var p := Vector2(fmod(i * 137.0 + 49, 1280), fmod(i * 83.0 + 70, 780))
 			draw_circle(p, 1.5 + i % 3, Color(1, 0.72, 0.35, 0.2))
 	if world.state == "menu":
+		if pilot_cover != null:
+			draw_string(font, Vector2(77, 152), "余烬守夜人", HORIZONTAL_ALIGNMENT_LEFT, -1, 58, Color(0.04, 0.06, 0.08, 0.92))
+			draw_string(font, Vector2(81, 196), "E M B E R W A T C H", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color(0.04, 0.06, 0.08, 0.92))
 		draw_string(font, Vector2(75, 150), "余烬守夜人", HORIZONTAL_ALIGNMENT_LEFT, -1, 58, Color("ffdf9f"))
 		draw_string(font, Vector2(80, 194), "E M B E R W A T C H", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("a7bec8"))
 		var profile: Dictionary = world.data.characters[world.selected_character]
 		var key := "player_" + str(profile.id)
 		if folio:
 			# 人物落在前景水岸；给灯塔、月轮与远岸留下完整轮廓。
-			sprite(key if world.textures.has(key) else "player", Vector2(195, 585), 104, Color.WHITE)
+			if pilot_cover == null:
+				sprite(key if world.textures.has(key) else "player", Vector2(195, 585), 104, Color.WHITE)
 			draw_string(font, Vector2(80, 695), "最后的火种，等待一位归人。", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("dde1ce"))
 		else:
 			sprite(key if world.textures.has(key) else "player", Vector2(350, 490), 230, Color(profile.color))

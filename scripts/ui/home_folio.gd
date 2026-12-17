@@ -13,24 +13,67 @@ const DIFFICULTY_NOTES := {
 	"nightmare": "视野受限，敌人更强；留意声音和地上的预警。",
 }
 
-static func build(world: Node, has_save: bool) -> void:
+static func build(world: Node, has_save: bool, focus_override: String = "") -> void:
 	var ui: CanvasLayer = world.ui
 	var previous_focus: Control = ui.get_viewport().gui_get_focus_owner()
-	var focus_id := ""
-	if previous_focus != null and ui.panel.is_ancestor_of(previous_focus):
+	var focus_id := focus_override
+	if focus_id.is_empty() and previous_focus != null and ui.panel.is_ancestor_of(previous_focus):
 		focus_id = str(previous_focus.get_meta("folio_key", ""))
-	ui.display("出发前", "")
+	var expanded := bool(ui.panel.get_meta("folio_setup_open", false))
+	ui.display("守夜名册", "")
 	ui.hero_layout()
 	ui.scroll.follow_focus = true
 	var targets: Dictionary = {}
+	var profile: Dictionary = world.data.characters[world.selected_character]
+	var difficulty: String = str(world.director.MODES[world.selected_difficulty].name)
+	var route := str(profile.name).split(" · ", true, 1)[0]
+	ui.subtitle("为长夜留住一盏灯。")
+	if has_save:
+		ui.label("上次守夜仍在等你。")
+	else:
+		ui.label("%s · %s" % [route, world.mode_name()])
+		ui.subtitle(difficulty + "　｜　" + str(DIFFICULTY_NOTES.get(world.selected_difficulty, "")))
+
+	var setup_row := make_row(ui.box)
+	var setup := row_button(ui, setup_row, "收起新局设置" if expanded else "新局设置", toggle_setup.bind(world, has_save, not expanded))
+	setup.tooltip_text = "角色、难度与其他玩法。这里的选择不会改变已有续局。"
+	remember(targets, "setup", setup)
+	if expanded:
+		build_setup(world, ui, targets)
+		if has_save:
+			remember(targets, "new", row_button(ui, make_row(ui.box), "另开新局", request_new.bind(world)))
+
 	var help_key := Keymap.label_for("help")
-	var help_label := "怎么玩 · 按键与机制速查"
+	var help_label := "怎么玩"
 	if not help_key.is_empty():
 		help_label += "（%s）" % help_key
 	var help: Button = ui.button(help_label, func(): world.show_help())
+	help.tooltip_text = "查按键或了解战斗机制。现在不必读完。"
 	remember(targets, "help", help)
+	var utility := make_row(ui.box)
+	remember(targets, "records", row_button(ui, utility, "档案与设置", world.show_menu_records))
+	remember(targets, "quit", row_button(ui, utility, "退出游戏", world.request_quit))
 
-	ui.section("01   选择守夜人")
+	var actions := make_row(ui.footer)
+	var primary := row_button(ui, actions, "继续守夜" if has_save else "开始守夜", resume_saved.bind(world) if has_save else request_new.bind(world))
+	primary.tooltip_text = "读取上次保存的完整篇章" if has_save else "进入当前选择的玩法"
+	primary.custom_minimum_size.y = 58
+	primary.add_theme_font_size_override("font_size", 20)
+	ui.style_button(primary, Color("304841"))
+	remember(targets, "primary", primary)
+	ui.settle_panel()
+	# 重建标题或展开设置时，都还给玩家原来的焦点，不误触开始或退出。
+	var focus_target: Button = targets.get(focus_id, primary)
+	focus_target.grab_focus()
+
+static func toggle_setup(world: Node, has_save: bool, expanded: bool) -> void:
+	if world.state != "menu" or not world.ui.folio_visible:
+		return
+	world.ui.panel.set_meta("folio_setup_open", expanded)
+	build(world, has_save, "setup")
+
+static func build_setup(world: Node, ui: CanvasLayer, targets: Dictionary) -> void:
+	ui.section("守夜人")
 	var routes := make_row(ui.box)
 	for index in range(world.data.characters.size()):
 		var profile: Dictionary = world.data.characters[index]
@@ -46,11 +89,11 @@ static func build(world: Node, has_save: bool) -> void:
 		choose_style(route_button, chosen)
 		remember(targets, "route_" + route_id, route_button)
 	var selected: Dictionary = world.data.characters[world.selected_character]
-	ui.label("%s   ·   %s" % [selected.name, selected.role])
+	ui.label("%s · %s" % [selected.name, selected.role])
 	ui.subtitle(str(selected.passive))
 	ui.subtitle(world.route_progress_text(str(selected.id)))
 
-	ui.section("02   选择难度")
+	ui.section("难度")
 	var levels := make_row(ui.box)
 	for index in range(DIFFICULTY_ORDER.size()):
 		var id: String = DIFFICULTY_ORDER[index]
@@ -60,30 +103,10 @@ static func build(world: Node, has_save: bool) -> void:
 		remember(targets, "level_" + id, level)
 	ui.subtitle(str(DIFFICULTY_NOTES.get(world.selected_difficulty, "")))
 
-	ui.section("03   本次玩法")
+	ui.section("玩法")
 	var mode: Dictionary = world.data.modes[world.selected_mode]
-	ui.label(str(mode.name))
-	ui.subtitle(str(mode.get("home_hint", mode.description)))
-	var utility := make_row(ui.box)
-	remember(targets, "modes", row_button(ui, utility, "切换玩法", world.show_mode_guide))
-	remember(targets, "records", row_button(ui, utility, "档案与设置", world.show_menu_records))
-
-	var actions := make_row(ui.footer)
-	var primary: Button
-	if has_save:
-		primary = row_button(ui, actions, "继续上次长夜纪事", resume_saved.bind(world))
-		remember(targets, "new", row_button(ui, actions, "另开新局", request_new.bind(world)))
-	else:
-		primary = row_button(ui, actions, "开始守夜", request_new.bind(world))
-	primary.tooltip_text = "读取上次保存的完整篇章" if has_save else "先看图文速读，再进入当前玩法"
-	primary.add_theme_font_size_override("font_size", 18)
-	ui.style_button(primary, Color("304841"))
-	remember(targets, "primary", primary)
-	remember(targets, "quit", row_button(ui, actions, "退出游戏", world.request_quit))
-	ui.settle_panel()
-	# 角色/难度回调会重建页面。把焦点还给刚操作的选项，而不是每次跳回首格。
-	var focus_target: Button = targets.get(focus_id, primary)
-	focus_target.grab_focus()
+	ui.subtitle(str(mode.name) + "　｜　" + str(mode.get("home_hint", mode.description)))
+	remember(targets, "modes", row_button(ui, make_row(ui.box), "查看其他玩法", world.show_mode_guide))
 
 static func make_row(parent: Control) -> HBoxContainer:
 	var row := HBoxContainer.new()

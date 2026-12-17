@@ -67,6 +67,7 @@ var resource_track: ColorRect
 var resource_fill: ColorRect
 var seen_rules: Dictionary = {}
 var previous_chapter := ""
+var last_first_watch := false
 signal model_changed
 var last_model: Array=[]
 var invalidated:=true
@@ -211,6 +212,7 @@ func refresh(from_model: bool=false) -> void:
 	if not is_instance_valid(world) or not is_instance_valid(world.player): return
 	refresh_count+=1
 	var p = world.player
+	var pilot: bool = world.first_watch_active()
 	var stage: Dictionary = world.director.current()
 	name_label.text = str(world.data.characters[world.selected_character].name)
 	hp_label.text = "%d / %d" % [ceili(p.hp), roundi(p.max_hp)]
@@ -219,8 +221,9 @@ func refresh(from_model: bool=false) -> void:
 	hp_fill.color = Tokens.DANGER if p.hp / maxf(1, p.max_hp) < .35 else Color("d96a72")
 	if not from_model: refresh_ally_status(true)
 	var act: Dictionary = world.director.current_act()
-	title_label.text = str(act.get("name", stage.get("name", "")))
-	title_label.tooltip_text = str(stage.get("name", ""))
+	if not pilot:
+		title_label.text = str(act.get("name", stage.get("name", "")))
+		title_label.tooltip_text = str(stage.get("name", ""))
 	refresh_objective(true, not from_model)
 	xp_label.text = "等级 %d  ·  %d / %d" % [p.level, p.xp, p.xp_needed()]
 	xp_fill.size.x = 308 * clampf(float(p.xp) / maxf(1, p.xp_needed()), 0, 1)
@@ -230,6 +233,9 @@ func refresh(from_model: bool=false) -> void:
 	resource_controls.material.label.text = str(world.cargo.counts.get("灰烬碎片", 0))
 	resource_controls.gold.icon.tooltip_text = "灰币：休整时购买补给与装备"
 	resource_controls.material.icon.tooltip_text = "灰烬碎片：休整时三片制作回复药与护盾符"
+	for id in resource_controls:
+		resource_controls[id].icon.visible = not pilot
+		resource_controls[id].label.visible = not pilot
 	refresh_icons()
 	if not from_model:
 		refresh_bomb_fuses()
@@ -288,10 +294,11 @@ func refresh_ally_status(force: bool = false) -> void:
 
 func refresh_objective(full_refresh: bool = false, force: bool = false) -> void:
 	var playing_depth: bool = world.depth_enabled and world.state == "playing" and is_visible_in_tree()
+	var pilot: bool = world.first_watch_active()
 	if not playing_depth and not full_refresh:
 		return
 	var heal_count := int(world.inventory.supplies.get("heal", 0))
-	var phase: Array = [playing_depth, world.state, world.story.current, world.director.act_index, world.expedition.mode, heal_count]
+	var phase: Array = [playing_depth, world.state, world.story.current, world.director.act_index, world.expedition.mode, heal_count, pilot, world.director.boss_active]
 	if playing_depth and not force and objective_sample_left > 0.0 and phase == objective_sample_phase:
 		return
 	objective_sample_phase = phase
@@ -315,7 +322,25 @@ func refresh_objective(full_refresh: bool = false, force: bool = false) -> void:
 	var mode: String = world.expedition.mode if playing_depth else "story"
 	var objective_tooltip: String = world.objective_line()
 	var mechanic_tooltip: String = world.mechanic_line()
-	var next_view: Array = [title, detail, event, progress_percent, mode, objective_tooltip, mechanic_tooltip]
+	var rules_signature: int = world.campaign_world.current_rules.hash() if pilot else 0
+	var next_view: Array = [title, detail, event, progress_percent, mode, objective_tooltip, mechanic_tooltip, pilot, world.director.boss_active, rules_signature]
+	if pilot:
+		if next_view == last_objective_view:
+			return
+		show_first_watch_objective(title, detail, event, progress_percent, objective_tooltip)
+		last_first_watch = true
+		last_objective_view = next_view
+		return
+	if last_first_watch:
+		last_first_watch = false
+		title_label.position.y = 8.0
+		objective_track.position.y = 84.0
+		objective_fill.position.y = 84.0
+		objective_icon.show()
+		field_label.position = Vector2(CENTER_X + 12, 91)
+		field_label.size.x = CENTER_W - 24
+		field_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		field_label.add_theme_font_size_override("font_size", 15)
 	if next_view == last_objective_view:
 		return
 	last_objective_view = next_view
@@ -338,6 +363,47 @@ func refresh_objective(full_refresh: bool = false, force: bool = false) -> void:
 	for i in range(rule_controls.size()):
 		# 扩展时移到右栏资源条下方，与中栏事件及 y=120 的提示横幅错开。
 		rule_controls[i].position = Vector2(912 + i * 32, 92) if expanded else Vector2(548 + i * 32, 72)
+
+func show_first_watch_objective(title: String, detail: String, event: String, progress: int, objective_tooltip: String) -> void:
+	var headline := title
+	if world.director.boss_active:
+		var boss_entry: Dictionary = world.campaign_world.boss_entry()
+		var target_name := str(boss_entry.get("name", "本幕守卫"))
+		if is_instance_valid(world.warden) and not world.warden.dead:
+			target_name = str(world.warden.title)
+		headline = "击败 " + target_name
+	elif progress < 0 and world.director.act_kind() == "purge" and world.director.kill_target() > 0 and float(world.director.act_value("duration", 0.0)) <= 0.0:
+		var target: int = world.director.kill_target()
+		headline = "清除散兵 · %d/%d" % [mini(world.director.kills, target), target]
+	elif progress < 0:
+		headline = "%s · %s" % [world.director.objective_text(), title]
+
+	# 正中央只保留当前目标和眼下可用的一条提示；同时发生的事件移到右栏而不删文案。
+	title_label.position.y = 12.0
+	title_label.text = headline
+	title_label.tooltip_text = objective_tooltip
+	objective_icon.hide()
+	objective_label.position = Vector2(CENTER_X, 43)
+	objective_label.size.x = CENTER_W
+	objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var guidance := event if detail.is_empty() else detail
+	objective_label.text = guidance
+	objective_label.tooltip_text = guidance
+	changes_label.hide()
+	field_label.position = Vector2(904, 89)
+	field_label.size.x = 328
+	field_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	field_label.add_theme_font_size_override("font_size", 14)
+	update_objective_row(field_label, event if not detail.is_empty() else "")
+	objective_track.position.y = 75.0
+	objective_fill.position.y = 75.0
+	objective_track.visible = progress >= 0
+	objective_fill.visible = progress > 0
+	objective_fill.size.x = objective_track.size.x * maxf(0, progress) / 100.0
+	var has_rules: bool = not world.campaign_world.current_rules.is_empty()
+	top_bar.size.y = FIELD_HEIGHT if has_rules or field_label.visible else TOP_HEIGHT
+	for i in range(rule_controls.size()):
+		rule_controls[i].position = Vector2(548 + i * 32, 92)
 
 func update_objective_row(label: Label, text: String) -> void:
 	label.text = text

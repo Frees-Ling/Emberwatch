@@ -56,6 +56,38 @@ func configure(stats: Dictionary, texture: Texture2D, color: Color) -> void:
 			animation.scale = Vector2.ONE * radius * 3.4 / maxf(first.get_width(), first.get_height())
 	queue_redraw()
 
+## 试点皮肤基线只存在于视觉节点，不进入续局快照。
+func use_pilot_skin(texture: Texture2D) -> void:
+	if not is_instance_valid(sprite):
+		return
+	const BASELINE := &"pilot_skin_baseline"
+	if texture == null:
+		if not sprite.has_meta(BASELINE):
+			return
+		var previous: Dictionary = sprite.get_meta(BASELINE)
+		sprite.texture = previous.texture
+		sprite.scale = previous.scale
+		sprite.modulate = previous.modulate
+		sprite.visible = previous.visible
+		if is_instance_valid(animation):
+			animation.visible = previous.animation_visible
+		sprite.remove_meta(BASELINE)
+		return
+	var size := maxf(texture.get_width(), texture.get_height())
+	if size <= 0.0:
+		return
+	if not sprite.has_meta(BASELINE):
+		sprite.set_meta(BASELINE, {"texture": sprite.texture, "scale": sprite.scale,
+			"modulate": sprite.modulate, "visible": sprite.visible,
+			"animation_visible": is_instance_valid(animation) and animation.visible})
+	sprite.texture = texture
+	sprite.scale = Vector2.ONE * radius * 3.4 / size
+	sprite.modulate = Color.WHITE
+	sprite.show()
+	if is_instance_valid(animation):
+		animation.hide()
+	queue_redraw()
+
 func take_damage(amount: float) -> bool:
 	return _apply_damage(amount)
 
@@ -97,7 +129,7 @@ func animate_tick(dt: float) -> void:
 	hit_material.set_shader_parameter("flash", hit_flash / 0.15)
 	if velocity.x != 0:
 		sprite.flip_h = velocity.x < 0
-	if animation:
+	if is_instance_valid(animation) and animation.visible:
 		visual.position=Vector2.ZERO;visual.rotation=0;visual.scale=Vector2.ONE
 		animation.speed_scale = 0
 		animation.flip_h = sprite.flip_h
