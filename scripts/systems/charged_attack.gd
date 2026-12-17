@@ -6,9 +6,21 @@ var elapsed := 0.0
 var weapon_id := ""
 var recovery := 0.0
 var configs: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/charged_attacks.json"))
-func cancel() -> void: holding=false;elapsed=0;weapon_id=""
-func begin(world: Node) -> bool:
+var _hold_token := 0
+var _hold_input: InputEvent
+
+func cancel() -> void:
+	holding = false
+	elapsed = 0
+	weapon_id = ""
+	_hold_input = null
+
+func begin(world: Node, event: InputEvent = null) -> bool:
 	if world.state!="playing" or world.debug_overlay or recovery>0 or world.player.dead: return false
+	if event != null and (holding or not _tracked_input(event)):
+		return false
+	_hold_token += 1
+	_hold_input = event
 	holding=true;elapsed=0;weapon_id=str(world.weapons.current().id) if world.depth_enabled else "legacy"
 	return true
 func tick(dt: float,world: Node) -> void:
@@ -18,8 +30,43 @@ func tick(dt: float,world: Node) -> void:
 	elapsed=minf(float(configs[weapon_id].duration),elapsed+dt)
 func ratio() -> float:
 	return clampf(elapsed/float(configs.get(weapon_id,{"duration":1}).duration),0,1) if holding else 0
-func release(world: Node) -> bool:
+## 原始事件只提供延迟取消用票据；真正射击仍由未处理的游戏输入触发。
+func release_token(event: InputEvent) -> int:
+	if not holding or event == null or (event.is_pressed() and not event.is_canceled()) or not _matches_hold_input(event):
+		return -1
+	return _hold_token
+
+func cancel_if_token(token: int) -> void:
+	if holding and token >= 0 and token == _hold_token:
+		cancel()
+
+static func _tracked_input(event: InputEvent) -> bool:
+	return event is InputEventMouseButton or event is InputEventKey or event is InputEventJoypadButton or event is InputEventAction
+
+func _matches_hold_input(event: InputEvent) -> bool:
+	if _hold_input == null or event == null or _hold_input.device != event.device:
+		return false
+	if _hold_input is InputEventMouseButton and event is InputEventMouseButton:
+		return (_hold_input as InputEventMouseButton).button_index == event.button_index
+	if _hold_input is InputEventJoypadButton and event is InputEventJoypadButton:
+		return (_hold_input as InputEventJoypadButton).button_index == event.button_index
+	if _hold_input is InputEventAction and event is InputEventAction:
+		return (_hold_input as InputEventAction).action == event.action
+	if _hold_input is InputEventKey and event is InputEventKey:
+		var original := _hold_input as InputEventKey
+		if original.physical_keycode != 0 and event.physical_keycode != 0:
+			return original.physical_keycode == event.physical_keycode and original.location == event.location
+		return original.keycode != 0 and original.keycode == event.keycode and original.location == event.location
+	return false
+
+func release(world: Node, event: InputEvent = null) -> bool:
 	if not holding: return false
+	if event == null and _hold_input != null: return false
+	if event != null:
+		if release_token(event) < 0 or event.is_pressed(): return false
+		if event.is_canceled():
+			cancel()
+			return false
 	if world.state!="playing" or world.debug_overlay or world.player.dead or (world.depth_enabled and weapon_id!=str(world.weapons.current().id)): cancel();return false
 	var id:=weapon_id
 	var amount_ratio:=ratio()

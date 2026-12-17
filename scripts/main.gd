@@ -304,6 +304,7 @@ func _ready() -> void:
 	if ResourceLoader.exists(folio_path): textures["watchfolio"] = load(folio_path)
 	load_portraits()
 	setup_inputs()
+	get_window().focus_exited.connect(charged_attack.cancel)
 	# 按键自检必须排在 setup_inputs() 之后：InputMap 里的动作是运行时注册的。
 	# （第一次写这段时把它放在 _ready 开头，结果自己的检查报出"InputMap 里没有动作 pause"——
 	#   这正是这条自检存在的意义：它会抓住"顺序错了/动作名写错了"这类只看代码看不出来的问题。）
@@ -2815,10 +2816,20 @@ func restore_run() -> void:
 	else:
 		ui.toast(run_save.message)
 
+func _input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or not charged_attack.holding: return
+	var token := charged_attack.release_token(event)
+	if token < 0: return
+	# 原始输入只安全取消，不消费 GUI 事件，不从界面上发射。
+	# 正常玩法松手会先在 unhandled 路径结束蓄力，延后回调只处理被吞的同一次按住。
+	if event.is_canceled(): charged_attack.cancel_if_token(token)
+	else: charged_attack.cancel_if_token.call_deferred(token)
+
 func handle_charge_input(event: InputEvent) -> bool:
 	if not event.is_action("charge_attack"): return false
-	if event.is_action_pressed("charge_attack"): charged_attack.begin(self)
-	elif event.is_action_released("charge_attack"): charged_attack.release(self)
+	if not event.is_canceled():
+		if event.is_action_pressed("charge_attack"): charged_attack.begin(self, event)
+		elif event.is_action_released("charge_attack"): charged_attack.release(self, event)
 	get_viewport().set_input_as_handled()
 	return true
 func _unhandled_input(event: InputEvent) -> void:
